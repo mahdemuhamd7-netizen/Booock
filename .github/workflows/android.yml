@@ -34,7 +34,8 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
-          godot --headless --export-debug "Android" build/forgotten-library.apk
+          ls -la /root/debug.keystore
+          godot --headless --verbose --export-debug "Android" build/forgotten-library.apk
           ls -la build
           test -s build/forgotten-library.apk
       - uses: actions/upload-artifact@v4
