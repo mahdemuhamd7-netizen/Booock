@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://8fyddlsi8fgm"
-path="res://.godot/imported/Amiri-Regular.ttf-4bb6d537b9ec5719ea1369e461cab510.fontdata"
+uid="uid://dvequpkg2dd10"
+path="res://.godot/imported/Amiri-Bold.ttf-ffa2ceabbce0f090a7bac0513d2cb728.fontdata"
 
 [deps]
 
-source_file="res://fonts/Amiri-Regular.ttf"
-dest_files=["res://.godot/imported/Amiri-Regular.ttf-4bb6d537b9ec5719ea1369e461cab510.fontdata"]
+source_file="res://resources/fonts/Amiri-Bold.ttf"
+dest_files=["res://.godot/imported/Amiri-Bold.ttf-ffa2ceabbce0f090a7bac0513d2cb728.fontdata"]
 
 [params]
 

@@ -1,0 +1,39 @@
+extends CanvasLayer
+## Scene Manager: swaps worlds inside the Main Scene behind a fade to black.
+
+signal world_changed(path: String)
+
+const FADE := 0.6
+var _cover: ColorRect
+var _host: Node
+
+func _ready() -> void:
+	layer = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_cover = ColorRect.new()
+	_cover.color = Color(0.03, 0.028, 0.025)
+	_cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cover.modulate.a = 0.0
+	add_child(_cover)
+
+## The Main Scene registers the node that holds the current world.
+func set_host(host: Node) -> void:
+	_host = host
+
+func current_world() -> Node:
+	return _host.get_child(0) if _host and _host.get_child_count() > 0 else null
+
+func goto(path: String, fade := true) -> void:
+	if fade:
+		await create_tween().tween_property(_cover, "modulate:a", 1.0, FADE).finished
+	for c in _host.get_children():
+		c.queue_free()
+		_host.remove_child(c)
+	var world: Node = load(path).instantiate()
+	_host.add_child(world)
+	GameManager.current_world = path
+	world_changed.emit(path)
+	_cover.modulate.a = 1.0 if fade else 0.0
+	if fade:
+		create_tween().tween_property(_cover, "modulate:a", 0.0, FADE)

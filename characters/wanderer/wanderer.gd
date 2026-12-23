@@ -4,6 +4,7 @@ extends CharacterBody2D
 
 const RUN_SPEED := 250.0
 const ACCEL_GROUND := 2000.0
+const TURN_GROUND := 3600.0        # reversing on the ground snaps round quickly
 const FRICTION_GROUND := 2600.0
 const ACCEL_AIR := 1300.0
 const DRAG_AIR := 700.0
@@ -51,6 +52,8 @@ func _physics_process(delta: float) -> void:
 	var rate: float
 	if dir != 0.0:
 		rate = ACCEL_GROUND if on_floor else ACCEL_AIR
+		if on_floor and velocity.x * dir < 0.0:
+			rate = TURN_GROUND
 		facing = 1 if dir > 0.0 else -1
 	else:
 		rate = FRICTION_GROUND if on_floor else DRAG_AIR

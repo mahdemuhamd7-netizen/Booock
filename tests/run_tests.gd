@@ -33,8 +33,14 @@ func reset(at: Vector2) -> void:
 	await frames(30)
 
 func _run() -> void:
-	main = load("res://scenes/main.tscn").instantiate()
-	root.add_child(main)
+	# the Main Scene starts the game and the Scene Manager puts the library heart in it
+	var entry: Node = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	root.add_child(entry)
+	await process_frame
+	main = root.get_node("SceneManager").current_world()
+	check(main != null and main.scene_file_path == root.get_node("GameManager").FIRST_WORLD, "Main Scene opens the library heart through the Scene Manager")
+	for a in ["move_left", "move_right", "jump", "interact", "dash", "attack"]:
+		check(InputMap.has_action(a) and not InputMap.action_get_events(a).is_empty(), "Input Map has '%s'" % a)
 	w = main.get_node("Wanderer")
 	await frames(40)
 	check(w.is_on_floor(), "Wanderer stands on the floor at start")
