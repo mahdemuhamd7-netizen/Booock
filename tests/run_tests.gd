@@ -50,7 +50,7 @@ func _run() -> void:
 	await reset(Vector2(200, 600))
 	Input.action_press("move_right")
 	await frames(10)
-	check(absf(w.velocity.x - Wanderer.RUN_SPEED) < 1.0, "reaches full speed within 10 frames")
+	check(absf(w.velocity.x - Wanderer.WALK_SPEED) < 1.0, "reaches walking speed within 10 frames")
 	release_all()
 	await frames(8)
 	check(absf(w.velocity.x) < 1.0, "stops within 8 frames after letting go")

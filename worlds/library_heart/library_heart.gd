@@ -19,8 +19,10 @@ func _physics_process(_delta: float) -> void:
 		start_talk()
 
 func start_talk() -> void:
+	wanderer.start_interact()
 	wanderer.frozen = true
 	touch.visible = false
+	_frame_talk(true)
 	keeper.face(wanderer.global_position.x)
 	keeper.talking = true
 	dialogue.open(DialogueLines.CHAPTER_1)
@@ -30,4 +32,15 @@ func _on_talk_finished() -> void:
 	await get_tree().create_timer(0.25).timeout
 	wanderer.frozen = false
 	keeper.talking = false
+	_frame_talk(false)
 	touch.visible = true
+
+## the camera leans in on the two of them while they talk
+func _frame_talk(on: bool) -> void:
+	var cam: Camera2D = wanderer.get_node("Camera")
+	var mid := (keeper.global_position.x - wanderer.global_position.x) * 0.5
+	# let the camera go below the room edge so the two stay above the dialogue box
+	cam.limit_bottom = 900 if on else 720
+	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(cam, "zoom", Vector2.ONE * (1.6 if on else 1.0), 0.8)
+	t.tween_property(cam, "offset", Vector2(mid, 24) if on else Vector2.ZERO, 0.8)

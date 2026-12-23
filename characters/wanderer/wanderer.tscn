@@ -1,10 +1,14 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://characters/wanderer/wanderer.gd" id="1"]
-[ext_resource type="Script" path="res://characters/wanderer/wanderer_visual.gd" id="2"]
+[ext_resource type="Script" path="res://characters/wanderer/wanderer_animator.gd" id="2"]
+[ext_resource type="SpriteFrames" path="res://characters/wanderer/wanderer_frames.tres" id="3"]
 
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(18, 44)
+
+[sub_resource type="RectangleShape2D" id="slash"]
+size = Vector2(36, 44)
 
 [node name="Wanderer" type="CharacterBody2D"]
 floor_snap_length = 6.0
@@ -14,5 +18,19 @@ script = ExtResource("1")
 position = Vector2(0, -22)
 shape = SubResource("shape")
 
-[node name="Visual" type="Node2D" parent="."]
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("3")
+animation = &"idle"
+offset = Vector2(0, -80)
 script = ExtResource("2")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 8
+monitoring = false
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="Hitbox"]
+position = Vector2(26, -32)
+shape = SubResource("slash")

@@ -6,6 +6,7 @@ extends Control
 const R_MOVE := 62.0
 const R_JUMP := 74.0
 const R_TALK := 58.0
+const R_ACT := 54.0
 
 var _touches := {}           # touch index -> button name
 var _pressed := {}           # button name -> true
@@ -33,9 +34,11 @@ func buttons() -> Dictionary:
 		"left": [Vector2(120, s.y - 110), R_MOVE, "move_left"],
 		"right": [Vector2(270, s.y - 110), R_MOVE, "move_right"],
 		"jump": [Vector2(s.x - 130, s.y - 120), R_JUMP, "jump"],
+		"attack": [Vector2(s.x - 290, s.y - 95), R_ACT, "attack"],
+		"dash": [Vector2(s.x - 150, s.y - 285), R_ACT, "dash"],
 	}
 	if _talk_shown:
-		out["talk"] = [Vector2(s.x - 300, s.y - 100), R_TALK, "interact"]
+		out["talk"] = [Vector2(s.x - 300, s.y - 245), R_TALK, "interact"]
 	return out
 
 func button_center(name: String) -> Vector2:
@@ -72,7 +75,7 @@ func _input(event: InputEvent) -> void:
 			_touches[event.index] = now
 			_sync()
 
-const ACTIONS := {"left": "move_left", "right": "move_right", "jump": "jump", "talk": "interact"}
+const ACTIONS := {"left": "move_left", "right": "move_right", "jump": "jump", "talk": "interact", "attack": "attack", "dash": "dash"}
 
 ## Presses exactly the actions whose buttons have at least one finger on them.
 func _sync() -> void:
@@ -97,7 +100,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var all := buttons()
-	all["talk"] = [Vector2(get_viewport_rect().size.x - 300, get_viewport_rect().size.y - 100), R_TALK, "interact"]
+	all["talk"] = [Vector2(get_viewport_rect().size.x - 300, get_viewport_rect().size.y - 245), R_TALK, "interact"]
 	for name in all:
 		var b: Array = all[name]
 		var a := 1.0 if name != "talk" else _talk_alpha
@@ -119,6 +122,10 @@ func _draw() -> void:
 				_label(c, "قفز", 30, ink)
 			"talk":
 				_label(c, "تكلّم", 26, ink)
+			"attack":
+				_label(c, "ضربة", 24, ink)
+			"dash":
+				_label(c, "اندفاع", 22, ink)
 
 func _label(c: Vector2, text: String, size: int, col: Color) -> void:
 	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, size).x
