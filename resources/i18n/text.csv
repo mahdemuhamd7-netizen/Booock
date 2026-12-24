@@ -139,3 +139,13 @@ keys,en,ar
 ختم %s. ينفتح هذا الجناح بعد ما تكمل كتب %s الثلاثة.,%s is sealed. It opens once you finish the three books of the %s.,ختم %s. ينفتح هذا الجناح بعد ما تكمل كتب %s الثلاثة.
 اللغة,Language,اللغة
 ؟,?,؟
+تأمّل,Look closely,تأمّل
+اقرا الصفحة,Read the page,اقرا الصفحة
+لاحظت اختلافاً: %d من %d,Differences noticed: %d of %d,لاحظت اختلافاً: %d من %d
+ساحة اللحظة,The Square of the Moment,ساحة اللحظة
+اكتمل الكتاب,The book is complete,اكتمل الكتاب
+دخل الرحّال مدينة صغيرة توقفت فيها الحياة عند لحظة واحدة. نافورة الماء لا تكمل سقوطها، والطيور معلّقة فوق الأسطح، وأهل المدينة يكررون الحركات نفسها دون أن يدركوا ذلك.,"The Wanderer entered a small city where life had stopped at a single moment. The fountain’s water never finished falling, the birds hung above the rooftops, and the townsfolk repeated the same movements without knowing it.",دخل الرحّال مدينة صغيرة توقفت فيها الحياة عند لحظة واحدة. نافورة الماء لا تكمل سقوطها، والطيور معلّقة فوق الأسطح، وأهل المدينة يكررون الحركات نفسها دون أن يدركوا ذلك.
+كان على الرحّال ملاحظة الاختلافات الصغيرة بين تكرار وآخر،,"The Wanderer had to notice the small differences from one repetition to the next,",كان على الرحّال ملاحظة الاختلافات الصغيرة بين تكرار وآخر،
+حتى اكتشف أن المدينة لا تعيش لحظة واحدة؛ بل تحاول استعادة ذكرى حدث لم يكتمل.,until he found that the city was not living a single moment: it was trying to recover the memory of something that never finished.,حتى اكتشف أن المدينة لا تعيش لحظة واحدة؛ بل تحاول استعادة ذكرى حدث لم يكتمل.
+وجد في برج الساعة صفحة ممزقة تشير إلى أن شخصاً ما أوقف الزمن كي يمنع كارثة.,In the clock tower he found a torn page saying that someone had stopped time to prevent a disaster.,وجد في برج الساعة صفحة ممزقة تشير إلى أن شخصاً ما أوقف الزمن كي يمنع كارثة.
+لكن الصفحة لم تذكر من اتخذ القرار ولا ما الذي كان يخشاه.,"But the page did not say who had made the decision, or what they had feared.",لكن الصفحة لم تذكر من اتخذ القرار ولا ما الذي كان يخشاه.

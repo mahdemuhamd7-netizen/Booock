@@ -1,23 +1,69 @@
 class_name StoppedClocks
 extends BookWorld
 ## Book 1, "الساعات المتوقفة": a city whose clocks stopped at five to midnight. Each clock put right sets
-## its own quarter moving again. Built so far: all but the great clock (docs/BOOK1_STOPPED_CLOCKS.md).
+## its own quarter moving again. In the square of the moment three townsfolk repeat one movement; noticing
+## how each one differs opens the way to the bell tower, and the torn page at its top ends the book
+## (docs/BOOK1_STOPPED_CLOCKS.md). The narrator's lines are the story file's own sentences.
 
 const BRONZE := Color(0.92, 0.68, 0.36)
 ## where each quarter begins, its name, and the puzzle that wakes it
 const QUARTERS := [[0.0, "بوابة المدينة", "clock_gate"], [1560.0, "ساحة الظل", "clock_shadow"],
-	[3060.0, "غرف الرمل", "clock_sand"], [6130.0, "برج الأجراس", "clock_bells"]]
+	[3060.0, "غرف الرمل", "clock_sand"], [6130.0, "ساحة اللحظة", "clock_moments"], [7130.0, "برج الأجراس", "clock_bells"]]
 const HINT_AFTER := 90.0     # seconds in a quarter before the picture itself begins to help
 
-var waited := [0.0, 0.0, 0.0, 0.0]     # seconds spent in each quarter while its puzzle stands
-var awake := [0.0, 0.0, 0.0, 0.0]      # 0 still, 1 moving: eases up once a quarter's clock is right
+var waited := [0.0, 0.0, 0.0, 0.0, 0.0]     # seconds spent in each quarter while its puzzle stands
+var awake := [0.0, 0.0, 0.0, 0.0, 0.0]      # 0 still, 1 moving: eases up once a quarter's clock is right
 var _quarter := -1
+
+var _talking := false
 
 func _ready() -> void:
 	super()
 	wanderer.get_node("Camera").zoom = Vector2.ONE      # a city needs more room than a test page
 	for i in QUARTERS.size():
 		awake[i] = 1.0 if solved(i) else 0.0
+	for n in ["Moment1", "Moment2", "Moment3"]:
+		get_node(n).noticed.connect(_on_noticed)
+	$TornPage.read.connect(_on_page_read)
+	$UI/DialogueBox.finished.connect(_on_talk_finished)
+
+func noticed_count() -> int:
+	var n := 0
+	for k in ["moment_1", "moment_2", "moment_3"]:
+		n += int(ProgressManager.has(book_id, "puzzles", k))
+	return n
+
+func _event(key: String) -> bool:
+	return ProgressManager.book(book_id).events.get(key, false)
+
+func _on_noticed(_id: String) -> void:
+	$UI/HUD.show_title(tr("لاحظت اختلافاً: %d من %d") % [noticed_count(), 3])
+	if noticed_count() == 3 and not solved(3):
+		ProgressManager.mark(book_id, "puzzles", "clock_moments")
+		_say(DialogueLines.STOPPED_CLOCKS_NOTICED)
+
+func _on_page_read() -> void:
+	_say(DialogueLines.STOPPED_CLOCKS_PAGE)
+	if not ProgressManager.book(book_id).completed:
+		ProgressManager.book(book_id).completed = true
+		ProgressManager.set_event(book_id, "torn_page", true)
+		ProgressManager.save_game()
+
+func _say(lines: Array) -> void:
+	_talking = true
+	wanderer.frozen = true
+	$Interactor.blocked = true
+	$UI/TouchControls.visible = false
+	$UI/DialogueBox.open(lines)
+
+func _on_talk_finished() -> void:
+	await get_tree().create_timer(0.25).timeout
+	_talking = false
+	wanderer.frozen = false
+	$Interactor.blocked = false
+	$UI/TouchControls.visible = true
+	if ProgressManager.book(book_id).completed and wanderer.global_position.x > QUARTERS[4][0]:
+		$UI/HUD.show_title("اكتمل الكتاب")
 
 func solved(i: int) -> bool:
 	return ProgressManager.has(book_id, "puzzles", QUARTERS[i][2])
@@ -39,6 +85,9 @@ func _process(delta: float) -> void:
 	if quarter() != _quarter:
 		_quarter = quarter()
 		$UI/HUD.show_title(QUARTERS[_quarter][1])
+		if _quarter == 3 and not _event("arrived") and not _talking:   # the townsfolk are here: the story's opening
+			ProgressManager.set_event(book_id, "arrived", true)
+			_say(DialogueLines.STOPPED_CLOCKS_ARRIVE)
 
 func _draw() -> void:
 	for r in ground:

@@ -1,5 +1,5 @@
 extends SceneTree
-## Book 1, the stopped clocks: played through with the real controls, from the way in to the bell gate.
+## Book 1, the stopped clocks: played through with the real controls, from the way in to the torn page.
 
 var passed := 0
 var failed := 0
@@ -75,6 +75,15 @@ func strike(bells: Node, k: int) -> void:
 		await press("move_right", 2)
 		await frames(6)
 	await press("attack")
+	await frames(30)
+
+func talk_through() -> void:
+	var box: Node = W.get_node("UI/DialogueBox")
+	for i in 40:
+		if not box.is_open():
+			break
+		box.advance()
+		await frames(4)
 	await frames(30)
 
 func enter() -> void:
@@ -189,10 +198,39 @@ func _run() -> void:
 	check(w.global_position.x < 4720.0 and w.global_position.y > 590.0, "back out of the second pair %s" % w.global_position)
 	w.global_position = Vector2(5900, 258)
 
+	# the square of the moment: the story's opening, then three townsfolk to notice on their odd beat
+	await walk(6300, 900)
+	check(w.global_position.x > 6120.0 and w.global_position.y > 590.0, "through the sand gate and down %s" % w.global_position)
+	await frames(10)
+	check(W._talking and W.get_node("UI/DialogueBox").is_open(), "the story's opening is told among the townsfolk")
+	await talk_through()
+	check(not w.frozen, "and he can move again")
+	check(not await walk(7200, 400), "the way on is shut until he has noticed them")
+	var first: Node = W.get_node("Moment1")
+	await walk(first.global_position.x - 30.0)
+	while first.is_odd():
+		await frames(1)
+	await press("interact")
+	check(not PM.has(&"wing1_book1", "puzzles", "moment_1"), "looked at on an ordinary beat, nothing is different")
+	for n in ["Moment1", "Moment2", "Moment3"]:
+		var p: Node = W.get_node(n)
+		await walk(p.global_position.x - 30.0)
+		for i in 400:
+			if p.is_odd():
+				break
+			await frames(1)
+		await press("interact")
+		await frames(5)
+	check(W.noticed_count() == 3, "noticed on their odd beat, all three show their moment")
+	check(PM.has(&"wing1_book1", "puzzles", "clock_moments") and W.get_node("UI/DialogueBox").is_open(), "and the story goes on")
+	await talk_through()
+	await frames(60)
+	check(W.get_node("MomentGate").get_child(0).disabled, "the way to the tower opens")
+
 	# the bell tower
 	var bells: Node = W.get_node("Bells")
-	await walk(6480, 900)
-	check(w.global_position.x > 6440.0, "through the sand gate and down %s" % w.global_position)
+	await walk(7480, 900)
+	check(w.global_position.x > 7440.0, "on to the bell tower %s" % w.global_position)
 	for i in 3:
 		await his_turn(bells)
 		check(bells.turn == bells.Turn.HIS and bells.tune.size() == 3 + i, "the tower plays %d notes" % bells.tune.size())
@@ -205,14 +243,19 @@ func _run() -> void:
 			await strike(bells, n)
 	await frames(90)
 	check(bells.turn == bells.Turn.DONE and W.get_node("BellGate").get_child(0).disabled, "five right: the last gate opens")
-	check(await walk(7600), "and lets him through")
-	check(not PM.book(&"wing1_book1").completed, "the book is not finished: the great clock is still to come")
+	check(await walk(8540), "and lets him through")
+	check(not PM.book(&"wing1_book1").completed, "the book is not finished before the page is read")
+	await press("interact")
+	await frames(10)
+	check(W.get_node("UI/DialogueBox").is_open() and PM.book(&"wing1_book1").completed, "the torn page is read: the book is finished")
+	await talk_through()
+	check(not w.frozen, "and he is free to go back")
 
 	# coming back later
 	PM.load_game()
 	await enter()
 	check(not W.get_node("Bridge").get_child(0).disabled and W.get_node("Gate").get_child(0).disabled, "everything stays mended on a later visit")
-	check(W.awake == [1.0, 1.0, 1.0, 1.0] and W.get_node("BellGate").get_child(0).disabled and not W.get_node("HourWheel").enabled, "time still runs, and the wheels rest")
+	check(W.awake == [1.0, 1.0, 1.0, 1.0, 1.0] and not W.get_node("UI/DialogueBox").is_open() and W.get_node("BellGate").get_child(0).disabled and not W.get_node("HourWheel").enabled, "time still runs, and the wheels rest")
 
 	# the hint
 	PM.book(&"wing1_book1").puzzles = ["clock_gate"]

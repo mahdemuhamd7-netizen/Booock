@@ -134,7 +134,7 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	var awake: float = city.awake[3]
+	var awake: float = city.awake[4]
 	var stone := Color(0.15, 0.115, 0.1)
 	# the tower and its clock
 	draw_rect(Rect2(-110, -520, 220, 520), stone)
@@ -159,7 +159,7 @@ func _draw() -> void:
 		draw_circle(lamp, 15.0, COLOURS[k].darkened(0.62 * (1.0 - on)), true, -1.0, true)
 		draw_circle(lamp, 15.0, StoppedClocks.BRONZE.darkened(0.3), false, 2.5, true)
 		var tilt: float = sin(_t * 14.0) * 0.3 * _swing[k]
-		if turn == Turn.HIS and city.hinting(3) and k == tune[at]:
+		if turn == Turn.HIS and city.hinting(4) and k == tune[at]:
 			SoftGlow.paint(self, Vector2(x, -36), 60.0, Color(1.0, 0.85, 0.5, 0.45 + 0.35 * sin(_t * 4.0)))
 		draw_set_transform(Vector2(x, -140), tilt)
 		draw_line(Vector2.ZERO, Vector2(0, 78), Color(0.3, 0.23, 0.17), 3.0)
