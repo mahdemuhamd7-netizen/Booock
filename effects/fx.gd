@@ -5,6 +5,7 @@ extends Node2D
 
 const DUST := Color(0.86, 0.76, 0.62)
 const PAPER := Color(0.93, 0.89, 0.8)
+const INK := Color(0.34, 0.38, 0.66)
 const MAX := 220
 
 var _p: Array = []   # [pos, vel, life, max_life, size, grow, kind, spin]
@@ -49,6 +50,10 @@ func ghost(tex: Texture2D, pos: Vector2, flip: bool, scl: Vector2, off: Vector2)
 	for i in 2:
 		_add(pos + Vector2(_rng.randf_range(-6, 6), -_rng.randf_range(10, 40)), Vector2(_rng.randf_range(-30, 30), _rng.randf_range(-10, 10)), 0.35, 1.6, 2.0)
 
+## A page torn loose behind the dash.
+func page(pos: Vector2, dir: float) -> void:
+	_add(pos + Vector2(0, -_rng.randf_range(10, 40)), Vector2(-dir * _rng.randf_range(40, 90), -_rng.randf_range(10, 50)), _rng.randf_range(0.9, 1.4), 3.0, 0.0, 1)
+
 ## A seal giving way: a spray of pale scraps over its height.
 func scatter(pos: Vector2, height: float, n: int) -> void:
 	for i in n:
@@ -88,8 +93,8 @@ func _draw() -> void:
 		var rect := Rect2(pos, size)
 		if g[2]:
 			rect = Rect2(Vector2(pos.x + size.x, pos.y), Vector2(-size.x, size.y))
-		# tinted pale gold so the trail reads against the dark library
-		draw_texture_rect(tex, rect, false, Color(1.0, 0.85, 0.6, g[5] / 0.28 * 0.55))
+		# tinted as ink, after the story's ink and pages, so it reads against the warm library
+		draw_texture_rect(tex, rect, false, INK * Color(1, 1, 1, g[5] / 0.28 * 0.6))
 	for p in _p:
 		var t: float = p[2] / p[3]   # 1 -> 0
 		if p[6] == 1:

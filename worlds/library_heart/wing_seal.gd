@@ -18,7 +18,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	prompt = "اقرأ الختم"
-	reach = 64.0
+	reach = 90.0
 	reach_up = 90.0
 	_body = StaticBody2D.new()
 	_shape = CollisionShape2D.new()

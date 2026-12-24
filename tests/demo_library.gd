@@ -105,12 +105,16 @@ func _play() -> void:
 		await hop(t)
 		note("hop %s" % t.position)
 	# the Memory wing's door: read its seal
-	await run_to(R.HALL_X0 + 20.0)
+	await run_to(R.HALL_X0 + 5.0)
 	await wait(10)
+	var inter: Node = world().get_node("Interactor")
+	note("at the Memory seal, offered: %s" % [inter.current])
 	await button("talk")
 	await wait(150)
-	await button("talk")
+	await tap_at(Vector2(640, 360))
 	await wait(30)
+	await run_to(R.HALL_X0 + R.GALLERY_W - 70.0)
+	await wait(20)
 	for i in range(5, chain.size()):
 		await hop(chain[i])
 		note("hop %s" % chain[i].position)

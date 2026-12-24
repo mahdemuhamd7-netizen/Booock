@@ -43,14 +43,18 @@ func _process(_delta: float) -> void:
 	speed_scale = clampf(absf(body.velocity.x) / LOOP_SPEED[want], 0.35, 1.8) if want in LOOP_SPEED else 1.0
 
 var _ghost_t := 0.0
+var _ghost_n := 0
 
 func _physics_process(delta: float) -> void:
-	# dash leaves a trail of fading copies of the Wanderer
+	# dash leaves a trail of fading ink copies of the Wanderer, and a loose page or two
 	if body.state == Wanderer.State.DASH and _fx:
 		_ghost_t -= delta
 		if _ghost_t <= 0.0:
 			_ghost_t = 0.025
+			_ghost_n += 1
 			_fx.ghost(sprite_frames.get_frame_texture(animation, frame), global_position, flip_h, global_scale, offset)
+			if _ghost_n % 3 == 0:
+				_fx.page(body.global_position, float(body.facing))
 
 func _on_frame() -> void:
 	if _fx and animation in WandererPoses.CONTACTS and frame in WandererPoses.CONTACTS[animation]:
