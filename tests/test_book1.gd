@@ -227,11 +227,52 @@ func _run() -> void:
 	await frames(60)
 	check(W.get_node("MomentGate").get_child(0).disabled, "the way to the tower opens")
 
-	# the bell tower
+	# the mechanical bridge: three plates rise from the canal in a wave; stop the machine while all
+	# three stand up and they hold there
+	var sw: Node = W.get_node("BridgeSwitch")
+	var plates := [W.get_node("Plate0"), W.get_node("Plate1"), W.get_node("Plate2")]
+	await walk(sw.global_position.x - 16.0)
+	check(plates.all(func(p): return p.amount < 0.99), "stopped, the plates lie low in the canal")
+	await press("interact")
+	check(sw.running, "the crank starts the machine")
+	for i in 900:
+		if plates.all(func(p): return p.amount > 0.99):
+			break
+		await frames(1)
+	await press("interact")
+	await frames(30)
+	check(not sw.running and plates.all(func(p): return p.amount > 0.99), "stopped while all three stand up, they hold")
+	check(await walk(7815) and w.global_position.y < 602.0, "and he walks across the canal %s" % w.global_position)
+	check(PM.has(&"wing1_book1", "puzzles", "bridge"), "the bridge is set right for good")
+
+	# the clock door, off the way: it stands open only while the street clock's hand passes the top
+	var ds: Node = W.get_node("DoorSwitch")
+	var door: Node = W.get_node("StreetDoor")
+	await press("interact")
+	check(ds.running, "the house's machine starts")
+	for i in 900:
+		if door.hand_at_top():
+			break
+		await frames(1)
+	await press("interact")
+	await frames(30)
+	check(not ds.running and door.lift > 0.9, "stopped with the hand at the top, the door stays up")
+	await walk(7990)
+	check(PM.has(&"wing1_book1", "items", "clocks_door_page") and PM.has(&"wing1_book1", "puzzles", "street_door"), "inside lies a page")
+	await walk(7815)
+	# over the house roof and down the far side
+	await leap_to(7852)
+	check(w.global_position.y < 502.0, "up on the step %s" % w.global_position)
+	await leap_to(7960)
+	check(w.global_position.y < 400.0, "and onto the roof %s" % w.global_position)
+	await walk(8150)
+	check(w.global_position.x > 8100.0, "down past the house %s" % w.global_position)
+
+	# the bell tower: first the tune, then the bells that carry the moments' times, in time order
 	var bells: Node = W.get_node("Bells")
-	await walk(7480, 900)
-	check(w.global_position.x > 7440.0, "on to the bell tower %s" % w.global_position)
-	for i in 3:
+	await walk(8380, 900)
+	check(w.global_position.x > 8340.0, "on to the bell tower %s" % w.global_position)
+	for i in 2:
 		await his_turn(bells)
 		check(bells.turn == bells.Turn.HIS and bells.tune.size() == 3 + i, "the tower plays %d notes" % bells.tune.size())
 		if i == 0:
@@ -241,9 +282,17 @@ func _run() -> void:
 			await his_turn(bells)
 		for n in bells.tune.duplicate():
 			await strike(bells, n)
+	await frames(30)
+	check(bells.turn == bells.Turn.MOMENTS, "after the tune the tower falls silent and waits for the times")
+	var order: Array = bells.moment_order()
+	await strike(bells, order[1])
+	check(bells.turn == bells.Turn.MOMENTS and bells.at == 0, "out of the times' order, the round starts again")
+	for k in order:
+		await strike(bells, k)
 	await frames(90)
-	check(bells.turn == bells.Turn.DONE and W.get_node("BellGate").get_child(0).disabled, "five right: the last gate opens")
-	check(await walk(8540), "and lets him through")
+	check(bells.turn == bells.Turn.DONE and W.get_node("BellGate").get_child(0).disabled, "rung in the order of the times: the last gate opens")
+	check(W.get_node("LatePage").visible, "and back at the city gate, a page now lies where nothing was")
+	check(await walk(9440), "and lets him through")
 	check(not PM.book(&"wing1_book1").completed, "the book is not finished before the page is read")
 	await press("interact")
 	await frames(10)
@@ -255,7 +304,11 @@ func _run() -> void:
 	PM.load_game()
 	await enter()
 	check(not W.get_node("Bridge").get_child(0).disabled and W.get_node("Gate").get_child(0).disabled, "everything stays mended on a later visit")
-	check(W.awake == [1.0, 1.0, 1.0, 1.0, 1.0] and not W.get_node("UI/DialogueBox").is_open() and W.get_node("BellGate").get_child(0).disabled and not W.get_node("HourWheel").enabled, "time still runs, and the wheels rest")
+	check(W.awake == [1.0, 1.0, 1.0, 1.0, 1.0, 1.0] and not W.get_node("UI/DialogueBox").is_open() and W.get_node("BellGate").get_child(0).disabled and not W.get_node("HourWheel").enabled, "time still runs, and the wheels rest")
+
+	check(W.get_node("Plate2").amount > 0.99 and W.get_node("StreetDoor").lift > 0.99, "the bridge and the door stay set")
+	await walk(470)
+	check(PM.has(&"wing1_book1", "items", "clocks_late_page"), "the late page is found where the walk began")
 
 	# the hint
 	PM.book(&"wing1_book1").puzzles = ["clock_gate"]

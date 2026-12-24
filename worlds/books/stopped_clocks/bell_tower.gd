@@ -1,20 +1,25 @@
 class_name BellTower
 extends Node2D
 ## The tower plays a tune on its lamps and bells; the Wanderer strikes the bells below in the same order.
-## The tune starts at three notes and grows to five. A wrong bell only makes the tower play it again.
+## The tune starts at three notes and grows to four. A wrong bell only makes the tower play it again.
 ## Lamps hang in the same order as the bells, so it can be solved by eye, without sound or colour.
+## Then the tower falls silent: three bells carry a small clock face with the times the townsfolk showed
+## in the square of the moment, and he strikes them in the order of those times. A wrong bell starts that
+## round again.
 
 signal solved
 
 const KEY := "clock_bells"
 const FIRST := 3
-const LAST := 5
+const LAST := 4
+## bell -> the minute past eleven its clock face shows; struck in the order of the times
+const MOMENT_BELLS := {3: 52, 0: 53, 4: 54}
 const BELLS := [-280.0, -140.0, 0.0, 140.0, 280.0]
 const NOTES := [&"bell_a", &"bell_b", &"bell_c", &"bell_d", &"bell_e"]
 const COLOURS := [Color(0.95, 0.42, 0.35), Color(0.98, 0.76, 0.36), Color(0.5, 0.85, 0.5), Color(0.45, 0.72, 0.98), Color(0.8, 0.55, 0.95)]
 const BEAT := 0.62
 
-enum Turn { WAITING, REST, TOWER, HIS, DONE }
+enum Turn { WAITING, REST, TOWER, HIS, MOMENTS, DONE }
 
 var turn := Turn.WAITING
 var tune: Array[int] = []
@@ -57,6 +62,12 @@ func _add_note() -> void:
 		n = (n + 1 + randi() % 4) % 5
 	tune.append(n)
 
+## the bells in the order of the times on their faces
+func moment_order() -> Array:
+	var order := MOMENT_BELLS.keys()
+	order.sort_custom(func(a, b): return MOMENT_BELLS[a] < MOMENT_BELLS[b])
+	return order
+
 func replay() -> void:
 	if turn == Turn.HIS or turn == Turn.WAITING:
 		_rest(0.4)
@@ -74,6 +85,9 @@ func ring(k: int, by_him: bool) -> void:
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.ring(_areas[k].global_position, 46.0, COLOURS[k])
+	if turn == Turn.MOMENTS:
+		_moment_bell(k)
+		return
 	if turn != Turn.HIS:
 		return
 	if k != tune[at]:
@@ -83,10 +97,20 @@ func ring(k: int, by_him: bool) -> void:
 	at += 1
 	if at == tune.size():
 		if tune.size() == LAST:
-			_solve()
+			turn = Turn.MOMENTS     # the tower falls silent: now the times
+			at = 0
 		else:
 			_add_note()
 			_rest(1.3)
+
+func _moment_bell(k: int) -> void:
+	if k != moment_order()[at]:
+		Sound.play(&"lift_stop", _areas[k].global_position)
+		at = 0
+		return
+	at += 1
+	if at == MOMENT_BELLS.size():
+		_solve()
 
 func _solve() -> void:
 	turn = Turn.DONE
@@ -134,7 +158,7 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	var awake: float = city.awake[4]
+	var awake: float = city.awake[5]
 	var stone := Color(0.15, 0.115, 0.1)
 	# the tower and its clock
 	draw_rect(Rect2(-110, -520, 220, 520), stone)
@@ -159,7 +183,7 @@ func _draw() -> void:
 		draw_circle(lamp, 15.0, COLOURS[k].darkened(0.62 * (1.0 - on)), true, -1.0, true)
 		draw_circle(lamp, 15.0, StoppedClocks.BRONZE.darkened(0.3), false, 2.5, true)
 		var tilt: float = sin(_t * 14.0) * 0.3 * _swing[k]
-		if turn == Turn.HIS and city.hinting(4) and k == tune[at]:
+		if turn == Turn.HIS and city.hinting(5) and k == tune[at]:
 			SoftGlow.paint(self, Vector2(x, -36), 60.0, Color(1.0, 0.85, 0.5, 0.45 + 0.35 * sin(_t * 4.0)))
 		draw_set_transform(Vector2(x, -140), tilt)
 		draw_line(Vector2.ZERO, Vector2(0, 78), Color(0.3, 0.23, 0.17), 3.0)
@@ -167,6 +191,15 @@ func _draw() -> void:
 		draw_line(Vector2(-27, 124), Vector2(27, 124), COLOURS[k], 4.0)
 		draw_circle(Vector2(0, 130), 5.0, Color(0.12, 0.09, 0.07))
 		draw_set_transform(Vector2.ZERO)
+	# three bells carry the times of the moments; they shine once the tune is done
+	for k in MOMENT_BELLS:
+		var c := Vector2(BELLS[k], -190)
+		var now := turn == Turn.MOMENTS
+		if now:
+			SoftGlow.paint(self, c, 34.0, Color(0.72, 0.84, 0.95, 0.35))
+			if city.hinting(5) and k == moment_order()[at]:
+				SoftGlow.paint(self, Vector2(BELLS[k], -36), 60.0, Color(1.0, 0.85, 0.5, 0.45 + 0.35 * sin(_t * 4.0)))
+		ClockFace.draw_on(self, c, 15.0, StoppedClocks.BRONZE if now else StoppedClocks.BRONZE.darkened(0.3), Color(0.08, 0.09, 0.12), 11, MOMENT_BELLS[k])
 	# where to stand and hear it again: a listening horn
 	draw_rect(Rect2(-423, -34, 6, 34), Color(0.2, 0.15, 0.12))
 	draw_colored_polygon(PackedVector2Array([Vector2(-428, -38), Vector2(-418, -34), Vector2(-396, -44), Vector2(-404, -66)]), StoppedClocks.BRONZE.darkened(0.2))
