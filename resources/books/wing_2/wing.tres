@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WingData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://resources/books/book_data.gd" id="1_4sf5p"]
+[ext_resource type="Resource" path="res://resources/books/wing_2/wing2_book1.tres" id="2_7o4qw"]
+[ext_resource type="Resource" path="res://resources/books/wing_2/wing2_book2.tres" id="3_xi0r7"]
+[ext_resource type="Resource" path="res://resources/books/wing_2/wing2_book3.tres" id="4_7hkah"]
+[ext_resource type="Script" path="res://resources/books/wing_data.gd" id="5_02vto"]
+
+[resource]
+script = ExtResource("5_02vto")
+id = 2
+title = "الظلال"
+colour = Color(0.56, 0.45, 0.78, 1)
+books = Array[ExtResource("1_4sf5p")]([ExtResource("2_7o4qw"), ExtResource("3_xi0r7"), ExtResource("4_7hkah")])

@@ -3,14 +3,19 @@ extends Node2D
 ## The library heart: floor, two climbable bookshelves on each side and the stone index in the middle.
 ## Everything is drawn in code as placeholder art.
 
-const WIDTH := 2400.0
+const HALL_X0 := 3000.0            # the central hall (stage 1 room) starts here
+const HALL_W := 2400.0
+const WIDTH := HALL_X0 * 2.0 + HALL_W   # three wings each side of the hall
 const FLOOR_Y := 620.0
-const INDEX_X := 1200.0
+const INDEX_X := HALL_X0 + 1200.0
+const TEST_SHELF_X := INDEX_X + 230.0   # the three test books stand here
 ## Shelf tops the Wanderer can stand on: [left, right, top]. Each is drawn as a full bookshelf to the floor.
 const SHELVES := [
-	[300.0, 520.0, 525.0], [560.0, 760.0, 430.0],
-	[1640.0, 1840.0, 430.0], [1880.0, 2100.0, 525.0],
+	[HALL_X0 + 300.0, HALL_X0 + 520.0, 525.0], [HALL_X0 + 560.0, HALL_X0 + 760.0, 430.0],
+	[HALL_X0 + 1640.0, HALL_X0 + 1840.0, 430.0], [HALL_X0 + 1880.0, HALL_X0 + 2100.0, 525.0],
 ]
+## left edge of each wing: wings 1-3 run outward to the left of the hall, 4-6 to the right
+const WING_X := [2100.0, 1200.0, 300.0, 5400.0, 6300.0, 7200.0]
 
 const STONE := Color(0.19, 0.165, 0.14)
 const STONE_DARK := Color(0.11, 0.095, 0.08)
@@ -30,6 +35,23 @@ func _ready() -> void:
 	for s in SHELVES:
 		_add_box(Rect2(s[0], s[2], s[1] - s[0], 14), true)
 		_spines.append(_make_spines(rng, s))
+	for i in 6:
+		var w := WingSection.new()
+		w.position = Vector2(WING_X[i], 0)
+		w.setup(BookManager.wing(i + 1))
+		w.name = "Wing%d" % (i + 1)
+		add_child(w)
+	# hanging ink orbs over the hall: bounce off them with the downward slash
+	for p in [Vector2(HALL_X0 + 880.0, 545.0), Vector2(HALL_X0 + 970.0, 470.0)]:
+		var orb := PogoTarget.new()
+		orb.position = p
+		add_child(orb)
+	for i in BookManager.catalogue.test_books.size():
+		var b := LibraryBook.new()
+		b.data = BookManager.catalogue.test_books[i]
+		b.position = Vector2(TEST_SHELF_X + i * 64.0, FLOOR_Y)
+		b.name = "TestBook%d" % (i + 1)
+		add_child(b)
 	# names carved on the index: some clear, some faint, some almost erased (PDF ch.1)
 	for row in 13:
 		var y := 300.0 + row * 19.0
@@ -71,7 +93,7 @@ func _draw() -> void:
 	# floor
 	draw_rect(Rect2(-200, FLOOR_Y, WIDTH + 400, 600), STONE_DARK)
 	draw_rect(Rect2(-200, FLOOR_Y, WIDTH + 400, 5), STONE)
-	for i in 40:
+	for i in int(WIDTH / 70.0) + 6:
 		var x := -200.0 + i * 70.0 + (i % 3) * 11.0
 		draw_line(Vector2(x, FLOOR_Y + 6), Vector2(x - 8, FLOOR_Y + 40), Color(0, 0, 0, 0.35), 1.5)
 	# bookshelves (tops are the platforms)

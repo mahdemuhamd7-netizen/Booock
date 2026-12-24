@@ -6,8 +6,7 @@ enum State { IDLE, WALK, RUN, JUMP, FALL, LAND, DASH, ATTACK, INTERACT }
 
 const WALK_SPEED := WandererPoses.WALK_SPEED     # 120, the speed the walk frames are drawn for
 const RUN_SPEED := WandererPoses.RUN_SPEED       # 240
-const RUN_AFTER := 0.35          # hold a direction this long on the ground and walking turns into running
-const ACCEL_GROUND := 1500.0
+const ACCEL_GROUND := 2200.0
 const TURN_GROUND := 3600.0      # reversing on the ground snaps round quickly
 const FRICTION_GROUND := 2600.0
 const ACCEL_AIR := 1300.0
@@ -20,16 +19,21 @@ const MAX_FALL := 900.0
 const COYOTE_TIME := 0.10
 const JUMP_BUFFER := 0.12
 const DASH_SPEED := 620.0
+const POGO_SPEED := 560.0        # bounce when the downward slash hits something
 const DASH_COOLDOWN := 0.45
 const LAND_MIN_IMPACT := 250.0
 ## state lengths match the frame counts so each animation plays exactly once
 const DASH_TIME := 11.0 / WandererPoses.FPS
 const ATTACK_TIME := 20.0 / WandererPoses.FPS
 const ATTACK_HIT := Vector2(0.2, 0.5) * ATTACK_TIME   # when the slash can hit
+const ATTACK_DOWN_TIME := 16.0 / WandererPoses.FPS
 const LAND_TIME := 12.0 / WandererPoses.FPS
 const INTERACT_TIME := 30.0 / WandererPoses.FPS
 
+enum Aim { SIDE, UP, DOWN }
+
 signal jumped
+signal pogo
 signal landed(impact: float)
 signal turned
 signal state_changed(from: State, to: State)
@@ -41,17 +45,18 @@ var frozen := false:
 			_buffer = 0.0
 var facing := 1
 var state := State.IDLE
+var attack_aim := Aim.SIDE
 
 var _coyote := 0.0
 var _buffer := 0.0
 var _was_on_floor := false
-var _held := 0.0
-var _air_speed := WALK_SPEED
 var _timer := 0.0
 var _dash_cool := 0.0
 var _air_dash := true
+var _pogo_done := false
 
 @onready var hitbox: Area2D = $Hitbox
+@onready var hit_shape: CollisionShape2D = $Hitbox/Shape
 
 func start_interact() -> void:
 	velocity.x = 0.0
@@ -59,7 +64,11 @@ func start_interact() -> void:
 	_timer = INTERACT_TIME
 
 func attack_hitting() -> bool:
-	return state == State.ATTACK and ATTACK_TIME - _timer >= ATTACK_HIT.x and ATTACK_TIME - _timer <= ATTACK_HIT.y
+	if state != State.ATTACK:
+		return false
+	var total := ATTACK_DOWN_TIME if attack_aim == Aim.DOWN else ATTACK_TIME
+	var e := total - _timer
+	return e >= total * 0.2 and e <= total * (0.55 if attack_aim == Aim.DOWN else 0.5)
 
 func _physics_process(delta: float) -> void:
 	var dir := 0.0 if frozen else Input.get_axis("move_left", "move_right")
@@ -84,7 +93,14 @@ func _physics_process(delta: float) -> void:
 			_timer = DASH_TIME
 			_set_state(State.DASH)
 		elif Input.is_action_just_pressed("attack") and state != State.ATTACK:
-			_timer = ATTACK_TIME
+			if Input.is_action_pressed("move_up"):
+				attack_aim = Aim.UP
+			elif Input.is_action_pressed("move_down") and not on_floor:
+				attack_aim = Aim.DOWN
+			else:
+				attack_aim = Aim.SIDE
+			_pogo_done = false
+			_timer = ATTACK_TIME if attack_aim != Aim.DOWN else ATTACK_DOWN_TIME
 			_set_state(State.ATTACK)
 
 	if state == State.DASH:
@@ -92,8 +108,6 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		if _timer <= 0.0:
 			velocity.x = facing * RUN_SPEED
-			_air_speed = RUN_SPEED
-			_held = RUN_AFTER
 			_set_state(_resolve(dir))
 		_was_on_floor = is_on_floor()
 		return
@@ -104,15 +118,13 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -JUMP_SPEED
 		_buffer = 0.0
 		_coyote = 0.0
-		_air_speed = maxf(WALK_SPEED, absf(velocity.x))
 		jumped.emit()
 	elif velocity.y < 0.0 and not frozen and Input.is_action_just_released("jump"):
 		velocity.y *= JUMP_CUT
 
-	# walking becomes running after holding a direction on the ground
-	_held = _held + delta if dir != 0.0 and on_floor else (_held if dir != 0.0 else 0.0)
-	var top := (RUN_SPEED if _held >= RUN_AFTER else WALK_SPEED) if on_floor else _air_speed
-	if state == State.ATTACK:
+	# always the running speed, on the ground and in the air (the player asked for running, not walking)
+	var top := RUN_SPEED
+	if state == State.ATTACK and on_floor:
 		top = WALK_SPEED * 0.4
 	if state == State.INTERACT:
 		dir = 0.0
@@ -141,7 +153,25 @@ func _physics_process(delta: float) -> void:
 	if not timed or _timer <= 0.0 or land_cancel:
 		_set_state(_resolve(dir))
 	hitbox.monitoring = attack_hitting()
-	hitbox.scale.x = facing
+	_place_hitbox()
+	if attack_aim == Aim.DOWN and hitbox.monitoring and not _pogo_done:
+		for a in hitbox.get_overlapping_areas() + hitbox.get_overlapping_bodies():
+			if a.is_in_group("pogo"):
+				_pogo_done = true
+				velocity.y = -POGO_SPEED
+				_air_dash = true
+				_dash_cool = 0.0
+				pogo.emit()
+				if a.has_method("struck"):
+					a.struck()
+				break
+
+## where the slash can hit: in front, over the head, or under the feet
+const HIT_AREAS := [[Vector2(26, -32), Vector2(36, 44)], [Vector2(4, -72), Vector2(44, 36)], [Vector2(2, 10), Vector2(48, 36)]]
+func _place_hitbox() -> void:
+	var a: Array = HIT_AREAS[attack_aim]
+	hit_shape.position = Vector2(a[0].x * facing, a[0].y)
+	(hit_shape.shape as RectangleShape2D).size = a[1]
 
 func _resolve(dir: float) -> State:
 	if not is_on_floor():
@@ -149,7 +179,7 @@ func _resolve(dir: float) -> State:
 	var speed := absf(velocity.x)
 	if dir == 0.0 and speed < 5.0:
 		return State.IDLE
-	return State.RUN if speed > (WALK_SPEED + RUN_SPEED) * 0.5 else State.WALK
+	return State.RUN if speed > WALK_SPEED * 0.8 else State.WALK
 
 func _face(f: float) -> void:
 	if int(f) != facing:

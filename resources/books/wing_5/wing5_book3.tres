@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BookData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/books/book_data.gd" id="1_avspd"]
+
+[resource]
+script = ExtResource("1_avspd")
+id = &"wing5_book3"
+title = "الأبواب السبعة"
+wing_id = 5
+cover_colour = Color(0.27, 0.315, 0.42749998, 1)

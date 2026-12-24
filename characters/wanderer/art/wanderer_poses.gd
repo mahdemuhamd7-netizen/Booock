@@ -20,6 +20,8 @@ const ANIMS := {
 	"land": [12, false],
 	"dash": [11, false],
 	"attack": [20, false],
+	"attack_up": [20, false],
+	"attack_down": [16, false],
 	"interact": [30, false],
 }
 ## frames where a foot touches the ground (for footstep dust)
@@ -129,6 +131,39 @@ static func make(anim: String, i: int) -> Dictionary:
 				p.slash = {"sweep": 1.0, "tail": r, "alpha": 1.0 - r}
 			p.hem = -1.5 - p.lean * 10.0
 			p.scarf = _scarf(0.0, 5.0 + p.lean * 40.0, 3.0, TAU * u, 0.3)
+		"attack_up":
+			p.feet = [Vector2(4, 0), Vector2(-5, 0)]
+			p.hip_y = -16.0
+			if u < 0.2:
+				var w := smoothstep(0.0, 0.2, u)
+				p.squash = Vector2(1.0 + 0.06 * w, 1.0 - 0.06 * w)
+				p.hand = Vector2(4, -26).lerp(Vector2(8, -22), w)
+			elif u < 0.5:
+				var s := (u - 0.2) / 0.3
+				p.squash = Vector2(0.95, 1.06)
+				p.hand = Vector2(8, -22).lerp(Vector2(2, -52), smoothstep(0.0, 1.0, s))
+				p.slash = {"sweep": s, "tail": 0.0, "alpha": 1.0, "dir": "up"}
+			else:
+				var r := (u - 0.5) / 0.5
+				p.squash = Vector2(0.95, 1.06).lerp(Vector2.ONE, r)
+				p.hand = Vector2(2, -52).lerp(Vector2(3, -26), smoothstep(0.0, 1.0, r))
+				p.slash = {"sweep": 1.0, "tail": r, "alpha": 1.0 - r, "dir": "up"}
+			p.scarf = _scarf(0.0, 3.0, 4.0, TAU * u, 0.35)
+		"attack_down":
+			# in the air: knees up, the slash sweeps under the feet
+			p.feet = [Vector2(4, -7), Vector2(-4, -5)]
+			p.lift = -3.0
+			if u < 0.2:
+				p.hand = Vector2(4, -30).lerp(Vector2(10, -34), smoothstep(0.0, 0.2, u))
+			elif u < 0.55:
+				var s := (u - 0.2) / 0.35
+				p.hand = Vector2(10, -34).lerp(Vector2(2, -6), smoothstep(0.0, 1.0, s))
+				p.slash = {"sweep": s, "tail": 0.0, "alpha": 1.0, "dir": "down"}
+			else:
+				var r := (u - 0.55) / 0.45
+				p.hand = Vector2(2, -6).lerp(Vector2(4, -26), smoothstep(0.0, 1.0, r))
+				p.slash = {"sweep": 1.0, "tail": r, "alpha": 1.0 - r, "dir": "down"}
+			p.scarf = _scarf(0.0, 3.0, -4.0, TAU * u, 0.4)
 		"interact":
 			var e := smoothstep(0.0, 1.0, u)
 			p.lean = 0.06 * e

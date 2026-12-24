@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BookData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/books/book_data.gd" id="1_fcler"]
+
+[resource]
+script = ExtResource("1_fcler")
+id = &"wing4_book3"
+title = "البحر المقلوب"
+wing_id = 4
+cover_colour = Color(0.189, 0.35099998, 0.333, 1)

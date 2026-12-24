@@ -101,11 +101,13 @@ func _draw() -> void:
 	# the slash: a crescent of light that sweeps forward and fades
 	if pose.has("slash"):
 		var s: Dictionary = pose.slash
-		var a0 := deg_to_rad(-120.0)
-		var a1 := lerpf(a0, deg_to_rad(32.0), s.sweep)
+		# side: from over the head round to the front; up: from the front over the head; down: under the feet
+		var arc: Array = {"side": [-120.0, 32.0, Vector2(4, -30)], "up": [-10.0, -175.0, Vector2(2, -40)], "down": [-20.0, 160.0, Vector2(2, -14)]}[s.get("dir", "side")]
+		var a0 := deg_to_rad(arc[0])
+		var a1 := lerpf(a0, deg_to_rad(arc[1]), s.sweep)
 		var start := lerpf(a0, a1, s.tail)
-		var centre := Vector2(4, -30)
-		if a1 - start > 0.02:
+		var centre: Vector2 = arc[2]
+		if absf(a1 - start) > 0.02:
 			var outer := PackedVector2Array()
 			var inner := PackedVector2Array()
 			for k in 13:

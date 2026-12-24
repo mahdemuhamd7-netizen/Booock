@@ -16,6 +16,7 @@ func _ready() -> void:
 	_fx = get_tree().get_first_node_in_group("fx") as Fx
 	frame_changed.connect(_on_frame)
 	body.jumped.connect(func(): if _fx: _fx.jump(body.global_position))
+	body.pogo.connect(func(): if _fx: _fx.land(body.global_position + Vector2(0, 30), 900.0))
 	body.landed.connect(func(impact: float): if _fx: _fx.land(body.global_position, impact))
 	body.turned.connect(func(): if _fx and body.is_on_floor() and absf(body.velocity.x) > 60.0: _fx.skid(body.global_position, float(body.facing)))
 	play("idle")
@@ -23,6 +24,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	flip_h = body.facing < 0
 	var want: String = BY_STATE[body.state]
+	if want == "attack":
+		want = ["attack", "attack_up", "attack_down"][body.attack_aim]
 	if want != animation:
 		if animation in LOOP_SPEED and want in LOOP_SPEED:
 			var phase := (frame + frame_progress) / sprite_frames.get_frame_count(animation)
@@ -31,6 +34,16 @@ func _process(_delta: float) -> void:
 		else:
 			play(want)
 	speed_scale = clampf(absf(body.velocity.x) / LOOP_SPEED[want], 0.35, 1.8) if want in LOOP_SPEED else 1.0
+
+var _ghost_t := 0.0
+
+func _physics_process(delta: float) -> void:
+	# dash leaves a trail of fading copies of the Wanderer
+	if body.state == Wanderer.State.DASH and _fx:
+		_ghost_t -= delta
+		if _ghost_t <= 0.0:
+			_ghost_t = 0.025
+			_fx.ghost(sprite_frames.get_frame_texture(animation, frame), global_position, flip_h, global_scale, offset)
 
 func _on_frame() -> void:
 	if _fx and animation in WandererPoses.CONTACTS and frame in WandererPoses.CONTACTS[animation]:

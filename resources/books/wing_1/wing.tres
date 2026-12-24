@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WingData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://resources/books/book_data.gd" id="1_wn5uw"]
+[ext_resource type="Resource" path="res://resources/books/wing_1/wing1_book1.tres" id="2_fxfdo"]
+[ext_resource type="Resource" path="res://resources/books/wing_1/wing1_book2.tres" id="3_xt83e"]
+[ext_resource type="Resource" path="res://resources/books/wing_1/wing1_book3.tres" id="4_iy3td"]
+[ext_resource type="Script" path="res://resources/books/wing_data.gd" id="5_vvpdu"]
+
+[resource]
+script = ExtResource("5_vvpdu")
+title = "الزمن"
+colour = Color(0.92, 0.68, 0.36, 1)
+books = Array[ExtResource("1_wn5uw")]([ExtResource("2_fxfdo"), ExtResource("3_xt83e"), ExtResource("4_iy3td")])

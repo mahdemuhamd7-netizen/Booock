@@ -3,7 +3,7 @@ extends SceneTree
 ## Needs a display: xvfb-run godot --path . --rendering-driver opengl3 -s tools/render_wanderer_frames.gd
 ## Then: godot --headless --path . --import && godot --headless --path . -s tools/build_wanderer_frames.gd
 
-const SIZE := Vector2i(256, 200)
+const SIZE := Vector2i(256, 240)   # room under the feet for the downward slash
 const PIVOT := Vector2(128, 180)      # feet; same point in every frame
 const PX := 2.0                        # frames are drawn at twice the game size, shown at half
 const OUT := "res://characters/wanderer/frames"

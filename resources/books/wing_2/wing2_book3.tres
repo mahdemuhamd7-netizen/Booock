@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BookData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/books/book_data.gd" id="1_uvpio"]
+
+[resource]
+script = ExtResource("1_uvpio")
+id = &"wing2_book3"
+title = "المرايا السوداء"
+wing_id = 2
+cover_colour = Color(0.252, 0.20249999, 0.35099998, 1)

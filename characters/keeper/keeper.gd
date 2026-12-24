@@ -1,5 +1,5 @@
 class_name Keeper
-extends Node2D
+extends Interactable
 ## The Index Keeper (حارس الفهرس). Drawn in the same ink-and-lamplight style as the Wanderer:
 ## a tall bent figure in a deep hood, a band of carved marks down his robe like the stone index,
 ## a closed book held to his chest and a few index marks drifting around him.
@@ -17,12 +17,17 @@ const HAND := Color(0.82, 0.76, 0.66)
 signal player_near_changed(near: bool)
 
 @export var target_path: NodePath
-var player_near := false
+var player_near := false   # same as highlighted; kept for the stage 1 code that reads it
 var talking := false
 var facing := 1
 var _t := 0.0
 var _prompt := 0.0
 var _turn := 1.0
+
+func _ready() -> void:
+	prompt = "تكلّم"
+	reach = TALK_RANGE
+	reach_up = 60.0
 
 func face(x: float) -> void:
 	var f := 1 if x > global_position.x else -1
@@ -33,14 +38,12 @@ func face(x: float) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_turn = move_toward(_turn, 1.0, delta * 5.0)
+	if highlighted != player_near:
+		player_near = highlighted
+		player_near_changed.emit(player_near)
 	var target := get_node_or_null(target_path) as Node2D
-	if target:
-		var near := absf(target.global_position.x - global_position.x) < TALK_RANGE and absf(target.global_position.y - global_position.y) < 60.0
-		if near != player_near:
-			player_near = near
-			player_near_changed.emit(near)
-		if near:
-			face(target.global_position.x)
+	if target and player_near:
+		face(target.global_position.x)
 	_prompt = move_toward(_prompt, 1.0 if player_near and not talking else 0.0, delta * 4.0)
 	queue_redraw()
 

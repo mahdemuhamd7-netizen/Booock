@@ -1,8 +1,11 @@
 extends SceneTree
+## (constants of scripts that use autoloads are read at run time: in -s mode autoload names are not known while this file compiles)
 ## Headless checks: godot --headless --path . -s tests/run_tests.gd
 ## Exits 1 if any check fails.
 
 var main: Node
+var HALL_X0: float
+var FLOOR_Y: float
 var w: Wanderer
 var fails := 0
 var passes := 0
@@ -28,29 +31,35 @@ func release_all() -> void:
 
 func reset(at: Vector2) -> void:
 	release_all()
-	w.global_position = at
+	w.global_position = at + Vector2(HALL_X0, 0)
 	w.velocity = Vector2.ZERO
 	await frames(30)
 
 func _run() -> void:
+	var room_script: GDScript = load("res://worlds/library_heart/room.gd")
+	HALL_X0 = room_script.HALL_X0
+	FLOOR_Y = room_script.FLOOR_Y
 	# the Main Scene starts the game and the Scene Manager puts the library heart in it
 	var entry: Node = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	root.add_child(entry)
 	await process_frame
+	# tests never read or write the player's real save
+	root.get_node("ProgressManager").save_path = "user://test_save_run.json"
+	root.get_node("ProgressManager").reset()
 	main = root.get_node("SceneManager").current_world()
 	check(main != null and main.scene_file_path == root.get_node("GameManager").FIRST_WORLD, "Main Scene opens the library heart through the Scene Manager")
-	for a in ["move_left", "move_right", "jump", "interact", "dash", "attack"]:
+	for a in ["move_left", "move_right", "move_up", "move_down", "jump", "interact", "dash", "attack"]:
 		check(InputMap.has_action(a) and not InputMap.action_get_events(a).is_empty(), "Input Map has '%s'" % a)
 	w = main.get_node("Wanderer")
 	await frames(40)
 	check(w.is_on_floor(), "Wanderer stands on the floor at start")
-	check(absf(w.global_position.y - LibraryHeart.FLOOR_Y) < 2.0, "feet on the floor line")
+	check(absf(w.global_position.y - FLOOR_Y) < 2.0, "feet on the floor line")
 
 	# walking
 	await reset(Vector2(200, 600))
 	Input.action_press("move_right")
 	await frames(10)
-	check(absf(w.velocity.x - Wanderer.WALK_SPEED) < 1.0, "reaches walking speed within 10 frames")
+	check(absf(w.velocity.x - Wanderer.RUN_SPEED) < 1.0, "runs at full speed within 10 frames")
 	release_all()
 	await frames(8)
 	check(absf(w.velocity.x) < 1.0, "stops within 8 frames after letting go")
@@ -84,7 +93,7 @@ func _run() -> void:
 	await reset(Vector2(900, 540))
 	for i in 60:
 		await physics_frame
-		if w.global_position.y > LibraryHeart.FLOOR_Y - 14.0 and w.velocity.y > 0.0:
+		if w.global_position.y > FLOOR_Y - 14.0 and w.velocity.y > 0.0:
 			break
 	Input.action_press("jump")
 	await frames(10)
@@ -122,7 +131,7 @@ func _run() -> void:
 	await frames(2)
 	release_all()
 	check(not box.is_open(), "nothing happens when pressing talk far from the Keeper")
-	await reset(Vector2(keeper.global_position.x - 70, 600))
+	await reset(Vector2(keeper.global_position.x - HALL_X0 - 70, 600))
 	check(keeper.player_near and touch.buttons().has("talk"), "talk button appears near the Keeper")
 	Input.action_press("interact")
 	await frames(2)
@@ -147,6 +156,31 @@ func _run() -> void:
 	check(taps == DialogueLines.CHAPTER_1.size() * 2, "each line takes one tap to finish and one to move on")
 	await frames(25)
 	check(not w.frozen and touch.visible, "control comes back after the talk")
+
+	# the movement circle: a thumb on the left half moves the Wanderer
+	await reset(Vector2(400, 600))
+	var t := InputEventScreenTouch.new()
+	t.index = 5
+	t.position = touch.stick_home()
+	t.pressed = true
+	# events go straight to the control: headless runs have no real screen to map taps through
+	touch._input(t)
+	var d := InputEventScreenDrag.new()
+	d.index = 5
+	d.position = touch.stick_home() + Vector2(70, 0)
+	touch._input(d)
+	await frames(15)
+	check(w.velocity.x > 200.0, "pushing the circle right runs right")
+	d = d.duplicate()
+	d.position = touch.stick_home() + Vector2(0, -70)
+	touch._input(d)
+	await frames(2)
+	check(Input.is_action_pressed("move_up") and not Input.is_action_pressed("move_right"), "pushing it up aims up")
+	t = t.duplicate()
+	t.pressed = false
+	touch._input(t)
+	await frames(10)
+	check(not Input.is_action_pressed("move_up") and not Input.is_action_pressed("move_right"), "letting go stops")
 
 	var font := ThemeDB.fallback_font
 	for line in DialogueLines.CHAPTER_1:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WingData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://resources/books/book_data.gd" id="1_gl5bx"]
+[ext_resource type="Resource" path="res://resources/books/wing_3/wing3_book1.tres" id="2_bg7bs"]
+[ext_resource type="Resource" path="res://resources/books/wing_3/wing3_book2.tres" id="3_1lxje"]
+[ext_resource type="Resource" path="res://resources/books/wing_3/wing3_book3.tres" id="4_sci4c"]
+[ext_resource type="Script" path="res://resources/books/wing_data.gd" id="5_aangx"]
+
+[resource]
+script = ExtResource("5_aangx")
+id = 3
+title = "الذاكرة"
+colour = Color(0.86, 0.55, 0.5, 1)
+books = Array[ExtResource("1_gl5bx")]([ExtResource("2_bg7bs"), ExtResource("3_1lxje"), ExtResource("4_sci4c")])

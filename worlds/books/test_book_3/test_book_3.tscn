@@ -1,0 +1,67 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/book_world.gd" id="1"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://systems/world/hidden_wall.gd" id="7"]
+[ext_resource type="Script" path="res://systems/world/area_marker.gd" id="8"]
+[ext_resource type="Script" path="res://systems/world/pickup.gd" id="9"]
+
+[node name="TestBook3" type="Node2D"]
+script = ExtResource("1")
+book_id = &"test_book_3"
+ground = Array[Rect2]([Rect2(-200, 600, 2400, 300), Rect2(-60, -400, 60, 1400), Rect2(2000, -400, 60, 1400)])
+ground_colour = Color(0.1, 0.07, 0.13, 1)
+edge_colour = Color(0.75, 0.6, 0.95, 1)
+sky_colour = Color(0.04, 0.03, 0.06, 1)
+width = 2000
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(380, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+position = Vector2(320, 600)
+script = ExtResource("6")
+
+[node name="Secret" type="Area2D" parent="."]
+position = Vector2(1500, 600)
+script = ExtResource("8")
+key = "test3_secret"
+size = Vector2(120, 160)
+
+[node name="Treasure" type="Area2D" parent="."]
+position = Vector2(1560, 570)
+script = ExtResource("9")
+key = "test3_page"
+
+[node name="Wall" type="Node2D" parent="."]
+z_index = 2
+position = Vector2(1420, 600)
+script = ExtResource("7")
+key = "test3_secret"
+size = Vector2(240, 220)
+colour = Color(0.18, 0.13, 0.22, 1)
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(380, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = 0
+limit_bottom = 720
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BookData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/books/book_data.gd" id="1_nmxfp"]
+
+[resource]
+script = ExtResource("1_nmxfp")
+id = &"test_book_1"
+title = "كتاب تجريبي ١"
+world_scene = "res://worlds/books/test_book_1/test_book_1.tscn"
+description = "عالم تجريبي فيه رافعة تفتح باب."
+unlocked_at_start = true
+cover_colour = Color(0.5, 0.2, 0.14, 1)

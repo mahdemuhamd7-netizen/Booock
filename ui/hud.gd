@@ -5,6 +5,11 @@ var _t := 0.0
 @onready var title: Label = $Title
 @onready var line: ColorRect = $Line
 
+func show_title(t: String) -> void:
+	if title.text != t:
+		title.text = t
+		_t = 0.0
+
 func _process(delta: float) -> void:
 	_t += delta
 	var a := clampf(_t / 1.5, 0.0, 1.0)

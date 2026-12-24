@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WingData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://resources/books/book_data.gd" id="1_mjliy"]
+[ext_resource type="Resource" path="res://resources/books/wing_4/wing4_book1.tres" id="2_hr0k2"]
+[ext_resource type="Resource" path="res://resources/books/wing_4/wing4_book2.tres" id="3_1hwc8"]
+[ext_resource type="Resource" path="res://resources/books/wing_4/wing4_book3.tres" id="4_qdhkj"]
+[ext_resource type="Script" path="res://resources/books/wing_data.gd" id="5_ltxk1"]
+
+[resource]
+script = ExtResource("5_ltxk1")
+id = 4
+title = "المادة"
+colour = Color(0.42, 0.78, 0.74, 1)
+books = Array[ExtResource("1_mjliy")]([ExtResource("2_hr0k2"), ExtResource("3_1hwc8"), ExtResource("4_qdhkj")])

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WingData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://resources/books/book_data.gd" id="1_q1yen"]
+[ext_resource type="Resource" path="res://resources/books/wing_6/wing6_book1.tres" id="2_x1o5n"]
+[ext_resource type="Resource" path="res://resources/books/wing_6/wing6_book2.tres" id="3_d34gj"]
+[ext_resource type="Resource" path="res://resources/books/wing_6/wing6_book3.tres" id="4_brtsq"]
+[ext_resource type="Script" path="res://resources/books/wing_data.gd" id="5_jpoux"]
+
+[resource]
+script = ExtResource("5_jpoux")
+id = 6
+title = "الجناح المحذوف"
+colour = Color(0.88, 0.87, 0.84, 1)
+books = Array[ExtResource("1_q1yen")]([ExtResource("2_x1o5n"), ExtResource("3_d34gj"), ExtResource("4_brtsq")])

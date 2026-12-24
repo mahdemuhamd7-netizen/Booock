@@ -1,0 +1,125 @@
+class_name BookPanel
+extends Control
+## The panel that opens when the Wanderer uses a book: title, wing, a short description, and the choice
+## to enter or step back. Entering happens only from the panel's button (or the interact key).
+
+signal confirmed(book: BookData)
+signal closed
+
+const GOLD := Color(0.97, 0.74, 0.44)
+const BOX := Vector2(640, 330)
+
+var book: BookData
+var _can_enter := false
+var _alpha := 0.0
+var _open := false
+var _font: Font
+var _bold: Font
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = false
+	_font = get_theme_default_font()
+	_bold = load("res://resources/fonts/Amiri-Bold.ttf")
+
+func is_open() -> bool:
+	return _open
+
+func open(b: BookData) -> void:
+	book = b
+	_can_enter = BookManager.can_enter(b.id)
+	_open = true
+	visible = true
+
+func close() -> void:
+	if _open:
+		_open = false
+		closed.emit()
+
+func _box() -> Rect2:
+	return Rect2((size - BOX) * 0.5, BOX)
+
+## button centres, for the touch input and the demo
+func button_rect(name: String) -> Rect2:
+	var b := _box()
+	var w := 200.0
+	var y := b.end.y - 78.0
+	if name == "enter":
+		return Rect2(Vector2(b.end.x - 40 - w, y), Vector2(w, 54))
+	return Rect2(Vector2(b.position.x + 40, y), Vector2(w, 54))
+
+func _input(event: InputEvent) -> void:
+	if not _open:
+		return
+	var tap: Vector2 = event.position if event is InputEventScreenTouch and event.pressed else Vector2(-1, -1)
+	if tap.x >= 0.0:
+		if _can_enter and button_rect("enter").has_point(tap):
+			_confirm()
+		elif button_rect("back").has_point(tap) or not _box().has_point(tap):
+			close()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact"):
+		if _can_enter:
+			_confirm()
+		else:
+			close()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
+
+func _confirm() -> void:
+	_open = false
+	confirmed.emit(book)
+
+func _process(delta: float) -> void:
+	_alpha = move_toward(_alpha, 1.0 if _open else 0.0, delta * 6.0)
+	modulate.a = _alpha
+	if _alpha <= 0.0 and not _open:
+		visible = false
+	queue_redraw()
+
+func _status() -> String:
+	if not ProgressManager.is_unlocked(book):
+		return "هذا الكتاب لم يُفتح بعد"
+	if not book.has_world():
+		return "عالم هذا الكتاب لم يُكتب بعد"
+	var st := ProgressManager.book(book.id)
+	if st.completed:
+		return "أكملت هذا الكتاب"
+	return "دخلته من قبل" if st.entered else "لم تدخله بعد"
+
+func _text(pos: Vector2, s: String, font: Font, fs: int, col: Color, width: float) -> void:
+	draw_string(font, pos, s, HORIZONTAL_ALIGNMENT_RIGHT, width, fs, col, TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+
+func _draw() -> void:
+	if book == null:
+		return
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))
+	var b := _box()
+	draw_rect(b, Color(0.015, 0.013, 0.012, 0.94))
+	for k in 2:
+		var r := b.grow(-6.0 - k * 4.0)
+		draw_rect(r, Color(1, 1, 1, 0.7 if k == 0 else 0.22), false, 1.5 if k == 0 else 1.0)
+	# little cover on the right, in the book's colour
+	var cov := Rect2(Vector2(b.end.x - 120, b.position.y + 34), Vector2(70, 96))
+	draw_rect(cov, book.cover_colour)
+	draw_rect(Rect2(cov.position + Vector2(8, 18), Vector2(54, 3)), GOLD * Color(1, 1, 1, 0.8))
+	var tw := BOX.x - 220.0
+	var tx := b.position.x + 50.0
+	_text(Vector2(tx, b.position.y + 66), book.title, _bold, 34, GOLD, tw)
+	var wing := BookManager.wing(book.wing_id)
+	_text(Vector2(tx, b.position.y + 102), "جناح " + wing.title if wing else "رف التجربة", _font, 22, Color(1, 1, 1, 0.7), tw)
+	if book.description != "":
+		_text(Vector2(tx, b.position.y + 150), book.description, _font, 24, Color(1, 1, 1, 0.92), tw)
+	_text(Vector2(tx, b.position.y + 190), _status(), _font, 20, Color(1, 1, 1, 0.55), tw)
+	for name in ["enter", "back"]:
+		if name == "enter" and not _can_enter:
+			continue
+		var r := button_rect(name)
+		draw_rect(r, Color(1, 1, 1, 0.08 if name == "back" else 0.16))
+		draw_rect(r, Color(1, 1, 1, 0.8), false, 1.5)
+		var label := "ادخل الكتاب" if name == "enter" else "عودة"
+		var w := _font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, 26).x
+		draw_string(_font, r.get_center() + Vector2(-w * 0.5, 9), label, HORIZONTAL_ALIGNMENT_CENTER, -1, 26, Color.WHITE)

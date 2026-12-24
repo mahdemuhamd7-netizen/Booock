@@ -1,0 +1,64 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/book_world.gd" id="1"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://systems/world/lever.gd" id="7"]
+[ext_resource type="Script" path="res://systems/world/gate.gd" id="8"]
+[ext_resource type="Script" path="res://systems/world/area_marker.gd" id="9"]
+
+[node name="TestBook1" type="Node2D"]
+script = ExtResource("1")
+book_id = &"test_book_1"
+ground = Array[Rect2]([Rect2(-200, 600, 2400, 300), Rect2(-60, -400, 60, 1400), Rect2(2000, -400, 60, 1400), Rect2(700, 500, 160, 14)])
+ground_colour = Color(0.14, 0.08, 0.06, 1)
+edge_colour = Color(0.97, 0.6, 0.4, 1)
+sky_colour = Color(0.08, 0.04, 0.03, 1)
+width = 2000
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(380, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+position = Vector2(320, 600)
+script = ExtResource("6")
+
+[node name="Lever" type="Node2D" parent="."]
+position = Vector2(780, 500)
+script = ExtResource("7")
+key = "test1_lever"
+
+[node name="Gate" type="StaticBody2D" parent="."]
+position = Vector2(1200, 600)
+script = ExtResource("8")
+key = "test1_lever"
+colour = Color(0.3, 0.17, 0.12, 1)
+
+[node name="Beyond" type="Area2D" parent="."]
+position = Vector2(1600, 600)
+script = ExtResource("9")
+key = "test1_beyond"
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(380, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = 0
+limit_bottom = 720
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")

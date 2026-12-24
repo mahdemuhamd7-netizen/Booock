@@ -7,7 +7,8 @@ func _key(code: int) -> InputEventKey:
 func _initialize() -> void:
 	var map := {
 		"move_left": [KEY_LEFT, KEY_A], "move_right": [KEY_RIGHT, KEY_D],
-		"jump": [KEY_SPACE, KEY_W, KEY_UP], "interact": [KEY_E, KEY_ENTER],
+		"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
+		"jump": [KEY_SPACE], "interact": [KEY_E, KEY_ENTER],
 		"dash": [KEY_SHIFT, KEY_K], "attack": [KEY_J, KEY_X],
 	}
 	for a in map:

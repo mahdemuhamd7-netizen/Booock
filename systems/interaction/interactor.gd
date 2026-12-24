@@ -1,0 +1,33 @@
+class_name Interactor
+extends Node
+## Lives in every world. Finds the interactable nearest the Wanderer, shows its prompt, uses it on press.
+
+@export var wanderer_path: NodePath
+@export var touch_path: NodePath
+
+var current: Interactable
+var blocked := false   # set while a panel or talk is open
+
+@onready var wanderer: Wanderer = get_node(wanderer_path)
+@onready var touch: TouchControls = get_node(touch_path)
+
+func _physics_process(_delta: float) -> void:
+	var best: Interactable = null
+	if not blocked and not wanderer.frozen and not WorldManager.busy:
+		var best_d := INF
+		for n in get_tree().get_nodes_in_group("interactable"):
+			var it := n as Interactable
+			if it and it.in_reach(wanderer.global_position):
+				var d := it.global_position.distance_to(wanderer.global_position)
+				if d < best_d:
+					best = it
+					best_d = d
+	if best != current:
+		if current and is_instance_valid(current):
+			current.highlighted = false
+		current = best
+		if current:
+			current.highlighted = true
+		touch.set_interact(current.prompt if current else "")
+	if current and Input.is_action_just_pressed("interact"):
+		current.use(wanderer)

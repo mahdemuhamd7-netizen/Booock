@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BookData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/books/book_data.gd" id="1_4j24o"]
+
+[resource]
+script = ExtResource("1_4j24o")
+id = &"wing6_book3"
+title = "بذرة الحبر"
+wing_id = 6
+cover_colour = Color(0.396, 0.3915, 0.378, 1)

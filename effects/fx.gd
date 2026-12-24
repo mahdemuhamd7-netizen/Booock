@@ -8,6 +8,7 @@ const PAPER := Color(0.93, 0.89, 0.8)
 const MAX := 220
 
 var _p: Array = []   # [pos, vel, life, max_life, size, grow, kind, spin]
+var _ghosts: Array = []   # [texture, pos, flip, scale, offset, life]
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -40,10 +41,21 @@ func skid(pos: Vector2, dir: float) -> void:
 	for i in 6:
 		_add(pos + Vector2(dir * 4, -1), Vector2(dir * _rng.randf_range(40, 110), -_rng.randf_range(5, 30)), _rng.randf_range(0.3, 0.5), 2.0, 6.0)
 
+## a fading copy of a sprite frame, for the dash trail
+func ghost(tex: Texture2D, pos: Vector2, flip: bool, scl: Vector2, off: Vector2) -> void:
+	_ghosts.append([tex, pos, flip, scl, off, 0.28])
+	if _ghosts.size() > 24:
+		_ghosts.pop_front()
+	for i in 2:
+		_add(pos + Vector2(_rng.randf_range(-6, 6), -_rng.randf_range(10, 40)), Vector2(_rng.randf_range(-30, 30), _rng.randf_range(-10, 10)), 0.35, 1.6, 2.0)
+
 func count() -> int:
 	return _p.size()
 
 func _process(delta: float) -> void:
+	for g in _ghosts:
+		g[5] -= delta
+	_ghosts = _ghosts.filter(func(g): return g[5] > 0.0)
 	var i := 0
 	while i < _p.size():
 		var p: Array = _p[i]
@@ -62,13 +74,24 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	for g in _ghosts:
+		var tex: Texture2D = g[0]
+		var s: Vector2 = g[3]
+		var size := tex.get_size() * s
+		var pos: Vector2 = g[1] + (g[4] - tex.get_size() * 0.5) * s
+		draw_set_transform(Vector2.ZERO)
+		var rect := Rect2(pos, size)
+		if g[2]:
+			rect = Rect2(Vector2(pos.x + size.x, pos.y), Vector2(-size.x, size.y))
+		# tinted pale gold so the trail reads against the dark library
+		draw_texture_rect(tex, rect, false, Color(1.0, 0.85, 0.6, g[5] / 0.28 * 0.55))
 	for p in _p:
 		var t: float = p[2] / p[3]   # 1 -> 0
 		if p[6] == 1:
 			var ang: float = p[7] + p[2] * 4.0
 			var c := PAPER * Color(1, 1, 1, minf(1.0, t * 3.0) * 0.8)
 			var x := Vector2(cos(ang), sin(ang)) * 3.5
-			var y := Vector2(-x.y, x.x) * 0.6 * absf(sin(p[2] * 6.0))
+			var y := Vector2(-x.y, x.x) * (0.08 + 0.52 * absf(sin(p[2] * 6.0)))   # never flat: a zero-area quad fails to draw
 			draw_colored_polygon(PackedVector2Array([p[0] - x - y, p[0] + x - y, p[0] + x + y, p[0] - x + y]), c)
 		else:
 			draw_circle(p[0], p[4] + p[5] * (1.0 - t), DUST * Color(1, 1, 1, 0.45 * t))

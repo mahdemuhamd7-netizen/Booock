@@ -17,13 +17,13 @@ func _ready() -> void:
 	_rng.seed = 11 + depth
 	match depth:
 		0:
-			for i in 26:
+			for i in 40:
 				_items.append([-900.0 + i * 180.0 + _rng.randf_range(-30, 30), _rng.randf_range(80, 170), _rng.randf_range(0.6, 1.0)])
 		1:
-			for i in 7:
+			for i in 24:
 				_items.append(_rng.randf_range(0, 1))
 		2:
-			for i in 6:
+			for i in 16:
 				_items.append([-500.0 + i * 760.0 + _rng.randf_range(-120, 120), _rng.randf_range(80, 140), _rng.randf() < 0.5])
 
 func _process(delta: float) -> void:
@@ -38,7 +38,7 @@ func _draw() -> void:
 		2: _draw_near()
 
 func _draw_far() -> void:
-	draw_rect(Rect2(-1500, -600, 6000, 2000), Color(0.045, 0.04, 0.035))
+	draw_rect(Rect2(-1500, -600, 14000, 2000), Color(0.045, 0.04, 0.035))
 	for it in _items:
 		var x: float = it[0]
 		var w: float = it[1]
@@ -47,13 +47,15 @@ func _draw_far() -> void:
 		for row in 14:
 			draw_line(Vector2(x, row * 52.0), Vector2(x + w, row * 52.0), shade.darkened(0.35), 2.0)
 	# columns rising out of sight
-	for i in 9:
+	for i in 14:
 		var x := -700.0 + i * 520.0
 		draw_rect(Rect2(x, -600, 46, 1600), FAR.darkened(0.3))
 
 func _draw_mid() -> void:
 	# six corridor mouths meeting in the heart, three each side of the index
-	var centres := [-80.0, 260.0, 600.0, 1600.0, 1940.0, 2280.0]
+	var centres := []
+	for i in 18:
+		centres.append(-500.0 + i * 340.0)
 	for i in centres.size():
 		var cx: float = centres[i] + 200.0
 		var w := 150.0
@@ -70,7 +72,7 @@ func _draw_mid() -> void:
 		var flicker := 0.5 + 0.5 * sin(_t * (0.7 + _items[i] * 0.6) + i)
 		draw_circle(Vector2(cx, 420), 10.0 + 3.0 * flicker, GOLD * Color(1, 1, 1, 0.08 + 0.06 * flicker))
 	# pale patches of the Blankness on the walls between corridors (PDF ch.1)
-	for i in 5:
+	for i in 12:
 		var px := 150.0 + i * 520.0
 		var py := 120.0 + fmod(i * 97.0, 160.0)
 		var s := 1.0 + 0.06 * sin(_t * 0.8 + i)

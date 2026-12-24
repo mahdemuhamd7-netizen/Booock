@@ -30,7 +30,7 @@ func frames(n: int) -> void:
 			seen.append(spr.animation)
 
 func release() -> void:
-	for a in ["move_left", "move_right", "jump", "dash", "attack", "interact"]:
+	for a in ["move_left", "move_right", "move_up", "move_down", "jump", "dash", "attack", "interact"]:
 		Input.action_release(a)
 
 func reset(at := Vector2(200, 598)) -> void:
@@ -80,7 +80,7 @@ func _check_frames() -> void:
 		var first := PackedByteArray()
 		for i in n:
 			var img := sf.get_frame_texture(anim, i).get_image()
-			sizes_ok = sizes_ok and img.get_size() == Vector2i(256, 200)
+			sizes_ok = sizes_ok and img.get_size() == Vector2i(256, 240)
 			var data := img.get_data()
 			if i == 0:
 				first = data
@@ -96,7 +96,7 @@ func _check_frames() -> void:
 					print("   %s %d bottom %d" % [anim, i, bottom])
 		if WandererPoses.ANIMS[anim][1] and n > 1 and prev == first:
 			dupes += 1
-		check(sizes_ok, "%s: every frame is 256x200 with the same pivot" % anim)
+		check(sizes_ok, "%s: every frame is 256x240 with the same pivot" % anim)
 		check(dupes == 0, "%s: no frame repeats the one before it (%d repeats)" % [anim, dupes])
 		if anim in GROUND:
 			check(feet_ok, "%s: feet stay on the ground line in every frame" % anim)
@@ -122,10 +122,8 @@ func _check_movement() -> void:
 	await reset()
 	check(w.is_on_floor() and w.state == S.IDLE, "stands on the floor, idle")
 	Input.action_press("move_right")
-	await frames(12)
-	check(absf(w.velocity.x - Wanderer.WALK_SPEED) < 1.0 and w.state == S.WALK, "speeds up to a walk (%.0f)" % w.velocity.x)
-	await frames(36)
-	check(absf(w.velocity.x - Wanderer.RUN_SPEED) < 1.0 and w.state == S.RUN, "walk turns into a run after holding (%.0f)" % w.velocity.x)
+	await frames(10)
+	check(absf(w.velocity.x - Wanderer.RUN_SPEED) < 1.0 and w.state == S.RUN, "runs at full speed straight away (%.0f after 10 frames)" % w.velocity.x)
 	release()
 	var stop := 0
 	while absf(w.velocity.x) > 0.5 and stop < 30:
@@ -201,6 +199,40 @@ func _check_movement() -> void:
 	await frames(2)
 	check(w.state == S.IDLE, "back to idle after the attack")
 
+	# up attack, and the downward slash bouncing off an orb
+	await reset(Vector2(300, 598))
+	Input.action_press("move_up")
+	await tap("attack")
+	Input.action_release("move_up")
+	await frames(2)
+	check(w.state == S.ATTACK and w.attack_aim == Wanderer.Aim.UP and spr.animation == "attack_up", "holding up aims the slash upward")
+	await frames(30)
+	var orb := load("res://systems/world/pogo_target.gd").new() as Area2D
+	room.add_child(orb)
+	orb.global_position = Vector2(600, 545)
+	await reset(Vector2(300, 598))
+	w.global_position = Vector2(600, 500)
+	w.velocity = Vector2.ZERO
+	await frames(1)
+	Input.action_press("move_down")
+	await tap("attack")
+	var bounced := false
+	for i in 30:
+		await frames(1)
+		if w.velocity.y < -400.0 and w.attack_aim == Wanderer.Aim.DOWN:
+			bounced = true
+	Input.action_release("move_down")
+	check(spr.animation == "attack_down" or bounced, "holding down in the air aims the slash under the feet")
+	check(bounced, "the downward slash bounces off the orb")
+	orb.queue_free()
+	await frames(60)
+	await reset(Vector2(300, 598))
+	Input.action_press("move_down")
+	await tap("attack")
+	Input.action_release("move_down")
+	check(w.attack_aim == Wanderer.Aim.SIDE, "on the ground, down + attack is a normal side slash")
+	await frames(30)
+
 	# interact
 	await reset(Vector2(300, 598))
 	w.start_interact()
@@ -228,13 +260,14 @@ func _check_transitions() -> void:
 	check(seen.slice(0, 3) == ["idle", "walk", "run"] or seen.slice(0, 2) == ["walk", "run"], "idle to walk to run (%s)" % [seen])
 	check(walk_phase >= 0.0 and absf(fposmod(switch_phase - walk_phase + 0.5, 1.0) - 0.5) < 0.1, "run picks up the walk at the same step (%.2f -> %.2f)" % [walk_phase, switch_phase])
 	check(seen[-1] == "idle", "ends standing still")
-	var walk_speed_scale := 0.0
 	await reset()
 	Input.action_press("move_right")
-	await frames(5)
-	walk_speed_scale = spr.speed_scale
+	await frames(4)
+	var loop_speed: float = 120.0 if spr.animation == "walk" else 240.0
+	var expect := clampf(absf(w.velocity.x) / loop_speed, 0.35, 1.8)
+	var got := spr.speed_scale
 	release()
-	check(absf(walk_speed_scale - clampf(absf(w.velocity.x) / 120.0, 0.35, 1.8)) < 0.15, "walk plays at the speed of the feet while speeding up")
+	check(absf(got - expect) < 0.2, "the step plays at the speed of the feet while speeding up")
 
 	await reset()
 	Input.action_press("jump")

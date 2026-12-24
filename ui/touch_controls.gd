@@ -1,16 +1,23 @@
 class_name TouchControls
 extends Control
-## On-screen buttons. Each finger is tracked by its touch index, so walking and jumping work together,
-## and a finger can slide from one arrow to the other.
+## On-screen controls: a movement circle on the left (it appears where the thumb lands) and buttons on the right.
+## Each finger is tracked by its touch index, so moving and jumping work together.
 
-const R_MOVE := 62.0
 const R_JUMP := 74.0
 const R_TALK := 58.0
 const R_ACT := 54.0
+const STICK_R := 80.0          # how far the knob can go from the centre
+const STICK_DEAD := 0.3        # less than this much push does nothing
+const STICK_AREA := Vector2(0.45, 0.35)   # the stick starts anywhere left of 45% across and below 35% down
+
+var _stick_id := -1
+var _stick_base := Vector2.ZERO
+var _stick_vec := Vector2.ZERO
 
 var _touches := {}           # touch index -> button name
 var _pressed := {}           # button name -> true
 var _talk_shown := false
+var _talk_label := "تكلّم"
 var _talk_alpha := 0.0
 var _font: Font
 
@@ -21,6 +28,13 @@ func _ready() -> void:
 	visibility_changed.connect(func(): if not visible: _release_all())
 
 func set_talk_visible(on: bool) -> void:
+	set_interact("تكلّم" if on else "")
+
+## Shows the interact button with this label, or hides it for an empty label.
+func set_interact(label: String) -> void:
+	var on := label != ""
+	if on:
+		_talk_label = label
 	_talk_shown = on
 	if not on:
 		for i in _touches.keys():
@@ -31,8 +45,6 @@ func set_talk_visible(on: bool) -> void:
 func buttons() -> Dictionary:
 	var s := get_viewport_rect().size
 	var out := {
-		"left": [Vector2(120, s.y - 110), R_MOVE, "move_left"],
-		"right": [Vector2(270, s.y - 110), R_MOVE, "move_right"],
 		"jump": [Vector2(s.x - 130, s.y - 120), R_JUMP, "jump"],
 		"attack": [Vector2(s.x - 290, s.y - 95), R_ACT, "attack"],
 		"dash": [Vector2(s.x - 150, s.y - 285), R_ACT, "dash"],
@@ -43,6 +55,18 @@ func buttons() -> Dictionary:
 
 func button_center(name: String) -> Vector2:
 	return buttons()[name][0]
+
+## where the movement circle rests when no thumb is on it
+func stick_home() -> Vector2:
+	return Vector2(150, get_viewport_rect().size.y - 150)
+
+func _in_stick_area(p: Vector2) -> bool:
+	var s := get_viewport_rect().size
+	return p.x < s.x * STICK_AREA.x and p.y > s.y * STICK_AREA.y
+
+func _move_stick(p: Vector2) -> void:
+	_stick_vec = ((p - _stick_base) / STICK_R).limit_length(1.0)
+	_sync()
 
 func _hit(pos: Vector2) -> String:
 	var best := ""
@@ -59,6 +83,17 @@ func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event is InputEventScreenTouch:
+		if event.pressed and _stick_id < 0 and _hit(event.position) == "" and _in_stick_area(event.position):
+			_stick_id = event.index
+			_stick_base = event.position
+			_move_stick(event.position)
+			get_viewport().set_input_as_handled()
+			return
+		if not event.pressed and event.index == _stick_id:
+			_stick_id = -1
+			_stick_vec = Vector2.ZERO
+			_sync()
+			return
 		if event.pressed:
 			var b := _hit(event.position)
 			if b != "":
@@ -68,20 +103,24 @@ func _input(event: InputEvent) -> void:
 		elif _touches.has(event.index):
 			_touches.erase(event.index)
 			_sync()
-	elif event is InputEventScreenDrag and _touches.has(event.index):
-		var old: String = _touches[event.index]
-		var now := _hit(event.position)
-		if now != old and (old in ["left", "right"]) and (now in ["left", "right"]):
-			_touches[event.index] = now
-			_sync()
+	elif event is InputEventScreenDrag and event.index == _stick_id:
+		_move_stick(event.position)
 
-const ACTIONS := {"left": "move_left", "right": "move_right", "jump": "jump", "talk": "interact", "attack": "attack", "dash": "dash"}
+const ACTIONS := {"left": "move_left", "right": "move_right", "up": "move_up", "down": "move_down", "jump": "jump", "talk": "interact", "attack": "attack", "dash": "dash"}
 
 ## Presses exactly the actions whose buttons have at least one finger on them.
 func _sync() -> void:
 	var now := {}
 	for i in _touches:
 		now[_touches[i]] = true
+	if _stick_vec.x > STICK_DEAD:
+		now["right"] = true
+	elif _stick_vec.x < -STICK_DEAD:
+		now["left"] = true
+	if _stick_vec.y < -0.5:
+		now["up"] = true
+	elif _stick_vec.y > 0.5:
+		now["down"] = true
 	for name in ACTIONS:
 		if now.has(name) and not _pressed.has(name):
 			Input.action_press(ACTIONS[name])
@@ -92,6 +131,8 @@ func _sync() -> void:
 
 func _release_all() -> void:
 	_touches.clear()
+	_stick_id = -1
+	_stick_vec = Vector2.ZERO
 	_sync()
 
 func _process(delta: float) -> void:
@@ -99,6 +140,15 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	# movement circle
+	var base := _stick_base if _stick_id >= 0 else stick_home()
+	var active := _stick_id >= 0
+	draw_circle(base, STICK_R + 10.0, Color(0, 0, 0, 0.4 if active else 0.25))
+	draw_arc(base, STICK_R + 10.0, 0, TAU, 64, Color(1, 1, 1, 0.7 if active else 0.4), 2.0, true)
+	draw_arc(base + Vector2(1.5, -1), STICK_R + 6.0, 0.3, TAU - 0.2, 56, Color(1, 1, 1, 0.18), 1.0, true)
+	var knob := base + _stick_vec * STICK_R
+	draw_circle(knob, 34.0, Color(1, 1, 1, 0.28 if active else 0.16))
+	draw_arc(knob, 34.0, 0, TAU, 40, Color(1, 1, 1, 0.9 if active else 0.55), 2.0, true)
 	var all := buttons()
 	all["talk"] = [Vector2(get_viewport_rect().size.x - 300, get_viewport_rect().size.y - 245), R_TALK, "interact"]
 	for name in all:
@@ -115,13 +165,10 @@ func _draw() -> void:
 		draw_arc(c + Vector2(1.5, -1), r - 3, 0.3, TAU - 0.2, 40, Color(1, 1, 1, 0.25 * a), 1.0, true)
 		var ink := Color(1, 1, 1, (1.0 if down else 0.8) * a)
 		match name:
-			"left", "right":
-				var d := -1.0 if name == "left" else 1.0
-				draw_colored_polygon(PackedVector2Array([c + Vector2(18 * d, 0), c + Vector2(-12 * d, -18), c + Vector2(-12 * d, 18)]), ink)
 			"jump":
 				_label(c, "قفز", 30, ink)
 			"talk":
-				_label(c, "تكلّم", 26, ink)
+				_label(c, _talk_label, 26 if _talk_label.length() <= 6 else 19, ink)
 			"attack":
 				_label(c, "ضربة", 24, ink)
 			"dash":

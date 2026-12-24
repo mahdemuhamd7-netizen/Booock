@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BookData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/books/book_data.gd" id="1_2ohhc"]
+
+[resource]
+script = ExtResource("1_2ohhc")
+id = &"wing3_book2"
+title = "المدينة النائمة"
+wing_id = 3
+cover_colour = Color(0.387, 0.2475, 0.225, 1)

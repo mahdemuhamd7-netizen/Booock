@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BookCatalogue" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://resources/books/book_catalogue.gd" id="1_0poww"]
+[ext_resource type="Script" path="res://resources/books/book_data.gd" id="2_1na2h"]
+[ext_resource type="Resource" path="res://resources/books/test/test_book_1.tres" id="3_3lrr5"]
+[ext_resource type="Resource" path="res://resources/books/test/test_book_2.tres" id="4_l2p4e"]
+[ext_resource type="Resource" path="res://resources/books/test/test_book_3.tres" id="5_8neu0"]
+[ext_resource type="Script" path="res://resources/books/wing_data.gd" id="6_yyph5"]
+[ext_resource type="Resource" path="res://resources/books/wing_1/wing.tres" id="7_0h70y"]
+[ext_resource type="Resource" path="res://resources/books/wing_2/wing.tres" id="8_brf65"]
+[ext_resource type="Resource" path="res://resources/books/wing_3/wing.tres" id="9_v5xea"]
+[ext_resource type="Resource" path="res://resources/books/wing_4/wing.tres" id="10_jenil"]
+[ext_resource type="Resource" path="res://resources/books/wing_5/wing.tres" id="11_3r3lh"]
+[ext_resource type="Resource" path="res://resources/books/wing_6/wing.tres" id="12_gea33"]
+
+[resource]
+script = ExtResource("1_0poww")
+wings = Array[ExtResource("6_yyph5")]([ExtResource("7_0h70y"), ExtResource("8_brf65"), ExtResource("9_v5xea"), ExtResource("10_jenil"), ExtResource("11_3r3lh"), ExtResource("12_gea33")])
+test_books = Array[ExtResource("2_1na2h")]([ExtResource("3_3lrr5"), ExtResource("4_l2p4e"), ExtResource("5_8neu0")])

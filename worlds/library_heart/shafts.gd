@@ -15,7 +15,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	for i in 3:
-		var x := 1120.0 + i * 70.0
+		var x := LibraryHeart.INDEX_X - 80.0 + i * 70.0
 		var a := 0.05 + 0.02 * sin(_t * 0.6 + i * 2.0)
 		var poly := PackedVector2Array([Vector2(x - 20, -80), Vector2(x + 30, -80), Vector2(x + 110, 620), Vector2(x - 40, 620)])
 		var top := GOLD * Color(1, 1, 1, a)
