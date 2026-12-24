@@ -458,4 +458,9 @@ def ambience():
     # the Deleted wing: hollow wind, paper turning to dust, nobody
     loop("wing6", air(150, 420, 0.8, 2) * swell(3) + air(420, 1100, 0.18, 5) + scatter(lambda: grains(1.2, 90, lambda: click(2000, 8000, 0.4), lambda u: np.sin(np.pi * u)), 5, 0.5, 1.6, 0.8) + scatter(boards, 1, 0.3, 3.4, 1.6, 0.1), -36)
 
-wanderer(); world(); paper_and_books(); people(); ambience()
+def tower_bells():
+    """The five bells of the Stopped Clocks' tower, low to high, on a scale where any order sounds right."""
+    for name, f in zip("abcde", [261.6, 311.1, 349.2, 392.0, 466.2]):
+        save("bell_" + name, room(bell(f, 2.2, 0.8), 1.4, 0.3), -13)
+
+wanderer(); world(); paper_and_books(); people(); ambience(); tower_bells()

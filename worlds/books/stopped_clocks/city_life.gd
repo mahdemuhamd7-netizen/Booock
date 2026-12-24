@@ -1,18 +1,19 @@
 class_name CityLife
 extends Node2D
-## What time holds still in the two quarters: birds in mid-flight, a fountain's water hung in the air,
+## What time holds still in each quarter: birds in mid-flight, a fountain's water hung in the air,
 ## street clocks. Each moves only as far as its quarter is awake.
 
-const BIRDS := [[Vector2(520, 250), 0], [Vector2(590, 215), 0], [Vector2(655, 262), 0], [Vector2(1330, 200), 0], [Vector2(2360, 170), 1], [Vector2(2430, 210), 1], [Vector2(2890, 190), 1]]
-const POSTS := [[330.0, 0], [1400.0, 0], [3120.0, 1]]       # street clocks: x, quarter
+const BIRDS := [[Vector2(520, 250), 0], [Vector2(590, 215), 0], [Vector2(655, 262), 0], [Vector2(1330, 200), 0], [Vector2(2360, 170), 1], [Vector2(2430, 210), 1], [Vector2(2890, 190), 1],
+	[Vector2(5760, 90), 2], [Vector2(5830, 130), 2], [Vector2(6300, 150), 3], [Vector2(6420, 110), 3], [Vector2(7230, 160), 3]]
+const POSTS := [[330.0, 0], [1400.0, 0], [4675.0, 2], [7480.0, 3]]       # street clocks: x, quarter
 const FOUNTAIN := Vector2(2390, 600)
 
-var _t := [0.0, 0.0]         # each quarter's own time
+var _t := [0.0, 0.0, 0.0, 0.0]         # each quarter's own time
 @onready var city: StoppedClocks = get_parent()
 
 func _process(delta: float) -> void:
 	var moving := false
-	for i in 2:
+	for i in _t.size():
 		_t[i] += delta * city.awake[i]
 		moving = moving or city.awake[i] > 0.0
 	if moving:

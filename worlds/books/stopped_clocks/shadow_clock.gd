@@ -10,13 +10,11 @@ const HOUR := 4              # the time in the shadow: ten past four
 const MINUTE := 2            # in fives, like the marks on the face
 const RADIUS := 105.0
 const REST := 0.8            # seconds the hands must stay right, so passing over the answer is not enough
-const HINT_AFTER := 90.0     # seconds in the court before the shadow's hands begin to shine
 
 @export var wall := Vector2(430, 40)     # the shadow's centre on the wall, from the clock's
 
 var hour := -1               # marks from twelve; -1: no hand yet
 var minute := -1
-var waited := 0.0
 var _rest := 0.0
 var _turn := Vector2.ZERO    # the hands as drawn, easing after the wheels
 var _t := 0.0
@@ -47,13 +45,10 @@ func _physics_process(delta: float) -> void:
 	_turn = _turn.lerp(Vector2(maxi(hour, 0), maxi(minute, 0)), 1.0 - exp(-delta * 12.0))
 	if is_solved():
 		_run += delta / 60.0
-	else:
-		if city.quarter() == 1:
-			waited += delta
-		if hour >= 0 and minute >= 0 and hour % 12 == HOUR and minute % 12 == MINUTE:
-			_rest += delta
-			if _rest >= REST:
-				_solve()
+	elif hour >= 0 and minute >= 0 and hour % 12 == HOUR and minute % 12 == MINUTE:
+		_rest += delta
+		if _rest >= REST:
+			_solve()
 	if OnScreen.near(self, 900.0):
 		queue_redraw()
 
@@ -66,9 +61,6 @@ func _solve() -> void:
 		fx.flash(global_position, 260.0, Fx.GOLD, 0.8)
 		fx.shake(3.0)
 	solved.emit()
-
-func hinting() -> bool:
-	return waited > HINT_AFTER and not is_solved()
 
 func _draw() -> void:
 	# the sunlit wall, and the shadow lying aslant on it; when time moves the shadow slides away
@@ -88,7 +80,7 @@ func _draw() -> void:
 			var d := Vector2.from_angle(k * TAU / 12.0)
 			draw_line(d * RADIUS * 0.88, d * RADIUS * (0.66 if k % 3 == 0 else 0.78), dark, 4.0)
 		var hands := dark
-		if hinting():
+		if city.hinting(1):
 			hands = dark.lerp(Color(1.0, 0.85, 0.5), 0.5 + 0.5 * sin(_t * 3.0))
 		_hand(HOUR, 0.48, 11.0, hands)
 		_hand(MINUTE, 0.74, 5.0, hands)

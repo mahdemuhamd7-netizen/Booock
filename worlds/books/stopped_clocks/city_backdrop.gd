@@ -6,7 +6,7 @@ extends Node2D
 @export var tint := Color(0.13, 0.1, 0.1)
 @export var base := 640.0
 @export var tallest := 380.0
-@export var length := 4200.0
+@export var length := 6500.0
 @export var seed := 3
 @export var sky := false
 

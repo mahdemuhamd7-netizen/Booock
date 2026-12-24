@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/stopped_clocks.gd" id="1"]
 [ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
@@ -13,14 +13,19 @@
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/time_bridge.gd" id="11"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/shadow_clock.gd" id="12"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/clock_wheel.gd" id="13"]
+[ext_resource type="Script" path="res://worlds/books/stopped_clocks/sand_pair.gd" id="14"]
+[ext_resource type="Script" path="res://worlds/books/stopped_clocks/bell_tower.gd" id="15"]
+[ext_resource type="Script" path="res://systems/world/pickup.gd" id="16"]
+[ext_resource type="Script" path="res://systems/world/hidden_wall.gd" id="17"]
+[ext_resource type="Script" path="res://systems/world/area_marker.gd" id="18"]
 
 [node name="StoppedClocks" type="Node2D"]
 script = ExtResource("1")
 book_id = &"wing1_book1"
-ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 1100, 400), Rect2(900, 740, 300, 260), Rect2(900, 670, 50, 70), Rect2(1200, 600, 2400, 400), Rect2(1880, 510, 100, 14), Rect2(1760, 420, 100, 14), Rect2(1880, 330, 140, 14), Rect2(2988, -400, 24, 740), Rect2(3400, -400, 60, 1400)])
+ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 1100, 400), Rect2(900, 740, 300, 260), Rect2(900, 670, 50, 70), Rect2(1200, 600, 6560, 400), Rect2(1880, 510, 100, 14), Rect2(1760, 420, 100, 14), Rect2(1880, 330, 140, 14), Rect2(2988, -400, 24, 740), Rect2(3470, -400, 30, 580), Rect2(3470, 260, 30, 230), Rect2(3330, 260, 140, 14), Rect2(3320, 90, 14, 184), Rect2(3320, 90, 150, 14), Rect2(3950, 240, 200, 360), Rect2(4600, -400, 30, 890), Rect2(4750, -400, 30, 890), Rect2(5130, 240, 150, 360), Rect2(5630, 260, 500, 340), Rect2(6078, -400, 24, 510), Rect2(6260, 510, 90, 14), Rect2(6380, 420, 90, 14), Rect2(6230, 335, 100, 14), Rect2(7338, -400, 24, 740), Rect2(7700, -400, 60, 1400)])
 ground_colour = Color(0.13, 0.1, 0.085, 1)
 edge_colour = Color(0.92, 0.68, 0.36, 1)
-width = 3400.0
+width = 7700.0
 
 [node name="Sky" type="Parallax2D" parent="."]
 z_index = -30
@@ -92,6 +97,50 @@ key = "clock_shadow"
 size = Vector2(24, 260)
 colour = Color(0.36, 0.25, 0.15, 1)
 
+[node name="SandA" type="Node2D" parent="."]
+script = ExtResource("14")
+outer_wheel = 3260.0
+
+[node name="SandB" type="Node2D" parent="."]
+script = ExtResource("14")
+left = Vector2(4780, 5130)
+right = Vector2(5280, 5630)
+right_full = true
+
+[node name="SandLever" type="Node2D" parent="."]
+position = Vector2(5900, 260)
+script = ExtResource("7")
+key = "clock_sand"
+
+[node name="SandGate" type="StaticBody2D" parent="."]
+position = Vector2(6090, 260)
+script = ExtResource("8")
+key = "clock_sand"
+size = Vector2(24, 150)
+colour = Color(0.36, 0.25, 0.15, 1)
+
+[node name="Bells" type="Node2D" parent="."]
+position = Vector2(6880, 600)
+script = ExtResource("15")
+
+[node name="BellGate" type="StaticBody2D" parent="."]
+position = Vector2(7350, 600)
+script = ExtResource("8")
+key = "clock_bells"
+size = Vector2(24, 260)
+colour = Color(0.36, 0.25, 0.15, 1)
+
+[node name="Page" type="Area2D" parent="."]
+position = Vector2(3370, 232)
+script = ExtResource("16")
+key = "clocks_page"
+
+[node name="Secret" type="Area2D" parent="."]
+position = Vector2(3410, 260)
+script = ExtResource("18")
+key = "sand_secret"
+size = Vector2(110, 120)
+
 [node name="Wanderer" parent="." instance=ExtResource("2")]
 position = Vector2(200, 598)
 
@@ -102,6 +151,13 @@ limit_top = 0
 limit_bottom = 790
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
+
+[node name="FalseWall" type="Node2D" parent="."]
+position = Vector2(3320, 274)
+script = ExtResource("17")
+key = "sand_secret"
+size = Vector2(180, 184)
+colour = Color(0.13, 0.1, 0.085, 1)
 
 [node name="Fx" type="Node2D" parent="."]
 script = ExtResource("3")

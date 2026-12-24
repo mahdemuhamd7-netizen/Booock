@@ -1,5 +1,5 @@
 extends SceneTree
-## Book 1, the stopped clocks: played through with the real controls, from the way in to the shadow gate.
+## Book 1, the stopped clocks: played through with the real controls, from the way in to the bell gate.
 
 var passed := 0
 var failed := 0
@@ -61,6 +61,20 @@ func leap_to(x: float) -> void:
 			Input.action_release(act)
 	Input.action_release(act)
 	Input.action_release("jump")
+	await frames(30)
+
+func his_turn(bells: Node) -> void:
+	for i in 900:
+		if bells.turn == bells.Turn.HIS:
+			return
+		await physics_frame
+
+func strike(bells: Node, k: int) -> void:
+	await walk(bells.global_position.x + bells.BELLS[k] - 27.0)
+	if w.facing < 0:                      # turn toward the bell
+		await press("move_right", 2)
+		await frames(6)
+	await press("attack")
 	await frames(30)
 
 func enter() -> void:
@@ -129,24 +143,87 @@ func _run() -> void:
 	await frames(130)
 	check(clock.is_solved() and gate.get_child(0).disabled, "ten past four: the court wakes and the gate opens")
 	check(await walk(3300) and w.global_position.x > 3100.0, "through the gate")
-	check(not PM.book(&"wing1_book1").completed, "the book is not finished: three quarters are still to come")
+
+	# the sand rooms
+	var sand: Node = W.get_node("SandA")
+	await walk(3490, 200)
+	check(w.global_position.x < 3495.0, "the first chamber stands full of sand %s" % w.global_position)
+	await walk(3260)
+	await press("interact")
+	await frames(240)
+	check(sand.top(0) == 600.0 and sand.top(1) == 260.0, "the wheel runs the sand to the other side")
+	await walk(3590)
+	await press("interact")
+	await frames(240)
+	check(absf(w.global_position.y - 260.0) < 3.0, "the rising sand carries him up %s" % w.global_position)
+	await walk(3400)
+	check(PM.has(&"wing1_book1", "items", "clocks_page") and PM.has(&"wing1_book1", "areas", "sand_secret"), "a page is hidden behind the wall up there")
+	await walk(3900)
+	await leap_to(4050)
+	await walk(4700)
+	check(w.global_position.x > 4660.0 and w.global_position.y > 590.0, "over the wall, down and out %s" % w.global_position)
+	# a filling chamber never catches someone in its doorway
+	await walk(4870)
+	await press("interact")
+	await walk(4781, 60)
+	await frames(260)
+	check(absf(w.global_position.y - 260.0) < 3.0, "up the second pair, even from its doorway %s" % w.global_position)
+	await walk(5090)
+	await leap_to(5200)
+	await walk(5370)
+	await frames(40)
+	check(w.global_position.y > 590.0, "down into the fourth chamber %s" % w.global_position)
+	await press("interact")
+	await frames(240)
+	await walk(5900)
+	check(absf(w.global_position.y - 260.0) < 3.0, "and up to the terrace %s" % w.global_position)
+	await press("interact")
+	await frames(90)
+	check(PM.has(&"wing1_book1", "puzzles", "clock_sand") and W.awake[2] > 0.5, "its lever wakes the third quarter")
+
+	# the way back is never shut: down from the terrace and out by the wheels
+	await walk(5450)
+	await walk(5250)
+	await leap_to(5200)
+	await walk(4690)
+	check(w.global_position.x < 4720.0 and w.global_position.y > 590.0, "back out of the second pair %s" % w.global_position)
+	w.global_position = Vector2(5900, 258)
+
+	# the bell tower
+	var bells: Node = W.get_node("Bells")
+	await walk(6480, 900)
+	check(w.global_position.x > 6440.0, "through the sand gate and down %s" % w.global_position)
+	for i in 3:
+		await his_turn(bells)
+		check(bells.turn == bells.Turn.HIS and bells.tune.size() == 3 + i, "the tower plays %d notes" % bells.tune.size())
+		if i == 0:
+			var wrong: int = (bells.tune[0] + 1) % 5
+			await strike(bells, wrong)
+			check(bells.turn != bells.Turn.HIS and bells.tune.size() == 3, "a wrong bell only plays it again")
+			await his_turn(bells)
+		for n in bells.tune.duplicate():
+			await strike(bells, n)
+	await frames(90)
+	check(bells.turn == bells.Turn.DONE and W.get_node("BellGate").get_child(0).disabled, "five right: the last gate opens")
+	check(await walk(7600), "and lets him through")
+	check(not PM.book(&"wing1_book1").completed, "the book is not finished: the great clock is still to come")
 
 	# coming back later
 	PM.load_game()
 	await enter()
-	check(not W.get_node("Bridge").get_child(0).disabled and W.get_node("Gate").get_child(0).disabled, "both stay mended on a later visit")
-	check(W.awake == [1.0, 1.0] and not W.get_node("HourWheel").enabled, "time still runs, and the wheels rest")
+	check(not W.get_node("Bridge").get_child(0).disabled and W.get_node("Gate").get_child(0).disabled, "everything stays mended on a later visit")
+	check(W.awake == [1.0, 1.0, 1.0, 1.0] and W.get_node("BellGate").get_child(0).disabled and not W.get_node("HourWheel").enabled, "time still runs, and the wheels rest")
 
 	# the hint
 	PM.book(&"wing1_book1").puzzles = ["clock_gate"]
 	await enter()
 	clock = W.get_node("Clock")
-	clock.waited = clock.HINT_AFTER - 0.1
+	W.waited[1] = W.HINT_AFTER - 0.1
 	await frames(20)
-	check(not clock.hinting(), "no hint while he is elsewhere")
+	check(not W.hinting(1), "no hint while he is elsewhere")
 	w.global_position = Vector2(2600, 598)
 	await frames(20)
-	check(clock.hinting(), "stuck in the court, the shadow's hands begin to shine")
+	check(W.hinting(1), "stuck in the court, the shadow's hands begin to shine")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PM.save_path))
 	print("%d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
