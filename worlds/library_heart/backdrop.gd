@@ -38,39 +38,45 @@ func _draw() -> void:
 		2: _draw_near()
 
 func _draw_far() -> void:
-	draw_rect(Rect2(-1500, -600, 14000, 2000), Color(0.045, 0.04, 0.035))
+	draw_rect(Rect2(-1500, -1700, 14000, 3100), Color(0.045, 0.04, 0.035))
 	for it in _items:
 		var x: float = it[0]
 		var w: float = it[1]
 		var shade := FAR * Color(it[2], it[2], it[2])
-		draw_rect(Rect2(x, -200, w, 1100), shade)
-		for row in 14:
+		draw_rect(Rect2(x, -1300, w, 2200), shade)
+		for row in range(-25, 14):
 			draw_line(Vector2(x, row * 52.0), Vector2(x + w, row * 52.0), shade.darkened(0.35), 2.0)
 	# columns rising out of sight
 	for i in 14:
 		var x := -700.0 + i * 520.0
-		draw_rect(Rect2(x, -600, 46, 1600), FAR.darkened(0.3))
+		draw_rect(Rect2(x, -1700, 46, 2700), FAR.darkened(0.3))
 
 func _draw_mid() -> void:
 	# six corridor mouths meeting in the heart, three each side of the index
 	var centres := []
 	for i in 18:
 		centres.append(-500.0 + i * 340.0)
+	for dy in [0.0, -560.0, -1120.0]:
+		_draw_mouths(centres, dy)
+
+func _draw_mouths(centres: Array, dy: float) -> void:
 	for i in centres.size():
 		var cx: float = centres[i] + 200.0
 		var w := 150.0
-		var top := 170.0
+		var top := 170.0 + dy
 		var arch := PackedVector2Array()
-		arch.append(Vector2(cx - w / 2, 760))
+		arch.append(Vector2(cx - w / 2, 760 + dy))
 		for k in 13:
 			var a := PI + PI * k / 12.0
 			arch.append(Vector2(cx + cos(a) * w / 2, top + w / 2 + sin(a) * w / 2))
-		arch.append(Vector2(cx + w / 2, 760))
+		arch.append(Vector2(cx + w / 2, 760 + dy))
 		draw_colored_polygon(arch, Color(0.015, 0.013, 0.012))
 		draw_polyline(arch, MID.lightened(0.08), 6.0)
 		# a faint light deep in each corridor
 		var flicker := 0.5 + 0.5 * sin(_t * (0.7 + _items[i] * 0.6) + i)
-		draw_circle(Vector2(cx, 420), 10.0 + 3.0 * flicker, GOLD * Color(1, 1, 1, 0.08 + 0.06 * flicker))
+		draw_circle(Vector2(cx, 420 + dy), 10.0 + 3.0 * flicker, GOLD * Color(1, 1, 1, 0.08 + 0.06 * flicker))
+	if dy != 0.0:
+		return
 	# pale patches of the Blankness on the walls between corridors (PDF ch.1)
 	for i in 12:
 		var px := 150.0 + i * 520.0
@@ -85,8 +91,8 @@ func _draw_near() -> void:
 		var x: float = it[0]
 		var w: float = it[1]
 		if it[2]:
-			draw_rect(Rect2(x, -600, w, 1700), NEAR)
+			draw_rect(Rect2(x, -1700, w, 2800), NEAR)
 		else:
 			# a chain hanging into view
-			for k in 18:
-				draw_arc(Vector2(x, -40 + k * 14.0), 5.0, 0, TAU, 8, NEAR, 3.0)
+			for k in 50:
+				draw_arc(Vector2(x, -1150 + k * 14.0), 5.0, 0, TAU, 8, NEAR, 3.0)

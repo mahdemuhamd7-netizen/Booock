@@ -97,7 +97,7 @@ texture_scale = 0.45
 [node name="Camera" type="Camera2D" parent="Wanderer"]
 position = Vector2(0, -60)
 limit_left = 0
-limit_top = 0
+limit_top = -1150
 limit_right = 8400
 limit_bottom = 720
 position_smoothing_enabled = true
@@ -107,12 +107,12 @@ drag_left_margin = 0.08
 drag_right_margin = 0.08
 
 [node name="Dust" type="CPUParticles2D" parent="."]
-position = Vector2(4200, 360)
-amount = 420
+position = Vector2(4200, -260)
+amount = 560
 lifetime = 14.0
 preprocess = 14.0
 emission_shape = 3
-emission_rect_extents = Vector2(4300, 380)
+emission_rect_extents = Vector2(4300, 900)
 direction = Vector2(1, -0.3)
 spread = 180.0
 gravity = Vector2(0, -2)
@@ -123,8 +123,8 @@ scale_amount_max = 2.6
 color_ramp = SubResource("dust_grad")
 
 [node name="Pages" type="CPUParticles2D" parent="."]
-position = Vector2(4200, -20)
-amount = 30
+position = Vector2(4200, -1140)
+amount = 40
 lifetime = 16.0
 preprocess = 16.0
 emission_shape = 3

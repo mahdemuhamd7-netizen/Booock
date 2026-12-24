@@ -6,3 +6,7 @@ extends Resource
 @export var title := ""
 @export var colour := Color(0.95, 0.72, 0.42)   ## the wing's one dominant colour
 @export var books: Array[BookData] = []
+
+## "جناح الزمن"; the sixth wing's title already reads "الجناح المحذوف".
+func display_name() -> String:
+	return title if title.begins_with("الجناح") else "جناح " + title

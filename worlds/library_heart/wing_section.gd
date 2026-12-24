@@ -1,30 +1,98 @@
 class_name WingSection
 extends Node2D
-## One wing of the library: an archway carrying the wing's name, a stair of shelf-steps,
-## and an upper landing where its three books stand. Placed by the library's room script.
+## One wing of the library: a long hall on its storey running out of the heart, sealed at its door
+## until it opens, with its three books standing on lecterns along it: one by the door, one up on a
+## gallery reached by a stair of bookcases, and one on a dais under the wing's round window.
+## Placed by the room at the door, on the storey's floor line. `dir` is +1 when the wing runs right.
 
-## wide steps that a thumb can land on: 70 px rises, 120 px apart
-const STEPS := [Vector2(220, 550), Vector2(340, 480), Vector2(460, 410)]
-const LANDING := Rect2(580, 340, 300, 14)
-const FLOOR_Y := 620.0
-const WIDTH := 900.0
+const LENGTH := 2600.0
+const DOOR_H := 320.0
 const WOOD := Color(0.13, 0.095, 0.07)
+const STONE := Color(0.19, 0.165, 0.14)
+const GOLD := Color(0.95, 0.72, 0.42)
+## Platforms along the wing, in distance from the door and height above the floor (negative is up).
+## Steps rise 70 px and leave 20 px gaps, like the hall's stairs.
+const STEPS := [[880.0, 990.0, -70.0], [1010.0, 1120.0, -140.0], [1140.0, 1250.0, -210.0]]
+const GALLERY := [1270.0, 1690.0, -280.0]
+const LOW_CASE := [1900.0, 2020.0, -70.0]   # a squat solid bookcase to hop over
+const DAIS := [2240.0, 2560.0, -24.0]
+const LECTERN_H := 40.0
+## where each of the three books stands: [distance, floor height under its lectern]
+const STATIONS := [[480.0, 0.0], [1480.0, -280.0], [2400.0, -24.0]]
+const SEAL_AT := 50.0
+const CASE_H := 330.0   # the wall above the cases carries the wing's own motif
 
 var wing: WingData
-var _t := 0.0
+var dir := 1
+var level := 0
+var height := 520.0
+var seal: WingSeal
+var books: Array[LibraryBook] = []
 var _font: Font
+var _cases: Array = []   # [lx0, lx1, spines: [[rect], colour]]
 
-func setup(w: WingData) -> void:
+func setup(w: WingData, side: int, storey: int) -> void:
 	wing = w
+	dir = side
+	level = storey
+	height = 520.0 if storey < 2 else LibraryHeart.LEVELS[2] - LibraryHeart.TOP_Y
 	_font = load("res://resources/fonts/Amiri-Bold.ttf")
 	for s in STEPS:
-		_platform(Rect2(s, Vector2(100, 12)))
-	_platform(LANDING)
+		_platform(s[0], s[1], s[2], 12.0, true)
+	_platform(GALLERY[0], GALLERY[1], GALLERY[2], 14.0, true)
+	_platform(LOW_CASE[0], LOW_CASE[1], LOW_CASE[2], -LOW_CASE[2], false)
+	# the far end of the wing is solid wall
+	_platform(LENGTH, LENGTH + 400.0, -height, height, false)
+	var motif := WingMotif.new()
+	motif.wing_section = self
+	motif.name = "Motif"
+	add_child(motif)
 	for i in wing.books.size():
 		var book := LibraryBook.new()
 		book.data = wing.books[i]
-		book.position = Vector2(LANDING.position.x + 60 + i * 100, LANDING.position.y)
+		var st: Array = STATIONS[i]
+		book.position = Vector2(x_of(st[0]), st[1] - LECTERN_H)
+		book.scale = Vector2.ONE * 1.5
+		book.reach_up = 90.0
+		book.name = "Book%d" % (i + 1)
 		add_child(book)
+		books.append(book)
+	seal = WingSeal.new()
+	seal.wing = wing
+	seal.name = "Seal"
+	seal.position = Vector2(x_of(SEAL_AT), 0)
+	add_child(seal)
+	add_child(_window_light())
+	_make_cases()
+
+## Local x of a point `lx` along the wing from its door.
+func x_of(lx: float) -> float:
+	return dir * lx
+
+## A span along the wing as a local rect, whichever way the wing runs.
+func span(lx0: float, lx1: float, y: float, h: float) -> Rect2:
+	var a := x_of(lx0)
+	var b := x_of(lx1)
+	return Rect2(minf(a, b), y, absf(b - a), h)
+
+func contains(p: Vector2) -> bool:
+	var r := span(0.0, LENGTH, -height, height)
+	r.position += global_position
+	return r.has_point(p)
+
+func _platform(lx0: float, lx1: float, y: float, h: float, one_way: bool) -> void:
+	var r := span(lx0, lx1, y, h)
+	var b := StaticBody2D.new()
+	var c := CollisionShape2D.new()
+	var s := RectangleShape2D.new()
+	s.size = r.size
+	c.shape = s
+	c.position = r.get_center()
+	c.one_way_collision = one_way
+	b.add_child(c)
+	add_child(b)
+
+func _window_light() -> PointLight2D:
 	var light := PointLight2D.new()
 	var g := Gradient.new()
 	g.set_color(0, Color.WHITE)
@@ -37,62 +105,126 @@ func setup(w: WingData) -> void:
 	light.texture = tex
 	light.color = wing.colour
 	light.energy = 0.9
-	light.texture_scale = 1.6
-	light.position = Vector2(720, 300)
-	add_child(light)
+	light.texture_scale = 2.2
+	light.position = Vector2(x_of(STATIONS[2][0]), -height * 0.55)
+	return light
 
-func _platform(r: Rect2) -> void:
-	var b := StaticBody2D.new()
-	var c := CollisionShape2D.new()
-	var s := RectangleShape2D.new()
-	s.size = r.size
-	c.shape = s
-	c.position = r.get_center()
-	c.one_way_collision = true
-	b.add_child(c)
-	add_child(b)
-
-func _process(delta: float) -> void:
-	_t += delta
-	queue_redraw()
+func _make_cases() -> void:
+	# tall bookcases against the back wall, between the stations and the window
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 100 + wing.id
+	var lx := 180.0
+	while lx < LENGTH - 420.0:
+		if absf(lx + 100.0 - STATIONS[0][0]) > 160.0:
+			var spines := []
+			var top := -minf(height - 50.0, CASE_H)
+			var rows := int((-top - 20.0) / 56.0)
+			for row in rows:
+				var base := top + 18.0 + (row + 1) * 56.0
+				var x := lx + 10.0
+				while x < lx + 190.0:
+					var bw := rng.randf_range(7, 14)
+					var bh := rng.randf_range(30, 46)
+					var c := wing.colour.darkened(rng.randf_range(0.55, 0.78))
+					if rng.randf() < (0.3 if wing.id == 6 else 0.06):
+						c = Color(0.78, 0.76, 0.72)   # emptied by the Blankness
+					spines.append([Rect2(x, base - bh, bw, bh), c])
+					x += bw + rng.randf_range(0.5, 2.5)
+			_cases.append([lx, lx + 200.0, spines, top])
+		lx += 290.0
 
 func _draw() -> void:
 	if wing == null:
 		return
 	var col := wing.colour
-	# archway into the wing, with the wing's name above it
-	var cx := 110.0
+	var back := col.darkened(0.9).lerp(Color(0.04, 0.035, 0.03), 0.5)
+	draw_rect(span(30.0, LENGTH, -height, height), back)
+	# the storey's floor and the ceiling slab above (ground floor is drawn by the room)
+	if level > 0:
+		draw_rect(span(0.0, LENGTH, 0.0, LibraryHeart.SLAB), STONE.darkened(0.4))
+		draw_rect(span(0.0, LENGTH, 0.0, 5.0), STONE)
+	draw_rect(span(0.0, LENGTH, -height, 26.0), STONE.darkened(0.5))
+	# far end wall
+	draw_rect(span(LENGTH, LENGTH + 400.0, -height, height + 40.0), STONE.darkened(0.3))
+	draw_rect(span(LENGTH, LENGTH + 10.0, -height, height), STONE.lightened(0.05))
+	for c in _cases:
+		var lx0: float = c[0]
+		var top: float = c[3]
+		var case_rect := span(lx0, lx0 + 200.0, top, -top)
+		draw_rect(case_rect, WOOD.darkened(0.45))
+		for sp in c[2]:
+			var r: Rect2 = sp[0]
+			var a := x_of(r.position.x)
+			var b := x_of(r.position.x + r.size.x)
+			draw_rect(Rect2(minf(a, b), r.position.y, r.size.x, r.size.y), sp[1])
+		var rows := int((-top - 20.0) / 56.0)
+		for row in rows + 1:
+			draw_rect(span(lx0, lx0 + 200.0, top + 18.0 + row * 56.0, 5.0), WOOD)
+		draw_rect(span(lx0 - 6.0, lx0 + 206.0, top - 10.0, 14.0), WOOD)
+	_draw_window(col)
+	_draw_door(col)
+	# the stair of short bookcases and the gallery
+	for s in STEPS:
+		draw_rect(span(s[0] + 4.0, s[1] - 4.0, s[2] + 12.0, -s[2] - 12.0), WOOD.darkened(0.4))
+		draw_rect(span(s[0] - 2.0, s[1] + 2.0, s[2], 12.0), WOOD)
+		draw_rect(span(s[0], s[1], s[2], 2.0), col.darkened(0.5))
+	var g := GALLERY
+	draw_rect(span(g[0], g[1], g[2] + 14.0, -g[2] - 14.0), WOOD.darkened(0.35))
+	draw_rect(span(g[0] - 6.0, g[1] + 6.0, g[2], 14.0), WOOD)
+	draw_rect(span(g[0], g[1], g[2], 2.0), col.darkened(0.3))
+	for row in 4:
+		var y: float = g[2] + 60.0 + row * 56.0
+		draw_rect(span(g[0] + 6.0, g[1] - 6.0, y, 3.0), WOOD.lightened(0.05))
+	var lc := LOW_CASE
+	draw_rect(span(lc[0], lc[1], lc[2], -lc[2]), WOOD.darkened(0.3))
+	draw_rect(span(lc[0] - 4.0, lc[1] + 4.0, lc[2], 10.0), WOOD)
+	for k in 8:
+		draw_rect(span(lc[0] + 8.0 + k * 13.0, lc[0] + 18.0 + k * 13.0, lc[2] + 16.0, 40.0), col.darkened(0.6 + 0.04 * (k % 3)))
+	var d := DAIS
+	draw_rect(span(d[0], d[1], d[2], -d[2]), STONE)
+	draw_rect(span(d[0] + 30.0, d[1] - 30.0, d[2] - 10.0, 10.0), STONE.lightened(0.05))
+	for st in STATIONS:
+		_draw_lectern(st[0], st[1], col)
+
+## The wing's round window above its last book.
+func _draw_window(col: Color) -> void:
+	var c := Vector2(x_of(STATIONS[2][0]), -height * 0.6)
+	var r := minf(130.0, height * 0.22)
+	draw_circle(c, r + 18.0, STONE.darkened(0.2))
+	draw_circle(c, r, col.darkened(0.55))
+	draw_circle(c, r * 0.8, col.darkened(0.35) * Color(1, 1, 1, 0.9))
+	for k in 8:
+		var a := k * TAU / 8.0
+		draw_line(c, c + Vector2(cos(a), sin(a)) * r, STONE.darkened(0.2), 5.0)
+	draw_arc(c, r * 0.45, 0, TAU, 32, STONE.darkened(0.2), 5.0)
+
+## The door frame on the hall side, with the wing's name over it.
+func _draw_door(col: Color) -> void:
+	var cx := x_of(-4.0)
+	var top := -DOOR_H
 	var arch := PackedVector2Array()
+	arch.append(Vector2(cx - 70.0, 0))
 	for k in 17:
 		var a := PI + PI * k / 16.0
-		arch.append(Vector2(cx + cos(a) * 80.0, 300.0 + sin(a) * 80.0))
-	arch.append(Vector2(cx + 80, FLOOR_Y))
-	arch.insert(0, Vector2(cx - 80, FLOOR_Y))
+		arch.append(Vector2(cx + cos(a) * 70.0, top + 70.0 + sin(a) * 70.0))
+	arch.append(Vector2(cx + 70.0, 0))
 	draw_polyline(arch, col.darkened(0.35), 8.0)
 	draw_polyline(arch, col * Color(1, 1, 1, 0.5), 2.0)
-	var name := "جناح " + wing.title
+	var name := wing.display_name()
+	var tx := x_of(-200.0)
 	var w := _font.get_string_size(name, HORIZONTAL_ALIGNMENT_CENTER, -1, 30).x
-	draw_string(_font, Vector2(cx - w * 0.5, 186), name, HORIZONTAL_ALIGNMENT_CENTER, -1, 30, col)
-	# steps are the tops of short bookcases, each standing on the floor
-	for s in STEPS:
-		draw_rect(Rect2(s + Vector2(4, 12), Vector2(92, FLOOR_Y - s.y - 12)), WOOD.darkened(0.4))
-		draw_rect(Rect2(s - Vector2(2, 0), Vector2(104, 12)), WOOD)
-		draw_line(s, s + Vector2(100, 0), col.darkened(0.5), 2.0)
-	# the tall case under the landing, its shelves glowing faintly in the wing's colour
-	var l := LANDING
-	draw_rect(Rect2(l.position + Vector2(0, 14), Vector2(l.size.x, FLOOR_Y - l.position.y - 14)), WOOD.darkened(0.35))
-	draw_rect(Rect2(l.position - Vector2(6, 0), Vector2(l.size.x + 12, 14)), WOOD)
-	draw_line(l.position, l.position + Vector2(l.size.x, 0), col.darkened(0.3), 2.0)
-	for row in 4:
-		var y := l.position.y + 60.0 + row * 56.0
-		draw_line(Vector2(l.position.x + 6, y), Vector2(l.end.x - 6, y), WOOD.lightened(0.05), 3.0)
-		var x := l.position.x + 12.0
-		var i := 0
-		while x < l.end.x - 18.0:
-			var bw := 7.0 + fmod(x * 0.37 + row, 6.0)
-			var bh := 30.0 + fmod(x * 0.71, 12.0)
-			draw_rect(Rect2(x, y - bh, bw, bh), col.darkened(0.55 + fmod(i * 0.13, 0.25)))
-			x += bw + 1.5
-			i += 1
-	var glow := 0.06 + 0.03 * sin(_t * 0.8)
-	draw_circle(Vector2(720, 300), 120.0, col * Color(1, 1, 1, glow))
+	draw_string(_font, Vector2(tx - w * 0.5, top - 30.0), name, HORIZONTAL_ALIGNMENT_CENTER, -1, 30, col)
+	draw_line(Vector2(tx - w * 0.5, top - 18.0), Vector2(tx + w * 0.5, top - 18.0), col * Color(1, 1, 1, 0.5), 1.5)
+
+## A carved reading stand; the book stands on its top.
+func _draw_lectern(lx: float, y: float, col: Color) -> void:
+	var x := x_of(lx)
+	var top := y - LECTERN_H
+	var stand := PackedVector2Array([
+		Vector2(x - 18, y), Vector2(x - 8, top + 10), Vector2(x - 26, top + 2), Vector2(x - 24, top - 4),
+		Vector2(x + 24, top - 4), Vector2(x + 26, top + 2), Vector2(x + 8, top + 10), Vector2(x + 18, y),
+	])
+	draw_colored_polygon(stand, WOOD)
+	draw_polyline(stand + PackedVector2Array([stand[0]]), WOOD.lightened(0.15), 1.5)
+	draw_line(Vector2(x - 24, top - 4), Vector2(x + 24, top - 4), col.darkened(0.3), 2.0)
+	draw_circle(Vector2(x, top - 22.0), 46.0, col * Color(1, 1, 1, 0.07))

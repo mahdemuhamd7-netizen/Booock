@@ -30,6 +30,7 @@ jobs:
           godot --headless -s tests/run_tests.gd
           godot --headless -s tests/test_wanderer.gd
           godot --headless -s tests/test_books.gd
+          godot --headless -s tests/test_library.gd
           godot --headless -s tests/test_restart_a.gd
           godot --headless -s tests/test_restart_b.gd
       - name: Export APK

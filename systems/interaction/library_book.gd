@@ -16,7 +16,7 @@ func _ready() -> void:
 	reach = 46.0
 
 func unlocked() -> bool:
-	return data != null and ProgressManager.is_unlocked(data)
+	return BookManager.is_open(data)
 
 func _process(delta: float) -> void:
 	_t += delta

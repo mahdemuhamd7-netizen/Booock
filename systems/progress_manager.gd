@@ -7,7 +7,7 @@ signal saved
 const VERSION := 1
 var save_path := "user://save.json"
 var books := {}          # id -> state, see _new_book()
-var library := {"return_book": "", "return_pos": [], "areas": []}
+var library := {"return_book": "", "return_pos": [], "areas": [], "wings": []}
 var location := "library"
 
 func _ready() -> void:
@@ -41,7 +41,7 @@ func set_event(id: StringName, key: String, value: Variant) -> void:
 
 func reset() -> void:
 	books = {}
-	library = {"return_book": "", "return_pos": [], "areas": []}
+	library = {"return_book": "", "return_pos": [], "areas": [], "wings": []}
 	location = "library"
 
 func save_game() -> bool:

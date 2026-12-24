@@ -17,7 +17,9 @@ func _draw() -> void:
 	for i in 3:
 		var x := LibraryHeart.INDEX_X - 80.0 + i * 70.0
 		var a := 0.05 + 0.02 * sin(_t * 0.6 + i * 2.0)
-		var poly := PackedVector2Array([Vector2(x - 20, -80), Vector2(x + 30, -80), Vector2(x + 110, 620), Vector2(x - 40, 620)])
+		# from the dome's round opening down to the index
+		var y0 := LibraryHeart.TOP_Y + 60.0
+		var poly := PackedVector2Array([Vector2(x - 20, y0), Vector2(x + 30, y0), Vector2(x + 110, 620), Vector2(x - 40, 620)])
 		var top := GOLD * Color(1, 1, 1, a)
 		var bottom := GOLD * Color(1, 1, 1, 0.0)
 		draw_polygon(poly, PackedColorArray([top, top, bottom, bottom]))

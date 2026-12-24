@@ -17,3 +17,25 @@ func visit_area(area: String) -> void:
 	if not area in ProgressManager.library.areas:
 		ProgressManager.library.areas.append(area)
 		ProgressManager.save_game()
+
+## Wings open one after another: the first is open from the start, each next one once
+## every book of the wing before it is finished. A broken seal stays broken.
+func wing_complete(id: int) -> bool:
+	var w := BookManager.wing(id)
+	if w == null or w.books.is_empty():
+		return false
+	for b in w.books:
+		if not ProgressManager.book(b.id).completed:
+			return false
+	return true
+
+func wing_open(id: int) -> bool:
+	return id <= 1 or seal_broken(id) or wing_complete(id - 1)
+
+func seal_broken(id: int) -> bool:
+	return ("w%d" % id) in ProgressManager.library.get("wings", [])
+
+func break_seal(id: int) -> void:
+	if not seal_broken(id):
+		ProgressManager.library.wings.append("w%d" % id)
+		ProgressManager.save_game()

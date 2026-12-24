@@ -55,6 +55,9 @@ var _dash_cool := 0.0
 var _air_dash := true
 var _pogo_done := false
 
+func _enter_tree() -> void:
+	add_to_group("wanderer")
+
 @onready var hitbox: Area2D = $Hitbox
 @onready var hit_shape: CollisionShape2D = $Hitbox/Shape
 

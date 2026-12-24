@@ -49,6 +49,11 @@ func ghost(tex: Texture2D, pos: Vector2, flip: bool, scl: Vector2, off: Vector2)
 	for i in 2:
 		_add(pos + Vector2(_rng.randf_range(-6, 6), -_rng.randf_range(10, 40)), Vector2(_rng.randf_range(-30, 30), _rng.randf_range(-10, 10)), 0.35, 1.6, 2.0)
 
+## A seal giving way: a spray of pale scraps over its height.
+func scatter(pos: Vector2, height: float, n: int) -> void:
+	for i in n:
+		_add(pos + Vector2(_rng.randf_range(-14, 14), -_rng.randf_range(0, height)), Vector2(_rng.randf_range(-140, 140), -_rng.randf_range(20, 160)), _rng.randf_range(1.4, 2.4), 3.0, 0.0, 1)
+
 func count() -> int:
 	return _p.size()
 

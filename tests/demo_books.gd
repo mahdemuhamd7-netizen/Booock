@@ -127,32 +127,9 @@ func _play() -> void:
 	await button("talk")
 	await until(func(): return world().scene_file_path.contains("library") and not WorldManager.busy, 900)
 	await wait(50)
-	# out into the wing of Time, up its steps to a sealed book
-	await run_to(2300)
-	await wait(10)
-	# up the wing's steps: jump, steer in the air toward the next step, let go over it
-	var wx := LibraryHeart.WING_X[0]
-	var targets := []
-	for st in WingSection.STEPS:
-		targets.append(wx + st.x + 50.0)
-	targets.append(wx + WingSection.LANDING.position.x + 40.0)
-	await run_to(targets[0] - 70.0)
-	for t in targets:
-		await wait(8)
-		var jt := InputEventScreenTouch.new()
-		jt.index = 6
-		jt.position = touch().button_center("jump")
-		jt.pressed = true
-		Input.parse_input_event(jt)
-		await wait(3)
-		stick(Vector2.RIGHT)
-		await until(func(): return w().global_position.x >= t - 38.0, 60)
-		stick_off()
-		await until(func(): return w().is_on_floor() and w().velocity.y >= 0.0, 90)
-		jt = jt.duplicate()
-		jt.pressed = false
-		Input.parse_input_event(jt)
-	await run_to(wx + WingSection.LANDING.position.x + 60.0)
+	# out into the wing of Time, to its first book on its lectern
+	var book1: Node2D = world().get_node("Room/Wing1/Book1")
+	await run_to(book1.global_position.x + 10.0)
 	await wait(30)
 	await button("talk")
 	await wait(120)

@@ -81,8 +81,9 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _status() -> String:
-	if not ProgressManager.is_unlocked(book):
-		return "هذا الكتاب لم يُفتح بعد"
+	if not BookManager.is_open(book):
+		var w := BookManager.wing(book.wing_id)
+		return "جناحه مختوم بعد" if w else "هذا الكتاب لم يُفتح بعد"
 	if not book.has_world():
 		return "عالم هذا الكتاب لم يُكتب بعد"
 	var st := ProgressManager.book(book.id)
@@ -110,7 +111,7 @@ func _draw() -> void:
 	var tx := b.position.x + 50.0
 	_text(Vector2(tx, b.position.y + 66), book.title, _bold, 34, GOLD, tw)
 	var wing := BookManager.wing(book.wing_id)
-	_text(Vector2(tx, b.position.y + 102), "جناح " + wing.title if wing else "رف التجربة", _font, 22, Color(1, 1, 1, 0.7), tw)
+	_text(Vector2(tx, b.position.y + 102), wing.display_name() if wing else "رف التجربة", _font, 22, Color(1, 1, 1, 0.7), tw)
 	if book.description != "":
 		_text(Vector2(tx, b.position.y + 150), book.description, _font, 24, Color(1, 1, 1, 0.92), tw)
 	_text(Vector2(tx, b.position.y + 190), _status(), _font, 20, Color(1, 1, 1, 0.55), tw)

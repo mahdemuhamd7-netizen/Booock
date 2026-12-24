@@ -1,5 +1,5 @@
 extends Node2D
-## The library: the central hall (stage 1's heart, with the Index Keeper) and the six wings with their books.
+## The library: the round central hall (stage 1's heart, with the Index Keeper) and the six wings around it.
 ## Using a book opens its panel; confirming enters the book through the World Manager.
 
 @onready var wanderer: Wanderer = $Wanderer
@@ -12,6 +12,7 @@ extends Node2D
 @onready var interactor: Interactor = $Interactor
 
 var _area := ""
+var _title_hold := 0.0   # seconds the "wing opened" title stays before the place name returns
 
 func _ready() -> void:
 	keeper.used.connect(func(_by): start_talk())
@@ -21,6 +22,9 @@ func _ready() -> void:
 	for b in get_tree().get_nodes_in_group("interactable"):
 		if b is LibraryBook:
 			b.used.connect(func(_by): _open_panel(b))
+		elif b is WingSeal:
+			b.used.connect(func(_by): _read_seal(b))
+			b.broke.connect(_on_seal_broke)
 	var back: Variant = LibraryManager.return_position()
 	if back != null and ProgressManager.location == "library" and WorldManager.current_book == null and SceneManager.current_world() == self:
 		# coming back out of a book: stand where we were when we opened it
@@ -32,20 +36,27 @@ func _ready() -> void:
 	else:
 		create_tween().tween_property(fade, "modulate:a", 0.0, 1.6).set_trans(Tween.TRANS_SINE)
 	var args := OS.get_cmdline_user_args()
-	if "--demo" in args:
+	if "--shots-library" in args and not get_tree().root.has_node("Shots"):
+		var sh: Node = load("res://tests/shots_library.gd").new()
+		sh.name = "Shots"
+		get_tree().root.add_child.call_deferred(sh)
+	elif "--demo-library" in args and not get_tree().root.has_node("DemoLibrary"):
+		var dl: Node = load("res://tests/demo_library.gd").new()
+		dl.name = "DemoLibrary"
+		get_tree().root.add_child.call_deferred(dl)
+	elif "--demo" in args:
 		add_child(load("res://tests/demo_driver.gd").new())
 	elif "--demo-books" in args and not get_tree().root.has_node("DemoBooks"):
 		var d: Node = load("res://tests/demo_books.gd").new()
 		d.name = "DemoBooks"
 		get_tree().root.add_child.call_deferred(d)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# name the place the Wanderer is in: the hall or one of the wings
-	var x := wanderer.global_position.x
-	var area := "قلب المكتبة"
-	for i in 6:
-		if x >= LibraryHeart.WING_X[i] and x < LibraryHeart.WING_X[i] + WingSection.WIDTH:
-			area = "جناح " + BookManager.wing(i + 1).title
+	if _title_hold > 0.0:
+		_title_hold -= delta
+		return
+	var area: String = $Room.area_at(wanderer.global_position)
 	if area != _area:
 		_area = area
 		hud.show_title(area)
@@ -80,6 +91,18 @@ func _on_book_confirmed(book: BookData) -> void:
 		cam.zoom = Vector2.ONE
 		cam.offset = Vector2.ZERO
 		_on_panel_closed()
+
+func _on_seal_broke(id: int) -> void:
+	hud.show_title("انفتح " + BookManager.wing(id).display_name())
+	_area = ""
+	_title_hold = 3.5
+
+## Reading a wing's seal: one line saying what opens it.
+func _read_seal(seal: WingSeal) -> void:
+	wanderer.frozen = true
+	interactor.blocked = true
+	touch.visible = false
+	dialogue.open([{"who": "", "text": seal.text()}])
 
 func start_talk() -> void:
 	wanderer.start_interact()

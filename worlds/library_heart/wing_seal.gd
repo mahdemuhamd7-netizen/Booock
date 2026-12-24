@@ -1,0 +1,107 @@
+class_name WingSeal
+extends Interactable
+## The seal across a wing's door: a pale sheet of stone carrying the wing's mark. It blocks the way
+## until the wing opens (the wing before it is finished), then cracks and falls away once, when the
+## Wanderer comes near, and stays gone. Reading it says what opens it.
+
+signal broke(id: int)
+
+const H := 320.0
+const W := 34.0
+const PALE := Color(0.82, 0.79, 0.73)
+
+var wing: WingData
+var _body: StaticBody2D
+var _shape: CollisionShape2D
+var _break := -1.0     # -1 whole, 0..1 breaking, >= 1 gone
+var _t := 0.0
+
+func _ready() -> void:
+	prompt = "اقرأ الختم"
+	reach = 64.0
+	reach_up = 90.0
+	_body = StaticBody2D.new()
+	_shape = CollisionShape2D.new()
+	var r := RectangleShape2D.new()
+	r.size = Vector2(W, H)
+	_shape.shape = r
+	_shape.position = Vector2(0, -H * 0.5)
+	_body.add_child(_shape)
+	add_child(_body)
+	if LibraryManager.seal_broken(wing.id):
+		_gone()
+
+func is_whole() -> bool:
+	return _break < 0.0
+
+func is_gone() -> bool:
+	return _break >= 1.0
+
+## What the seal says when read.
+func text() -> String:
+	var before := BookManager.wing(wing.id - 1)
+	return "ختم %s. ينفتح هذا الجناح بعد ما تكمل كتب %s الثلاثة." % [wing.display_name(), before.display_name() if before else ""]
+
+## Starts the seal giving way (also used by tests and the demo).
+func crack() -> void:
+	if _break < 0.0:
+		_break = 0.0
+		enabled = false
+		highlighted = false
+
+func _gone() -> void:
+	_break = 1.0
+	enabled = false
+	_shape.set_deferred("disabled", true)
+	visible = false
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _break < 0.0:
+		if LibraryManager.wing_open(wing.id):
+			var w := get_tree().get_first_node_in_group("wanderer") as Node2D
+			if w and absf(w.global_position.x - global_position.x) < 200.0 and absf(w.global_position.y - global_position.y) < 200.0:
+				crack()
+	elif _break < 1.0:
+		var was := _break
+		_break = minf(1.0, _break + delta / 1.6)
+		if was < 0.7 and _break >= 0.7:
+			var fx := get_tree().get_first_node_in_group("fx") as Fx
+			if fx:
+				fx.scatter(global_position, H, 60)
+			_shape.set_deferred("disabled", true)
+		if _break >= 1.0:
+			LibraryManager.break_seal(wing.id)
+			_gone()
+			broke.emit(wing.id)
+	queue_redraw()
+
+func _draw() -> void:
+	if wing == null or is_gone():
+		return
+	var col := wing.colour
+	var k := maxf(_break, 0.0)
+	var shake := Vector2(sin(_t * 70.0) * 3.0 * k, 0) if k > 0.0 and k < 0.7 else Vector2.ZERO
+	var fall := 0.0 if k < 0.7 else (k - 0.7) / 0.3
+	var a := 1.0 - fall
+	var r := Rect2(Vector2(-W * 0.5, -H) + shake + Vector2(0, fall * 30.0), Vector2(W, H))
+	draw_rect(r, PALE.darkened(0.25) * Color(1, 1, 1, a))
+	draw_rect(r.grow(-4), PALE.darkened(0.4) * Color(1, 1, 1, a))
+	# the wing's mark: a ring with a stroke for each book, glowing faintly
+	var c := r.position + Vector2(W * 0.5, H * 0.42)
+	var pulse := 0.55 + 0.25 * sin(_t * 1.6)
+	if highlighted:
+		pulse = 1.0
+	draw_arc(c, 11.0, 0, TAU, 24, col * Color(1, 1, 1, pulse * a), 2.5)
+	for i in 3:
+		var ang := -PI * 0.5 + i * TAU / 3.0
+		draw_line(c + Vector2(cos(ang), sin(ang)) * 5.0, c + Vector2(cos(ang), sin(ang)) * 16.0, col * Color(1, 1, 1, pulse * a), 2.0)
+	for y in [0.2, 0.62, 0.8]:
+		draw_line(r.position + Vector2(7, H * y), r.position + Vector2(W - 7, H * y), col * Color(1, 1, 1, 0.35 * a), 1.5)
+	if k > 0.0:
+		# cracks of light spreading from the mark
+		for i in 6:
+			var ang := i * 1.05 + 0.3
+			var len := 40.0 + 120.0 * k
+			draw_line(c, c + Vector2(cos(ang) * 0.25, sin(ang)) * len, col.lightened(0.4) * Color(1, 1, 1, a), 2.0)
+		draw_circle(c, 18.0 + 40.0 * k, col * Color(1, 1, 1, 0.25 * a))

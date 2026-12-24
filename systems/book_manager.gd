@@ -22,6 +22,10 @@ func wing(id: int) -> WingData:
 			return w
 	return null
 
+## A wing's books open with their wing; the test shelf's books go by their own flag.
+func is_open(b: BookData) -> bool:
+	return b != null and (ProgressManager.is_unlocked(b) or (b.wing_id > 0 and LibraryManager.wing_open(b.wing_id)))
+
 func can_enter(id: StringName) -> bool:
 	var b := get_book(id)
-	return b != null and b.has_world() and ProgressManager.is_unlocked(b)
+	return b != null and b.has_world() and is_open(b)
