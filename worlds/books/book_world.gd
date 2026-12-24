@@ -22,6 +22,12 @@ func _ready() -> void:
 		wanderer.reset_physics_interpolation()
 	$UI/HUD.show_title(data.title)
 	AbilityManager.apply(wanderer, $UI/TouchControls)
+	# a book sounds and breathes like the wing it stands in; the test shelf like the hall
+	var place := "wing%d" % data.wing_id if data.wing_id > 0 else "hall"
+	Sound.ambience(place)
+	var air := AreaAir.new()
+	add_child(air)
+	air.enter(place)
 	$UI/Fade.modulate.a = 0.0
 	var cam := wanderer.get_node_or_null("Camera") as Camera2D
 	if cam:

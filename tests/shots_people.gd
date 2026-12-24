@@ -22,7 +22,7 @@ func _run() -> void:
 	var who := []
 	var names := []
 	for i in PEOPLE.size():
-		var p := LibraryPerson.new()
+		var p: Node2D = load("res://characters/people/library_person.gd").new()
 		p.kind = PEOPLE[i][0]
 		p.colour = PEOPLE[i][1]
 		p.facing = 1

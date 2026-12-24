@@ -172,6 +172,15 @@ func _physics_process(delta: float) -> void:
 					a.struck()
 				break
 
+## True when the floor under him is one of the thin ones: shelves, ledges, galleries.
+func on_thin_floor() -> bool:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var shape := c.get_collider_shape() as CollisionShape2D
+		if c.get_normal().y < -0.7 and shape:
+			return shape.one_way_collision
+	return false
+
 ## Down and jump on a one-way floor drops through it. True if there was one to drop through.
 func _drop_through() -> bool:
 	for i in get_slide_collision_count():

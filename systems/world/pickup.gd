@@ -23,7 +23,11 @@ func _on_body(b: Node) -> void:
 		ProgressManager.mark(WorldManager.current_id(), "items", key)
 		var fx := get_tree().get_first_node_in_group("fx") as Fx
 		if fx:
-			fx.land(global_position + Vector2(0, 10), 900.0)
+			fx.flash(global_position, 110.0, Fx.GOLD, 0.5)
+			fx.ring(global_position, 60.0)
+			fx.motes(global_position, 12)
+			fx.letters(global_position, 7)
+		Sound.play(&"pickup", global_position)
 		collected.emit(key)
 		queue_free()
 
@@ -34,7 +38,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var y := sin(_t * 2.5) * 3.0
-	draw_circle(Vector2(0, y), 14.0, Color(0.97, 0.74, 0.44, 0.12))
+	SoftGlow.paint(self, Vector2(0, y), 44.0 + sin(_t * 3.0) * 4.0, Color(0.97, 0.74, 0.44, 0.45))
 	var a := _t * 0.8
 	var x := Vector2(cos(a), sin(a) * 0.3) * 7.0
 	var p := Vector2(0, y)

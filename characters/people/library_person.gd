@@ -37,6 +37,8 @@ var _home := 0.0
 var _goal := 0.0
 var _walk := 0.0         # 0 standing, 1 in full step
 var _step := 0.0
+var _cues: Array = []     # moments of this act still to be heard, 0 to 1
+var _scratch := 0.0
 var _name := 0.0         # how clearly the name shows
 var facing := -1
 var _act_t := 0.0
@@ -68,6 +70,13 @@ func _process(delta: float) -> void:
 		_near = near
 	_name = move_toward(_name, 1.0 if known else 0.0, delta * 2.0)
 	_act_t += delta
+	if act != "" and act != "walk" and not _cues.is_empty() and _act_t / length(act) >= _cues[0]:
+		_cues.pop_front()
+		_heard()
+	_scratch -= delta
+	if kind == "scribe" and act == "" and _scratch <= 0.0:   # the pen, whenever she is only writing
+		_scratch = randf_range(1.2, 2.2)
+		Sound.play(&"quill", global_position, 0.08, 0.0, HEARD_FROM)
 	_walk = move_toward(_walk, 1.0 if act == "walk" else 0.0, delta * 4.0)
 	_step += delta * 7.0 * _walk
 	if act == "walk":
@@ -104,14 +113,38 @@ func _stroll() -> void:
 		facing = dir
 		_turn = 0.0
 
+## what each act sounds like, and how far into it
+const HEARD := {
+	"scribe": {"": &"quill", "read": &"page", "release": &"flutter", "greet": &"page"},
+	"merchant": {"juggle": &"shuffle", "count": &"shuffle", "heave": &"pack", "greet": &"page"},
+	"bearer": {"raise": &"lantern", "flare": &"flame", "tap": &"tap", "greet": &"lantern"},
+	"knight": {"breathe": &"armour", "look": &"armour", "greet": &"armour", "plant": &"sword"},
+}
+const HEARD_FROM := 460.0   # less than a storey, so nobody is heard through a floor
+const HEARD_AT := {"heave": 0.3, "flare": 0.5, "release": 0.25, "tap": 0.33, "plant": 0.58}
+
 func play(what: String) -> void:
 	act = what
 	_act_t = 0.0
+	_cues = [HEARD_AT.get(what, 0.0)] if what != "tap" else [0.35, 0.7]
 	if what != "greet":
 		_last = what
 
 func length(what: String) -> float:
 	return GREET[kind] if what == "greet" else ACTS[kind][what]
+
+func _heard() -> void:
+	var id: StringName = HEARD[kind].get(act, &"")
+	if id != &"":
+		Sound.play(id, global_position + Vector2(0, -40), 0.05, 0.0, HEARD_FROM)
+	var fx := get_tree().get_first_node_in_group("fx") as Fx
+	if fx == null or not OnScreen.near(self, 0.0):
+		return
+	match act:
+		"release": fx.letters(global_position + Vector2(20 * facing, -62), 5, colour)
+		"flare": fx.sparks(global_position + Vector2(32 * facing, -72), Vector2.UP, 9, colour, 130.0)
+		"raise": fx.motes(global_position + Vector2(36 * facing, -88), 7, colour)
+		"plant": fx.shake(2.0)
 
 ## How far through an act they are, 0 to 1; -1 when they are not doing it.
 func _at(what: String) -> float:

@@ -1,24 +1,32 @@
 class_name Fx
 extends Node2D
-## Small world effects: dust from footsteps, jumps, landings and turns, and paper scraps.
+## Small world effects: dust, paper scraps, sparks, stone shards, drifting letters, motes of light, rings
+## and flashes, and the shake of something heavy.
 ## Kept in world space so the dust stays where it was kicked up.
 
 const DUST := Color(0.86, 0.76, 0.62)
 const PAPER := Color(0.93, 0.89, 0.8)
 const INK := Color(0.34, 0.38, 0.66)
-const MAX := 220
+const GOLD := Color(1.0, 0.78, 0.45)
+const LETTERS := ["ا", "ب", "ج", "د", "ر", "س", "ع", "ق", "ك", "ل", "م", "ن", "ه", "و", "ي"]
+const MAX := 320
+enum { PUFF, SCRAP, SPARK, SHARD, LETTER, MOTE, RING, FLASH }
 
-var _p: Array = []   # [pos, vel, life, max_life, size, grow, kind, spin]
+var _p: Array = []   # [pos, vel, life, max_life, size, grow, kind, spin, colour]
+var _shake := 0.0
+var _shaken := Vector2.ZERO   # what the shake has added to the camera
+var _font: Font
 var _ghosts: Array = []   # [texture, pos, flip, scale, offset, life]
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	add_to_group("fx")
+	_font = load("res://resources/fonts/Amiri-Bold.ttf")
 
-func _add(pos: Vector2, vel: Vector2, life: float, size: float, grow: float, kind := 0) -> void:
+func _add(pos: Vector2, vel: Vector2, life: float, size: float, grow: float, kind := PUFF, colour := GOLD) -> void:
 	if _p.size() >= MAX:
 		_p.pop_front()
-	_p.append([pos, vel, life, life, size, grow, kind, _rng.randf_range(-6, 6)])
+	_p.append([pos, vel, life, life, size, grow, kind, _rng.randf_range(-6, 6), colour])
 
 func step(pos: Vector2, dir: float) -> void:
 	for i in 2:
@@ -59,10 +67,55 @@ func scatter(pos: Vector2, height: float, n: int) -> void:
 	for i in n:
 		_add(pos + Vector2(_rng.randf_range(-14, 14), -_rng.randf_range(0, height)), Vector2(_rng.randf_range(-140, 140), -_rng.randf_range(20, 160)), _rng.randf_range(1.4, 2.4), 3.0, 0.0, 1)
 
+## Bright streaks thrown along `dir` (zero: every way) that arc down and die.
+func sparks(pos: Vector2, dir: Vector2, n: int, colour := GOLD, speed := 260.0) -> void:
+	for i in n:
+		var a := _rng.randf() * TAU if dir == Vector2.ZERO else dir.angle() + _rng.randf_range(-0.7, 0.7)
+		_add(pos, Vector2(cos(a), sin(a)) * speed * _rng.randf_range(0.35, 1.0), _rng.randf_range(0.25, 0.6), _rng.randf_range(1.8, 3.2), 0.0, SPARK, colour)
+
+## Chips of stone flying out of an area and falling.
+func shards(area: Rect2, n: int, colour: Color, push := Vector2(0, -120)) -> void:
+	for i in n:
+		var at := area.position + area.size * Vector2(_rng.randf(), _rng.randf())
+		_add(at, push + Vector2(_rng.randf_range(-150, 150), _rng.randf_range(-130, 60)), _rng.randf_range(0.7, 1.4), _rng.randf_range(2.5, 7.0), 0.0, SHARD, colour.darkened(_rng.randf_range(0.0, 0.35)))
+
+## Letters loosened from a page, rising and fading.
+func letters(pos: Vector2, n: int, colour := GOLD, spread := 30.0) -> void:
+	for i in n:
+		_add(pos + Vector2(_rng.randf_range(-spread, spread), _rng.randf_range(-spread, spread) * 0.5), Vector2(_rng.randf_range(-26, 26), -_rng.randf_range(24, 70)), _rng.randf_range(1.1, 2.2), _rng.randf_range(13, 21), 0.0, LETTER, colour)
+
+## Motes of light floating up.
+func motes(pos: Vector2, n: int, colour := GOLD, spread := 16.0) -> void:
+	for i in n:
+		_add(pos + Vector2(_rng.randf_range(-spread, spread), _rng.randf_range(-spread, spread)), Vector2(_rng.randf_range(-18, 18), -_rng.randf_range(16, 60)), _rng.randf_range(0.8, 1.8), _rng.randf_range(4.5, 9.0), 0.0, MOTE, colour)
+
+## A ring opening out to `radius`; flattened when it runs along a floor.
+func ring(pos: Vector2, radius: float, colour := GOLD, flat := false, life := 0.45) -> void:
+	_add(pos, Vector2.ZERO, life, 4.0, radius, RING, colour)
+	_p[-1][7] = 0.22 if flat else 1.0
+
+func flash(pos: Vector2, radius: float, colour := GOLD, life := 0.35) -> void:
+	_add(pos, Vector2.ZERO, life, radius, 0.0, FLASH, colour)
+
+func shake(px: float) -> void:
+	_shake = maxf(_shake, px)
+
+func _shake_camera(delta: float) -> void:
+	var cam := get_viewport().get_camera_2d()
+	if cam == null or (_shake <= 0.0 and _shaken == Vector2.ZERO):
+		return
+	_shake = maxf(0.0, _shake * exp(-7.0 * delta) - 0.6 * delta)
+	if _shake < 0.15:
+		_shake = 0.0
+	var now := Vector2(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1)) * _shake
+	cam.offset += now - _shaken
+	_shaken = now
+
 func count() -> int:
 	return _p.size()
 
 func _process(delta: float) -> void:
+	_shake_camera(delta)
 	for g in _ghosts:
 		g[5] -= delta
 	_ghosts = _ghosts.filter(func(g): return g[5] > 0.0)
@@ -73,12 +126,19 @@ func _process(delta: float) -> void:
 		if p[2] <= 0.0:
 			_p.remove_at(i)
 			continue
-		if p[6] == 1:
-			# paper scrap: falls slowly and sways
-			p[1] = p[1].lerp(Vector2(sin(p[2] * 5.0 + p[7]) * 40.0, 35.0), 1.0 - exp(-3.0 * delta))
-		else:
-			p[1] *= exp(-5.0 * delta)
-			p[1].y -= 6.0 * delta
+		match p[6]:
+			SCRAP:   # falls slowly and sways
+				p[1] = p[1].lerp(Vector2(sin(p[2] * 5.0 + p[7]) * 40.0, 35.0), 1.0 - exp(-3.0 * delta))
+			SPARK:
+				p[1] *= exp(-2.5 * delta)
+				p[1].y += 420.0 * delta
+			SHARD:
+				p[1].y += 760.0 * delta
+			LETTER, MOTE:
+				p[1].x = lerpf(p[1].x, sin(p[2] * 2.6 + p[7]) * 22.0, 1.0 - exp(-2.0 * delta))
+			PUFF:
+				p[1] *= exp(-5.0 * delta)
+				p[1].y -= 6.0 * delta
 		p[0] += p[1] * delta
 		i += 1
 	queue_redraw()
@@ -97,7 +157,9 @@ func _draw() -> void:
 		draw_texture_rect(tex, rect, false, INK * Color(1, 1, 1, g[5] / 0.28 * 0.6))
 	for p in _p:
 		var t: float = p[2] / p[3]   # 1 -> 0
-		if p[6] == 1:
+		if p[6] >= SPARK:
+			_draw_bright(p, t)
+		elif p[6] == SCRAP:
 			var ang: float = p[7] + p[2] * 4.0
 			var c := PAPER * Color(1, 1, 1, minf(1.0, t * 3.0) * 0.8)
 			var x := Vector2(cos(ang), sin(ang)) * 3.5
@@ -105,3 +167,29 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([p[0] - x - y, p[0] + x - y, p[0] + x + y, p[0] - x + y]), c)
 		else:
 			draw_circle(p[0], p[4] + p[5] * (1.0 - t), DUST * Color(1, 1, 1, 0.45 * t))
+
+func _draw_bright(p: Array, t: float) -> void:
+	var at: Vector2 = p[0]
+	var col: Color = p[8]
+	match p[6]:
+		SPARK:
+			var tail: Vector2 = p[1] * 0.05
+			draw_line(at - tail, at, Color(col, t), p[4] * t + 0.4)
+		SHARD:
+			var a: float = p[7] * (p[3] - p[2]) * 1.5
+			var x := Vector2(cos(a), sin(a)) * float(p[4])
+			var y := Vector2(-x.y, x.x) * 0.6
+			draw_colored_polygon(PackedVector2Array([at - x, at + y, at + x * 0.8, at - y * 0.9]), Color(col, minf(1.0, t * 2.5)))
+		LETTER:
+			var i := int(absf(p[7]) * 97.0) % LETTERS.size()
+			draw_string(_font, at, LETTERS[i], HORIZONTAL_ALIGNMENT_CENTER, -1, int(p[4]), Color(col, sin(t * PI) * 0.9))
+		MOTE:
+			SoftGlow.paint(self, at, p[4] * 2.2, Color(col, sin(t * PI) * 0.8))
+			draw_circle(at, p[4] * 0.22, Color(col.lightened(0.5), sin(t * PI)))
+		RING:
+			var r: float = lerpf(p[4], p[5], 1.0 - t * t)
+			draw_set_transform(at, 0.0, Vector2(1.0, p[7]))
+			draw_arc(Vector2.ZERO, r, 0, TAU, 36, Color(col, t * 0.8), 1.5 + 4.0 * t)
+			draw_set_transform(Vector2.ZERO)
+		FLASH:
+			SoftGlow.paint(self, at, p[4] * (1.15 - 0.15 * t), Color(col, t * t * 0.9))

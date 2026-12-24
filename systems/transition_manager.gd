@@ -14,6 +14,7 @@ var _from := Vector2.ZERO
 var _colour := Color.BROWN
 var _canvas: Control
 var _rng := RandomNumberGenerator.new()
+var _font: Font = preload("res://resources/fonts/Amiri-Bold.ttf")
 
 func _ready() -> void:
 	layer = 90
@@ -39,18 +40,21 @@ func _run(mode: String, secs: float) -> void:
 func open_book(screen_pos: Vector2, colour: Color) -> void:
 	_from = screen_pos
 	_colour = colour
+	Sound.play(&"book_open", null, 0.0)
 	await _run("rise", 0.7)
 	await _run("open", 0.9)
 	await _run("fill", 0.6)
 	_mode = "black"
 
 func reveal() -> void:
+	Sound.play(&"reveal", null, 0.0)
 	await _run("reveal", 0.8)
 	_mode = ""
 	_canvas.queue_redraw()
 
 func close_book(colour: Color) -> void:
 	_colour = colour
+	Sound.play(&"book_shut", null, 0.0)
 	await _run("close_ink", 0.6)
 	await _run("shut", 0.7)
 	_mode = "black"
@@ -116,8 +120,7 @@ func _draw_book(open: float, flip: float, glow: float) -> void:
 	cv.draw_rect(Rect2(Vector2(-3, top - 5), Vector2(6, h + 10)), _colour.darkened(0.35))
 	# light rising from between the pages
 	if glow > 0.0:
-		for k in 4:
-			cv.draw_circle(Vector2(0, -10), (40.0 + k * 50.0) * (0.6 + glow), GOLD * Color(1, 1, 1, (0.16 - k * 0.035) * glow))
+		SoftGlow.paint(cv, Vector2(0, -10), 330.0 * (0.6 + glow * 0.6), Color(GOLD, 0.6 * glow))
 		cv.draw_rect(Rect2(Vector2(-3, top + 6), Vector2(6, h - 12)), Color(1.0, 0.92, 0.75, 0.8 * glow))
 
 ## A block of pages: a stacked edge on the outer side and faint lines of writing.
@@ -163,7 +166,10 @@ func _motes(centre: Vector2, scale: float, amount: float) -> void:
 		var x := centre.x + (sin(i * 12.9) * 120.0 + sin(life * 6.0 + i) * 14.0) * scale
 		var y := centre.y - (20.0 + life * 260.0) * scale
 		var a := sin(life * PI) * amount
-		_canvas.draw_circle(Vector2(x, y), (1.5 + (i % 3)) * scale, GOLD.lightened(0.3) * Color(1, 1, 1, 0.8 * a))
+		if i % 3 == 0:
+			_canvas.draw_string(_font, Vector2(x, y), Fx.LETTERS[i % Fx.LETTERS.size()], HORIZONTAL_ALIGNMENT_CENTER, -1, int((18 + i % 4 * 5) * scale), Color(GOLD.lightened(0.3), 0.9 * a))
+		else:
+			SoftGlow.paint(_canvas, Vector2(x, y), (7.0 + (i % 3) * 4.0) * scale, Color(GOLD.lightened(0.3), 0.7 * a))
 
 func _draw_canvas() -> void:
 	var vp := _canvas.size
@@ -173,7 +179,7 @@ func _draw_canvas() -> void:
 			_vignette(vp, 0.72 * e)
 			var at := _book_at(e)
 			_with_book(at[0], at[1])
-			_canvas.draw_circle(Vector2.ZERO, 200.0 * (0.9 + 0.08 * sin(_t * 6.0)), GOLD * Color(1, 1, 1, 0.08 * e))
+			SoftGlow.paint(_canvas, Vector2.ZERO, 330.0 * (0.95 + 0.05 * sin(_t * 6.0)), Color(GOLD, 0.35 * e))
 			_draw_book(0.0, 0.0, 0.0)
 			_end_book()
 		"open":

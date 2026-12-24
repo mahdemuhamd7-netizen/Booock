@@ -37,7 +37,11 @@ func _physics_process(delta: float) -> void:
 			LibraryManager.find(key)
 			var fx := get_tree().get_first_node_in_group("fx") as Fx
 			if fx:
-				fx.scatter(global_position, size.y, 50)
+				fx.scatter(global_position, size.y, 60)
+				fx.letters(global_position + Vector2(0, -60), 14, Fx.PAPER, 60.0)
+				fx.shake(6.0)
+			Sound.play(&"pages_burst", global_position + Vector2(0, -40))
+			Sound.play(&"secret", null, 0.0, -4.0)
 			_open()
 	if OnScreen.near(self, 700.0):
 		queue_redraw()

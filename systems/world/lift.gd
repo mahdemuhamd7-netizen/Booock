@@ -67,6 +67,8 @@ func call_to(i: int) -> void:
 
 func go(i: int) -> void:
 	moving = true
+	var chains := Sound.attach_loop(&"lift_loop", _body)
+	Sound.play(&"lift_stop", _body.global_position, 0.05, -6.0)
 	_going_down = i > at
 	at = i
 	_update_prompts()
@@ -74,6 +76,15 @@ func go(i: int) -> void:
 	t.tween_property(_body, "position:y", stops[i], absf(stops[i] - _body.position.y) / speed)
 	await t.finished
 	moving = false
+	chains.queue_free()
+	Sound.play(&"lift_stop", _body.global_position)
+	var fx := get_tree().get_first_node_in_group("fx") as Fx
+	if fx:
+		for side in [-0.5, 0.5]:
+			var at := _body.global_position + Vector2(width * side, 4)
+			fx.sparks(at, Vector2(-side, -1), 6)
+			fx.land(at, 500.0)
+		fx.shake(3.0)
 	_update_prompts()
 	arrived.emit(i)
 

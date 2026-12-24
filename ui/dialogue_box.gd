@@ -28,6 +28,7 @@ func open(lines: Array) -> void:
 	_lines = lines
 	_i = 0
 	_open = true
+	Sound.play(&"panel_open")
 	visible = true
 	_show_line()
 
@@ -47,8 +48,10 @@ func advance() -> void:
 	_i += 1
 	if _i >= _lines.size():
 		_open = false
+		Sound.play(&"panel_close")
 		finished.emit()
 	else:
+		Sound.play(&"page")
 		_show_line()
 
 func _show_line() -> void:
@@ -77,8 +80,11 @@ func _process(delta: float) -> void:
 	if not _open and _alpha <= 0.0:
 		visible = false
 	if _open and text.visible_characters != -1:
+		var was := int(_shown)
 		_shown += delta * CHARS_PER_SEC
 		text.visible_characters = int(_shown)
+		if int(_shown) / 3 != was / 3:   # the pen on every third letter
+			Sound.play(&"ink", null, 0.12)
 		if int(_shown) >= text.get_total_character_count():
 			text.visible_characters = -1
 	queue_redraw()

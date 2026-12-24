@@ -342,15 +342,16 @@ func _run() -> void:
 	Input.action_release("move_left")
 	check(w.global_position.x > room.wings[3].seal.global_position.x, "jumping off the well's ledge does not carry him over the Memory seal (x %.0f)" % w.global_position.x)
 
+	var People: GDScript = load("res://characters/people/library_person.gd")   # by path: the class uses autoloads, which are not there yet when this script compiles
 	# the library's people: a greeting when he comes near, and every act ends back in the habit
-	var scribe: LibraryPerson = lib.get_node("Room/MemoryScribe")
+	var scribe: Node2D = lib.get_node("Room/MemoryScribe")
 	await put(Vector2(scribe.global_position.x + 600.0, R.LOWER_Y - 2.0))
 	await put(Vector2(scribe.global_position.x + 90.0, R.LOWER_Y - 2.0))
 	check(scribe.act == "greet" and scribe.facing == 1, "the Memory Scribe turns and greets him")
 	for id in ["MemoryScribe", "PageMerchant", "LanternBearer", "LastKnight"]:
-		var p: LibraryPerson = lib.get_node("Room/" + id)
+		var p: Node2D = lib.get_node("Room/" + id)
 		var ended := true
-		for what in LibraryPerson.ACTS[p.kind]:
+		for what in People.ACTS[p.kind]:
 			p.play(what)
 			for i in int(p.length(what) * 60.0) + 20:
 				await physics_frame
@@ -362,13 +363,38 @@ func _run() -> void:
 	# left alone they stroll, and never out of their own stretch
 	await put(Vector2(4200.0, R.FLOOR_Y - 2.0))
 	for id in L.ROAM:
-		var p: LibraryPerson = lib.get_node("Room/" + String(id).to_pascal_case())
+		var p: Node2D = lib.get_node("Room/" + String(id).to_pascal_case())
 		var from := p.position.x
 		p.play("")
 		p._stroll()
 		await frames(400)
 		var home: float = L.PEOPLE[id][1]
 		check(absf(p.position.x - from) > 20.0 and p.position.x >= home + L.ROAM[id].x - 0.5 and p.position.x <= home + L.ROAM[id].y + 0.5, "%s walks within its own place (%.0f to %.0f)" % [p.name, from, p.position.x])
+
+	# every place has its own air to hear and to see, and the effects run and clear away
+	var sound: Node = root.get_node("Sound")
+	for id in ["hall", "archive", "deep", "wing1", "wing2", "wing3", "wing4", "wing5", "wing6"]:
+		check(sound._airs.has(id) and AreaAir.PLACES.has(id), id + " has a sound and an air of its own")
+	await put(Vector2(3800.0, R.LOWER_Y - 2.0))
+	check(sound.place == "archive" and lib.get_node("Air").place == "archive", "going down to the archive changes both")
+	for id in People.HEARD:
+		for what in People.HEARD[id]:
+			check(sound.has(People.HEARD[id][what]), "%s has a sound for '%s'" % [id, what])
+	for id in ["step_stone", "step_wood", "jump", "land", "land_hard", "skid", "dash", "slash", "pogo", "lever", "gate", "pickup", "secret",
+			"lift_loop", "lift_stop", "seal_crack", "seal_break", "floor_break", "pages_burst", "page", "ink", "panel_open", "panel_close", "book_open", "book_shut", "reveal"]:
+		check(sound.has(id), "there is a sound file for " + id)
+	var fx: Fx = get_first_node_in_group("fx")
+	var rest: Vector2 = cam.offset
+	fx.sparks(w.global_position, Vector2.UP, 20)
+	fx.shards(Rect2(w.global_position, Vector2(20, 20)), 20, Color.GRAY)
+	fx.letters(w.global_position, 10)
+	fx.motes(w.global_position, 10)
+	fx.ring(w.global_position, 40.0)
+	fx.flash(w.global_position, 40.0)
+	fx.shake(10.0)
+	check(fx.count() >= 62, "bursts of every kind appear")
+	await frames(200)
+	check(fx.count() < 12 and cam.offset.distance_to(rest) < 0.01, "then clear, and the camera comes back to rest (%d left)" % fx.count())
 
 	# what was found and earned is kept
 	PM.save_game()

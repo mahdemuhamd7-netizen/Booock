@@ -110,6 +110,15 @@ func area_at(p: Vector2) -> String:
 		return "قاعة الأرشيف"
 	return "قلب المكتبة"
 
+## The same place as a short id, for its sound and its air: hall, archive, deep, wing1 to wing6.
+func zone_at(p: Vector2) -> String:
+	for id in wings:
+		if wings[id].contains(p):
+			return "wing%d" % id
+	if p.y > LOWER_Y + 40.0:
+		return "deep"
+	return "archive" if p.y > FLOOR_Y + 40.0 else "hall"
+
 ## How far the camera stands back there: wider in the hall, close in the wings.
 func zoom_at(p: Vector2) -> float:
 	for id in wings:
@@ -635,8 +644,8 @@ func _candle(base: Vector2, h: float) -> void:
 	_glow(base - Vector2(0, h + 5), 42.0, Color(1.0, 0.75, 0.4, 0.4))
 	_rect(Rect2(base.x - 3, base.y - h, 6, h), Color(0.86, 0.8, 0.68))
 	_rect(Rect2(base.x - 5, base.y - 3, 10, 3), GOLD.darkened(0.5))
-	_circle(base - Vector2(0, h + 5), 3.0, Color(1.0, 0.82, 0.5))
-	_circle(base - Vector2(0, h + 7), 1.6, Color(1.0, 0.95, 0.8))
+	if _owns(base):
+		Flames.light(self, base - Vector2(0, h))
 
 func _book_pile(rng: RandomNumberGenerator, base: Vector2, n: int) -> void:
 	var y := base.y

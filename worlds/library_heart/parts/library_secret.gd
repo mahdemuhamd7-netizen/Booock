@@ -19,6 +19,13 @@ func _physics_process(delta: float) -> void:
 	if w and not LibraryManager.found(key) and Rect2(global_position - Vector2(0, size.y), size).has_point(w.global_position - Vector2(0, 10)):
 		LibraryManager.find(key)
 		discovered.emit(key)
+		Sound.play(&"secret", null, 0.0)
+		var fx := get_tree().get_first_node_in_group("fx") as Fx
+		if fx:
+			var mid := global_position + Vector2(size.x * 0.5, -70)
+			fx.flash(mid, 170.0, Fx.GOLD, 0.9)
+			fx.motes(mid, 22, Fx.GOLD, 70.0)
+			fx.letters(mid, 10, Fx.GOLD, 60.0)
 	if LibraryManager.found(key):
 		_a = move_toward(_a, 0.15, delta * 1.5)
 	if OnScreen.near(self, 600.0):

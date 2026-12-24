@@ -20,6 +20,10 @@ func unlocked() -> bool:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if highlighted and unlocked() and randf() < delta * 5.0:   # an open book breathes letters while he stands at it
+		var fx := get_tree().get_first_node_in_group("fx") as Fx
+		if fx:
+			fx.letters(global_position + Vector2(0, -44) * global_scale.y, 1, data.cover_colour.lightened(0.45), 12.0)
 	_glow = move_toward(_glow, 1.0 if highlighted else 0.0, delta * 4.0)
 	if OnScreen.near(self):
 		queue_redraw()

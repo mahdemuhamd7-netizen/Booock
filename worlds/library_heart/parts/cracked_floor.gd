@@ -47,6 +47,11 @@ func struck() -> void:
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.land(global_position + Vector2(size.x * 0.5, 0), 900.0)
+		fx.shards(Rect2(global_position, size), 34, Color(0.36, 0.31, 0.26), Vector2(0, -60))
+		fx.ring(global_position + Vector2(size.x * 0.5, 0), 110.0, Fx.DUST, true)
+		fx.shake(9.0)
+	Sound.play(&"floor_break", global_position)
+	Sound.play(&"secret", null, 0.0, -4.0)
 	_open()
 
 func _open() -> void:

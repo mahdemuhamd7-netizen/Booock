@@ -31,10 +31,12 @@ func open(b: BookData) -> void:
 	_can_enter = BookManager.can_enter(b.id)
 	_open = true
 	visible = true
+	Sound.play(&"panel_open")
 
 func close() -> void:
 	if _open:
 		_open = false
+		Sound.play(&"panel_close")
 		closed.emit()
 
 func _box() -> Rect2:

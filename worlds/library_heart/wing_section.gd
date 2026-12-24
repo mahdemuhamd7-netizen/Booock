@@ -220,7 +220,7 @@ func _draw_details(col: Color) -> void:
 			var base := top - 10.0
 			SoftGlow.paint(self, Vector2(cx, base - 22.0), 40.0, Color(1.0, 0.75, 0.4, 0.35))
 			draw_rect(Rect2(cx - 3, base - 16, 6, 16), Color(0.86, 0.8, 0.68))
-			draw_circle(Vector2(cx, base - 20.0), 2.6, Color(1.0, 0.82, 0.5))
+			Flames.light(self, to_global(Vector2(cx, base - 16.0)))
 		if rng.randf() < 0.5:
 			var px := x_of(lx0 + 210.0 + rng.randf_range(0.0, 50.0))
 			var y := 0.0

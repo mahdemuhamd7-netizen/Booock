@@ -124,7 +124,7 @@ func _run() -> void:
 
 	# talking
 	var keeper: Keeper = main.get_node("Keeper")
-	var box: DialogueBox = main.get_node("UI/DialogueBox")
+	var box: Node = main.get_node("UI/DialogueBox")
 	var touch: TouchControls = main.get_node("UI/TouchControls")
 	await reset(Vector2(400, 600))
 	Input.action_press("interact")

@@ -23,6 +23,11 @@ func use(by: Node) -> void:
 	ProgressManager.mark(WorldManager.current_id(), "puzzles", key)
 	enabled = false
 	create_tween().tween_property(self, "_angle", 0.6, 0.35).set_trans(Tween.TRANS_BACK)
+	Sound.play(&"lever", global_position)
+	var fx := get_tree().get_first_node_in_group("fx") as Fx
+	if fx:
+		fx.sparks(global_position + Vector2(0, -10), Vector2.UP, 10)
+		fx.flash(global_position + Vector2(0, -16), 60.0)
 	pulled.emit()
 	used.emit(by)
 

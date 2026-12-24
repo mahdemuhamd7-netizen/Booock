@@ -24,6 +24,13 @@ func is_open() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if is_open() and _open < 1.0:
+		var fx := get_tree().get_first_node_in_group("fx") as Fx
+		if _open == 0.0:
+			Sound.play(&"gate", global_position)
+			if fx:
+				fx.shake(4.0)
+		if fx:   # grit falling as it grinds up
+			fx.shards(Rect2(global_position + Vector2(-size.x * 0.5, -size.y), Vector2(size.x, 4)), 1, colour.lightened(0.2), Vector2(0, 20))
 		_open = move_toward(_open, 1.0, delta * 1.6)
 		_shape.set_deferred("disabled", true)
 	if OnScreen.near(self, 700.0):

@@ -4,7 +4,7 @@ class_name SoftGlow
 
 static var _tex: GradientTexture2D
 
-static func paint(on: CanvasItem, at: Vector2, radius: float, col: Color) -> void:
+static func texture() -> Texture2D:
 	if _tex == null:
 		var g := Gradient.new()
 		g.offsets = PackedFloat32Array([0.0, 0.3, 0.65, 1.0])
@@ -16,4 +16,7 @@ static func paint(on: CanvasItem, at: Vector2, radius: float, col: Color) -> voi
 		_tex.fill = GradientTexture2D.FILL_RADIAL
 		_tex.fill_from = Vector2(0.5, 0.5)
 		_tex.fill_to = Vector2(1, 0.5)
-	on.draw_texture_rect(_tex, Rect2(at - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), false, col)
+	return _tex
+
+static func paint(on: CanvasItem, at: Vector2, radius: float, col: Color) -> void:
+	on.draw_texture_rect(texture(), Rect2(at - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), false, col)

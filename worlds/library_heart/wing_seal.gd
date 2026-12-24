@@ -46,6 +46,7 @@ func text() -> String:
 func crack() -> void:
 	if _break < 0.0:
 		_break = 0.0
+		Sound.play(&"seal_crack", global_position + Vector2(0, -H * 0.4))
 		enabled = false
 		highlighted = false
 
@@ -65,10 +66,25 @@ func _process(delta: float) -> void:
 	elif _break < 1.0:
 		var was := _break
 		_break = minf(1.0, _break + delta / 1.6)
+		if _break < 0.7 and randf() < delta * 26.0:   # chips and sparks while it cracks
+			var chips := get_tree().get_first_node_in_group("fx") as Fx
+			if chips:
+				var at := global_position + Vector2(randf_range(-W, W) * 0.5, -H * randf())
+				chips.shards(Rect2(at, Vector2(4, 4)), 2, PALE.darkened(0.3), Vector2.ZERO)
+				chips.sparks(at, Vector2.ZERO, 3, wing.colour.lightened(0.4), 140.0)
+				chips.shake(2.0 + 3.0 * _break)
 		if was < 0.7 and _break >= 0.7:
 			var fx := get_tree().get_first_node_in_group("fx") as Fx
 			if fx:
-				fx.scatter(global_position, H, 60)
+				var mid := global_position + Vector2(0, -H * 0.55)
+				fx.scatter(global_position, H, 40)
+				fx.shards(Rect2(global_position + Vector2(-W * 0.5, -H), Vector2(W, H)), 60, PALE.darkened(0.3), Vector2(0, -40))
+				fx.flash(mid, 340.0, wing.colour.lightened(0.3), 0.8)
+				fx.ring(mid, 190.0, wing.colour.lightened(0.3), false, 0.7)
+				fx.motes(mid, 26, wing.colour.lightened(0.3), 90.0)
+				fx.letters(mid, 12, wing.colour.lightened(0.3), 80.0)
+				fx.shake(11.0)
+			Sound.play(&"seal_break", global_position + Vector2(0, -H * 0.4), 0.0)
 			_shape.set_deferred("disabled", true)
 		if _break >= 1.0:
 			LibraryManager.break_seal(wing.id)

@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Sound="*res://systems/sound_manager.gd"
 ProgressManager="*res://systems/progress_manager.gd"
 GameManager="*res://systems/game_manager.gd"
 SceneManager="*res://systems/scene_manager.gd"
