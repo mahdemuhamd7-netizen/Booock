@@ -1,6 +1,6 @@
 extends SceneTree
 ## Writes the book data resources. Wing and book names are from the story file.
-## Real books have no world yet (that comes later); three test books have small test worlds.
+## Real books get their worlds one by one (BUILT); three test books have small test worlds.
 
 const WINGS := [
 	["الزمن", Color(0.92, 0.68, 0.36), ["الساعات المتوقفة", "أمس", "الغد"]],
@@ -10,6 +10,10 @@ const WINGS := [
 	["الأحلام", Color(0.6, 0.7, 0.95), ["الحديقة الأخيرة", "الطفل الذي ينسى النوم", "الأبواب السبعة"]],
 	["الجناح المحذوف", Color(0.88, 0.87, 0.84), ["الكاتب المجهول", "الصفحة البيضاء", "بذرة الحبر"]],
 ]
+## books whose worlds are built: id -> [scene, description]
+const BUILT := {
+	&"wing1_book1": ["res://worlds/books/stopped_clocks/stopped_clocks.tscn", "مدينة توقفت ساعاتها كلها قبل منتصف الليل بخمس دقائق."],
+}
 const TESTS := [
 	["كتاب تجريبي ١", "عالم تجريبي فيه رافعة تفتح باب.", Color(0.5, 0.2, 0.14)],
 	["كتاب تجريبي ٢", "عالم تجريبي فيه صفحات متناثرة للجمع.", Color(0.16, 0.32, 0.36)],
@@ -29,6 +33,9 @@ func _initialize() -> void:
 			book.title = WINGS[w][2][b]
 			book.wing_id = w + 1
 			book.cover_colour = (WINGS[w][1] as Color).darkened(0.55)
+			if BUILT.has(book.id):
+				book.world_scene = BUILT[book.id][0]
+				book.description = BUILT[book.id][1]
 			ResourceSaver.save(book, "res://resources/books/wing_%d/%s.tres" % [w + 1, book.id])
 			wing.books.append(load("res://resources/books/wing_%d/%s.tres" % [w + 1, book.id]))
 		ResourceSaver.save(wing, "res://resources/books/wing_%d/wing.tres" % (w + 1))

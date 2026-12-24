@@ -1,0 +1,114 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/stopped_clocks/stopped_clocks.gd" id="1"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://systems/world/lever.gd" id="7"]
+[ext_resource type="Script" path="res://systems/world/gate.gd" id="8"]
+[ext_resource type="Script" path="res://worlds/books/stopped_clocks/city_backdrop.gd" id="9"]
+[ext_resource type="Script" path="res://worlds/books/stopped_clocks/city_life.gd" id="10"]
+[ext_resource type="Script" path="res://worlds/books/stopped_clocks/time_bridge.gd" id="11"]
+[ext_resource type="Script" path="res://worlds/books/stopped_clocks/shadow_clock.gd" id="12"]
+[ext_resource type="Script" path="res://worlds/books/stopped_clocks/clock_wheel.gd" id="13"]
+
+[node name="StoppedClocks" type="Node2D"]
+script = ExtResource("1")
+book_id = &"wing1_book1"
+ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 1100, 400), Rect2(900, 740, 300, 260), Rect2(900, 670, 50, 70), Rect2(1200, 600, 2400, 400), Rect2(1880, 510, 100, 14), Rect2(1760, 420, 100, 14), Rect2(1880, 330, 140, 14), Rect2(2988, -400, 24, 740), Rect2(3400, -400, 60, 1400)])
+ground_colour = Color(0.13, 0.1, 0.085, 1)
+edge_colour = Color(0.92, 0.68, 0.36, 1)
+width = 3400.0
+
+[node name="Sky" type="Parallax2D" parent="."]
+z_index = -30
+scroll_scale = Vector2(0.05, 1)
+
+[node name="City" type="Node2D" parent="Sky"]
+script = ExtResource("9")
+sky = true
+
+[node name="Far" type="Parallax2D" parent="."]
+z_index = -29
+scroll_scale = Vector2(0.3, 1)
+
+[node name="City" type="Node2D" parent="Far"]
+script = ExtResource("9")
+tint = Color(0.19, 0.13, 0.13, 1)
+tallest = 430.0
+seed = 3
+
+[node name="Near" type="Parallax2D" parent="."]
+z_index = -28
+scroll_scale = Vector2(0.6, 1)
+
+[node name="City" type="Node2D" parent="Near"]
+script = ExtResource("9")
+tint = Color(0.12, 0.085, 0.085, 1)
+tallest = 300.0
+seed = 8
+
+[node name="Clock" type="Node2D" parent="."]
+position = Vector2(2200, 300)
+script = ExtResource("12")
+
+[node name="Life" type="Node2D" parent="."]
+script = ExtResource("10")
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(200, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+position = Vector2(140, 600)
+script = ExtResource("6")
+
+[node name="Lever" type="Node2D" parent="."]
+position = Vector2(640, 600)
+script = ExtResource("7")
+key = "clock_gate"
+
+[node name="Bridge" type="StaticBody2D" parent="."]
+position = Vector2(900, 600)
+script = ExtResource("11")
+
+[node name="HourWheel" type="Node2D" parent="."]
+position = Vector2(2090, 600)
+script = ExtResource("13")
+moves = "hour"
+clock_path = NodePath("../Clock")
+
+[node name="MinuteWheel" type="Node2D" parent="."]
+position = Vector2(1960, 330)
+script = ExtResource("13")
+moves = "minute"
+clock_path = NodePath("../Clock")
+
+[node name="Gate" type="StaticBody2D" parent="."]
+position = Vector2(3000, 600)
+script = ExtResource("8")
+key = "clock_shadow"
+size = Vector2(24, 260)
+colour = Color(0.36, 0.25, 0.15, 1)
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(200, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = 0
+limit_bottom = 790
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")
