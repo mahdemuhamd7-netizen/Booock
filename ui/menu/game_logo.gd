@@ -16,6 +16,7 @@ var write := 0.0
 var _t := 0.0
 var _loose: Array = []    # [letter, bend of its path, place along the title 0..1, size]
 var _wide := 0.0
+var _size := SIZE         # the name shrinks to fit when it is written in a longer language
 var _front := Control.new()
 
 func _init() -> void:
@@ -26,7 +27,6 @@ func _init() -> void:
 	rng.seed = 5
 	for i in 46:
 		_loose.append([Ink.LETTERS[i % Ink.LETTERS.size()], Vector2(rng.randf_range(-330, 330), rng.randf_range(-190, -40)), rng.randf(), rng.randi_range(20, 40)])
-	_wide = Ink.bold().get_string_size(TITLE, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE).x
 	# the words sit in a window that opens from the right
 	var window := Control.new()
 	window.name = "Window"
@@ -47,6 +47,24 @@ func _init() -> void:
 	_front.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_front.draw.connect(func(): _draw_orbit(_front, true))
 	add_child(_front)
+	_fit()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and has_node("Window/Words"):
+		_fit()
+
+func _fit() -> void:
+	var name := tr(TITLE)
+	_wide = Ink.bold().get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE).x
+	_size = SIZE
+	if _wide > BOX.x - 100.0:
+		_size = int(SIZE * (BOX.x - 100.0) / _wide)
+		_wide = Ink.bold().get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, _size).x
+	($Window/Words as Label).add_theme_font_size_override("font_size", _size)
+
+## 1 when the name is written right to left, -1 when left to right
+func _way() -> float:
+	return 1.0 if Lang.arabic() else -1.0
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -54,11 +72,12 @@ func _process(delta: float) -> void:
 	var left := (BOX.x - _wide) * 0.5 - 20.0
 	var full := _wide + 40.0
 	var window: Control = $Window
-	window.position = Vector2(left + full * (1.0 - pen), 134)
+	var rtl := Lang.arabic()
+	window.position = Vector2(left + (full * (1.0 - pen) if rtl else 0.0), 134)
 	window.size = Vector2(full * pen, 176)
 	var l: Label = $Window/Words
 	l.size = Vector2(full, 176)
-	l.position = Vector2(-full * (1.0 - pen), 0)
+	l.position = Vector2(-full * (1.0 - pen) if rtl else 0.0, (SIZE - _size) * 0.55)
 	queue_redraw()
 	_front.queue_redraw()
 
@@ -76,9 +95,11 @@ func _draw() -> void:
 	# a fine rule with a diamond, and the name in Latin letters beneath
 	var rule := smoothstep(0.85, 1.0, write)
 	var c := Vector2(BOX.x * 0.5, 342)
-	var latin := "T H E   F O R G O T T E N   L I B R A R Y"
-	var w := Ink.regular().get_string_size(latin, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
-	draw_string(Ink.regular(), Vector2(c.x - w * 0.5, c.y + 7), latin, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(Ink.PAPER, 0.8 * rule))
+	# the name in the other language beneath: Latin letters under the Arabic, the Arabic under the English
+	var latin := "T H E   F O R G O T T E N   L I B R A R Y" if Lang.arabic() else TITLE
+	var fs := 19 if Lang.arabic() else 25
+	var w := Ink.regular().get_string_size(latin, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string(Ink.regular(), Vector2(c.x - w * 0.5, c.y + 7), latin, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Ink.PAPER, 0.8 * rule))
 	for side: float in [-1.0, 1.0]:
 		var from := c + Vector2(side * (w * 0.5 + 18.0), 0)
 		draw_line(from, from + Vector2(side * 90.0 * rule, 0), Color(Ink.GOLD, 0.7 * rule), 1.5, true)
@@ -97,20 +118,20 @@ func _light(a: float) -> void:
 
 ## Letters: first the stream that writes the name, then a few that keep rising from the pages.
 func _letters() -> void:
-	var right := (BOX.x + _wide) * 0.5
+	var right := (BOX.x + _wide * _way()) * 0.5   # where the pen starts: the right end in Arabic, the left in English
 	var pen := smoothstep(0.35, 0.9, write)
 	for l in _loose:
 		var place: float = l[2]
 		var t := clampf((write - 0.12 - place * 0.4) / 0.4, 0.0, 1.0)
 		if t <= 0.0 or t >= 1.0:
 			continue
-		var home := Vector2(right - place * _wide, 236.0)
+		var home := Vector2(right - place * _wide * _way(), 236.0)
 		var from := BOOK + Vector2(0, -12)
 		var e := t * t * (3.0 - 2.0 * t)
 		var at := from.lerp(home, e) + (l[1] as Vector2) * sin(e * PI) * 0.8
 		draw_string(Ink.bold(), at, l[0], HORIZONTAL_ALIGNMENT_CENTER, -1, l[3], Color(Ink.GOLD, sin(t * PI)))
 	if pen > 0.0 and pen < 1.0:
-		SoftGlow.paint(self, Vector2(right - _wide * pen, 222), 66.0, Color(Ink.GOLD, 0.85))
+		SoftGlow.paint(self, Vector2(right - _wide * pen * _way(), 222), 66.0, Color(Ink.GOLD, 0.85))
 	if write >= 1.0:
 		for k in 6:
 			var u := fposmod(_t * 0.16 + k / 6.0, 1.0)

@@ -21,7 +21,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 	_font = get_theme_default_font()
-	_bold = load("res://resources/fonts/Amiri-Bold.ttf")
+	_bold = load("res://resources/fonts/text_bold.tres")
 
 func is_open() -> bool:
 	return _open
@@ -94,7 +94,8 @@ func _status() -> String:
 	return "دخلته من قبل" if st.entered else "لم تدخله بعد"
 
 func _text(pos: Vector2, s: String, font: Font, fs: int, col: Color, width: float) -> void:
-	draw_string(font, pos, s, HORIZONTAL_ALIGNMENT_RIGHT, width, fs, col, TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+	s = tr(s)
+	draw_string(font, pos, s, Lang.start(), width, Lang.fit(font, s, fs, width), col, TextServer.JUSTIFICATION_NONE, Lang.direction())
 
 func _draw() -> void:
 	if book == null:
@@ -113,15 +114,21 @@ func _draw() -> void:
 	_text(Vector2(tx, b.position.y + 66), book.title, _bold, 34, GOLD, tw)
 	var wing := BookManager.wing(book.wing_id)
 	_text(Vector2(tx, b.position.y + 102), wing.display_name() if wing else "رف التجربة", _font, 22, Color(1, 1, 1, 0.7), tw)
+	var below := 0.0   # a description too long for one line takes two, and the status steps down under it
 	if book.description != "":
-		_text(Vector2(tx, b.position.y + 150), book.description, _font, 24, Color(1, 1, 1, 0.92), tw)
-	_text(Vector2(tx, b.position.y + 190), _status(), _font, 20, BookCover.STATE_COLOUR[state], tw)
+		var d := tr(book.description)
+		if _font.get_string_size(d, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x <= tw:
+			_text(Vector2(tx, b.position.y + 150), d, _font, 24, Color(1, 1, 1, 0.92), tw)
+		else:
+			draw_multiline_string(_font, Vector2(tx, b.position.y + 142), d, Lang.start(), tw, 22, 2, Color(1, 1, 1, 0.92), TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND, TextServer.JUSTIFICATION_NONE, Lang.direction())
+			below = 20.0
+	_text(Vector2(tx, b.position.y + 190 + below), _status(), _font, 20, BookCover.STATE_COLOUR[state], tw)
 	for name in ["enter", "back"]:
 		if name == "enter" and not _can_enter:
 			continue
 		var r := button_rect(name)
 		draw_rect(r, Color(1, 1, 1, 0.08 if name == "back" else 0.16))
 		draw_rect(r, Color(1, 1, 1, 0.8), false, 1.5)
-		var label := "ادخل الكتاب" if name == "enter" else "عودة"
+		var label := tr("ادخل الكتاب" if name == "enter" else "عودة")
 		var w := _font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, 26).x
 		draw_string(_font, r.get_center() + Vector2(-w * 0.5, 9), label, HORIZONTAL_ALIGNMENT_CENTER, -1, 26, Color.WHITE)

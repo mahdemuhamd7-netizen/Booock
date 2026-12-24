@@ -14,7 +14,7 @@ var _from := Vector2.ZERO
 var _colour := Color.BROWN
 var _canvas: Control
 var _rng := RandomNumberGenerator.new()
-var _font: Font = preload("res://resources/fonts/Amiri-Bold.ttf")
+var _font: Font = preload("res://resources/fonts/text_bold.tres")
 
 func _ready() -> void:
 	layer = 90

@@ -63,7 +63,7 @@ var _rings: Array = []    # book spines on the far curve of the hall: [rect, col
 var _font: Font
 
 func _ready() -> void:
-	_font = load("res://resources/fonts/Amiri-Bold.ttf")
+	_font = load("res://resources/fonts/text_bold.tres")
 	_make_chunks()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7

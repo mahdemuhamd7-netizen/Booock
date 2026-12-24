@@ -141,7 +141,7 @@ func _on_place_found(_key: String) -> void:
 	_title_hold = 3.0
 
 func _on_seal_broke(id: int) -> void:
-	hud.show_title("انفتح " + BookManager.wing(id).display_name())
+	hud.show_title(tr("انفتح %s") % BookManager.wing(id).display_name())
 	_area = ""
 	_title_hold = 3.5
 

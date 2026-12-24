@@ -9,7 +9,7 @@ func _init(title := "") -> void:
 	box.bg_color = Color(0.02, 0.018, 0.016, 0.93)
 	box.set_content_margin_all(34)
 	add_theme_stylebox_override("panel", box)
-	layout_direction = Control.LAYOUT_DIRECTION_RTL
+	layout_direction = Control.LAYOUT_DIRECTION_LOCALE
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -21,7 +21,7 @@ func _init(title := "") -> void:
 static func words(text: String, size: int, colour: Color, strong := false) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.text_direction = Control.TEXT_DIRECTION_RTL
+	l.text_direction = Control.TEXT_DIRECTION_INHERITED
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_override("font", Ink.bold() if strong else Ink.regular())
 	l.add_theme_font_size_override("font_size", size)
@@ -85,6 +85,7 @@ static func settings(on_back: Callable, reopen: Callable, tab := 0) -> InkPanel:
 			p._choose("الإطارات بالثانية", "fps", {0: "أقصى شي", 120: "120", 90: "90", 60: "60", 30: "30"})
 			p._choose("إظهار عدد الإطارات", "show_fps", {false: "مطفي", true: "شغّال"})
 		2:
+			p._choose("اللغة", "language", Lang.LANGUAGES)
 			p._slide("حجم الأزرار", "button_size", 0.7, 1.3)
 			p._slide("وضوح الأزرار", "button_strength", 0.2, 1.0)
 			p._choose("اهتزاز الشاشة", "shake", {true: "شغّال", false: "مطفي"})
@@ -115,11 +116,11 @@ func _choose(label: String, key: String, options: Dictionary) -> void:
 	var b := InkButton.new()
 	b.add_theme_font_size_override("font_size", 27)
 	b.custom_minimum_size = Vector2(330, 50)
-	b.text = "‹  %s  ›" % options.get(Settings.values[key], options.values()[0])
+	b.text = "‹  %s  ›" % tr(options.get(Settings.values[key], options.values()[0]))
 	b.pressed.connect(func():
 		var at := options.keys().find(Settings.values[key])
 		var next: Variant = options.keys()[(at + 1) % options.size()]
 		Settings.change(key, next)
-		b.text = "‹  %s  ›" % options[next]
+		b.text = "‹  %s  ›" % tr(options[next])
 		Sound.play(&"ink", null, 0.05, 10.0))
 	add_row(label, b)

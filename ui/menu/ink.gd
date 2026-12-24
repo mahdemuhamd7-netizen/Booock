@@ -8,10 +8,10 @@ const GOLD := Color(0.97, 0.76, 0.44)
 const LETTERS := Fx.LETTERS
 
 static func bold() -> Font:
-	return load("res://resources/fonts/Amiri-Bold.ttf")
+	return load("res://resources/fonts/text_bold.tres")
 
 static func regular() -> Font:
-	return load("res://resources/fonts/Amiri-Regular.ttf")
+	return load("res://resources/fonts/text.tres")
 
 ## A stroke of the brush across `r`, laid down from the right as `t` goes 0 to 1, with split hairs at its end.
 static func stroke(on: CanvasItem, r: Rect2, t: float, colour: Color, edge: Color, seed := 1) -> void:

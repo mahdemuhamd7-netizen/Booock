@@ -42,7 +42,7 @@ func is_gone() -> bool:
 ## What the seal says when read.
 func text() -> String:
 	var before := BookManager.wing(wing.id - 1)
-	return "ختم %s. ينفتح هذا الجناح بعد ما تكمل كتب %s الثلاثة." % [wing.display_name(), before.display_name() if before else ""]
+	return tr("ختم %s. ينفتح هذا الجناح بعد ما تكمل كتب %s الثلاثة.") % [wing.display_name(), before.display_name() if before else ""]
 
 ## Starts the seal giving way (also used by tests and the demo).
 func crack() -> void:

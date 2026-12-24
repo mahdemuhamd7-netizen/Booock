@@ -36,7 +36,7 @@ func setup(w: WingData, side: int, storey_id: String) -> void:
 	wing = w
 	dir = side
 	storey = storey_id
-	_font = load("res://resources/fonts/Amiri-Bold.ttf")
+	_font = load("res://resources/fonts/text_bold.tres")
 	for s in STEPS:
 		_platform(s[0], s[1], s[2], 12.0, true)
 	_platform(GALLERY[0], GALLERY[1], GALLERY[2], 14.0, true)

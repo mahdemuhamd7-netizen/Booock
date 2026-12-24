@@ -52,6 +52,7 @@ func _run() -> void:
 	PM.save_path = "user://test_menus.json"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PM.save_path))
 	var kept: Dictionary = ST.values.duplicate()
+	ST.change("language", "ar")   # the menus are checked by their Arabic words; English is checked at the end
 	PM.reset()
 	boot = load("res://scenes/boot.tscn").instantiate()
 	root.add_child(boot)
@@ -93,7 +94,7 @@ func _run() -> void:
 	ST.change("effects", 0.0)
 	check(AudioServer.is_bus_mute(bus), "and silent at nothing")
 	await press("إرجاع الأصلي")
-	check(ST.values == ST.DEFAULTS and not AudioServer.is_bus_mute(bus), "restoring brings them back")
+	check(ST.values == ST.DEFAULTS.merged({"language": "ar"}, true) and not AudioServer.is_bus_mute(bus), "restoring brings them back")
 	await fits("settings again")
 	var cancel := InputEventAction.new()
 	cancel.action = "ui_cancel"
@@ -180,6 +181,12 @@ func _run() -> void:
 	await wait(2.8)
 	check(PM.library.get("found", []).is_empty(), "a fresh start forgets")
 	check(not boot.has_node("Title") and not SM.current_world().get_node("Wanderer").frozen, "and begins")
+	ST.change("language", "en")
+	check(tr("ابدأ") == "Start" and tr("الإعدادات") == "Settings", "in English the menu reads Start, Settings")
+	check(journal.summary().begins_with("Books finished: "), "and the journal speaks English: " + journal.summary())
+	check(root.get_node("BookManager").wing(1).display_name() == "Wing of Time" and root.get_node("BookManager").wing(6).display_name() == "The Deleted Wing", "the wings have English names")
+	ST.restore()
+	check(ST.values.language == "en", "restoring the defaults keeps the chosen language")
 	ST.values = kept
 	ST.apply()
 	ST.store()

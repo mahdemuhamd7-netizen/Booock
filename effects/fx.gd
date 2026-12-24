@@ -24,7 +24,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	add_to_group("fx")
-	_font = load("res://resources/fonts/Amiri-Bold.ttf")
+	_font = load("res://resources/fonts/text_bold.tres")
 
 func _add(pos: Vector2, vel: Vector2, life: float, size: float, grow: float, kind := PUFF, colour := GOLD) -> void:
 	if quality < 2 and not kind in [RING, FLASH] and _rng.randf() > share():

@@ -41,7 +41,7 @@ window/handheld/orientation=4
 
 [gui]
 
-theme/custom_font="res://resources/fonts/Amiri-Regular.ttf"
+theme/custom_font="res://resources/fonts/text.tres"
 
 [input]
 
@@ -107,3 +107,8 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.03, 0.028, 0.025, 1)
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://resources/i18n/text.en.translation", "res://resources/i18n/text.ar.translation")
+locale/fallback="en"

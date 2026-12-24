@@ -9,4 +9,4 @@ extends Resource
 
 ## "جناح الزمن"; the sixth wing's title already reads "الجناح المحذوف".
 func display_name() -> String:
-	return title if title.begins_with("الجناح") else "جناح " + title
+	return TranslationServer.translate(title) if title.begins_with("الجناح") else TranslationServer.translate("جناح %s") % TranslationServer.translate(title)

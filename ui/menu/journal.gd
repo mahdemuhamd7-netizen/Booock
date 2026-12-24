@@ -1,6 +1,6 @@
 class_name Journal
 extends Control
-## The Wanderer's journal: every book of the open wings as it stands now, wing by wing from the right.
+## The Wanderer's journal: every book of the open wings as it stands now, wing by wing in reading order (from the right in Arabic).
 ## Books behind a seal keep their names to themselves.
 
 const COLUMN := 158.0
@@ -21,13 +21,13 @@ static func summary() -> String:
 			done += int(ProgressManager.book(b.id).completed)
 	var places := LibraryLayout.HIDDEN.keys().filter(LibraryManager.found).size()
 	var able := ABILITIES.keys().filter(AbilityManager.has).map(func(id): return ABILITIES[id])
-	return "الكتب المكتملة: %d من %d    الأماكن المخفية: %d من %d    القدرات: %s" % [
-		done, all, places, LibraryLayout.HIDDEN.size(), "، ".join(able) if able else "لا شيء بعد"]
+	return TranslationServer.translate("الكتب المكتملة: %d من %d    الأماكن المخفية: %d من %d    القدرات: %s") % [
+		done, all, places, LibraryLayout.HIDDEN.size(), TranslationServer.translate("، ").join(able.map(TranslationServer.translate)) if able else TranslationServer.translate("لا شيء بعد")]
 
 func _draw() -> void:
 	var wings := BookManager.wings()
 	for i in wings.size():
-		var x := size.x - COLUMN * (i + 1)
+		var x := size.x - COLUMN * (i + 1) if Lang.arabic() else COLUMN * i   # wing by wing in reading order
 		var open := LibraryManager.wing_open(wings[i].id)
 		_words(wings[i].display_name(), Vector2(x, 26), 22, wings[i].colour if open else Color(Ink.PAPER, 0.4))
 		for k in wings[i].books.size():
@@ -39,4 +39,5 @@ func _draw() -> void:
 			_words(BookCover.STATE_NAME[state], Vector2(x, foot + 44), 14, BookCover.STATE_COLOUR[state])
 
 func _words(s: String, at: Vector2, fs: int, colour: Color) -> void:
-	draw_string(Ink.bold(), at, s, HORIZONTAL_ALIGNMENT_CENTER, COLUMN, fs, colour, TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+	s = tr(s)
+	draw_string(Ink.bold(), at, s, HORIZONTAL_ALIGNMENT_CENTER, COLUMN, Lang.fit(Ink.bold(), s, fs, COLUMN - 8.0), colour, TextServer.JUSTIFICATION_NONE, Lang.direction())

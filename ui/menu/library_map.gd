@@ -32,8 +32,8 @@ func here() -> String:
 
 func caption() -> String:
 	if WorldManager.current_book:
-		return "أنت داخل كتاب «%s»" % WorldManager.current_book.title
-	return "أنت هنا: " + here()
+		return tr("أنت داخل كتاب «%s»") % tr(WorldManager.current_book.title)
+	return tr("أنت هنا: %s") % tr(here())
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -77,4 +77,6 @@ func _marker(at: Vector2) -> void:
 	Ink.diamond(self, at, 10.0 + sin(_t * 3.0) * 1.5, Ink.GOLD)
 
 func _words(s: String, at: Vector2, fs: int, colour: Color) -> void:
-	draw_string(Ink.bold(), at - Vector2(100, 0), s, HORIZONTAL_ALIGNMENT_CENTER, 200, fs, colour, TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+	s = tr(s)
+	var width := 140.0 if fs > 20 else 160.0   # the hub's name stays inside its ring
+	draw_string(Ink.bold(), at - Vector2(100, 0), s, HORIZONTAL_ALIGNMENT_CENTER, 200, Lang.fit(Ink.bold(), s, fs, width), colour, TextServer.JUSTIFICATION_NONE, Lang.direction())

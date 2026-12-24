@@ -18,6 +18,7 @@ var _t := 0.0
 @onready var text: Label = $Text
 
 func _ready() -> void:
+	layout_direction = Control.LAYOUT_DIRECTION_LOCALE   # the words start from the right in Arabic, the left in English
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 

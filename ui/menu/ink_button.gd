@@ -17,7 +17,7 @@ static func make(label: String, action: Callable, size := 34) -> InkButton:
 func _init() -> void:
 	flat = true
 	alignment = HORIZONTAL_ALIGNMENT_CENTER
-	text_direction = Control.TEXT_DIRECTION_RTL
+	text_direction = Control.TEXT_DIRECTION_INHERITED
 	custom_minimum_size = Vector2(300, 60)
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_theme_font_override("font", Ink.bold())

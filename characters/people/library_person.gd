@@ -50,7 +50,7 @@ var _t := 0.0
 var _font: Font
 
 func _ready() -> void:
-	_font = load("res://resources/fonts/Amiri-Regular.ttf")
+	_font = load("res://resources/fonts/text.tres")
 	_home = position.x
 
 func _process(delta: float) -> void:
@@ -184,8 +184,8 @@ func _draw() -> void:
 		"bearer": _draw_bearer()
 		"knight": _draw_knight()
 	draw_set_transform(Vector2.ZERO)
-	var w := _font.get_string_size(title, HORIZONTAL_ALIGNMENT_CENTER, -1, 18).x
-	draw_string(_font, Vector2(-w * 0.5, -122), title, HORIZONTAL_ALIGNMENT_CENTER, -1, 18, Color(colour, (0.55 if reserved else 0.95) * _name))
+	var w := _font.get_string_size(tr(title), HORIZONTAL_ALIGNMENT_CENTER, -1, 18).x
+	draw_string(_font, Vector2(-w * 0.5, -122), tr(title), HORIZONTAL_ALIGNMENT_CENTER, -1, 18, Color(colour, (0.55 if reserved else 0.95) * _name))
 
 ## Cloth: filled dark, outlined pale all round, and lit along the first `lit` points (the front).
 ## The hem stirs, and trails behind in a step; the side toward the light is a tone warmer.

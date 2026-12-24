@@ -192,12 +192,13 @@ func _draw() -> void:
 			"jump":
 				_label(c, "قفز", int(30 * size_by), ink)
 			"talk":
-				_label(c, _talk_label, int((26 if _talk_label.length() <= 6 else 19) * size_by), ink)
+				_label(c, _talk_label, int((26 if tr(_talk_label).length() <= (6 if Lang.arabic() else 9) else 19) * size_by), ink)
 			"attack":
 				_label(c, "ضربة", int(24 * size_by), ink)
 			"dash":
 				_label(c, "اندفاع", int(22 * size_by), ink)
 
 func _label(c: Vector2, text: String, size: int, col: Color) -> void:
+	text = tr(text)
 	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, size).x
 	draw_string(_font, c + Vector2(-w / 2, size * 0.35), text, HORIZONTAL_ALIGNMENT_CENTER, -1, size, col)

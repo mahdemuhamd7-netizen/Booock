@@ -62,4 +62,4 @@ func _draw() -> void:
 		SoftGlow.paint(self, Vector2(x, y), 34.0, Color(Ink.GOLD, 0.6))
 	Ink.diamond(self, Vector2(x, y), 13.0, Ink.PAPER)
 	Ink.diamond(self, Vector2(x, y), 7.0, Ink.INK)
-	draw_string(Ink.regular(), Vector2(0, y + 8), "%d٪" % roundi(value * 100.0), HORIZONTAL_ALIGNMENT_CENTER, 66, 22, Color(Ink.PAPER, 0.8))
+	draw_string(Ink.regular(), Vector2(0, y + 8), tr("%d٪") % roundi(value * 100.0), HORIZONTAL_ALIGNMENT_CENTER, 66, 22, Color(Ink.PAPER, 0.8))

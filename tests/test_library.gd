@@ -92,6 +92,7 @@ func wait_until(cond: Callable, limit := 600) -> bool:
 	return false
 
 func _run() -> void:
+	root.get_node("Settings").change("language", "ar")   # the place names are checked in Arabic
 	PM = root.get_node("ProgressManager")
 	BM = root.get_node("BookManager")
 	LM = root.get_node("LibraryManager")

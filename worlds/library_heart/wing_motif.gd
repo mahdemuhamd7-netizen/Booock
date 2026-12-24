@@ -10,7 +10,7 @@ var _font: Font
 const LETTERS := ["ا", "ب", "ج", "د", "ه", "و", "ز", "ح", "ط", "ي", "ك", "ل", "م", "ن", "س", "ع"]
 
 func _ready() -> void:
-	_font = load("res://resources/fonts/Amiri-Regular.ttf")
+	_font = load("res://resources/fonts/text.tres")
 
 func _on_screen() -> bool:
 	var ws := wing_section

@@ -50,6 +50,6 @@ func _draw() -> void:
 		draw_string(font, Vector2(x, c.y + 158.0 + 16.0 * (1.0 - a)), NAME[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 58, Color(Ink.PAPER, a * out))
 		x += w
 	var tail := smoothstep(0.5, 0.62, u) * out
-	var says := "يقدّم"
+	var says := tr("يقدّم")
 	var sw := Ink.regular().get_string_size(says, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 	draw_string(Ink.regular(), Vector2(c.x - sw * 0.5, c.y + 206.0), says, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(Ink.GOLD, tail))

@@ -3,7 +3,7 @@ extends Node
 
 const FILE := "user://settings.cfg"
 const DEFAULTS := {"master": 1.0, "effects": 1.0, "ambience": 1.0, "shake": true, "button_size": 1.0, "button_strength": 1.0,
-	"quality": 2, "resolution": 1.0, "fps": 0, "show_fps": false}   # fps 0: as many as the screen shows
+	"quality": 2, "resolution": 1.0, "fps": 0, "show_fps": false, "language": "en"}   # fps 0: as many as the screen shows
 const BUSES := {"master": &"Master", "effects": &"SFX", "ambience": &"Ambience"}
 
 var values := DEFAULTS.duplicate()
@@ -36,6 +36,7 @@ func _ready() -> void:
 	tick.timeout.connect(func(): _fps.text = "%d" % Engine.get_frames_per_second())
 	add_child(tick)
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().root.set_layout_direction(Window.LAYOUT_DIRECTION_LTR)   # the screen keeps its places in both languages; panels turn their own way
 	get_tree().root.size_changed.connect(_resolve, CONNECT_DEFERRED)   # turning the phone puts the full size back
 	apply()
 
@@ -44,7 +45,9 @@ func change(key: String, value: Variant) -> void:
 	apply()
 
 func restore() -> void:
+	var language: String = values.language   # the language is a choice, not a tuning: it stays
 	values = DEFAULTS.duplicate()
+	values.language = language
 	apply()
 	store()
 
@@ -56,6 +59,9 @@ func store() -> void:
 		push_warning("settings could not be saved")
 
 func apply() -> void:
+	if TranslationServer.get_locale() != values.language:
+		TranslationServer.set_locale(values.language if values.language in Lang.LANGUAGES else "en")
+		get_tree().root.propagate_call("queue_redraw")   # words painted by hand are drawn again in the new language
 	for key in BUSES:
 		var bus := AudioServer.get_bus_index(BUSES[key])
 		var v := clampf(values[key], 0.0, 1.0)
