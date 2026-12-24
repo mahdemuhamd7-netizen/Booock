@@ -74,7 +74,15 @@ func climb(targets: Array) -> void:
 
 func _play() -> void:
 	var R := LibraryHeart
-	await wait(120)
+	await wait(60)
+	# first, to the stone index: the camera lifts to the Astral Index turning above it
+	note("astral index")
+	await run_to(R.INDEX_X - 210.0)
+	await wait(240)
+	await button("jump")
+	await wait(80)
+	await run_to(R.SHELVES[0][0] + 100.0)
+	await wait(20)
 	# up the left stair of the hall to the upper storey
 	var chain: Array = []
 	for c in R.CLIMB:

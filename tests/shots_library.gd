@@ -7,6 +7,7 @@ const SPOTS := [
 	["deep", Vector2(5150, 1738)], ["wing6", Vector2(6200, 1738)], ["wing3", Vector2(1800, 1178)], ["wing1", Vector2(2000, 58)],
 	["wing2", Vector2(2000, 618)], ["wing4", Vector2(6400, 58)], ["wing5", Vector2(6400, 618)], ["top", Vector2(4200, -502)],
 	["top_right", Vector2(5300, -502)], ["crack", Vector2(4850, 618)], ["lift", Vector2(5300, 618)],
+	["index", Vector2(3990, 618)], ["windows", Vector2(4500, -502)],
 ]
 
 func _ready() -> void:
@@ -22,6 +23,7 @@ func _run() -> void:
 		w.velocity = Vector2.ZERO
 		w.reset_physics_interpolation()
 		cam.reset_smoothing()
+		cam.offset = lib.get_node("Room").look_at_from(s[1])
 		for i in 50:
 			await get_tree().process_frame
 		var img := get_viewport().get_texture().get_image()

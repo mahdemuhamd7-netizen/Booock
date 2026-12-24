@@ -22,6 +22,7 @@ func _ready() -> void:
 		wanderer.reset_physics_interpolation()
 	$UI/HUD.show_title(data.title)
 	AbilityManager.apply(wanderer, $UI/TouchControls)
+	add_child(Grade.new())
 	$UI/Fade.modulate.a = 0.0
 	var cam := wanderer.get_node_or_null("Camera") as Camera2D
 	if cam:

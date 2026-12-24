@@ -32,6 +32,14 @@ func _strip(lib: Node) -> void:
 	if "--prof-unlitback" in args:
 		for k in ["Far", "Mid", "Near"]:
 			lib.get_node(k + "/Layer").light_mask = 2
+	if "--prof-nograde" in args:
+		for g in lib.get_children():
+			if g is CanvasLayer and g.name != "UI":
+				g.visible = false
+	if "--prof-noastral" in args:
+		lib.get_node("Room/AstralIndex").visible = false
+	if "--prof-noshaftfx" in args:
+		lib.get_node("Shafts").material = null
 	if "--prof-nofar" in args:
 		lib.get_node("Far").visible = false
 	if "--prof-nomid" in args:

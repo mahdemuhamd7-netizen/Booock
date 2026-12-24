@@ -17,6 +17,8 @@ var _title_hold := 0.0   # seconds the "wing opened" title stays before the plac
 func _ready() -> void:
 	# the darkest back of the library is the screen's clear colour, not a giant painted rect
 	RenderingServer.set_default_clear_color(Color(0.045, 0.04, 0.035))
+	$Room.get_node("AstralIndex").light = $IndexLight
+	add_child(Grade.new())
 	AbilityManager.apply(wanderer, touch)
 	AbilityManager.granted.connect(_on_ability)
 	keeper.used.connect(func(_by): start_talk())
@@ -66,6 +68,7 @@ func _process(delta: float) -> void:
 		var cam: Camera2D = wanderer.get_node("Camera")
 		var z: float = $Room.zoom_at(wanderer.global_position)
 		cam.zoom = cam.zoom.lerp(Vector2.ONE * z, 1.0 - exp(-1.5 * delta))
+		cam.offset = cam.offset.lerp($Room.look_at_from(wanderer.global_position), 1.0 - exp(-1.2 * delta))
 	# name the place the Wanderer is in: the hall or one of the wings
 	if _title_hold > 0.0:
 		_title_hold -= delta
