@@ -316,6 +316,7 @@ func _draw() -> void:
 	draw_polyline(slab, Color(0, 0, 0, 0.6), 3.0)
 	_draw_stairs()
 	_draw_galleries()
+	_draw_stall()
 
 ## Far wall, curved bands of books, the dome and the great door frames of the six wings.
 func _draw_hall_shell() -> void:
@@ -418,12 +419,6 @@ func _draw_below() -> void:
 	draw_rect(Rect2(SHAFT.end.x, LOWER_Y, HALL_X1 - SHAFT.end.x, SLAB), STONE_DARK)
 	walk_edge(self, Rect2(-200, LOWER_Y, SHAFT.position.x + 200, 0))
 	walk_edge(self, Rect2(SHAFT.end.x, LOWER_Y, HALL_X1 - SHAFT.end.x, 0))
-	# the page merchant's corner: a counter and a lamp
-	var mx: float = L.PEOPLE.page_merchant[1]
-	draw_rect(Rect2(mx - 90, LOWER_Y - 54, 70, 54), Color(0.22, 0.16, 0.1))
-	draw_rect(Rect2(mx - 96, LOWER_Y - 60, 82, 8), Color(0.3, 0.22, 0.13))
-	draw_circle(Vector2(mx - 56, LOWER_Y - 120), 26.0, Color(1.0, 0.75, 0.4, 0.1))
-	draw_circle(Vector2(mx - 56, LOWER_Y - 120), 5.0, Color(1.0, 0.8, 0.5))
 	# the well's winding stair
 	draw_rect(WELL.grow_individual(0, -SLAB, 0, 0), Color(0.045, 0.045, 0.05))
 	for k in 12:   # its courses of stone
@@ -436,6 +431,20 @@ func _draw_below() -> void:
 	# the deep archive's passage: almost black
 	draw_rect(Rect2(DEEP_X0, LOWER_Y + SLAB, HALL_X1 - DEEP_X0, DEEP_Y - LOWER_Y - SLAB), Color(0.02, 0.02, 0.025))
 	walk_edge(self, Rect2(DEEP_X0, DEEP_Y, 8000 - DEEP_X0, 0))
+
+## The page merchant's stall: a counter with pages laid out, and a lamp hung from a crooked post.
+func _draw_stall() -> void:
+	var mx: float = L.PEOPLE.page_merchant[1]
+	var y := L.storey_y(L.PEOPLE.page_merchant[0])
+	draw_rect(Rect2(mx - 104, y - 42, 70, 42), Color(0.22, 0.16, 0.1))
+	for k in 4:
+		draw_line(Vector2(mx - 100 + k * 20.0, y - 32), Vector2(mx - 100 + k * 20.0, y - 2), Color(0.15, 0.1, 0.065), 2.0)
+	draw_rect(Rect2(mx - 110, y - 48, 82, 7), Color(0.34, 0.25, 0.15))
+	for k in 3:
+		draw_rect(Rect2(mx - 104 + k * 24.0, y - 51.0 - k % 2 * 3.0, 18, 3.0 + k % 2 * 3.0), Color(0.72, 0.67, 0.57))
+	draw_polyline(PackedVector2Array([Vector2(mx - 114, y), Vector2(mx - 112, y - 112), Vector2(mx - 88, y - 120), Vector2(mx - 76, y - 112)]), Color(0.25, 0.18, 0.11), 3.5)
+	draw_circle(Vector2(mx - 76, y - 102), 26.0, Color(1.0, 0.75, 0.4, 0.12))
+	draw_circle(Vector2(mx - 76, y - 102), 5.0, Color(1.0, 0.8, 0.5))
 
 ## What the archive is furnished with: stone piers and arches between the stacks, ladders, hanging
 ## lamps, and books and papers left on the reading tables.

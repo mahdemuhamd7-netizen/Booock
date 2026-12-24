@@ -61,11 +61,11 @@ const BRIDGES := {
 ## the old lift at the right of the hall: ground, archive, deep archive
 const LIFT := {"x": 5300.0, "stops": ["ground", "lower", "deep"]}
 
-## where people stand: id -> [storey, x]
+## where people stand: id -> [storey, x]; one on every storey, so each climb or descent meets someone
 const PEOPLE := {
 	"index_keeper": ["ground", 4030.0],
 	"memory_scribe": ["lower", 3500.0],      # among the archive's old books
-	"page_merchant": ["lower", 4950.0],      # his own corner, by the lift
+	"page_merchant": ["upper", 5140.0],      # his stall on the right gallery, before the Matter wing
 	"lantern_bearer": ["deep", 5150.0],      # in the dark at the foot of the lift, before the Deleted wing
 	"last_knight": ["top", 4200.0],          # place kept on the top bridge; no role until it is given
 }

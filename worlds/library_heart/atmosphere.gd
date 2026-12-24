@@ -33,6 +33,9 @@ func _draw() -> void:
 		_glow(lamp, Vector2(60, 60), WARM, 0.55)
 		_glow(lamp + Vector2(0, 90), Vector2(260, 260), WARM, 0.2)
 		_glow(Vector2(x, LibraryHeart.LOWER_Y), Vector2(210, 26), WARM, 0.3)
+	var stall := Vector2(L.PEOPLE.page_merchant[1], L.storey_y(L.PEOPLE.page_merchant[0]))
+	_glow(stall + Vector2(-60, -80), Vector2(200, 170), WARM, 0.26)
+	_glow(stall + Vector2(-50, 0), Vector2(170, 22), WARM, 0.3)
 	_glow(Vector2(L.PEOPLE.lantern_bearer[1], LibraryHeart.DEEP_Y - 50.0), Vector2(230, 190), WARM, 0.28)
 	# mist lying low in the archive and the deep passage
 	for i in 6:

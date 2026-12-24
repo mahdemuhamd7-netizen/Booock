@@ -319,6 +319,23 @@ func _run() -> void:
 	await frames(240)
 	check(hud.get_node("Title").text == "الجناح المحذوف", "the Deleted wing keeps its own name, deep down")
 
+	# the library's people: a greeting when he comes near, and every act ends back in the habit
+	var scribe: LibraryPerson = lib.get_node("Room/MemoryScribe")
+	await put(Vector2(scribe.global_position.x + 600.0, R.LOWER_Y - 2.0))
+	await put(Vector2(scribe.global_position.x + 90.0, R.LOWER_Y - 2.0))
+	check(scribe.act == "greet" and scribe.facing == 1, "the Memory Scribe turns and greets him")
+	for id in ["MemoryScribe", "PageMerchant", "LanternBearer", "LastKnight"]:
+		var p: LibraryPerson = lib.get_node("Room/" + id)
+		var ended := true
+		for what in LibraryPerson.ACTS[p.kind]:
+			p.play(what)
+			for i in int(p.length(what) * 60.0) + 20:
+				await physics_frame
+				if p.act == "":
+					break
+			ended = ended and p.act == ""
+		check(ended, id + " finishes each act and goes back to the habit")
+
 	# what was found and earned is kept
 	PM.save_game()
 	PM.load_game()

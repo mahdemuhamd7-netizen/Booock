@@ -6,7 +6,7 @@ const SPOTS := [
 	["start", Vector2(3500, 618)], ["well", Vector2(3170, 618)], ["archive", Vector2(3700, 1178)], ["archive_right", Vector2(4900, 1178)],
 	["deep", Vector2(5080, 1738)], ["wing6", Vector2(6200, 1738)], ["wing3", Vector2(1800, 1178)], ["wing1", Vector2(2000, 58)],
 	["wing2", Vector2(2000, 618)], ["wing4", Vector2(6400, 58)], ["wing5", Vector2(6400, 618)], ["top", Vector2(4110, -502)],
-	["top_right", Vector2(5300, -502)], ["crack", Vector2(4850, 618)], ["lift", Vector2(5300, 618)],
+	["top_right", Vector2(5300, -502)], ["crack", Vector2(4850, 618)], ["stall", Vector2(5010, 58)], ["lift", Vector2(5300, 618)],
 ]
 
 func _ready() -> void:
