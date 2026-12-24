@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Transition Manager: the book-opening and book-closing scenes, the same for every book.
-## open_book: the book rises from where it stands, opens, ink spreads from the spine, the pages fill the screen.
+## open_book: the book rises from where it stands into a pool of light, its cover swings open over pages of
+## writing, a few leaves turn, light rises from the spine, and the pages rush up to fill the screen.
 ## reveal: the new world appears through a widening ring of ink. close_book: ink closes in, the book shuts.
 
 const PAGE := Color(0.93, 0.89, 0.8)
@@ -13,7 +14,6 @@ var _from := Vector2.ZERO
 var _colour := Color.BROWN
 var _canvas: Control
 var _rng := RandomNumberGenerator.new()
-var _veins: Array = []
 
 func _ready() -> void:
 	layer = 90
@@ -39,9 +39,6 @@ func _run(mode: String, secs: float) -> void:
 func open_book(screen_pos: Vector2, colour: Color) -> void:
 	_from = screen_pos
 	_colour = colour
-	_veins.clear()
-	for i in 9:
-		_veins.append([_rng.randf_range(-1.0, 1.0), _rng.randf_range(0.5, 1.0), _rng.randf_range(0, TAU)])
 	await _run("rise", 0.7)
 	await _run("open", 0.9)
 	await _run("fill", 0.6)
@@ -62,66 +59,142 @@ func _process(_delta: float) -> void:
 	if _mode != "":
 		_canvas.queue_redraw()
 
-func _book_rect(t: float) -> Rect2:
+const COVER := Vector2(200, 280)   # the closed book at full size, in screen pixels
+
+## Where the book's spine sits and how big the book is, from where it stood (t 0) to the middle (t 1).
+func _book_at(t: float) -> Array:
 	var vp := _canvas.size
-	var big := Vector2(240, 320)
-	var small := Vector2(26, 36)
-	var s := small.lerp(big, t)
-	var c := _from.lerp(vp * 0.5, t)
-	return Rect2(c - s * 0.5, s)
+	var s := lerpf(0.13, 1.0, t)
+	return [_from.lerp(vp * 0.5 + Vector2(0, 10), t), s]
 
-func _draw_book(r: Rect2, open: float) -> void:
-	var spine := r.position.x + r.size.x * 0.5
-	# right page under the cover, then the cover swinging over the spine to the left
-	var right := Rect2(Vector2(spine, r.position.y), Vector2(r.size.x * 0.5, r.size.y))
-	_canvas.draw_rect(right.grow(2), _colour.darkened(0.3))
-	_canvas.draw_rect(right, PAGE.darkened(0.05) if open > 0.0 else _colour)
-	var cover_w := r.size.x * 0.5 * cos(open * PI)        # +half (closed) to -half (open to the left)
-	var cover := Rect2(Vector2(spine + minf(0.0, cover_w), r.position.y), Vector2(absf(cover_w), r.size.y))
-	_canvas.draw_rect(cover, _colour if cover_w > 0.0 else PAGE.darkened(0.1))
-	if cover_w > 0.0:
-		_canvas.draw_rect(Rect2(cover.position + Vector2(cover.size.x * 0.18, r.size.y * 0.2), Vector2(cover.size.x * 0.64, 3)), GOLD * Color(1, 1, 1, 0.7))
-	_canvas.draw_line(Vector2(spine, r.position.y), Vector2(spine, r.end.y), _colour.darkened(0.5), 3.0)
+## The book, drawn around its spine at the origin (use with draw_set_transform).
+## open 0 shut, 1 lying open; flip 0..1 sends a few loose leaves over from right to left.
+func _draw_book(open: float, flip: float, glow: float) -> void:
+	var w := COVER.x
+	var h := COVER.y
+	var top := -h * 0.5
+	var cv := _canvas
+	var dark := _colour.darkened(0.55)
+	# shadow under the book
+	cv.draw_rect(Rect2(Vector2(-w * (0.55 + 0.5 * open), h * 0.5 + 2), Vector2(w * (1.1 + open), 10)), Color(0, 0, 0, 0.35))
+	# back cover and the right-hand block of pages, with their edges stacked at the outer side
+	cv.draw_rect(Rect2(Vector2(-4, top - 4), Vector2(w + 8, h + 8)), dark)
+	if open > 0.0:
+		_pages(Rect2(Vector2(0, top), Vector2(w - 6, h)), 1.0, open)
+	# once the cover has crossed the spine, the left-hand pages lie under it
+	var cw := w * cos(open * PI)
+	if cw < 0.0:
+		# the inside of the cover, with the first pages turned over onto it
+		cv.draw_rect(Rect2(Vector2(cw - 4, top - 4), Vector2(-cw + 4, h + 8)), _colour.darkened(0.25))
+		if cw < -12.0:
+			_pages(Rect2(Vector2(cw + 6, top), Vector2(-cw - 6, h)), -1.0, open)
+	# loose leaves turning over
+	for k in 3:
+		var f := clampf(flip * 1.6 - k * 0.3, 0.0, 1.0)
+		if f > 0.0 and f < 1.0:
+			var lw := (w - 14.0) * cos(f * PI)
+			var leaf := Rect2(Vector2(minf(0.0, lw), top + 4), Vector2(absf(lw), h - 8))
+			cv.draw_rect(leaf, PAGE.darkened(0.02 + 0.08 * (1.0 - absf(cos(f * PI)))))
+			cv.draw_line(Vector2(lw, top + 4), Vector2(lw, top + h - 4), PAGE.darkened(0.35), 1.5)
+	# the front cover, in the book's colour with a gold frame and a mark, until it lies flat on the left
+	if cw > 1.0:
+		var cr := Rect2(Vector2(0, top - 4), Vector2(cw, h + 8))
+		if true:
+			cv.draw_rect(cr, _colour)
+			var inner := cr.grow(-12.0 * absf(cw) / w)
+			cv.draw_rect(inner, GOLD * Color(1, 1, 1, 0.8), false, 2.0)
+			cv.draw_rect(inner.grow(-6.0 * absf(cw) / w), GOLD * Color(1, 1, 1, 0.35), false, 1.0)
+			var c := inner.get_center()
+			var sx := absf(cw) / w
+			cv.draw_set_transform_matrix(_xf * Transform2D(0, Vector2(sx, 1), 0, c))
+			cv.draw_arc(Vector2.ZERO, 26, 0, TAU, 32, GOLD, 2.5)
+			for i in 3:
+				var a := -PI * 0.5 + i * TAU / 3.0
+				cv.draw_line(Vector2(cos(a), sin(a)) * 10.0, Vector2(cos(a), sin(a)) * 38.0, GOLD, 2.0)
+			cv.draw_set_transform_matrix(_xf)
+	# spine
+	cv.draw_rect(Rect2(Vector2(-3, top - 5), Vector2(6, h + 10)), _colour.darkened(0.35))
+	# light rising from between the pages
+	if glow > 0.0:
+		for k in 4:
+			cv.draw_circle(Vector2(0, -10), (40.0 + k * 50.0) * (0.6 + glow), GOLD * Color(1, 1, 1, (0.16 - k * 0.035) * glow))
+		cv.draw_rect(Rect2(Vector2(-3, top + 6), Vector2(6, h - 12)), Color(1.0, 0.92, 0.75, 0.8 * glow))
 
-func _draw_veins(r: Rect2, grow: float, alpha: float) -> void:
-	var spine := Vector2(r.position.x + r.size.x * 0.5, r.position.y + r.size.y * 0.5)
-	for v in _veins:
-		var pts := PackedVector2Array([spine])
-		var dir := Vector2(v[0], -0.2 + v[1] * 0.4).normalized()
-		var p := spine
-		for k in 10:
-			var bend := sin(v[2] + k * 0.8) * 0.35
-			dir = dir.rotated(bend * 0.3)
-			p += dir * r.size.x * 0.09 * grow
-			pts.append(p)
-		_canvas.draw_polyline(pts, INK * Color(1, 1, 1, alpha), 3.0 * (1.0 - grow * 0.4), true)
+## A block of pages: a stacked edge on the outer side and faint lines of writing.
+func _pages(r: Rect2, side: float, open: float) -> void:
+	var cv := _canvas
+	var outer := r.end.x if side > 0.0 else r.position.x
+	for k in 4:
+		var e := Rect2(Vector2(outer - (k * 2.0 + 2.0) * side - (0.0 if side > 0.0 else 0.0), r.position.y + k), Vector2(2.0, r.size.y - k * 2.0))
+		cv.draw_rect(e, PAGE.darkened(0.25 + 0.06 * k))
+	cv.draw_rect(r, PAGE)
+	# the page darkens toward the spine, where it curves down into the gutter
+	var gut := r.position.x if side > 0.0 else r.end.x - 14.0
+	cv.draw_rect(Rect2(Vector2(gut, r.position.y), Vector2(14, r.size.y)), PAGE.darkened(0.14))
+	var a := clampf((open - 0.6) / 0.4, 0.0, 1.0)
+	if a <= 0.0 or r.size.x < 40.0:
+		return
+	var y := r.position.y + 34.0
+	var row := 0
+	while y < r.end.y - 26.0:
+		var x := r.position.x + 22.0
+		var x_end := r.end.x - 18.0 - (40.0 if row % 5 == 4 else 0.0)
+		while x < x_end:
+			var len := 10.0 + fmod((x + y) * 7.3, 22.0)
+			cv.draw_line(Vector2(x, y), Vector2(minf(x + len, x_end), y), INK * Color(1, 1, 1, 0.45 * a), 2.0)
+			x += len + 6.0
+		y += 16.0
+		row += 1
+
+var _xf := Transform2D.IDENTITY
+
+func _with_book(centre: Vector2, scale: float) -> void:
+	_xf = Transform2D(0, Vector2(scale, scale), 0, centre)
+	_canvas.draw_set_transform_matrix(_xf)
+
+func _end_book() -> void:
+	_xf = Transform2D.IDENTITY
+	_canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+## Motes of light and small letters drifting up out of the open book.
+func _motes(centre: Vector2, scale: float, amount: float) -> void:
+	for i in 26:
+		var life := fmod(_t * 0.9 + i * 0.137, 1.0)
+		var x := centre.x + (sin(i * 12.9) * 120.0 + sin(life * 6.0 + i) * 14.0) * scale
+		var y := centre.y - (20.0 + life * 260.0) * scale
+		var a := sin(life * PI) * amount
+		_canvas.draw_circle(Vector2(x, y), (1.5 + (i % 3)) * scale, GOLD.lightened(0.3) * Color(1, 1, 1, 0.8 * a))
 
 func _draw_canvas() -> void:
 	var vp := _canvas.size
 	match _mode:
 		"rise":
 			var e := ease(_t, -2.2)
-			_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.55 * e))
-			var r := _book_rect(e)
-			_canvas.draw_circle(r.get_center(), r.size.x * (0.8 + 0.2 * sin(_t * 6.0)), GOLD * Color(1, 1, 1, 0.12 * e))
-			_draw_book(r, 0.0)
+			_vignette(vp, 0.72 * e)
+			var at := _book_at(e)
+			_with_book(at[0], at[1])
+			_canvas.draw_circle(Vector2.ZERO, 200.0 * (0.9 + 0.08 * sin(_t * 6.0)), GOLD * Color(1, 1, 1, 0.08 * e))
+			_draw_book(0.0, 0.0, 0.0)
+			_end_book()
 		"open":
-			_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.55))
-			var r := _book_rect(1.0)
+			_vignette(vp, 0.72)
+			var at := _book_at(1.0)
 			var e := ease(_t, -2.0)
-			_canvas.draw_circle(r.get_center(), r.size.x * (0.9 + 0.5 * e), GOLD * Color(1, 1, 1, 0.18 * e))
-			_draw_book(r, e)
-			if e > 0.5:
-				_draw_veins(r, (e - 0.5) * 2.0, 0.9)
+			_with_book(at[0], at[1])
+			_draw_book(e, clampf((_t - 0.55) / 0.45, 0.0, 1.0), clampf((e - 0.3) / 0.7, 0.0, 1.0))
+			_end_book()
+			_motes(at[0], at[1], clampf((e - 0.5) * 2.0, 0.0, 1.0))
 		"fill":
-			var e := ease(_t, 2.0)
-			var r := _book_rect(1.0)
-			var page := Rect2(r.position, r.size).grow_individual(r.size.x * 0.5, 0, 0, 0)
-			var full := Rect2(Vector2(-40, -40), vp + Vector2(80, 80))
-			var cur := Rect2(page.position.lerp(full.position, e), page.size.lerp(full.size, e))
-			_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.55 + 0.45 * e))
-			_canvas.draw_rect(cur, PAGE.lerp(INK, clampf((e - 0.55) / 0.45, 0.0, 1.0)))
-			_draw_veins(Rect2(cur.position + Vector2(cur.size.x * 0.25, 0), Vector2(cur.size.x * 0.5, cur.size.y)), 1.0, 1.0 - e)
+			# the open pages rush up to fill the view while their light swells, then the ink closes over
+			var e := ease(_t, 2.2)
+			var at := _book_at(1.0)
+			var sc := lerpf(1.0, 7.0, e)
+			_vignette(vp, 0.72 + 0.28 * e)
+			_with_book(at[0] + Vector2(0, 40.0 * e), sc)
+			_draw_book(1.0, 1.0, 1.0)
+			_end_book()
+			_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(1.0, 0.93, 0.78, clampf(e * 1.4 - 0.2, 0.0, 0.85)))
+			_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(INK, clampf((_t - 0.65) / 0.35, 0.0, 1.0)))
 		"black":
 			_canvas.draw_rect(Rect2(Vector2.ZERO, vp), INK)
 		"reveal":
@@ -146,10 +219,21 @@ func _draw_canvas() -> void:
 		"shut":
 			_canvas.draw_rect(Rect2(Vector2.ZERO, vp), INK)
 			var e := ease(_t, -2.0)
-			_from = vp * 0.5
-			var r := _book_rect(1.0 - e * 0.2)
-			_draw_book(r, 1.0 - e)
+			_with_book(vp * 0.5 + Vector2(0, 10), 1.0 - e * 0.2)
+			_draw_book(1.0 - e, 0.0, 1.0 - e)
+			_end_book()
 			_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(INK, clampf((_t - 0.7) / 0.3, 0.0, 1.0)))
+
+## darkens the screen, more at the edges than in the middle, so the book stands in a pool of light
+func _vignette(vp: Vector2, amount: float) -> void:
+	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.5 * amount))
+	for k in 4:
+		var m := 40.0 + k * 70.0
+		var c := Color(0, 0, 0, 0.12 * amount)
+		_canvas.draw_rect(Rect2(Vector2.ZERO, Vector2(vp.x, m)), c)
+		_canvas.draw_rect(Rect2(Vector2(0, vp.y - m), Vector2(vp.x, m)), c)
+		_canvas.draw_rect(Rect2(Vector2.ZERO, Vector2(m, vp.y)), c)
+		_canvas.draw_rect(Rect2(Vector2(vp.x - m, 0), Vector2(m, vp.y)), c)
 
 ## fills everything outside the polygon with ink
 func _ring_outside(hole: PackedVector2Array, vp: Vector2) -> void:
