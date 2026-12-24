@@ -129,6 +129,33 @@ func _run() -> void:
 	await process_frame
 	check(paused, "the mark pauses")
 	await fits("pause")
+	var map_open := func(): return root.find_children("*", "LibraryMap", true, false).filter(func(m): return not m.is_queued_for_deletion())
+	await press("الخريطة")
+	check(map_open.call().size() == 1, "the map opens")
+	check(map_open.call()[0].caption() == "أنت هنا: قلب المكتبة", "and says where he is: " + map_open.call()[0].caption())
+	for size in [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(1280, 960)]:
+		root.size = size
+		await wait(0.1)
+		await fits("map")
+		await press("رجوع")
+		await fits("pause")
+		await press("الدفتر")
+		await fits("journal")
+		boot.pause.go_back()                      # the phone's back button
+		await process_frame
+		check("متابعة" in labels() and paused, "back leaves the journal for the pause")
+		await press("الخريطة")
+	root.size = Vector2i(1280, 720)
+	await press("رجوع")
+	w.global_position = Vector2(1500, 58)         # inside the Time wing
+	await press("الخريطة")
+	check(map_open.call()[0].zone == "wing1", "the map follows him into a wing: " + map_open.call()[0].zone)
+	await press("رجوع")
+	var journal: GDScript = load("res://ui/menu/journal.gd")
+	check(journal.summary().begins_with("الكتب المكتملة: 0 من 18"), "nothing finished yet")
+	PM.book(&"wing1_book1").completed = true
+	check(journal.summary().begins_with("الكتب المكتملة: 1 من 18"), "a finished book is counted")
+	PM.book(&"wing1_book1").completed = false
 	await press("الإعدادات")
 	await fits("settings in the pause")
 	await press("رجوع")
