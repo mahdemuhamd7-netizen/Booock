@@ -131,7 +131,7 @@ func _run() -> void:
 	check(not panel.is_open() and not w.frozen, "stepping back closes the panel")
 
 	# locked book: panel has no way in
-	var locked: Node = lib.get_node("Room/Wing1").get_children().filter(func(n): return "data" in n)[0]
+	var locked: Node = lib.get_node("Room/Wing1").get_children().filter(func(n): return "data" in n)[1]
 	check(not BM.can_enter(locked.data.id), "a real book with no world yet cannot be entered")
 	var refused: bool = await WM.enter_book(locked.data.id, Vector2.ZERO, Vector2.ZERO)
 	check(not refused and world() == lib, "asking to enter it changes nothing")

@@ -7,4 +7,6 @@ script = ExtResource("1_xnfi8")
 id = &"wing1_book1"
 title = "الساعات المتوقفة"
 wing_id = 1
+world_scene = "res://worlds/books/stopped_clocks/stopped_clocks.tscn"
+description = "مدينة توقفت ساعاتها كلها قبل منتصف الليل بخمس دقائق."
 cover_colour = Color(0.414, 0.306, 0.162, 1)
