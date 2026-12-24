@@ -32,8 +32,7 @@ func _draw() -> void:
 	var hover := sin(_t * 2.0) * 1.5 * _glow
 	# glow
 	if _glow > 0.01:
-		for k in 3:
-			draw_circle(Vector2(0, -22 + hover), 26.0 + k * 9.0, GOLD * Color(1, 1, 1, 0.06 * _glow))
+		SoftGlow.paint(self, Vector2(0, -26 + hover), 58.0, Color(GOLD, 0.4 * _glow))
 	# the book stands on its tail, cover facing us
 	var r := Rect2(Vector2(-11, -44 + hover), Vector2(22, 32))
 	draw_rect(r.grow(1.5), c.darkened(0.5))

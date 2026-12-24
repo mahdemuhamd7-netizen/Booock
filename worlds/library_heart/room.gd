@@ -239,6 +239,7 @@ func _build_parts() -> void:
 		p.kind = people[id][3]
 		var at: Array = L.PEOPLE[id]
 		p.position = Vector2(at[1], L.storey_y(at[0]))
+		p.roam = L.ROAM.get(id, Vector2.ZERO)
 		add_child(p)
 
 func _add_box(r: Rect2, one_way := false) -> void:
@@ -337,6 +338,7 @@ func _paint() -> void:
 	_draw_stairs()
 	_draw_galleries()
 	_draw_stall()
+	_draw_corners()
 	_draw_details()
 
 ## Far wall, curved bands of books, the dome and the great door frames of the six wings.
@@ -456,8 +458,45 @@ func _draw_stall() -> void:
 	for k in 3:
 		_rect(Rect2(mx - 104 + k * 24.0, y - 51.0 - k % 2 * 3.0, 18, 3.0 + k % 2 * 3.0), Color(0.72, 0.67, 0.57))
 	_pline(PackedVector2Array([Vector2(mx - 114, y), Vector2(mx - 112, y - 112), Vector2(mx - 88, y - 120), Vector2(mx - 76, y - 112)]), Color(0.25, 0.18, 0.11), 3.5)
-	_circle(Vector2(mx - 76, y - 102), 26.0, Color(1.0, 0.75, 0.4, 0.12))
+	_glow(Vector2(mx - 76, y - 102), 60.0, Color(1.0, 0.75, 0.4, 0.5))
 	_circle(Vector2(mx - 76, y - 102), 5.0, Color(1.0, 0.8, 0.5))
+
+## A corner of their own for the others: the scribe's pages hung to dry, the bearer's camp of spent
+## lanterns, and the knight's place under a banner, with candles somebody keeps lit.
+func _draw_corners() -> void:
+	var sx: float = L.PEOPLE.memory_scribe[1]
+	var line_y := LOWER_Y - 167.0
+	var cord := PackedVector2Array()
+	for k in 9:
+		cord.append(Vector2(sx - 58 + k * 28.0, line_y + sin(k / 8.0 * PI) * 5.0))
+	_pline(cord, Color(0.34, 0.3, 0.26), 1.4)
+	for k in range(1, 8):
+		var at := cord[k]
+		var lean := sin(k * 2.7) * 2.0
+		_poly(PackedVector2Array([at + Vector2(-7, 0), at + Vector2(7, 0), at + Vector2(7 + lean, 15), at + Vector2(-7 + lean, 15)]), Color(0.76, 0.73, 0.66).darkened(0.12 * (k % 3)))
+		for j in 3:
+			_line(at + Vector2(-4 + lean * 0.4, 4 + j * 3.6), at + Vector2(3 - (k + j) % 3 + lean * 0.4, 4 + j * 3.6), Color(0.24, 0.25, 0.42), 1.0)
+	var bx: float = L.PEOPLE.lantern_bearer[1] - 190.0
+	_rect(Rect2(bx - 24, DEEP_Y - 30, 48, 30), Color(0.17, 0.125, 0.085))
+	for k in 3:
+		_line(Vector2(bx - 24, DEEP_Y - 23 + k * 9.0), Vector2(bx + 24, DEEP_Y - 23 + k * 9.0), Color(0.1, 0.07, 0.05), 1.5)
+	_poly(PackedVector2Array([Vector2(bx - 28, DEEP_Y - 34), Vector2(bx + 20, DEEP_Y - 35), Vector2(bx + 27, DEEP_Y - 14), Vector2(bx + 14, DEEP_Y - 18), Vector2(bx + 2, DEEP_Y - 12), Vector2(bx - 12, DEEP_Y - 19), Vector2(bx - 26, DEEP_Y - 13)]), Color(0.3, 0.16, 0.12))
+	for l in [[-12.0, -35.0, true], [40.0, 0.0, false], [58.0, 0.0, false]]:
+		_spent_lantern(Vector2(bx + l[0], DEEP_Y + l[1]), l[2])
+	var kx: float = L.PEOPLE.last_knight[1]
+	_banner(Vector2(kx, LEVELS[2] - 325.0), 170.0)
+	for c in [[-62.0, 15.0], [-50.0, 8.0], [-74.0, 10.0], [58.0, 13.0], [70.0, 7.0], [82.0, 17.0]]:
+		_candle(Vector2(kx + c[0], LEVELS[2]), c[1])
+
+func _spent_lantern(p: Vector2, lit: bool) -> void:
+	var iron := Color(0.21, 0.17, 0.13)
+	if lit:
+		_glow(p - Vector2(0, 8), 46.0, Color(1.0, 0.72, 0.4, 0.5))
+	_rect(Rect2(p.x - 5, p.y - 14, 10, 12), Color(1.0, 0.78, 0.45, 0.8) if lit else Color(0.09, 0.09, 0.1))
+	_rect(Rect2(p.x - 7, p.y - 2.5, 14, 2.5), iron)
+	_poly(PackedVector2Array([p + Vector2(-7, -14), p + Vector2(0, -20), p + Vector2(7, -14)]), iron)
+	for x in [-5.0, 0.0, 5.0]:
+		_line(p + Vector2(x, -14), p + Vector2(x, -2), iron, 1.2)
 
 ## What the archive is furnished with: stone piers and arches between the stacks, ladders, hanging
 ## lamps, and books and papers left on the reading tables.
@@ -553,7 +592,7 @@ func _draw_details() -> void:
 		_page(Vector2(HALL_X0 + 820.0 + k * 170.0 + rng.randf_range(-30, 30), FLOOR_Y - 1), rng.randf_range(-0.5, 0.5))
 	# tattered banners under the upper galleries, one each side
 	for bx in [HALL_X0 + 150.0, HALL_X1 - 150.0]:
-		_banner(Vector2(bx, LEVELS[1] + 30.0), 190.0)
+		_banner(Vector2(bx, LEVELS[1] + 30.0), 135.0)
 	# old webs in the corners under the galleries
 	for corner in [[HALL_X0, 1], [HALL_X1, -1]]:
 		for l in [1, 2]:
@@ -593,7 +632,7 @@ func _draw_details() -> void:
 			y += 18.0
 
 func _candle(base: Vector2, h: float) -> void:
-	_circle(base - Vector2(0, h + 8), 16.0, Color(1.0, 0.75, 0.4, 0.08))
+	_glow(base - Vector2(0, h + 5), 42.0, Color(1.0, 0.75, 0.4, 0.4))
 	_rect(Rect2(base.x - 3, base.y - h, 6, h), Color(0.86, 0.8, 0.68))
 	_rect(Rect2(base.x - 5, base.y - 3, 10, 3), GOLD.darkened(0.5))
 	_circle(base - Vector2(0, h + 5), 3.0, Color(1.0, 0.82, 0.5))
@@ -701,6 +740,10 @@ func _line(a: Vector2, b: Vector2, col: Color, w := -1.0) -> void:
 func _circle(p: Vector2, r: float, col: Color) -> void:
 	if _owns(p):
 		_canvas.draw_circle(p, r, col)
+
+func _glow(p: Vector2, r: float, col: Color) -> void:
+	if _owns(p):
+		SoftGlow.paint(_canvas, p, r, col)
 
 func _arcd(p: Vector2, r: float, a0: float, a1: float, n: int, col: Color, w := -1.0) -> void:
 	if _owns(p):

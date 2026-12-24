@@ -359,6 +359,17 @@ func _run() -> void:
 			ended = ended and p.act == ""
 		check(ended, id + " finishes each act and goes back to the habit")
 
+	# left alone they stroll, and never out of their own stretch
+	await put(Vector2(4200.0, R.FLOOR_Y - 2.0))
+	for id in L.ROAM:
+		var p: LibraryPerson = lib.get_node("Room/" + String(id).to_pascal_case())
+		var from := p.position.x
+		p.play("")
+		p._stroll()
+		await frames(400)
+		var home: float = L.PEOPLE[id][1]
+		check(absf(p.position.x - from) > 20.0 and p.position.x >= home + L.ROAM[id].x - 0.5 and p.position.x <= home + L.ROAM[id].y + 0.5, "%s walks within its own place (%.0f to %.0f)" % [p.name, from, p.position.x])
+
 	# what was found and earned is kept
 	PM.save_game()
 	PM.load_game()

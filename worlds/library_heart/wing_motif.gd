@@ -82,7 +82,7 @@ func _shadows(col: Color) -> void:
 		var f := 1.0 + 0.2 * sin(_t * 11.0 + i * 3.0)
 		draw_rect(Rect2(flame + Vector2(-3, 0), Vector2(6, 18)), Color(0.75, 0.72, 0.68))
 		draw_circle(flame + Vector2(0, -5), 4.0 * f, col.lightened(0.3))
-		draw_circle(flame + Vector2(0, -5), 14.0 * f, col * Color(1, 1, 1, 0.12))
+		SoftGlow.paint(self, flame + Vector2(0, -5), 34.0 * f, Color(col, 0.4))
 		i += 1
 
 func _letters(col: Color) -> void:
@@ -151,8 +151,7 @@ func _lamps(col: Color) -> void:
 		var p := Vector2(ws.x_of(lx), top + 110.0 + (i % 2) * 30.0)
 		draw_line(Vector2(p.x, top), p - Vector2(0, 14), Color(0.08, 0.07, 0.06), 2.0)
 		var f := 1.0 + 0.08 * sin(_t * 9.0 + i * 2.7) + 0.05 * sin(_t * 23.0 + i)
-		for k in 3:
-			draw_circle(p, (34.0 + k * 42.0) * f, warm * Color(1, 1, 1, 0.07 - k * 0.018))
+		SoftGlow.paint(self, p, 165.0 * f, Color(warm, 0.3))
 		draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -14), p + Vector2(9, -14), p + Vector2(12, 12), p + Vector2(-12, 12)]), Color(0.1, 0.08, 0.06))
 		draw_circle(p, 6.0 * f, warm.lightened(0.35))
 		i += 1

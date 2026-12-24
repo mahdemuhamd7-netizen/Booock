@@ -14,6 +14,8 @@ const HAND := Color(0.84, 0.78, 0.68)
 const EYE := Color(1.0, 0.88, 0.62)
 const VOID := Color(0.015, 0.013, 0.012)
 const NOTICE := 220.0
+const SIZE := 1.12
+const PACE := 34.0          # walking, px a second
 
 @export_enum("scribe", "merchant", "bearer", "knight") var kind := "scribe"
 @export var title := ""
@@ -29,7 +31,13 @@ const ACTS := {
 const GREET := {"scribe": 2.2, "merchant": 2.0, "bearer": 2.6, "knight": 3.4}
 const PAUSE := Vector2(2.5, 6.0)   # seconds of the plain habit between two acts
 
-var act := ""            # what they are doing now; "" is the habit
+@export var roam := Vector2.ZERO   # how far from their spot they walk, left and right
+var act := ""            # what they are doing now; "" is the habit, "walk" is going somewhere
+var _home := 0.0
+var _goal := 0.0
+var _walk := 0.0         # 0 standing, 1 in full step
+var _step := 0.0
+var _name := 0.0         # how clearly the name shows
 var facing := -1
 var _act_t := 0.0
 var _wait := 2.0
@@ -41,13 +49,16 @@ var _font: Font
 
 func _ready() -> void:
 	_font = load("res://resources/fonts/Amiri-Regular.ttf")
+	_home = position.x
 
 func _process(delta: float) -> void:
 	_t += delta
 	_turn = move_toward(_turn, 1.0, delta * 5.0)
 	var who := get_tree().get_first_node_in_group("wanderer") as Node2D
+	var known := false
 	if who:
 		var d := who.global_position - global_position
+		known = absf(d.y) < 160.0 and absf(d.x) < NOTICE * 2.0
 		var near := absf(d.y) < 90.0 and absf(d.x) < NOTICE
 		if near and not reserved and absf(d.x) > 6.0 and int(signf(d.x)) != facing:
 			facing = int(signf(d.x))
@@ -55,18 +66,43 @@ func _process(delta: float) -> void:
 		if near and not _near:
 			play("greet")
 		_near = near
+	_name = move_toward(_name, 1.0 if known else 0.0, delta * 2.0)
 	_act_t += delta
-	if act != "":
+	_walk = move_toward(_walk, 1.0 if act == "walk" else 0.0, delta * 4.0)
+	_step += delta * 7.0 * _walk
+	if act == "walk":
+		position.x = move_toward(position.x, _goal, PACE * _walk * delta)
+		if is_equal_approx(position.x, _goal) or _near:
+			act = ""
+			_wait = randf_range(PAUSE.x, PAUSE.y)
+	elif act != "":
 		if _act_t >= length(act):
 			act = ""
 			_wait = randf_range(PAUSE.x, PAUSE.y)
 	else:
 		_wait -= delta
 		if _wait <= 0.0:
+			if roam != Vector2.ZERO and not _near and _last != "walk":
+				_stroll()
+				return
 			var next: Array = ACTS[kind].keys().filter(func(a): return a != _last)
 			play(next.pick_random())
 	if OnScreen.near(self):
 		queue_redraw()
+
+## Off to another spot in their stretch of floor, far enough to be worth the walk.
+func _stroll() -> void:
+	var lo := _home + roam.x
+	var hi := _home + roam.y
+	_goal = randf_range(lo, hi)
+	if absf(_goal - position.x) < 40.0:
+		_goal = lo if position.x - lo > hi - position.x else hi
+	act = "walk"
+	_last = "walk"
+	var dir := 1 if _goal > position.x else -1
+	if dir != facing:
+		facing = dir
+		_turn = 0.0
 
 func play(what: String) -> void:
 	act = what
@@ -93,8 +129,22 @@ func _page(at: Vector2, ang: float, size: float, a := 1.0) -> void:
 	for k in [-0.35, 0.05, 0.45]:
 		draw_line(at - x * 0.6 + y * k, at + x * 0.5 + y * k, Color(0.3, 0.28, 0.4, 0.6 * a), 0.8)
 
+## The figure's own space: facing, turning, size, and the lift and lean of a step.
+func _figure(at := Vector2.ZERO, tilt := 0.0) -> void:
+	var s := Vector2(facing * lerpf(0.6, 1.0, _turn), 1.0) * SIZE
+	var up := (3.0 + absf(sin(_step)) * 1.6) * _walk
+	draw_set_transform(Vector2(at.x * facing, at.y - up) * SIZE, (tilt + 0.035 * _walk) * facing, s)
+
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing * lerpf(0.6, 1.0, _turn), 1.0))
+	# a breath of their own light behind them, so the dark cloth stands clear of the dark room
+	SoftGlow.paint(self, Vector2(0, -46), 92.0, Color(colour, 0.1 if reserved else 0.17))
+	_figure()
+	if _walk > 0.01:
+		for k in 2:
+			var ph := _step + k * PI
+			var foot := Vector2(sin(ph) * 7.0 + 2.0, 1.5 - maxf(0.0, cos(ph)) * 3.0)
+			draw_line(Vector2(foot.x * 0.4, -8), foot, INK_BACK, 3.4, true)
+			draw_line(foot, foot + Vector2(4, 0), INK_BACK, 3.0, true)
 	match kind:
 		"scribe": _draw_scribe()
 		"merchant": _draw_merchant()
@@ -102,11 +152,21 @@ func _draw() -> void:
 		"knight": _draw_knight()
 	draw_set_transform(Vector2.ZERO)
 	var w := _font.get_string_size(title, HORIZONTAL_ALIGNMENT_CENTER, -1, 18).x
-	draw_string(_font, Vector2(-w * 0.5, -104), title, HORIZONTAL_ALIGNMENT_CENTER, -1, 18, Color(colour, 0.45 if reserved else 0.9))
+	draw_string(_font, Vector2(-w * 0.5, -122), title, HORIZONTAL_ALIGNMENT_CENTER, -1, 18, Color(colour, (0.55 if reserved else 0.95) * _name))
 
 ## Cloth: filled dark, outlined pale all round, and lit along the first `lit` points (the front).
+## The hem stirs, and trails behind in a step; the side toward the light is a tone warmer.
 func _cloth(pts: PackedVector2Array, lit: int, fill := INK) -> void:
+	for i in pts.size():
+		var low := clampf((pts[i].y + 34.0) / 34.0, 0.0, 1.0)
+		pts[i].x += (sin(_t * 1.4 + pts[i].x * 0.18) * 0.8 - 4.0 * _walk) * low * low * (0.35 if reserved else 1.0)
 	draw_colored_polygon(pts, fill)
+	if lit > 1:
+		for i in lit - 1:
+			var a := pts[i]
+			var b := pts[i + 1]
+			if absf(a.y - b.y) > 0.5:
+				draw_colored_polygon(PackedVector2Array([a, b, b - Vector2(5.5, 0), a - Vector2(5.5, 0)]), fill.lerp(colour, 0.17))
 	var ring := pts.duplicate()
 	ring.append(pts[0])
 	draw_polyline(ring, Color(EDGE, 0.38), 1.1, true)
@@ -214,13 +274,12 @@ func _draw_merchant() -> void:
 	draw_circle(Vector2(5, -19), 1.0, colour)
 	_face(Vector2(6, -53 + b), 5.6)
 	# the hat, a page tucked in its band; it comes off to a guest
-	var turned := Vector2(facing * lerpf(0.6, 1.0, _turn), 1.0)
-	draw_set_transform(Vector2(tip_hat * 13.0 * facing, -13.0 * tip_hat - 18.0 * tip_hat), tip_hat * 0.35 * facing, turned)
+	_figure(Vector2(13.0, -31.0) * tip_hat, tip_hat * 0.35)
 	draw_colored_polygon(PackedVector2Array([Vector2(-17, -57 + b), Vector2(-5, -61 + b), Vector2(0, -73 + b), Vector2(9, -72 + b), Vector2(12, -61 + b), Vector2(25, -58 + b), Vector2(10, -55.5 + b)]), Color(0.17, 0.12, 0.08))
 	draw_polyline(PackedVector2Array([Vector2(0, -73 + b), Vector2(9, -72 + b), Vector2(12, -61 + b), Vector2(25, -58 + b)]), colour, 1.6, true)
 	draw_line(Vector2(-3.5, -62.5 + b), Vector2(11.5, -62.5 + b), Color(0.45, 0.2, 0.13), 2.4)
 	draw_colored_polygon(PackedVector2Array([Vector2(-2, -63 + b), Vector2(-7, -78 + b), Vector2(-2, -79 + b), Vector2(1, -64 + b)]), PAPER)
-	draw_set_transform(Vector2.ZERO, 0.0, turned)
+	_figure()
 	if tip_hat > 0.02:   # a bald crown, and the arm that holds the hat
 		draw_arc(Vector2(6, -53 + b), 6.2, PI * 1.05, PI * 1.95, 12, colour.darkened(0.2), 1.4, true)
 	# the hand and its fan of pages, opening and closing
@@ -269,8 +328,8 @@ func _draw_bearer() -> void:
 	var hd := Vector2(2.5 * bend + 2.0 * up, 7.0 * bend - 3.0 * up)     # and his head
 	var hook := Vector2(29, -88 + b * 0.5) + pl + Vector2(3, 24) * bend
 	var lamp := hook + Vector2(sin(swing), cos(swing)) * 22.0
-	for k in 4:
-		draw_circle(lamp, (12.0 + k * 11.0) * fl, Color(colour, 0.1 - k * 0.02))
+	SoftGlow.paint(self, lamp, 150.0 * fl, Color(1.0, 0.72, 0.38, 0.34))
+	SoftGlow.paint(self, lamp, 46.0 * fl, Color(1.0, 0.8, 0.5, 0.5))
 	_cloth(PackedVector2Array([
 		Vector2(9, -73 + b) + hd, Vector2(14, -62 + b) + hd, Vector2(9, -52 + b), Vector2(11, -28), Vector2(15, 0),
 		Vector2(9, -5), Vector2(5, 0), Vector2(0, -6), Vector2(-5, 0), Vector2(-10, -5), Vector2(-17, 0),
@@ -295,9 +354,9 @@ func _draw_bearer() -> void:
 		for at: float in [0.35, 0.7]:
 			var u := (tap - at) / 0.3
 			if u > 0.0 and u < 1.0:
-				draw_set_transform(Vector2(17 * facing, 0), 0.0, Vector2(facing, 0.22))
+				draw_set_transform(Vector2(17 * facing, 0) * SIZE, 0.0, Vector2(facing, 0.22) * SIZE)
 				draw_arc(Vector2.ZERO, 6.0 + 38.0 * u, PI, TAU, 24, Color(colour, 0.7 * (1.0 - u)), 3.0, true)
-				draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing * lerpf(0.6, 1.0, _turn), 1.0))
+				_figure()
 	# the lantern
 	draw_line(hook, lamp - Vector2(0, 9), Color(0.2, 0.15, 0.1), 1.4, true)
 	draw_colored_polygon(PackedVector2Array([lamp + Vector2(-5, -5), lamp + Vector2(5, -5), lamp + Vector2(6.5, 8), lamp + Vector2(-6.5, 8)]), Color(1.0, 0.72, 0.36, 0.55))
@@ -306,6 +365,13 @@ func _draw_bearer() -> void:
 	draw_rect(Rect2(lamp + Vector2(-7.5, 8), Vector2(15, 2.6)), Color(0.2, 0.15, 0.1))
 	for x in [-5.6, 0.0, 5.6]:
 		draw_line(lamp + Vector2(x * 0.85, -5), lamp + Vector2(x, 8), Color(0.2, 0.15, 0.1), 1.0)
+
+## A limb that tapers from one round joint to the next.
+func _limb(a: Vector2, b: Vector2, ra: float, rb: float, col: Color) -> void:
+	var n := (b - a).normalized().orthogonal()
+	draw_colored_polygon(PackedVector2Array([a + n * ra, b + n * rb, b - n * rb, a - n * ra]), col)
+	draw_circle(a, ra, col)
+	draw_circle(b, rb, col)
 
 ## The Last Knight: kneeling over his planted sword, plates gone dull, his crest a bunch of torn pages.
 ## A statue at first sight: the crest stirs, and now and then he breathes, lifts his head, or sets
@@ -323,8 +389,12 @@ func _draw_knight() -> void:
 	# torn cape down his back
 	_cloth(PackedVector2Array([Vector2(-5, -53), Vector2(-14, -46), Vector2(-21, -22), Vector2(-29, 0), Vector2(-22, -4), Vector2(-17, 0), Vector2(-11, -5), Vector2(-4, 0), Vector2(2, -30)]), 0, dark)
 	# back leg along the floor, front knee raised
-	draw_polyline(PackedVector2Array([Vector2(-4, -22), Vector2(-3, -4), Vector2(-17, -3)]), dark.lightened(0.05), 8.0, true)
-	draw_polyline(PackedVector2Array([Vector2(-2, -22), Vector2(14, -23), Vector2(13, -3)]), steel, 8.0, true)
+	_limb(Vector2(-4, -22), Vector2(-2, -5), 5.0, 4.2, dark.lightened(0.06))
+	_limb(Vector2(-2, -4.4), Vector2(-20, -3), 4.2, 2.6, dark.lightened(0.06))
+	_limb(Vector2(-3, -21), Vector2(14, -23), 5.6, 4.4, steel)
+	_limb(Vector2(14, -22), Vector2(13, -3), 4.6, 3.2, steel.lightened(0.03))
+	draw_line(Vector2(18, -19), Vector2(16, -4), Color(colour, 0.7), 1.2, true)   # the greave's lit edge
+	draw_line(Vector2(0, -26.2), Vector2(12, -27.4), Color(colour, 0.45), 1.0, true)
 	draw_circle(Vector2(14, -23), 5.4, steel.lightened(0.08))
 	draw_line(Vector2(10, -1.8), Vector2(21, -1.8), steel, 4.0, true)
 	draw_arc(Vector2(14, -23), 5.4, -PI * 0.7, PI * 0.35, 12, Color(colour, 0.8), 1.2, true)

@@ -69,6 +69,12 @@ const PEOPLE := {
 	"lantern_bearer": ["deep", 5150.0],      # in the dark at the foot of the lift, before the Deleted wing
 	"last_knight": ["top", 4200.0],          # place kept on the top bridge; no role until it is given
 }
+## how far each of them wanders from that spot, left and right; no entry: never leaves it
+const ROAM := {
+	"memory_scribe": Vector2(-40, 150),     # from the card drawers to the first reading table
+	"page_merchant": Vector2(-20, 105),     # beside his stall
+	"lantern_bearer": Vector2(-110, 40),    # between his camp and the lift
+}
 
 ## the centre of the hall
 const ASTRAL_INDEX := Vector2(4200, 120)   # golden rings around a floating book, above the stone index

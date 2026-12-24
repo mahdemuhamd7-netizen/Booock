@@ -36,7 +36,12 @@ func _draw() -> void:
 	var stall := Vector2(L.PEOPLE.page_merchant[1], L.storey_y(L.PEOPLE.page_merchant[0]))
 	_glow(stall + Vector2(-60, -80), Vector2(200, 170), WARM, 0.26)
 	_glow(stall + Vector2(-50, 0), Vector2(170, 22), WARM, 0.3)
-	_glow(Vector2(L.PEOPLE.lantern_bearer[1], LibraryHeart.DEEP_Y - 50.0), Vector2(230, 190), WARM, 0.28)
+	# the bearer carries his own light; his camp keeps a little
+	_glow(Vector2(L.PEOPLE.lantern_bearer[1] - 190.0, LibraryHeart.DEEP_Y - 40.0), Vector2(170, 130), WARM, 0.2)
+	# daylight from the dome's opening falls on the knight's place
+	var knight := Vector2(L.PEOPLE.last_knight[1], LibraryHeart.LEVELS[2])
+	_glow(knight + Vector2(0, -120), Vector2(330, 260), WARM, 0.17)
+	_glow(knight, Vector2(230, 24), WARM, 0.3)
 	# mist lying low in the archive and the deep passage
 	for i in 6:
 		_glow(Vector2(3200 + i * 400.0, LibraryHeart.LOWER_Y - 10.0), Vector2(420, 60), COLD, 0.07)

@@ -218,7 +218,7 @@ func _draw_details(col: Color) -> void:
 		if rng.randf() < 0.6:
 			var cx := x_of(lx0 + rng.randf_range(30.0, 170.0))
 			var base := top - 10.0
-			draw_circle(Vector2(cx, base - 26.0), 14.0, Color(1.0, 0.75, 0.4, 0.07))
+			SoftGlow.paint(self, Vector2(cx, base - 22.0), 40.0, Color(1.0, 0.75, 0.4, 0.35))
 			draw_rect(Rect2(cx - 3, base - 16, 6, 16), Color(0.86, 0.8, 0.68))
 			draw_circle(Vector2(cx, base - 20.0), 2.6, Color(1.0, 0.82, 0.5))
 		if rng.randf() < 0.5:
@@ -294,4 +294,4 @@ func _draw_lectern(lx: float, y: float, col: Color) -> void:
 	draw_colored_polygon(stand, WOOD)
 	draw_polyline(stand + PackedVector2Array([stand[0]]), WOOD.lightened(0.15), 1.5)
 	draw_line(Vector2(x - 24, top - 4), Vector2(x + 24, top - 4), col.darkened(0.3), 2.0)
-	draw_circle(Vector2(x, top - 22.0), 46.0, col * Color(1, 1, 1, 0.07))
+	SoftGlow.paint(self, Vector2(x, top - 26.0), 80.0, Color(col, 0.28))

@@ -29,8 +29,7 @@ func _draw() -> void:
 			var p := Vector2(x, LibraryHeart.LEVELS[l] - 200.0)
 			var f := 1.0 + 0.08 * sin(_t * 8.0 + i * 2.1) + 0.05 * sin(_t * 21.0 + i)
 			draw_line(Vector2(p.x, p.y - 300.0), p - Vector2(0, 14), Color(0.08, 0.07, 0.06), 2.0)
-			for k in 3:
-				draw_circle(p, (40.0 + k * 50.0) * f, GOLD * Color(1, 1, 1, 0.07 - k * 0.018))
+			SoftGlow.paint(self, p, 190.0 * f, Color(GOLD, 0.3))
 			draw_colored_polygon(PackedVector2Array([p + Vector2(-10, -14), p + Vector2(10, -14), p + Vector2(13, 12), p + Vector2(-13, 12)]), Color(0.1, 0.08, 0.06))
 			draw_circle(p, 6.0 * f, GOLD.lightened(0.35))
 			i += 1
