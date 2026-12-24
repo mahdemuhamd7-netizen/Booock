@@ -10,7 +10,7 @@ const INK := Color(0.34, 0.38, 0.66)
 const GOLD := Color(1.0, 0.78, 0.45)
 const LETTERS := ["ا", "ب", "ج", "د", "ر", "س", "ع", "ق", "ك", "ل", "م", "ن", "ه", "و", "ي"]
 const MAX := 320
-enum { PUFF, SCRAP, SPARK, SHARD, LETTER, MOTE, RING, FLASH }
+enum { PUFF, SCRAP, SPARK, SHARD, LETTER, MOTE, RING, FLASH, DROP }
 
 var _p: Array = []   # [pos, vel, life, max_life, size, grow, kind, spin, colour]
 var _shake := 0.0
@@ -89,6 +89,10 @@ func motes(pos: Vector2, n: int, colour := GOLD, spread := 16.0) -> void:
 	for i in n:
 		_add(pos + Vector2(_rng.randf_range(-spread, spread), _rng.randf_range(-spread, spread)), Vector2(_rng.randf_range(-18, 18), -_rng.randf_range(16, 60)), _rng.randf_range(0.8, 1.8), _rng.randf_range(4.5, 9.0), 0.0, MOTE, colour)
 
+## A drop of ink, long while it flies.
+func drop(pos: Vector2, vel: Vector2, colour: Color) -> void:
+	_add(pos, vel, _rng.randf_range(0.3, 0.6), _rng.randf_range(1.2, 2.8), 0.0, DROP, colour)
+
 ## A ring opening out to `radius`; flattened when it runs along a floor.
 func ring(pos: Vector2, radius: float, colour := GOLD, flat := false, life := 0.45) -> void:
 	_add(pos, Vector2.ZERO, life, 4.0, radius, RING, colour)
@@ -132,7 +136,7 @@ func _process(delta: float) -> void:
 			SPARK:
 				p[1] *= exp(-2.5 * delta)
 				p[1].y += 420.0 * delta
-			SHARD:
+			SHARD, DROP:
 				p[1].y += 760.0 * delta
 			LETTER, MOTE:
 				p[1].x = lerpf(p[1].x, sin(p[2] * 2.6 + p[7]) * 22.0, 1.0 - exp(-2.0 * delta))
@@ -186,6 +190,9 @@ func _draw_bright(p: Array, t: float) -> void:
 		MOTE:
 			SoftGlow.paint(self, at, p[4] * 2.2, Color(col, sin(t * PI) * 0.8))
 			draw_circle(at, p[4] * 0.22, Color(col.lightened(0.5), sin(t * PI)))
+		DROP:
+			draw_line(at - (p[1] as Vector2).limit_length(220.0) * 0.022, at, Color(col, minf(1.0, t * 2.0)), p[4])
+			draw_circle(at, p[4] * 0.62, Color(col, minf(1.0, t * 2.0)))
 		RING:
 			var r: float = lerpf(p[4], p[5], 1.0 - t * t)
 			draw_set_transform(at, 0.0, Vector2(1.0, p[7]))

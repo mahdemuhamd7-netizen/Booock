@@ -173,7 +173,6 @@ static func make(anim: String, i: int) -> Dictionary:
 				p.feet = [Vector2(4, 0).lerp(Vector2(10, 0), throw), Vector2(-7, 0)]
 				p.wave = Vector2(1.5 + 3.0 * s, 1.6 + 2.0 * s)
 				p.hand = Vector2(-6, -31).lerp(Vector2(15, -28), smoothstep(0.0, 1.0, s))
-				p.slash = {"sweep": s, "tail": 0.0, "alpha": 1.0}
 			else:
 				var r := (u - 0.5) / 0.5
 				p.lean = lerpf(0.1, 0.0, r)
@@ -182,7 +181,6 @@ static func make(anim: String, i: int) -> Dictionary:
 				p.feet = [Vector2(10, 0).lerp(Vector2(5, 0), smoothstep(0.3, 1.0, r)), Vector2(-7, 0).lerp(Vector2(-4, 0), smoothstep(0.3, 1.0, r))]
 				p.wave = Vector2(4.5 + 3.5 * r, 3.6 * (1.0 - r))
 				p.hand = Vector2(15, -28).lerp(Vector2(3, -24), smoothstep(0.0, 1.0, r))
-				p.slash = {"sweep": 1.0, "tail": r, "alpha": 1.0 - r}
 			p.hem = -1.5 - p.lean * 22.0
 			p.scarf = _scarf(0.0, 5.0 + p.lean * 40.0, 3.0, TAU * u, 0.3)
 		"attack_up":
@@ -199,12 +197,10 @@ static func make(anim: String, i: int) -> Dictionary:
 				var s := (u - 0.2) / 0.3
 				p.squash = Vector2(0.95, 1.06)
 				p.hand = Vector2(8, -22).lerp(Vector2(2, -52), smoothstep(0.0, 1.0, s))
-				p.slash = {"sweep": s, "tail": 0.0, "alpha": 1.0, "dir": "up"}
 			else:
 				var r := (u - 0.5) / 0.5
 				p.squash = Vector2(0.95, 1.06).lerp(Vector2.ONE, r)
 				p.hand = Vector2(2, -52).lerp(Vector2(3, -26), smoothstep(0.0, 1.0, r))
-				p.slash = {"sweep": 1.0, "tail": r, "alpha": 1.0 - r, "dir": "up"}
 			p.scarf = _scarf(0.0, 3.0, 4.0, TAU * u, 0.35)
 		"attack_down":
 			# in the air: knees up, the slash sweeps under the feet
@@ -219,11 +215,9 @@ static func make(anim: String, i: int) -> Dictionary:
 			elif u < 0.55:
 				var s := (u - 0.2) / 0.35
 				p.hand = Vector2(10, -34).lerp(Vector2(2, -6), smoothstep(0.0, 1.0, s))
-				p.slash = {"sweep": s, "tail": 0.0, "alpha": 1.0, "dir": "down"}
 			else:
 				var r := (u - 0.55) / 0.45
 				p.hand = Vector2(2, -6).lerp(Vector2(4, -26), smoothstep(0.0, 1.0, r))
-				p.slash = {"sweep": 1.0, "tail": r, "alpha": 1.0 - r, "dir": "down"}
 			p.scarf = _scarf(0.0, 3.0, -4.0, TAU * u, 0.4)
 		"interact":
 			var e := smoothstep(0.0, 1.0, u)

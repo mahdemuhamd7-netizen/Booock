@@ -1,8 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://characters/wanderer/wanderer.gd" id="1"]
 [ext_resource type="Script" path="res://characters/wanderer/wanderer_animator.gd" id="2"]
 [ext_resource type="SpriteFrames" path="res://characters/wanderer/wanderer_frames.tres" id="3"]
+
+[ext_resource type="Script" path="res://characters/wanderer/slash.gd" id="4"]
 
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(18, 44)
@@ -24,6 +26,9 @@ sprite_frames = ExtResource("3")
 animation = &"idle"
 offset = Vector2(0, -60)
 script = ExtResource("2")
+
+[node name="Slash" type="Node2D" parent="."]
+script = ExtResource("4")
 
 [node name="Hitbox" type="Area2D" parent="."]
 collision_layer = 4

@@ -170,8 +170,5 @@ func _on_state(from: Wanderer.State, to: Wanderer.State) -> void:
 			_fx.letters(chest, 3, Color(0.62, 0.68, 1.0), 14.0)
 	elif to == Wanderer.State.ATTACK:
 		Sound.play(&"slash", chest, 0.05)
-		if _fx:
-			var dir: Vector2 = [Vector2(body.facing, 0), Vector2.UP, Vector2.DOWN][body.attack_aim]
-			_fx.sparks(chest + dir * 24.0, dir, 6, Color(1.0, 0.9, 0.7), 190.0)
 	elif to == Wanderer.State.INTERACT:
 		Sound.play(&"page", chest)
