@@ -207,17 +207,18 @@ func _build_parts() -> void:
 	ls.position = Vector2(niche.position.x, FLOOR_Y)
 	add_child(ls)
 	var people := {
-		"memory_scribe": ["ناسخة الذكريات", Color(0.72, 0.82, 0.95), false],
-		"page_merchant": ["بائع الصفحات", Color(0.9, 0.75, 0.45), false],
-		"lantern_bearer": ["حامل المصباح", Color(1.0, 0.82, 0.5), false],
-		"last_knight": ["مكان الفارس الأخير", Color(0.75, 0.75, 0.78), true],
+		"memory_scribe": ["ناسخة الذكريات", Color(0.72, 0.82, 0.95), false, "scribe"],
+		"page_merchant": ["بائع الصفحات", Color(0.9, 0.75, 0.45), false, "merchant"],
+		"lantern_bearer": ["حامل المصباح", Color(1.0, 0.82, 0.5), false, "bearer"],
+		"last_knight": ["مكان الفارس الأخير", Color(0.75, 0.75, 0.78), true, "knight"],
 	}
 	for id in people:
-		var p := GrayPerson.new()
+		var p := LibraryPerson.new()
 		p.name = String(id).to_pascal_case()
 		p.title = people[id][0]
 		p.colour = people[id][1]
 		p.reserved = people[id][2]
+		p.kind = people[id][3]
 		var at: Array = L.PEOPLE[id]
 		p.position = Vector2(at[1], L.storey_y(at[0]))
 		add_child(p)
