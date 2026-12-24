@@ -61,8 +61,7 @@ func setup(w: WingData, side: int, storey_id: String) -> void:
 		book.data = wing.books[i]
 		var st: Array = STATIONS[i]
 		book.position = Vector2(x_of(st[0]), st[1] - LECTERN_H)
-		book.scale = Vector2.ONE * 1.5
-		book.reach_up = 90.0
+		book.reach_up = 90.0 + BookCover.height_of(book.data) * 0.5
 		book.name = "Book%d" % (i + 1)
 		add_child(book)
 		books.append(book)

@@ -47,6 +47,14 @@ func _ready() -> void:
 		var pr: Node = load("res://tests/profile_library.gd").new()
 		pr.name = "Profile"
 		get_tree().root.add_child.call_deferred(pr)
+	elif "--tour-books" in args and not get_tree().root.has_node("TourBooks"):
+		var tb: Node = load("res://tests/tour_books.gd").new()
+		tb.name = "TourBooks"
+		get_tree().root.add_child.call_deferred(tb)
+	elif "--book-gallery" in args and not get_tree().root.has_node("BookGallery"):
+		var bg: Node = load("res://tests/book_gallery.gd").new()
+		bg.name = "BookGallery"
+		get_tree().root.add_child.call_deferred(bg)
 	elif "--tour-wings" in args and not get_tree().root.has_node("TourWings"):
 		var tw: Node = load("res://tests/tour_wings.gd").new()
 		tw.name = "TourWings"
