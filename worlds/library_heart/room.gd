@@ -448,6 +448,15 @@ func _draw_below() -> void:
 		_line(r.position, r.position + Vector2(r.size.x, 0), GOLD.darkened(0.5), 2.0)
 	# the deep archive's passage: almost black
 	_rect(Rect2(DEEP_X0, LOWER_Y + SLAB, HALL_X1 - DEEP_X0, DEEP_Y - LOWER_Y - SLAB), Color(0.02, 0.02, 0.025))
+	# its walls fade into the dark instead of stopping on a hard edge, with faint courses of stone
+	var deep_top := LOWER_Y + SLAB
+	for k in 6:
+		var a := 0.5 - k * 0.08
+		_rect(Rect2(DEEP_X0 + k * 14.0, deep_top, 14, DEEP_Y - deep_top), Color(0.07, 0.06, 0.055, a))
+	var cy := deep_top + 40.0
+	while cy < DEEP_Y - 20.0:
+		_rect(Rect2(DEEP_X0 + 90.0, cy, HALL_X1 - DEEP_X0 - 120.0, 2), Color(0.06, 0.055, 0.06, 0.6))
+		cy += 64.0
 	_rect(Rect2(DEEP_X0 - 200, DEEP_Y, 8000 - DEEP_X0 + 200, 5), STONE.darkened(0.4))
 
 func _draw_stairs() -> void:
