@@ -157,6 +157,10 @@ func _build_shell() -> void:
 		_add_box(Rect2(HALL_X0, y, GALLERY_W, 14), true)
 		_add_box(Rect2(HALL_X1 - GALLERY_W, y, GALLERY_W, 14), true)
 	_add_box(Rect2(HALL_X0 + GALLERY_W, LEVELS[2], HALL_W - GALLERY_W * 2.0, 14), true)   # the top bridge
+	var walls := hall_walls()
+	for x in walls:
+		for seg in walls[x]:
+			_add_box(Rect2(x, seg[0], 60, seg[1] - seg[0]))
 	# solid stone above the top storey outside the hall, leaving the hidden reading room
 	var room: Rect2 = L.HIDDEN.top_reading_room[0]
 	_add_box(Rect2(-200, top_rock, HALL_X0 + 200, LEVELS[2] - top_rock))
@@ -271,6 +275,16 @@ func _make_rings(rng: RandomNumberGenerator) -> void:
 				_rings.append([Rect2(x, base - h, w, h), c])
 				x += w + rng.randf_range(0.5, 2.5)
 
+## The stone between the hall and its wings, by its left x: spans of [top, bottom], open at each door
+## and at the hidden reading room. Drawn by the hall and solid too, so nothing slips through above a door.
+static func hall_walls() -> Dictionary:
+	var dh := WingSection.DOOR_H
+	var room: Rect2 = L.HIDDEN.top_reading_room[0]
+	return {
+		HALL_X0 - 30.0: [[TOP_Y, LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y - dh]],
+		HALL_X1 - 30.0: [[TOP_Y, room.position.y], [LEVELS[2], LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y], [LOWER_Y + SLAB, DEEP_Y - dh]],
+	}
+
 ## The room's own drawing is still, so it is painted once into tiles (Chunk) instead of one huge item:
 ## a light then only redraws the tiles it touches, and tiles off screen are skipped. That was the stutter.
 func _paint() -> void:
@@ -366,12 +380,7 @@ func _draw_hall_shell() -> void:
 		_line(crown + Vector2(cos(a), sin(a)) * 74.0, crown + Vector2(cos(a), sin(a)) * len, GOLD.darkened(0.35), 4.0 if k % 2 == 0 else 2.0)
 	_arcd(crown, 104.0, 0.0, TAU, 48, GOLD.darkened(0.55), 2.0)
 	# walls between the hall and its wings: solid stone, open where a door or the hidden room is
-	var dh := WingSection.DOOR_H
-	var room: Rect2 = L.HIDDEN.top_reading_room[0]
-	var walls := {
-		HALL_X0 - 30.0: [[TOP_Y, LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y - dh]],
-		HALL_X1 - 30.0: [[TOP_Y, room.position.y], [LEVELS[2], LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y], [LOWER_Y + SLAB, DEEP_Y - dh]],
-	}
+	var walls := hall_walls()
 	for x in walls:
 		for seg in walls[x]:
 			_rect(Rect2(x, seg[0], 60, seg[1] - seg[0]), STONE)

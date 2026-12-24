@@ -10,6 +10,7 @@ const SPOTS := [
 	["top_right", Vector2(5300, -502)], ["crack", Vector2(4850, 618)], ["lift", Vector2(5300, 618)],
 	["index", Vector2(3990, 618)], ["windows", Vector2(4500, -502)],
 	["archive_left", Vector2(3330, 1178)], ["deep_left", Vector2(5000, 1738)],
+	["seal_shadows", Vector2(3110, 618)], ["seal_matter", Vector2(5290, 58)],
 ]
 
 func _ready() -> void:
