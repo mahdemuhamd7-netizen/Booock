@@ -105,18 +105,17 @@ func _draw() -> void:
 	for k in 2:
 		var r := b.grow(-6.0 - k * 4.0)
 		draw_rect(r, Color(1, 1, 1, 0.7 if k == 0 else 0.22), false, 1.5 if k == 0 else 1.0)
-	# little cover on the right, in the book's colour
-	var cov := Rect2(Vector2(b.end.x - 120, b.position.y + 34), Vector2(70, 96))
-	draw_rect(cov, book.cover_colour)
-	draw_rect(Rect2(cov.position + Vector2(8, 18), Vector2(54, 3)), GOLD * Color(1, 1, 1, 0.8))
-	var tw := BOX.x - 220.0
+	# the book itself on the right, as it stands in the library
+	var state := BookCover.state_of(book)
+	BookCover.draw(self, book, Vector2(b.end.x - 92, b.position.y + 156), 116.0, state, 0.0, Time.get_ticks_msec() * 0.001)
+	var tw := BOX.x - 230.0
 	var tx := b.position.x + 50.0
 	_text(Vector2(tx, b.position.y + 66), book.title, _bold, 34, GOLD, tw)
 	var wing := BookManager.wing(book.wing_id)
 	_text(Vector2(tx, b.position.y + 102), wing.display_name() if wing else "رف التجربة", _font, 22, Color(1, 1, 1, 0.7), tw)
 	if book.description != "":
 		_text(Vector2(tx, b.position.y + 150), book.description, _font, 24, Color(1, 1, 1, 0.92), tw)
-	_text(Vector2(tx, b.position.y + 190), _status(), _font, 20, Color(1, 1, 1, 0.55), tw)
+	_text(Vector2(tx, b.position.y + 190), _status(), _font, 20, BookCover.STATE_COLOUR[state], tw)
 	for name in ["enter", "back"]:
 		if name == "enter" and not _can_enter:
 			continue

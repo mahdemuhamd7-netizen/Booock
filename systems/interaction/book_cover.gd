@@ -4,6 +4,8 @@ class_name BookCover
 ## Drawn in code into any CanvasItem, standing on y = 0. See docs/BOOK_DESIGN_GUIDE.md.
 
 enum State { LOCKED, AVAILABLE, IN_PROGRESS, COMPLETED }
+const STATE_NAME := ["مقفول", "متاح", "بالطريق", "مكتمل"]
+const STATE_COLOUR: Array[Color] = [Color(0.55, 0.54, 0.52), Color(0.62, 0.82, 0.95), Color(0.93, 0.45, 0.36), Color(0.97, 0.76, 0.44)]
 
 const GOLD := Color(0.97, 0.74, 0.44)
 const PAGE := Color(0.93, 0.89, 0.8)
