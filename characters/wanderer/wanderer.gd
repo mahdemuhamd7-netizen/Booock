@@ -48,6 +48,7 @@ var facing := 1
 var dash_unlocked := true
 var state := State.IDLE
 var attack_aim := Aim.SIDE
+var pogo_at := Vector2.ZERO   # where the last downward slash met what it bounced off
 
 var _coyote := 0.0
 var _buffer := 0.0
@@ -167,6 +168,7 @@ func _physics_process(delta: float) -> void:
 				velocity.y = -POGO_SPEED
 				_air_dash = true
 				_dash_cool = 0.0
+				pogo_at = a.global_position if a is PogoTarget else global_position
 				pogo.emit()
 				if a.has_method("struck"):
 					a.struck()

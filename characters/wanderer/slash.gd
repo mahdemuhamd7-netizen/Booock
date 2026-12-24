@@ -8,18 +8,11 @@ const INK := Color(0.10, 0.085, 0.20)
 const PAPER := Color(1.0, 0.95, 0.84)
 const GOLD := Color(1.0, 0.74, 0.36)
 const STEPS := 26
-const LIVE := Vector2(0.14, 0.82)      # the part of the attack the stroke is seen in
-## per aim: from angle, to angle, centre, radius, how flat the sweep looks, its tilt
-const SWEEPS := {
-	"side0": [-128.0, 58.0, Vector2(2, -31), 47.0, 0.70, -0.10],
-	"side1": [112.0, -74.0, Vector2(2, -31), 47.0, 0.62, 0.16],
-	"up": [18.0, -198.0, Vector2(1, -40), 43.0, 0.92, 0.0],
-	"down": [-22.0, 202.0, Vector2(1, -16), 42.0, 0.92, 0.0],
-}
+const LIVE := WandererPoses.STROKE_LIVE
 
 @onready var body: Wanderer = get_parent()
 var _u := -1.0
-var _swing := 0
+var _swing := 0            # 1: the stroke of "attack", 0: of "attack_b"
 var _seed := 0
 var _shed := false
 
@@ -44,7 +37,7 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 func sweep() -> Array:
-	return SWEEPS[["side%d" % _swing, "up", "down"][body.attack_aim]]
+	return WandererPoses.STROKES[["side%d" % _swing, "up", "down"][body.attack_aim]]
 
 func _at(a: float, r: float) -> Vector2:
 	var s := sweep()
@@ -77,7 +70,7 @@ func _draw() -> void:
 	var to := deg_to_rad(s[1])
 	var r: float = s[3]
 	# the head is thrown across fast; the tail lets go later and hurries after it
-	var head := 1.0 - pow(1.0 - clampf(_u / 0.42, 0.0, 1.0), 3.0)
+	var head := WandererPoses.stroke_head(_u)
 	var tail := pow(clampf((_u - 0.2) / 0.8, 0.0, 1.0), 1.5)
 	var fade := 1.0 - smoothstep(0.55, 1.0, _u)
 	if head - tail < 0.02:

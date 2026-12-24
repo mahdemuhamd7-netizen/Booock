@@ -40,6 +40,7 @@ func _ready() -> void:
 		wanderer.get_node("Camera").reset_smoothing.call_deferred()
 	$Dark.color = $Room.ambient_at(wanderer.global_position)
 	_enter_zone()
+	wanderer.get_node("Camera").zoom = Vector2.ONE * $Room.zoom_at(wanderer.global_position)
 	if WorldManager.busy:
 		fade.modulate.a = 0.0
 	else:
@@ -71,7 +72,7 @@ func _ready() -> void:
 func _enter_zone() -> void:
 	var zone: String = $Room.zone_at(wanderer.global_position)
 	Sound.ambience(zone)
-	$Air.enter(zone)
+	$Air.enter(zone, $Room.space_of(zone))
 
 func _process(delta: float) -> void:
 	_enter_zone()
@@ -118,7 +119,7 @@ func _on_book_confirmed(book: BookData) -> void:
 	var screen := node.get_global_transform_with_canvas() * Vector2(0, -28)
 	var ok := await WorldManager.enter_book(book.id, wanderer.global_position, screen)
 	if not ok:
-		cam.zoom = Vector2.ONE
+		cam.zoom = Vector2.ONE * $Room.zoom_at(wanderer.global_position)
 		cam.offset = Vector2.ZERO
 		_on_panel_closed()
 
@@ -166,5 +167,5 @@ func _frame_talk(on: bool) -> void:
 	var cam: Camera2D = wanderer.get_node("Camera")
 	var mid := (keeper.global_position.x - wanderer.global_position.x) * 0.5
 	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.tween_property(cam, "zoom", Vector2.ONE * (1.6 if on else 1.0), 0.8)
+	t.tween_property(cam, "zoom", Vector2.ONE * (1.75 if on else $Room.zoom_at(wanderer.global_position)), 0.8)
 	t.tween_property(cam, "offset", Vector2(mid, 24) if on else Vector2.ZERO, 0.8)

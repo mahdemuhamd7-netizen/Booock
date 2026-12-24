@@ -21,6 +21,8 @@ const ANIMS := {
 	"dash": [11, false],
 	"attack": [20, false],
 	"attack_run": [20, false],
+	"attack_b": [20, false],       # the return stroke: from below, upward
+	"attack_run_b": [20, false],
 	"attack_up": [20, false],
 	"attack_down": [16, false],
 	"interact": [30, false],
@@ -29,7 +31,43 @@ const ANIMS := {
 	"look": [132, false],    # left alone a while, he looks behind him
 }
 ## frames where a foot touches the ground (for footstep dust)
-const CONTACTS := {"walk": [0, 14], "run": [0, 12], "attack_run": [0, 12]}
+const CONTACTS := {"walk": [0, 14], "run": [0, 12], "attack_run": [0, 12], "attack_run_b": [0, 12]}
+
+## The strokes of the slash: from angle, to angle, centre, radius, how flat it looks, its tilt. The arm and
+## the drawn stroke (slash.gd) both follow these, so the hand is always at the head of the ink.
+const STROKES := {
+	"side0": [-128.0, 58.0, Vector2(2, -31), 47.0, 0.70, -0.10],
+	"side1": [112.0, -74.0, Vector2(2, -31), 47.0, 0.62, 0.16],
+	"up": [18.0, -198.0, Vector2(1, -40), 43.0, 0.92, 0.0],
+	"down": [-22.0, 202.0, Vector2(1, -16), 42.0, 0.92, 0.0],
+}
+const STROKE_LIVE := Vector2(0.14, 0.82)      # the part of the attack the stroke is seen in
+const SHOULDER := Vector2(3.0, -33.0)
+const ARM := 17.5
+
+## How far along its sweep the head of the stroke is, at v (0 to 1) of the time it is seen.
+static func stroke_head(v: float) -> float:
+	return 1.0 - pow(1.0 - clampf(v / 0.42, 0.0, 1.0), 3.0)
+
+## The arm through an attack: slips out from under the cloak while drawing back, leads the stroke round,
+## then sinks and slips in again.
+static func _swing_arm(p: Dictionary, stroke: String, u: float) -> void:
+	var s: Array = STROKES[stroke]
+	var from := deg_to_rad(s[0])
+	var to := deg_to_rad(s[1])
+	var a := lerpf(from, to, stroke_head(inverse_lerp(STROKE_LIVE.x, STROKE_LIVE.y, u)))
+	a -= signf(to - from) * 0.45 * smoothstep(0.0, STROKE_LIVE.x, u) * (1.0 - smoothstep(STROKE_LIVE.x, 0.24, u))
+	var home := smoothstep(0.52, 0.95, u)
+	var reach := smoothstep(0.0, 0.13, u) * (1.0 - smoothstep(0.62, 0.97, u))
+	var way := Vector2(cos(a), sin(a) * float(s[4])).rotated(s[5])
+	# it goes home on the side it ended, in front of him or behind
+	way = way.lerp(Vector2(0.35 if s[1] < 90.0 and s[1] > -90.0 else -0.75, 0.9), home).normalized()
+	_arm(p, way, reach)
+
+static func _arm(p: Dictionary, way: Vector2, reach: float) -> void:
+	p.hand = SHOULDER + way * ARM * lerpf(0.25, 1.0, reach)
+	p.reach = reach
+	p.arm_back = way.x < -0.3
 
 static func _scarf(bob: float, wind: float, droop: float, wave: float, amp: float) -> PackedVector2Array:
 	var pts := PackedVector2Array([Vector2(-4, -37 + bob)])
@@ -57,9 +95,9 @@ static func _stride(u: float, contact: float, half: float, lift: float) -> Array
 	return feet
 
 static func make(anim: String, i: int) -> Dictionary:
-	if anim == "attack_run":
+	if anim.begins_with("attack_run"):
 		# the side slash while running: upper body from the slash, legs keep the run's stride
-		var a := make("attack", i)
+		var a := make(anim.replace("_run", ""), i)
 		var r := make("run", i % int(ANIMS["run"][0]))
 		for k in ["feet", "hip_y", "bob", "hem", "flap", "wave"]:
 			a[k] = r[k]
@@ -153,7 +191,8 @@ static func make(anim: String, i: int) -> Dictionary:
 			p.feet = [Vector2(5, -4 + u), Vector2(-8, -3 - u * 0.5)]
 			p.streak = 1.0 - u * 0.7
 			p.scarf = _scarf(0.0, 30.0, 0.5, TAU * u, 0.15)
-		"attack":
+		"attack", "attack_b":
+			_swing_arm(p, "side1" if anim == "attack" else "side0", u)
 			p.feet = [Vector2(6, 0), Vector2(-6, 0)]
 			p.hip_y = -15.5
 			if u < 0.2:
@@ -163,7 +202,6 @@ static func make(anim: String, i: int) -> Dictionary:
 				p.head = Vector2(-0.8, 0.4) * w
 				p.feet = [Vector2(6, 0).lerp(Vector2(4, 0), w), Vector2(-6, 0).lerp(Vector2(-7, 0), w)]
 				p.wave = Vector2(1.5 * w, 1.6 * w)
-				p.hand = Vector2(-2, -30).lerp(Vector2(-6, -31), w)
 			elif u < 0.5:
 				var s := (u - 0.2) / 0.3
 				var throw := smoothstep(0.0, 0.7, s)
@@ -172,7 +210,6 @@ static func make(anim: String, i: int) -> Dictionary:
 				p.head = Vector2(-0.8, 0.4).lerp(Vector2(1.6, 0.4), throw)
 				p.feet = [Vector2(4, 0).lerp(Vector2(10, 0), throw), Vector2(-7, 0)]
 				p.wave = Vector2(1.5 + 3.0 * s, 1.6 + 2.0 * s)
-				p.hand = Vector2(-6, -31).lerp(Vector2(15, -28), smoothstep(0.0, 1.0, s))
 			else:
 				var r := (u - 0.5) / 0.5
 				p.lean = lerpf(0.1, 0.0, r)
@@ -180,10 +217,10 @@ static func make(anim: String, i: int) -> Dictionary:
 				p.head = Vector2(1.6, 0.4) * (1.0 - r)
 				p.feet = [Vector2(10, 0).lerp(Vector2(5, 0), smoothstep(0.3, 1.0, r)), Vector2(-7, 0).lerp(Vector2(-4, 0), smoothstep(0.3, 1.0, r))]
 				p.wave = Vector2(4.5 + 3.5 * r, 3.6 * (1.0 - r))
-				p.hand = Vector2(15, -28).lerp(Vector2(3, -24), smoothstep(0.0, 1.0, r))
 			p.hem = -1.5 - p.lean * 22.0
 			p.scarf = _scarf(0.0, 5.0 + p.lean * 40.0, 3.0, TAU * u, 0.3)
 		"attack_up":
+			_swing_arm(p, "up", u)
 			p.feet = [Vector2(4, 0), Vector2(-5, 0)]
 			p.hip_y = -16.0
 			p.wave = Vector2(TAU * u, 2.2 * sin(PI * u))
@@ -192,17 +229,14 @@ static func make(anim: String, i: int) -> Dictionary:
 			if u < 0.2:
 				var w := smoothstep(0.0, 0.2, u)
 				p.squash = Vector2(1.0 + 0.06 * w, 1.0 - 0.06 * w)
-				p.hand = Vector2(4, -26).lerp(Vector2(8, -22), w)
 			elif u < 0.5:
-				var s := (u - 0.2) / 0.3
 				p.squash = Vector2(0.95, 1.06)
-				p.hand = Vector2(8, -22).lerp(Vector2(2, -52), smoothstep(0.0, 1.0, s))
 			else:
 				var r := (u - 0.5) / 0.5
 				p.squash = Vector2(0.95, 1.06).lerp(Vector2.ONE, r)
-				p.hand = Vector2(2, -52).lerp(Vector2(3, -26), smoothstep(0.0, 1.0, r))
 			p.scarf = _scarf(0.0, 3.0, 4.0, TAU * u, 0.35)
 		"attack_down":
+			_swing_arm(p, "down", u)
 			# in the air: knees up, the slash sweeps under the feet
 			p.feet = [Vector2(4, -7), Vector2(-4, -5)]
 			p.lift = -5.0
@@ -210,19 +244,11 @@ static func make(anim: String, i: int) -> Dictionary:
 			p.bend = 3.0 * sin(PI * u)
 			p.look = Vector2(0.4, 1.0)
 			p.wave = Vector2(TAU * u, 2.4)
-			if u < 0.2:
-				p.hand = Vector2(4, -30).lerp(Vector2(10, -34), smoothstep(0.0, 0.2, u))
-			elif u < 0.55:
-				var s := (u - 0.2) / 0.35
-				p.hand = Vector2(10, -34).lerp(Vector2(2, -6), smoothstep(0.0, 1.0, s))
-			else:
-				var r := (u - 0.55) / 0.45
-				p.hand = Vector2(2, -6).lerp(Vector2(4, -26), smoothstep(0.0, 1.0, r))
 			p.scarf = _scarf(0.0, 3.0, -4.0, TAU * u, 0.4)
 		"interact":
 			var e := smoothstep(0.0, 1.0, u)
 			p.lean = 0.06 * e
-			p.hand = Vector2(3, -26).lerp(Vector2(13, -32), e)
+			_arm(p, Vector2(0.45, 0.75).lerp(Vector2(1.0, 0.08), e).normalized(), smoothstep(0.0, 0.55, u))
 			p.look = Vector2(0.8 * e, -0.4 * e)
 			p.hem = sin(PI * u) * 0.8
 			p.bend = 2.6 * e

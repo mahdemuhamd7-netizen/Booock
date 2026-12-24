@@ -84,6 +84,8 @@ func _draw() -> void:
 	var cloak := PackedVector2Array()
 	for p in pts:
 		cloak.append(_cloth(p))
+	if pose.has("hand") and pose.arm_back:   # drawn back behind him
+		_draw_arm()
 	draw_colored_polygon(cloak, INK)
 	for k in range(1, 5):   # the side toward the light is a tone warmer
 		draw_colored_polygon(PackedVector2Array([cloak[k], cloak[k + 1], cloak[k + 1] - Vector2(3.6, 0), cloak[k] - Vector2(2.4, 0)]), INK.lerp(RIM, 0.16))
@@ -96,13 +98,8 @@ func _draw() -> void:
 	ring.append(cloak[0])
 	draw_polyline(ring, EDGE * Color(1, 1, 1, 0.4), 1.1, true)
 
-	# arm (attack, interact) comes out from under the cloak
-	if pose.has("hand"):
-		var shoulder := _cloth(Vector2(3, -33))
-		var hand: Vector2 = pose.hand + Vector2(pose.bend * 0.6, bob)
-		draw_line(shoulder, hand, INK, 3.4, true)
-		draw_line(shoulder, hand, EDGE * Color(1, 1, 1, 0.35), 0.8, true)
-		draw_circle(hand, 1.7, HAND)
+	if pose.has("hand") and not pose.arm_back:
+		_draw_arm()
 
 	var face: Vector2 = _cloth(Vector2(4.2, -41.5)) + pose.get("look", Vector2.ZERO)
 	draw_circle(face, 4.3, Color(0.015, 0.013, 0.012))
@@ -114,3 +111,45 @@ func _draw() -> void:
 			draw_circle(c, 0.95, EYE)
 
 	draw_set_transform(Vector2.ZERO)
+
+## The arm: a loose sleeve from under the shoulder of the cloak, bent at the elbow, with a cuff, and a
+## pale hand whose fingers lie along the way it is moving. `reach` is how much of it is out.
+func _draw_arm() -> void:
+	var reach: float = pose.reach
+	if reach < 0.06:
+		return
+	var carry := Vector2(pose.bend * 0.6, pose.bob)
+	var shoulder := _cloth(WandererPoses.SHOULDER)
+	var hand: Vector2 = pose.hand + carry
+	var way := hand - shoulder
+	var d := maxf(way.length(), 0.5)
+	way /= d
+	# the elbow gives when the arm is short, and hangs on the lower side
+	var side := way.orthogonal()
+	if side.y < 0.0:
+		side = -side
+	var elbow := shoulder + way * d * 0.5 + side * sqrt(maxf(0.0, 9.4 * 9.4 - d * d * 0.25)) * 0.55 * reach
+	var fore := (hand - elbow).normalized()
+	var wrist := hand - fore * 2.2
+	var n0 := (elbow - shoulder).normalized().orthogonal()
+	var n1 := fore.orthogonal()
+	var w := lerpf(0.5, 1.0, reach)
+	# the hand first, so it comes out of the cuff
+	draw_circle(hand - fore * 0.7, 1.75 * w, HAND)
+	for k in 3:
+		var f := fore.rotated((k - 1) * 0.34)
+		draw_line(hand, hand + f * (3.3 - absf(k - 1) * 0.7) * w, HAND.darkened(0.06 * k), 1.05, true)
+	draw_line(hand - fore, hand - fore + n1 * -1.9 * w + fore * 1.1, HAND.darkened(0.12), 1.0, true)   # the thumb
+	var sleeve := PackedVector2Array([
+		shoulder + n0 * 2.6 * w, elbow + (n0 + n1) * 1.35 * w, wrist + n1 * 2.7 * w,
+		wrist + fore * 0.6, wrist - n1 * 2.7 * w, elbow - (n0 + n1) * 1.35 * w, shoulder - n0 * 2.6 * w,
+	])
+	if Geometry2D.triangulate_polygon(sleeve).is_empty():
+		return
+	draw_colored_polygon(sleeve, INK.lerp(INK_BACK, 0.75))
+	draw_polyline(PackedVector2Array([sleeve[0].lerp(sleeve[1], 0.6), sleeve[1], sleeve[2]]), Color(EDGE, 0.42 * reach), 0.9, true)
+	draw_polyline(PackedVector2Array([sleeve[6].lerp(sleeve[5], 0.6), sleeve[5], sleeve[4]]), Color(RIM, 0.75 * reach), 1.1, true)
+	draw_line(sleeve[2], sleeve[4], Color(RIM, 0.6 * reach), 1.2, true)      # the hem of the cuff
+	if not pose.arm_back:
+		# the cloak's own shoulder lies over the root of the sleeve, so it comes from under the cloth
+		draw_colored_polygon(PackedVector2Array([_cloth(Vector2(-3.5, -39)), _cloth(Vector2(5.8, -38)), _cloth(Vector2(6.0, -33)), _cloth(Vector2(3.5, -30.5)), _cloth(Vector2(-2.5, -31.5))]), INK)

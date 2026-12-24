@@ -94,7 +94,7 @@ const UNLOCK_AFTER := {1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5}
 const DASH_FROM_BOOK := &"wing4_book2"
 
 ## camera: how far it shows in each place
-const ZOOM := {"hall": 0.85, "wing": 1.0, "archive": 0.9}
+const ZOOM := {"hall": 1.2, "index": 0.95, "wing": 1.35, "archive": 1.3}
 
 static func storey_y(id: String) -> float:
 	return STOREYS[id][1]

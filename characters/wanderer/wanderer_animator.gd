@@ -7,6 +7,7 @@ const BY_STATE := {
 	Wanderer.State.JUMP: "jump", Wanderer.State.FALL: "fall", Wanderer.State.LAND: "land",
 	Wanderer.State.DASH: "dash", Wanderer.State.ATTACK: "attack", Wanderer.State.INTERACT: "interact",
 }
+const STEP_AHEAD := WandererPoses.RUN_CYCLE_PX * 0.125   # half of what the body travels over a planted foot
 const LOOP_SPEED := {"walk": WandererPoses.WALK_SPEED, "run": WandererPoses.RUN_SPEED}
 
 @onready var body: Wanderer = get_parent()
@@ -58,6 +59,10 @@ func _shape(delta: float) -> void:
 const EXTRA_IN := {"stop": Wanderer.State.IDLE, "turn": Wanderer.State.RUN, "look": Wanderer.State.IDLE}
 const LOOK_AFTER := Vector2(4.0, 8.0)
 var _extra := ""
+@onready var _slash: SlashStroke = body.get_node_or_null("Slash")
+
+static func _side(anim: String) -> bool:
+	return anim.trim_suffix("_b") in ["attack", "attack_run"]
 var _look_in := 5.0
 
 func _extra_now(delta: float) -> String:
@@ -83,7 +88,9 @@ func _process(delta: float) -> void:
 		want = ["attack", "attack_up", "attack_down"][body.attack_aim]
 		if want == "attack" and body.is_on_floor() and absf(body.velocity.x) > 60.0:
 			want = "attack_run"
-	if animation == "attack_run" and want == "attack" or animation == "attack" and want == "attack_run":
+		if body.attack_aim == Wanderer.Aim.SIDE and _slash and _slash._swing == 0:
+			want += "_b"
+	if want != animation and _side(want) and _side(animation) and want.ends_with("_b") == String(animation).ends_with("_b"):
 		# switching between standing and running slash mid-swing keeps the swing where it is
 		var f := frame
 		play(want)
@@ -113,7 +120,7 @@ func _physics_process(delta: float) -> void:
 
 func _on_frame() -> void:
 	if _fx and animation in WandererPoses.CONTACTS and frame in WandererPoses.CONTACTS[animation]:
-		_fx.step(body.global_position + Vector2(body.facing * 2.0, 0), float(body.facing))
+		_fx.step(body.global_position + Vector2(body.facing * STEP_AHEAD, 0), float(body.facing))   # under the foot that lands, not under him
 	if animation in WandererPoses.CONTACTS and frame in WandererPoses.CONTACTS[animation] and body.is_on_floor():
 		Sound.play(&"step_wood" if body.on_thin_floor() else &"step_stone", body.global_position, 0.06)
 
@@ -128,7 +135,7 @@ func _on_pogo() -> void:
 	_kick(Vector2(0.88, 1.12))
 	Sound.play(&"pogo", body.global_position, 0.08)
 	if _fx:
-		var at := body.global_position + Vector2(0, 22)
+		var at := body.pogo_at
 		_fx.flash(at, 70.0)
 		_fx.ring(at, 46.0)
 		_fx.sparks(at, Vector2.ZERO, 14)
@@ -153,7 +160,7 @@ func _on_turn() -> void:
 	if body.is_on_floor() and absf(body.velocity.x) > 60.0:
 		Sound.play(&"skid", body.global_position)
 		if _fx:
-			_fx.skid(body.global_position, float(body.facing))
+			_fx.skid(body.global_position + Vector2(-body.facing * STEP_AHEAD, 0), float(body.facing))
 	if body.state == Wanderer.State.RUN and absf(body.velocity.x) > 100.0:
 		_extra = "turn"
 		frame = 0

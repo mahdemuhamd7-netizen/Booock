@@ -27,10 +27,6 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[sub_resource type="Gradient" id="dust_grad"]
-offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
-colors = PackedColorArray(1, 0.8, 0.55, 0, 1, 0.8, 0.55, 0.55, 1, 0.8, 0.55, 0.45, 1, 0.8, 0.55, 0)
-
 [sub_resource type="Gradient" id="page_grad"]
 offsets = PackedFloat32Array(0, 0.15, 0.85, 1)
 colors = PackedColorArray(0.92, 0.88, 0.8, 0, 0.92, 0.88, 0.8, 0.5, 0.92, 0.88, 0.8, 0.4, 0.92, 0.88, 0.8, 0)
@@ -109,7 +105,7 @@ texture = SubResource("light_tex")
 texture_scale = 0.45
 
 [node name="Camera" type="Camera2D" parent="Wanderer"]
-position = Vector2(0, -60)
+position = Vector2(0, -92)
 limit_left = 0
 limit_top = -1150
 limit_right = 8400
@@ -120,30 +116,14 @@ drag_horizontal_enabled = true
 drag_left_margin = 0.08
 drag_right_margin = 0.08
 
-[node name="Dust" type="CPUParticles2D" parent="."]
-position = Vector2(4200, -260)
-amount = 280
-lifetime = 14.0
-preprocess = 14.0
-emission_shape = 3
-emission_rect_extents = Vector2(4300, 900)
-direction = Vector2(1, -0.3)
-spread = 180.0
-gravity = Vector2(0, -2)
-initial_velocity_min = 3.0
-initial_velocity_max = 12.0
-scale_amount_min = 1.0
-scale_amount_max = 2.6
-color_ramp = SubResource("dust_grad")
-
 [node name="Pages" type="CPUParticles2D" parent="."]
 position = Vector2(4200, -1140)
-amount = 40
-lifetime = 16.0
+amount = 16
+lifetime = 15.0
 preprocess = 16.0
 emission_shape = 3
-emission_rect_extents = Vector2(4200, 10)
-gravity = Vector2(0, 14)
+emission_rect_extents = Vector2(1050, 10)
+gravity = Vector2(0, 10)
 initial_velocity_min = 6.0
 initial_velocity_max = 18.0
 angular_velocity_min = -40.0

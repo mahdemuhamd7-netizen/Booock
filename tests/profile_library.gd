@@ -22,8 +22,7 @@ func _strip(lib: Node) -> void:
 		for k in ["Far", "Mid", "Near"]:
 			lib.get_node(k).visible = false
 	if "--prof-noparticles" in args:
-		lib.get_node("Dust").emitting = false
-		lib.get_node("Dust").visible = false
+		lib.get_node("Air").visible = false
 		lib.get_node("Pages").visible = false
 	if "--prof-noroom" in args:
 		for c in lib.get_node("Room").get_children():

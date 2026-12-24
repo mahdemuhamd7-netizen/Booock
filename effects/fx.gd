@@ -10,9 +10,12 @@ const INK := Color(0.34, 0.38, 0.66)
 const GOLD := Color(1.0, 0.78, 0.45)
 const LETTERS := ["ا", "ب", "ج", "د", "ر", "س", "ع", "ق", "ك", "ل", "م", "ن", "ه", "و", "ي"]
 const MAX := 320
+## what comes down lands: how much each keeps of its fall and of its slide when it meets a floor
+const LANDS := {SCRAP: [0.0, 0.0], SPARK: [0.35, 0.6], SHARD: [0.32, 0.5], DROP: [0.0, 0.0]}
+const STAIN := 0.9          # seconds a drop of ink stays on the floor
 enum { PUFF, SCRAP, SPARK, SHARD, LETTER, MOTE, RING, FLASH, DROP }
 
-var _p: Array = []   # [pos, vel, life, max_life, size, grow, kind, spin, colour]
+var _p: Array = []   # [pos, vel, life, max_life, size, grow, kind, spin, colour, floor y, lying]
 var _shake := 0.0
 var _shaken := Vector2.ZERO   # what the shake has added to the camera
 var _font: Font
@@ -26,7 +29,32 @@ func _ready() -> void:
 func _add(pos: Vector2, vel: Vector2, life: float, size: float, grow: float, kind := PUFF, colour := GOLD) -> void:
 	if _p.size() >= MAX:
 		_p.pop_front()
-	_p.append([pos, vel, life, life, size, grow, kind, _rng.randf_range(-6, 6), colour])
+	_p.append([pos, vel, life, life, size, grow, kind, _rng.randf_range(-6, 6), colour, _floor_under(pos) if kind in LANDS else INF, false])
+
+## The first floor below a point, or INF. Asked once when a piece is born and again where it lands.
+func _floor_under(pos: Vector2, reach := 900.0) -> float:
+	var q := PhysicsRayQueryParameters2D.create(pos, pos + Vector2(0, reach), 1)
+	var who := get_tree().get_first_node_in_group("wanderer") as CollisionObject2D
+	if who:
+		q.exclude = [who.get_rid()]
+	var hit := get_world_2d().direct_space_state.intersect_ray(q)
+	return hit.position.y if hit else INF
+
+## A piece reaching its floor. It may have drifted off a ledge since it was born: then it falls on.
+func _land_piece(p: Array) -> void:
+	var under := _floor_under(Vector2(p[0].x, p[9] - 6.0))
+	if under > p[9] + 3.0:
+		p[9] = under
+		return
+	p[0].y = p[9]
+	var keep: Array = LANDS[p[6]]
+	p[1] = Vector2(p[1].x * keep[1], -p[1].y * keep[0])
+	if absf(p[1].y) < 45.0:
+		p[1] = Vector2.ZERO
+		p[10] = true
+		if p[6] == DROP:
+			p[2] = STAIN
+			p[3] = STAIN
 
 func step(pos: Vector2, dir: float) -> void:
 	for i in 2:
@@ -130,6 +158,9 @@ func _process(delta: float) -> void:
 		if p[2] <= 0.0:
 			_p.remove_at(i)
 			continue
+		if p[10]:
+			i += 1
+			continue
 		match p[6]:
 			SCRAP:   # falls slowly and sways
 				p[1] = p[1].lerp(Vector2(sin(p[2] * 5.0 + p[7]) * 40.0, 35.0), 1.0 - exp(-3.0 * delta))
@@ -144,6 +175,8 @@ func _process(delta: float) -> void:
 				p[1] *= exp(-5.0 * delta)
 				p[1].y -= 6.0 * delta
 		p[0] += p[1] * delta
+		if p[1].y > 0.0 and p[0].y >= p[9]:
+			_land_piece(p)
 		i += 1
 	queue_redraw()
 
@@ -164,10 +197,10 @@ func _draw() -> void:
 		if p[6] >= SPARK:
 			_draw_bright(p, t)
 		elif p[6] == SCRAP:
-			var ang: float = p[7] + p[2] * 4.0
+			var ang: float = p[7] + p[2] * 4.0 if not p[10] else 0.12 * signf(p[7])
 			var c := PAPER * Color(1, 1, 1, minf(1.0, t * 3.0) * 0.8)
 			var x := Vector2(cos(ang), sin(ang)) * 3.5
-			var y := Vector2(-x.y, x.x) * (0.08 + 0.52 * absf(sin(p[2] * 6.0)))   # never flat: a zero-area quad fails to draw
+			var y := Vector2(-x.y, x.x) * (0.08 + 0.52 * absf(sin(p[2] * 6.0)) if not p[10] else 0.16)   # never flat: a zero-area quad fails to draw
 			draw_colored_polygon(PackedVector2Array([p[0] - x - y, p[0] + x - y, p[0] + x + y, p[0] - x + y]), c)
 		else:
 			draw_circle(p[0], p[4] + p[5] * (1.0 - t), DUST * Color(1, 1, 1, 0.45 * t))
@@ -180,7 +213,7 @@ func _draw_bright(p: Array, t: float) -> void:
 			var tail: Vector2 = p[1] * 0.05
 			draw_line(at - tail, at, Color(col, t), p[4] * t + 0.4)
 		SHARD:
-			var a: float = p[7] * (p[3] - p[2]) * 1.5
+			var a: float = p[7] * (p[3] - p[2]) * 1.5 if not p[10] else 0.0
 			var x := Vector2(cos(a), sin(a)) * float(p[4])
 			var y := Vector2(-x.y, x.x) * 0.6
 			draw_colored_polygon(PackedVector2Array([at - x, at + y, at + x * 0.8, at - y * 0.9]), Color(col, minf(1.0, t * 2.5)))
@@ -190,6 +223,10 @@ func _draw_bright(p: Array, t: float) -> void:
 		MOTE:
 			SoftGlow.paint(self, at, p[4] * 2.2, Color(col, sin(t * PI) * 0.8))
 			draw_circle(at, p[4] * 0.22, Color(col.lightened(0.5), sin(t * PI)))
+		DROP when p[10]:   # a small stain, spread flat
+			draw_set_transform(at, 0.0, Vector2(1.0, 0.28))
+			draw_circle(Vector2.ZERO, p[4] * (2.4 - 0.8 * t), Color(col, t * 0.85))
+			draw_set_transform(Vector2.ZERO)
 		DROP:
 			draw_line(at - (p[1] as Vector2).limit_length(220.0) * 0.022, at, Color(col, minf(1.0, t * 2.0)), p[4])
 			draw_circle(at, p[4] * 0.62, Color(col, minf(1.0, t * 2.0)))

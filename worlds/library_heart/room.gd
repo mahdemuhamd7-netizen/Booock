@@ -125,6 +125,17 @@ func zone_at(p: Vector2) -> String:
 		return "deep"
 	return "archive" if p.y > FLOOR_Y + 40.0 else "hall"
 
+## The open air of that place, without the rock and floors around it.
+func space_of(zone: String) -> Rect2:
+	match zone:
+		"hall": return Rect2(HALL_X0 + 30.0, TOP_Y + 60.0, HALL_W - 60.0, FLOOR_Y - TOP_Y - 60.0)
+		"archive": return Rect2(HALL_X0 + 30.0, FLOOR_Y + SLAB, HALL_W - 60.0, LOWER_Y - FLOOR_Y - SLAB)
+		"deep": return Rect2(DEEP_X0, LOWER_Y + SLAB, HALL_X1 - DEEP_X0, DEEP_Y - LOWER_Y - SLAB)
+	var w: WingSection = wings[int(zone.trim_prefix("wing"))]
+	var r := w.span(0.0, WingSection.LENGTH, -w.height, w.height)
+	r.position += w.global_position
+	return r
+
 ## How far the camera stands back there: wider in the hall, close in the wings.
 func zoom_at(p: Vector2) -> float:
 	for id in wings:
@@ -134,7 +145,9 @@ func zoom_at(p: Vector2) -> float:
 		return L.ZOOM.wing
 	if p.y > FLOOR_Y + 40.0:
 		return L.ZOOM.archive
-	return L.ZOOM.hall
+	# by the stone index it steps back, so the whole of it and the Astral Index fit
+	var at_index := smoothstep(650.0, 250.0, absf(p.x - INDEX_X)) if level_of(p.y) == 0 else 0.0
+	return lerpf(L.ZOOM.hall, L.ZOOM.index, at_index)
 
 ## The colour of the air there: warm in the hall, cold in the archive, tinted by its own wing.
 func ambient_at(p: Vector2) -> Color:
@@ -156,7 +169,7 @@ func look_at_from(p: Vector2) -> Vector2:
 	var dx := absf(p.x - INDEX_X)
 	if level_of(p.y) != 0 or dx > 650.0:
 		return Vector2.ZERO
-	return Vector2(0, -190.0 * smoothstep(650.0, 250.0, dx))
+	return Vector2(0, -150.0 * smoothstep(650.0, 250.0, dx))
 
 ## The storey a height belongs to: 0 ground, 1 upper, 2 top, -1 archive, -2 deep archive.
 static func level_of(y: float) -> int:

@@ -33,6 +33,7 @@ func _ready() -> void:
 	var cam := wanderer.get_node_or_null("Camera") as Camera2D
 	if cam:
 		cam.limit_right = int(width)
+		cam.zoom = Vector2.ONE * 1.25
 		cam.reset_smoothing.call_deferred()
 	for r in ground:
 		var b := StaticBody2D.new()

@@ -272,7 +272,7 @@ func _check_transitions() -> void:
 		anims[spr.animation] = true
 	release()
 	check(slowest > Wanderer.RUN_SPEED - 1.0, "no slowdown while slashing on the run (slowest %.0f)" % slowest)
-	check(anims.has("attack_run"), "the running slash keeps the legs running")
+	check((anims.has("attack_run") or anims.has("attack_run_b")), "the running slash keeps the legs running")
 	await frames(30)
 
 	await reset()
@@ -290,7 +290,7 @@ func _check_transitions() -> void:
 	await reset()
 	await tap("attack")
 	await frames(40)
-	check(after_idle() == ["attack", "idle"], "attack then idle (%s)" % [seen])
+	check(after_idle() in [["attack", "idle"], ["attack_b", "idle"]], "attack then idle (%s)" % [seen])
 
 func _check_each_alone() -> void:
 	for anim in WandererPoses.ANIMS:

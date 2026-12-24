@@ -409,6 +409,21 @@ func _run() -> void:
 		check(sound.has(id), "there is a sound file for " + id)
 	var fx := Fx.new()   # one of its own: the library's keeps catching sparks from candles
 	lib.add_child(fx)
+	# what falls comes to rest on the floor, on a ledge too, and never sinks through
+	for spot in [Vector2(3800.0, R.LOWER_Y), Vector2(L.PEOPLE.page_merchant[1] - 200.0, R.LEVELS[1])]:
+		fx.shards(Rect2(spot + Vector2(-10, -60), Vector2(20, 10)), 12, Color.GRAY, Vector2.ZERO)
+		for i in 8:
+			fx.drop(spot + Vector2(0, -50), Vector2(randf_range(-80, 80), 0), Color.BLACK)
+		var lowest := -INF
+		for i in 40:
+			await physics_frame
+			for p in fx._p:
+				lowest = maxf(lowest, p[0].y)
+		var lying: int = fx._p.filter(func(p): return p[10]).size()
+		check(absf(lowest - spot.y) < 1.5 and lying > 0, "chips and ink land on the floor at y %.0f (lowest %.1f, %d lying)" % [spot.y, lowest, lying])
+		await frames(100)
+	for zone in ["hall", "archive", "deep", "wing1", "wing2", "wing3", "wing4", "wing5", "wing6"]:
+		check(room.space_of(zone).has_area(), "the open space of " + zone + " is known")
 	fx.sparks(w.global_position, Vector2.UP, 20)
 	fx.shards(Rect2(w.global_position, Vector2(20, 20)), 20, Color.GRAY)
 	fx.letters(w.global_position, 10)
