@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://worlds/library_heart/library_heart.gd" id="1"]
 [ext_resource type="Script" path="res://worlds/library_heart/backdrop.gd" id="2"]
@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="7"]
 [ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="8"]
 [ext_resource type="Script" path="res://effects/fx.gd" id="11"]
+
+[ext_resource type="Script" path="res://worlds/library_heart/atmosphere.gd" id="12"]
 
 [sub_resource type="Gradient" id="light_grad"]
 offsets = PackedFloat32Array(0, 1)
@@ -55,10 +57,13 @@ script = ExtResource("3")
 [node name="Room" type="Node2D" parent="."]
 script = ExtResource("4")
 
+[node name="Atmosphere" type="Node2D" parent="."]
+script = ExtResource("12")
+
 [node name="IndexLight" type="PointLight2D" parent="."]
 position = Vector2(4200, 330)
 color = Color(1, 0.76, 0.48, 1)
-energy = 1.5
+energy = 0.9
 texture = SubResource("light_tex")
 texture_scale = 2.2
 

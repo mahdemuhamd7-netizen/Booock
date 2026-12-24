@@ -34,6 +34,7 @@ func _ready() -> void:
 		wanderer.global_position = back
 		wanderer.reset_physics_interpolation()
 		wanderer.get_node("Camera").reset_smoothing.call_deferred()
+	$Dark.color = $Room.ambient_at(wanderer.global_position)
 	if WorldManager.busy:
 		fade.modulate.a = 0.0
 	else:
@@ -55,6 +56,7 @@ func _ready() -> void:
 		get_tree().root.add_child.call_deferred(d)
 
 func _process(delta: float) -> void:
+	$Dark.color = $Dark.color.lerp($Room.ambient_at(wanderer.global_position), 1.0 - exp(-2.5 * delta))
 	# the camera stands back in the great hall and comes in close in the wings, gently
 	if not wanderer.frozen and not WorldManager.busy:
 		var cam: Camera2D = wanderer.get_node("Camera")

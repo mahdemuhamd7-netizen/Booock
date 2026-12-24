@@ -49,6 +49,9 @@ const STONE := Color(0.19, 0.165, 0.14)
 const STONE_DARK := Color(0.11, 0.095, 0.08)
 const WOOD := Color(0.13, 0.095, 0.07)
 const GOLD := Color(0.95, 0.72, 0.42)
+const EDGE := Color(0.66, 0.5, 0.31)     # the lit lip on everything that can be stood on, and only on that
+const ARCHIVE_LAMPS := [3480.0, 3880.0, 4280.0, 4680.0]
+const LAMP_Y := 800.0
 
 var wings := {}           # id -> WingSection
 var ledges: Array = []    # Rect2 of every stair ledge, both sides
@@ -116,6 +119,22 @@ func zoom_at(p: Vector2) -> float:
 	if p.y > FLOOR_Y + 40.0:
 		return L.ZOOM.archive
 	return L.ZOOM.hall
+
+## The colour of the air there: warm in the hall, cold in the archive, tinted by its own wing.
+func ambient_at(p: Vector2) -> Color:
+	for id in wings:
+		if wings[id].contains(p):
+			return Color(0.84, 0.8, 0.76).lerp(wings[id].wing.colour, 0.22)
+	if p.y > LOWER_Y + 40.0:
+		return Color(0.6, 0.62, 0.72)
+	if p.y > FLOOR_Y + 40.0:
+		return Color(0.8, 0.84, 0.96)
+	return Color(0.86, 0.75, 0.65)
+
+## The lip of light along a surface that can be stood on, drawn the same way everywhere.
+static func walk_edge(on: CanvasItem, r: Rect2) -> void:
+	on.draw_rect(Rect2(r.position, Vector2(r.size.x, 3)), EDGE)
+	on.draw_rect(Rect2(r.position + Vector2(0, 3), Vector2(r.size.x, 4)), EDGE.darkened(0.55))
 
 ## The storey a height belongs to: 0 ground, 1 upper, 2 top, -1 archive, -2 deep archive.
 static func level_of(y: float) -> int:
@@ -256,7 +275,7 @@ func _draw() -> void:
 	var crack: Rect2 = L.HIDDEN.fallen_floor[0]
 	for span in [[-200.0, WELL.position.x], [WELL.end.x, crack.position.x], [crack.end.x, SHAFT.position.x], [SHAFT.end.x, WIDTH + 200.0]]:
 		draw_rect(Rect2(span[0], FLOOR_Y, span[1] - span[0], SLAB), STONE_DARK)
-		draw_rect(Rect2(span[0], FLOOR_Y, span[1] - span[0], 5), STONE)
+		walk_edge(self, Rect2(span[0], FLOOR_Y, span[1] - span[0], 0))
 	for i in int(WIDTH / 70.0) + 6:
 		var x := -200.0 + i * 70.0 + (i % 3) * 11.0
 		if (x > WELL.position.x - 8 and x < WELL.end.x + 8) or (x > SHAFT.position.x - 8 and x < SHAFT.end.x + 8) or (x > crack.position.x - 8 and x < crack.end.x + 8):
@@ -264,6 +283,7 @@ func _draw() -> void:
 		draw_line(Vector2(x, FLOOR_Y + 6), Vector2(x - 8, FLOOR_Y + 34), Color(0, 0, 0, 0.35), 1.5)
 	# the landing over the well: planks, with a mark pointing down
 	draw_rect(Rect2(WELL.position.x, FLOOR_Y, WELL.size.x, 14), WOOD)
+	walk_edge(self, WELL)
 	for k in 9:
 		draw_line(Vector2(WELL.position.x + 8 + k * 30.0, FLOOR_Y + 2), Vector2(WELL.position.x + 8 + k * 30.0, FLOOR_Y + 12), WOOD.darkened(0.4), 2.0)
 	var mx := WELL.get_center().x
@@ -273,7 +293,7 @@ func _draw() -> void:
 		var s: Array = SHELVES[i]
 		draw_rect(Rect2(s[0], s[2], s[1] - s[0], FLOOR_Y - s[2]), WOOD.darkened(0.35))
 		draw_rect(Rect2(s[0] - 6, s[2], s[1] - s[0] + 12, 14), WOOD)
-		draw_line(Vector2(s[0] - 6, s[2]), Vector2(s[1] + 6, s[2]), GOLD.darkened(0.45), 2.0)
+		walk_edge(self, Rect2(s[0] - 6, s[2], s[1] - s[0] + 12, 0))
 		draw_rect(Rect2(s[0], s[2], 8, FLOOR_Y - s[2]), WOOD)
 		draw_rect(Rect2(s[1] - 8, s[2], 8, FLOOR_Y - s[2]), WOOD)
 		for sp in _spines[i]:
@@ -347,7 +367,7 @@ func _draw_hall_shell() -> void:
 		var y: float = LEVELS[l]
 		for r in [Rect2(HALL_X0 - 30, y, 30 + GALLERY_W, SLAB), Rect2(HALL_X1 - GALLERY_W, y, GALLERY_W + 30, SLAB)]:
 			draw_rect(r, STONE_DARK)
-			draw_rect(Rect2(r.position, Vector2(r.size.x, 5)), STONE)
+			walk_edge(self, r)
 
 ## Solid stone, the archive hall and the deep archive's passage.
 func _draw_below() -> void:
@@ -388,13 +408,15 @@ func _draw_below() -> void:
 			draw_rect(Rect2(x, y - 36.0, bw, 36.0), c)
 			x += bw + 2.0
 			i += 1
+	_draw_archive_furniture()
 	for tx in [HALL_X0 + 700.0, HALL_X0 + 1300.0, HALL_X0 + 1800.0]:
 		draw_rect(Rect2(tx, LOWER_Y - 46.0, 160, 8), Color(0.2, 0.17, 0.14))
 		draw_rect(Rect2(tx + 10, LOWER_Y - 38.0, 8, 38), Color(0.15, 0.12, 0.1))
 		draw_rect(Rect2(tx + 142, LOWER_Y - 38.0, 8, 38), Color(0.15, 0.12, 0.1))
 	draw_rect(Rect2(-200, LOWER_Y, SHAFT.position.x + 200, SLAB), STONE_DARK)
-	draw_rect(Rect2(-200, LOWER_Y, SHAFT.position.x + 200, 5), STONE.darkened(0.2))
 	draw_rect(Rect2(SHAFT.end.x, LOWER_Y, HALL_X1 - SHAFT.end.x, SLAB), STONE_DARK)
+	walk_edge(self, Rect2(-200, LOWER_Y, SHAFT.position.x + 200, 0))
+	walk_edge(self, Rect2(SHAFT.end.x, LOWER_Y, HALL_X1 - SHAFT.end.x, 0))
 	# the page merchant's corner: a counter and a lamp
 	var mx: float = L.PEOPLE.page_merchant[1]
 	draw_rect(Rect2(mx - 90, LOWER_Y - 54, 70, 54), Color(0.22, 0.16, 0.1))
@@ -403,12 +425,45 @@ func _draw_below() -> void:
 	draw_circle(Vector2(mx - 56, LOWER_Y - 120), 5.0, Color(1.0, 0.8, 0.5))
 	# the well's winding stair
 	draw_rect(WELL.grow_individual(0, -SLAB, 0, 0), Color(0.045, 0.045, 0.05))
+	for k in 12:   # its courses of stone
+		for j in 4:
+			var sx := WELL.position.x + 6.0 + j * 65.0 + (k % 2) * 22.0
+			draw_rect(Rect2(sx, WELL.position.y + SLAB + 8.0 + k * 43.0, minf(56.0, WELL.end.x - sx - 4.0), 36), Color(0.075, 0.075, 0.085))
 	for r: Rect2 in well_ledges:
 		draw_rect(r, STONE)
-		draw_line(r.position, r.position + Vector2(r.size.x, 0), GOLD.darkened(0.5), 2.0)
+		walk_edge(self, r)
 	# the deep archive's passage: almost black
 	draw_rect(Rect2(DEEP_X0, LOWER_Y + SLAB, HALL_X1 - DEEP_X0, DEEP_Y - LOWER_Y - SLAB), Color(0.02, 0.02, 0.025))
-	draw_rect(Rect2(DEEP_X0 - 200, DEEP_Y, 8000 - DEEP_X0 + 200, 5), STONE.darkened(0.4))
+	walk_edge(self, Rect2(DEEP_X0, DEEP_Y, 8000 - DEEP_X0, 0))
+
+## What the archive is furnished with: stone piers and arches between the stacks, ladders, hanging
+## lamps, and books and papers left on the reading tables.
+func _draw_archive_furniture() -> void:
+	var pier := Color(0.11, 0.12, 0.145)
+	var top := FLOOR_Y + SLAB
+	for i in 6:
+		var x := HALL_X0 + 330.0 + i * 340.0
+		draw_rect(Rect2(x, top, 26, LOWER_Y - top), pier)
+		draw_rect(Rect2(x + 20, top, 6, LOWER_Y - top), pier.lightened(0.08))
+		draw_rect(Rect2(x - 8, LOWER_Y - 22, 42, 22), pier.lightened(0.04))
+		draw_rect(Rect2(x - 8, top + 74, 42, 10), pier.lightened(0.06))
+		if i < 5:
+			draw_arc(Vector2(x + 183, top + 160), 172.0, PI * 1.16, PI * 1.84, 24, pier, 12.0)
+	for x in [HALL_X0 + 560.0, HALL_X0 + 1560.0]:
+		for side in [0.0, 26.0]:
+			draw_line(Vector2(x + side, LOWER_Y), Vector2(x + 34 + side, top + 70), Color(0.3, 0.22, 0.14), 4.0)
+		for k in 15:
+			var t := (k + 0.5) / 15.0
+			var p := Vector2(x + 34.0 * t, lerpf(LOWER_Y, top + 70, t))
+			draw_line(p, p + Vector2(26, 0), Color(0.25, 0.18, 0.11), 3.0)
+	for x in ARCHIVE_LAMPS:
+		draw_line(Vector2(x, top), Vector2(x, LAMP_Y - 16), Color(0.05, 0.05, 0.055), 2.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(x - 7, LAMP_Y - 18), Vector2(x + 7, LAMP_Y - 18), Vector2(x + 22, LAMP_Y - 2), Vector2(x - 22, LAMP_Y - 2)]), Color(0.17, 0.13, 0.09))
+		draw_circle(Vector2(x, LAMP_Y), 6.0, Color(1.0, 0.86, 0.6))
+	for tx in [HALL_X0 + 700.0, HALL_X0 + 1300.0, HALL_X0 + 1800.0]:
+		for k in 4:
+			draw_rect(Rect2(tx + 14 + (k % 2) * 4.0, LOWER_Y - 53.0 - k * 7.0, 38.0 - k * 3.0, 6), Color.from_hsv(0.03 + k * 0.17, 0.35, 0.34))
+		draw_colored_polygon(PackedVector2Array([Vector2(tx + 84, LOWER_Y - 48), Vector2(tx + 108, LOWER_Y - 54), Vector2(tx + 132, LOWER_Y - 48)]), Color(0.72, 0.68, 0.6))
 
 func _draw_stairs() -> void:
 	# each ledge is a stone bracket set into a slim column of stacked books
@@ -418,17 +473,26 @@ func _draw_stairs() -> void:
 			var bx := r.position.x + 14.0 + k * 13.0
 			draw_rect(Rect2(bx, r.position.y + 15, 10, 18), Color.from_hsv(0.03 + 0.01 * k, 0.4, 0.22))
 		draw_rect(Rect2(r.position - Vector2(4, 0), Vector2(r.size.x + 8, 14)), STONE)
-		draw_line(r.position - Vector2(4, 0), r.position + Vector2(r.size.x + 4, 0), GOLD.darkened(0.45), 2.0)
+		walk_edge(self, r.grow_individual(4, 0, 4, 0))
 		draw_line(r.position + Vector2(r.size.x * 0.5, 36), r.position + Vector2(r.size.x * 0.5, 64), Color(0, 0, 0, 0.5), 3.0)
 
 func _draw_galleries() -> void:
+	# the top bridge across the hall, hung from the dome
+	var b := Rect2(HALL_X0 + GALLERY_W, LEVELS[2], HALL_W - GALLERY_W * 2.0, 14)
+	for k in 5:
+		var hx := b.position.x + 120.0 + k * 240.0
+		draw_line(Vector2(hx, b.position.y), Vector2(hx, TOP_Y + 200.0), STONE.darkened(0.3), 3.0)
+	draw_rect(Rect2(b.position, Vector2(b.size.x, 24)), STONE_DARK)
+	for k in 13:
+		draw_rect(Rect2(b.position.x + 20 + k * 96.0, b.position.y + 24, 28, 12), STONE_DARK.darkened(0.2))
+	walk_edge(self, b)
 	# the near galleries of the upper storeys, with a balustrade along the open edge
 	for l in [1, 2]:
 		var y: float = LEVELS[l]
 		for side in [-1, 1]:
 			var x0: float = HALL_X0 if side < 0 else HALL_X1 - GALLERY_W
 			draw_rect(Rect2(x0, y, GALLERY_W, 30), STONE_DARK)
-			draw_rect(Rect2(x0, y, GALLERY_W, 5), STONE)
+			walk_edge(self, Rect2(x0, y, GALLERY_W, 0))
 			for k in 3:
 				draw_rect(Rect2(x0 + 30 + k * 200.0, y + 30, 60, 26 - k * 4.0), STONE_DARK.darkened(0.2))
 			var edge: float = x0 + GALLERY_W - 6.0 if side < 0 else x0 + 6.0

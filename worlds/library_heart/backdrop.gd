@@ -28,7 +28,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if depth == 1:
+	if depth >= 1:
 		queue_redraw()
 
 func _draw() -> void:
@@ -91,7 +91,12 @@ func _draw_near() -> void:
 		var x: float = it[0]
 		var w: float = it[1]
 		if it[2]:
-			draw_rect(Rect2(x, -1700, w, 2800), NEAR)
+			# a pillar passing close by: it thins to nothing toward the middle of the screen, so it frames
+			# the view but never hides the Wanderer, a door or a ledge
+			var sx := (get_global_transform_with_canvas() * Vector2(x + w * 0.5, 0)).x / get_viewport_rect().size.x
+			var a := smoothstep(0.3, 0.52, absf(sx - 0.5)) * 0.8
+			if a > 0.01:
+				draw_rect(Rect2(x, -1700, w, 3600), Color(NEAR, a))
 		else:
 			# a chain hanging into view
 			for k in 50:

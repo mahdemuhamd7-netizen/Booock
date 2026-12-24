@@ -142,7 +142,7 @@ func _draw() -> void:
 	# the storey's floor and the ceiling slab above (ground floor is drawn by the room)
 	if storey != "ground":
 		draw_rect(span(0.0, LENGTH, 0.0, LibraryHeart.SLAB), STONE.darkened(0.4))
-		draw_rect(span(0.0, LENGTH, 0.0, 5.0), STONE)
+		LibraryHeart.walk_edge(self, span(0.0, LENGTH, 0.0, 0.0))
 	draw_rect(span(0.0, LENGTH, -height, 26.0), STONE.darkened(0.5))
 	# far end wall
 	draw_rect(span(LENGTH, LENGTH + 400.0, -height, height + 40.0), STONE.darkened(0.3))
@@ -167,24 +167,46 @@ func _draw() -> void:
 	for s in STEPS:
 		draw_rect(span(s[0] + 4.0, s[1] - 4.0, s[2] + 12.0, -s[2] - 12.0), WOOD.darkened(0.4))
 		draw_rect(span(s[0] - 2.0, s[1] + 2.0, s[2], 12.0), WOOD)
-		draw_rect(span(s[0], s[1], s[2], 2.0), col.darkened(0.5))
+		_draw_shelf_books(s[0] + 10.0, s[1] - 10.0, s[2] + 12.0, 0.0, col)
+		LibraryHeart.walk_edge(self, span(s[0] - 2.0, s[1] + 2.0, s[2], 0.0))
 	var g := GALLERY
 	draw_rect(span(g[0], g[1], g[2] + 14.0, -g[2] - 14.0), WOOD.darkened(0.35))
 	draw_rect(span(g[0] - 6.0, g[1] + 6.0, g[2], 14.0), WOOD)
-	draw_rect(span(g[0], g[1], g[2], 2.0), col.darkened(0.3))
-	for row in 4:
-		var y: float = g[2] + 60.0 + row * 56.0
-		draw_rect(span(g[0] + 6.0, g[1] - 6.0, y, 3.0), WOOD.lightened(0.05))
+	_draw_shelf_books(g[0] + 12.0, g[1] - 12.0, g[2] + 14.0, 0.0, col)
+	for k in 4:   # its uprights
+		draw_rect(span(g[0] + k * 137.0, g[0] + k * 137.0 + 9.0, g[2] + 14.0, -g[2] - 14.0), WOOD)
+	LibraryHeart.walk_edge(self, span(g[0] - 6.0, g[1] + 6.0, g[2], 0.0))
 	var lc := LOW_CASE
 	draw_rect(span(lc[0], lc[1], lc[2], -lc[2]), WOOD.darkened(0.3))
 	draw_rect(span(lc[0] - 4.0, lc[1] + 4.0, lc[2], 10.0), WOOD)
+	LibraryHeart.walk_edge(self, span(lc[0] - 4.0, lc[1] + 4.0, lc[2], 0.0))
 	for k in 8:
 		draw_rect(span(lc[0] + 8.0 + k * 13.0, lc[0] + 18.0 + k * 13.0, lc[2] + 16.0, 40.0), col.darkened(0.6 + 0.04 * (k % 3)))
 	var d := DAIS
 	draw_rect(span(d[0], d[1], d[2], -d[2]), STONE)
-	draw_rect(span(d[0] + 30.0, d[1] - 30.0, d[2] - 10.0, 10.0), STONE.lightened(0.05))
+	LibraryHeart.walk_edge(self, span(d[0], d[1], d[2], 0.0))
 	for st in STATIONS:
 		_draw_lectern(st[0], st[1], col)
+
+## Rows of books filling a case between two heights, dimmer than the tall cases behind so the
+## surfaces to stand on stay the clearest thing.
+func _draw_shelf_books(lx0: float, lx1: float, top: float, bottom: float, col: Color) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(lx0) + wing.id
+	var rows := maxi(1, int((bottom - top) / 54.0))
+	var step := (bottom - top) / rows
+	for row in rows:
+		var base := top + (row + 1) * step - 4.0
+		draw_rect(span(lx0, lx1, base, 4.0), WOOD)
+		var x := lx0
+		while x < lx1 - 13.0:
+			var w := rng.randf_range(7, 13)
+			var h := rng.randf_range(0.55, 0.82) * step
+			var c := col.darkened(rng.randf_range(0.66, 0.82))
+			if rng.randf() < (0.3 if wing.id == 6 else 0.04):
+				c = Color(0.5, 0.49, 0.46)
+			draw_rect(span(x, x + w, base - h, h), c)
+			x += w + rng.randf_range(0.5, 2.0)
 
 ## The wing's round window above its last book.
 func _draw_window(col: Color) -> void:
@@ -211,7 +233,8 @@ func _draw_door(col: Color) -> void:
 	draw_polyline(arch, col.darkened(0.35), 8.0)
 	draw_polyline(arch, col * Color(1, 1, 1, 0.5), 2.0)
 	var name := wing.display_name()
-	var tx := x_of(-200.0)
+	# off the archive the name hangs close to the door, clear of the winding stair's ledges
+	var tx := x_of(-110.0 if storey == "lower" else -200.0)
 	var w := _font.get_string_size(name, HORIZONTAL_ALIGNMENT_CENTER, -1, 30).x
 	draw_string(_font, Vector2(tx - w * 0.5, top - 30.0), name, HORIZONTAL_ALIGNMENT_CENTER, -1, 30, col)
 	draw_line(Vector2(tx - w * 0.5, top - 18.0), Vector2(tx + w * 0.5, top - 18.0), col * Color(1, 1, 1, 0.5), 1.5)
