@@ -15,7 +15,7 @@ func frames(n: int) -> void:
 func say(t: String) -> void:
 	label.text = t
 
-func slash(n: int, gap := 12) -> void:
+func slash(n: int, gap := 6) -> void:
 	for k in n:
 		Input.action_press("attack")
 		await frames(2)

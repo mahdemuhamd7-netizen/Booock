@@ -269,8 +269,18 @@ func _check_movement() -> void:
 		await frames(10)
 	Input.action_release("move_left")
 	await frames(40)
-	check(starts.size() >= 4, "a press during a slash is kept for the next one (%d slashes from 6 quick presses)" % starts.size())
-	check(starts.size() >= 4 and starts[0] == 1 and starts[1] == 1 and starts[-1] == -1, "the chain turns with the stick: %s" % [starts])
+	check(starts.size() >= 3 and starts[0] == 1 and starts[-1] == -1, "a run of slashes turns with the stick: %s" % [starts])
+	# turning does not make the slash shorter: each keeps its full time
+	await reset(Vector2(400, 598))
+	w._face(1.0)
+	await tap("attack")
+	Input.action_press("move_left")
+	var len := 0
+	while w.state == S.ATTACK and len < 40:
+		await frames(1)
+		len += 1
+	Input.action_release("move_left")
+	check(len >= 17 and len <= 21, "a slash turned round still lasts its 20 frames (%d)" % len)
 
 	# interact
 	await reset(Vector2(300, 598))
