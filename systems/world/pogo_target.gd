@@ -23,7 +23,8 @@ func struck() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_ring = move_toward(_ring, 0.0, delta * 2.0)
-	queue_redraw()
+	if OnScreen.near(self):
+		queue_redraw()
 
 func _draw() -> void:
 	var sway := sin(_t * 1.3) * 2.0

@@ -319,6 +319,29 @@ func _run() -> void:
 	await frames(240)
 	check(hud.get_node("Title").text == "الجناح المحذوف", "the Deleted wing keeps its own name, deep down")
 
+	# no way over a seal: from floor to ceiling every sealed wing is shut, and a jump off the well's ledges is stopped
+	var space := w.get_world_2d().direct_space_state
+	for id in [3, 4, 5, 6]:
+		var wd: Array = L.WINGS[id]
+		var floor_y: float = L.storey_y(wd[0])
+		var open_at := []
+		for h in range(10, 511, 20):
+			var from := Vector2(wd[2] - wd[1] * 45.0, floor_y - h)
+			if space.intersect_ray(PhysicsRayQueryParameters2D.create(from, from + Vector2(wd[1] * 130.0, 0), 1)).is_empty():
+				open_at.append(h)
+		check(open_at.is_empty(), "wing %d is shut above its seal too %s" % [id, open_at])
+	await put(Vector2(3150.0, 758.0))
+	Input.action_press("move_left")
+	for i in 60:
+		if w.global_position.x < 3075.0:
+			break
+		await physics_frame
+	Input.action_press("jump")
+	await frames(90)
+	Input.action_release("jump")
+	Input.action_release("move_left")
+	check(w.global_position.x > room.wings[3].seal.global_position.x, "jumping off the well's ledge does not carry him over the Memory seal (x %.0f)" % w.global_position.x)
+
 	# the library's people: a greeting when he comes near, and every act ends back in the habit
 	var scribe: LibraryPerson = lib.get_node("Room/MemoryScribe")
 	await put(Vector2(scribe.global_position.x + 600.0, R.LOWER_Y - 2.0))

@@ -26,7 +26,8 @@ func _physics_process(delta: float) -> void:
 	if is_open() and _open < 1.0:
 		_open = move_toward(_open, 1.0, delta * 1.6)
 		_shape.set_deferred("disabled", true)
-	queue_redraw()
+	if OnScreen.near(self, 700.0):
+		queue_redraw()
 
 func _draw() -> void:
 	var h := size.y * (1.0 - _open)

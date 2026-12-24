@@ -74,7 +74,8 @@ func _process(delta: float) -> void:
 			LibraryManager.break_seal(wing.id)
 			_gone()
 			broke.emit(wing.id)
-	queue_redraw()
+	if OnScreen.near(self, 600.0):
+		queue_redraw()
 
 func _draw() -> void:
 	if wing == null or is_gone():

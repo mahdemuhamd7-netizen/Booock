@@ -21,7 +21,8 @@ func _physics_process(delta: float) -> void:
 		discovered.emit(key)
 	if LibraryManager.found(key):
 		_a = move_toward(_a, 0.15, delta * 1.5)
-	queue_redraw()
+	if OnScreen.near(self, 600.0):
+		queue_redraw()
 
 func _draw() -> void:
 	# behind the face: a reading table and a lamp

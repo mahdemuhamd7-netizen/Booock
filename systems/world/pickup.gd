@@ -29,7 +29,8 @@ func _on_body(b: Node) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	queue_redraw()
+	if OnScreen.near(self):
+		queue_redraw()
 
 func _draw() -> void:
 	var y := sin(_t * 2.5) * 3.0

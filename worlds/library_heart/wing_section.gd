@@ -187,6 +187,50 @@ func _draw() -> void:
 	LibraryHeart.walk_edge(self, span(d[0], d[1], d[2], 0.0))
 	for st in STATIONS:
 		_draw_lectern(st[0], st[1], col)
+	_draw_details(col)
+
+## Small things that make a wing feel used, in the same flat style: ceiling beams with old webs,
+## floor seams, a rug in the wing's colour before each reading stand, candles, books left out.
+func _draw_details(col: Color) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 300 + wing.id
+	var bx := 200.0
+	while bx < LENGTH - 100.0:
+		draw_rect(span(bx, bx + 26.0, -height + 26.0, 18.0), WOOD.darkened(0.2))
+		draw_rect(span(bx - 6.0, bx + 32.0, -height + 40.0, 6.0), WOOD.darkened(0.35))
+		if rng.randf() < 0.5:
+			var c := Vector2(x_of(bx + 26.0), -height + 44.0)
+			var d := 1.0 if x_of(1.0) > x_of(0.0) else -1.0
+			for k in 4:
+				var a := k / 3.0 * PI * 0.5
+				draw_line(c, c + Vector2(cos(a) * d, sin(a)) * 44.0, Color(0.8, 0.78, 0.74, 0.14), 1.0)
+		bx += 360.0
+	for k in int(LENGTH / 120.0):
+		var x := x_of(60.0 + k * 120.0 + (k % 2) * 30.0)
+		draw_line(Vector2(x, 4), Vector2(x - 6, 22), Color(0, 0, 0, 0.3), 1.5)
+	for st in STATIONS:
+		var r := span(st[0] - 70.0, st[0] + 70.0, st[1] - 3.0, 4.0)
+		draw_rect(r, col.darkened(0.55))
+		draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 1.5), col.darkened(0.3))
+	for c in _cases:
+		var lx0: float = c[0]
+		var top: float = c[3]
+		if rng.randf() < 0.6:
+			var cx := x_of(lx0 + rng.randf_range(30.0, 170.0))
+			var base := top - 10.0
+			draw_circle(Vector2(cx, base - 26.0), 14.0, Color(1.0, 0.75, 0.4, 0.07))
+			draw_rect(Rect2(cx - 3, base - 16, 6, 16), Color(0.86, 0.8, 0.68))
+			draw_circle(Vector2(cx, base - 20.0), 2.6, Color(1.0, 0.82, 0.5))
+		if rng.randf() < 0.5:
+			var px := x_of(lx0 + 210.0 + rng.randf_range(0.0, 50.0))
+			var y := 0.0
+			for k in 2 + rng.randi() % 3:
+				var w := rng.randf_range(30, 46)
+				var h := rng.randf_range(7, 10)
+				var bc := col.darkened(rng.randf_range(0.45, 0.7))
+				draw_rect(Rect2(px - w * 0.5 + rng.randf_range(-5, 5), y - h, w, h), bc)
+				draw_rect(Rect2(px - w * 0.5 + 2, y - h + 2, w - 4, 2), Color(0.82, 0.78, 0.68, 0.6))
+				y -= h
 
 ## Rows of books filling a case between two heights, dimmer than the tall cases behind so the
 ## surfaces to stand on stay the clearest thing.

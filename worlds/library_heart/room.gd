@@ -62,6 +62,7 @@ var _font: Font
 
 func _ready() -> void:
 	_font = load("res://resources/fonts/Amiri-Bold.ttf")
+	_make_chunks()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	_build_shell()
@@ -147,6 +148,8 @@ static func level_of(y: float) -> int:
 ## Solid stone, floors and walls of the whole building.
 func _build_shell() -> void:
 	var top_rock := TOP_Y - 300.0
+	for r in hall_walls():
+		_add_box(r)
 	_add_box(Rect2(-200, top_rock, WIDTH + 400, 300))                       # roof
 	_add_box(Rect2(-60, top_rock, 460, BOTTOM_Y - top_rock + 400))          # outer walls
 	_add_box(Rect2(8000, top_rock, 460, BOTTOM_Y - top_rock + 400))
@@ -174,6 +177,21 @@ func _build_shell() -> void:
 	# the deep archive: stone to the left of its passage, and its floor
 	_add_box(Rect2(-200, LOWER_Y + SLAB, DEEP_X0 + 200, DEEP_Y - LOWER_Y - SLAB))
 	_add_box(Rect2(-200, DEEP_Y, WIDTH + 400, 400))
+
+## Walls between the hall and its wings: solid stone, open only where a door or the hidden room is.
+## Drawn and built from this one list, so nothing that looks solid can be walked through.
+static func hall_walls() -> Array[Rect2]:
+	var dh := WingSection.DOOR_H
+	var room: Rect2 = L.HIDDEN.top_reading_room[0]
+	var walls := {
+		HALL_X0 - 30.0: [[TOP_Y, LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y - dh]],
+		HALL_X1 - 30.0: [[TOP_Y, room.position.y], [LEVELS[2], LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y], [LOWER_Y + SLAB, DEEP_Y - dh]],
+	}
+	var out: Array[Rect2] = []
+	for x in walls:
+		for seg in walls[x]:
+			out.append(Rect2(x, seg[0], 60, seg[1] - seg[0]))
+	return out
 
 ## The stairwell, the lift, the hidden places and the people's places.
 func _build_parts() -> void:
@@ -269,59 +287,62 @@ func _make_rings(rng: RandomNumberGenerator) -> void:
 				_rings.append([Rect2(x, base - h, w, h), c])
 				x += w + rng.randf_range(0.5, 2.5)
 
-func _draw() -> void:
+## The room's own drawing is still, so it is painted once into tiles (Chunk) instead of one huge item:
+## a light then only redraws the tiles it touches, and tiles off screen are skipped. That was the stutter.
+func _paint() -> void:
 	_draw_hall_shell()
 	_draw_below()
 	# ground floor, a slab over the archive, with gaps for the well, the cracked stretch and the lift
 	var crack: Rect2 = L.HIDDEN.fallen_floor[0]
 	for span in [[-200.0, WELL.position.x], [WELL.end.x, crack.position.x], [crack.end.x, SHAFT.position.x], [SHAFT.end.x, WIDTH + 200.0]]:
-		draw_rect(Rect2(span[0], FLOOR_Y, span[1] - span[0], SLAB), STONE_DARK)
-		walk_edge(self, Rect2(span[0], FLOOR_Y, span[1] - span[0], 0))
+		_rect(Rect2(span[0], FLOOR_Y, span[1] - span[0], SLAB), STONE_DARK)
+		_edge(Rect2(span[0], FLOOR_Y, span[1] - span[0], 0))
 	for i in int(WIDTH / 70.0) + 6:
 		var x := -200.0 + i * 70.0 + (i % 3) * 11.0
 		if (x > WELL.position.x - 8 and x < WELL.end.x + 8) or (x > SHAFT.position.x - 8 and x < SHAFT.end.x + 8) or (x > crack.position.x - 8 and x < crack.end.x + 8):
 			continue
-		draw_line(Vector2(x, FLOOR_Y + 6), Vector2(x - 8, FLOOR_Y + 34), Color(0, 0, 0, 0.35), 1.5)
+		_line(Vector2(x, FLOOR_Y + 6), Vector2(x - 8, FLOOR_Y + 34), Color(0, 0, 0, 0.35), 1.5)
 	# the landing over the well: planks, with a mark pointing down
-	draw_rect(Rect2(WELL.position.x, FLOOR_Y, WELL.size.x, 14), WOOD)
-	walk_edge(self, WELL)
+	_rect(Rect2(WELL.position.x, FLOOR_Y, WELL.size.x, 14), WOOD)
+	_edge(WELL)
 	for k in 9:
-		draw_line(Vector2(WELL.position.x + 8 + k * 30.0, FLOOR_Y + 2), Vector2(WELL.position.x + 8 + k * 30.0, FLOOR_Y + 12), WOOD.darkened(0.4), 2.0)
+		_line(Vector2(WELL.position.x + 8 + k * 30.0, FLOOR_Y + 2), Vector2(WELL.position.x + 8 + k * 30.0, FLOOR_Y + 12), WOOD.darkened(0.4), 2.0)
 	var mx := WELL.get_center().x
-	draw_colored_polygon(PackedVector2Array([Vector2(mx - 10, FLOOR_Y - 26), Vector2(mx + 10, FLOOR_Y - 26), Vector2(mx, FLOOR_Y - 10)]), GOLD * Color(1, 1, 1, 0.5))
+	_poly(PackedVector2Array([Vector2(mx - 10, FLOOR_Y - 26), Vector2(mx + 10, FLOOR_Y - 26), Vector2(mx, FLOOR_Y - 10)]), GOLD * Color(1, 1, 1, 0.5))
 	# bookshelves (tops are the platforms)
 	for i in SHELVES.size():
 		var s: Array = SHELVES[i]
-		draw_rect(Rect2(s[0], s[2], s[1] - s[0], FLOOR_Y - s[2]), WOOD.darkened(0.35))
-		draw_rect(Rect2(s[0] - 6, s[2], s[1] - s[0] + 12, 14), WOOD)
-		walk_edge(self, Rect2(s[0] - 6, s[2], s[1] - s[0] + 12, 0))
-		draw_rect(Rect2(s[0], s[2], 8, FLOOR_Y - s[2]), WOOD)
-		draw_rect(Rect2(s[1] - 8, s[2], 8, FLOOR_Y - s[2]), WOOD)
+		_rect(Rect2(s[0], s[2], s[1] - s[0], FLOOR_Y - s[2]), WOOD.darkened(0.35))
+		_rect(Rect2(s[0] - 6, s[2], s[1] - s[0] + 12, 14), WOOD)
+		_edge(Rect2(s[0] - 6, s[2], s[1] - s[0] + 12, 0))
+		_rect(Rect2(s[0], s[2], 8, FLOOR_Y - s[2]), WOOD)
+		_rect(Rect2(s[1] - 8, s[2], 8, FLOOR_Y - s[2]), WOOD)
 		for sp in _spines[i]:
 			var r: Rect2 = sp[0]
 			if sp[2]:
 				# a spine the Blankness has touched: pale, unreadable
-				draw_rect(r, Color(0.86, 0.84, 0.8, 0.8))
+				_rect(r, Color(0.86, 0.84, 0.8, 0.8))
 			else:
-				draw_rect(r, sp[1])
-				draw_line(r.position + Vector2(1, 5), r.position + Vector2(r.size.x - 1, 5), GOLD.darkened(0.55), 1.0)
+				_rect(r, sp[1])
+				_line(r.position + Vector2(1, 5), r.position + Vector2(r.size.x - 1, 5), GOLD.darkened(0.55), 1.0)
 	# the stone index on its plinth (its carved names glow in IndexGlow)
-	draw_rect(Rect2(INDEX_X - 170, FLOOR_Y - 40, 340, 40), STONE)
-	draw_rect(Rect2(INDEX_X - 150, FLOOR_Y - 52, 300, 14), STONE.lightened(0.05))
+	_rect(Rect2(INDEX_X - 170, FLOOR_Y - 40, 340, 40), STONE)
+	_rect(Rect2(INDEX_X - 150, FLOOR_Y - 52, 300, 14), STONE.lightened(0.05))
 	var slab := PackedVector2Array([
 		Vector2(INDEX_X - 130, FLOOR_Y - 52), Vector2(INDEX_X - 122, 270), Vector2(INDEX_X - 60, 236),
 		Vector2(INDEX_X + 60, 236), Vector2(INDEX_X + 122, 270), Vector2(INDEX_X + 130, FLOOR_Y - 52),
 	])
-	draw_colored_polygon(slab, STONE)
-	draw_polyline(slab, Color(0, 0, 0, 0.6), 3.0)
+	_poly(slab, STONE)
+	_pline(slab, Color(0, 0, 0, 0.6), 3.0)
 	_draw_stairs()
 	_draw_galleries()
 	_draw_stall()
+	_draw_details()
 
 ## Far wall, curved bands of books, the dome and the great door frames of the six wings.
 func _draw_hall_shell() -> void:
 	# far wall of the round hall, darkest at the top
-	draw_rect(Rect2(HALL_X0, TOP_Y, HALL_W, LEVELS[2] - TOP_Y), Color(0.05, 0.043, 0.037))
+	_rect(Rect2(HALL_X0, TOP_Y, HALL_W, LEVELS[2] - TOP_Y), Color(0.05, 0.043, 0.037))
 	for l in 3:
 		var y: float = LEVELS[l]
 		# the far gallery rim of this storey, bowing away
@@ -329,14 +350,14 @@ func _draw_hall_shell() -> void:
 		for k in 41:
 			var x := HALL_X0 + HALL_W * k / 40.0
 			rim.append(Vector2(x, ring_y(y, x)))
-		draw_polyline(rim, STONE.darkened(0.25), 5.0)
+		_pline(rim, STONE.darkened(0.25), 5.0)
 		for k in range(2, 40, 2):
 			var x := HALL_X0 + HALL_W * k / 40.0
 			var ry := ring_y(y, x)
-			draw_line(Vector2(x, ry), Vector2(x, ry - 26.0), STONE.darkened(0.4), 2.0)
-		draw_polyline(rim + PackedVector2Array(), STONE.darkened(0.25), 2.0)
+			_line(Vector2(x, ry), Vector2(x, ry - 26.0), STONE.darkened(0.4), 2.0)
+		_pline(rim + PackedVector2Array(), STONE.darkened(0.25), 2.0)
 	for sp in _rings:
-		draw_rect(sp[0], sp[1])
+		_rect(sp[0], sp[1])
 	# the dome: ribs rising from the top storey's walls to a round opening of light
 	var crown := Vector2(CENTER_X, TOP_Y + 40.0)
 	var spring := LEVELS[2] - 300.0
@@ -344,32 +365,24 @@ func _draw_hall_shell() -> void:
 	for k in 33:
 		var a := PI + PI * k / 32.0
 		dome.append(Vector2(CENTER_X + cos(a) * HALL_W * 0.5, spring + sin(a) * (spring - crown.y)))
-	draw_polyline(dome, STONE.darkened(0.1), 10.0)
+	_pline(dome, STONE.darkened(0.1), 10.0)
 	for k in range(1, 12):
 		var a := PI + PI * k / 12.0
 		var foot := Vector2(CENTER_X + cos(a) * HALL_W * 0.5, spring + sin(a) * (spring - crown.y))
-		draw_line(foot, crown + (foot - crown).normalized() * 70.0, STONE.darkened(0.3), 4.0)
-	draw_circle(crown, 70.0, Color(0.25, 0.2, 0.15))
-	draw_arc(crown, 70.0, 0.0, TAU, 40, STONE.lightened(0.1), 5.0)
-	draw_circle(crown, 56.0, GOLD * Color(1, 1, 1, 0.35))
-	draw_circle(crown, 36.0, Color(1.0, 0.93, 0.8, 0.5))
-	# walls between the hall and its wings: solid stone, open where a door or the hidden room is
-	var dh := WingSection.DOOR_H
-	var room: Rect2 = L.HIDDEN.top_reading_room[0]
-	var walls := {
-		HALL_X0 - 30.0: [[TOP_Y, LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y - dh]],
-		HALL_X1 - 30.0: [[TOP_Y, room.position.y], [LEVELS[2], LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y], [LOWER_Y + SLAB, DEEP_Y - dh]],
-	}
-	for x in walls:
-		for seg in walls[x]:
-			draw_rect(Rect2(x, seg[0], 60, seg[1] - seg[0]), STONE)
-			draw_rect(Rect2(x + 52, seg[0], 8, seg[1] - seg[0]), STONE.lightened(0.08))
+		_line(foot, crown + (foot - crown).normalized() * 70.0, STONE.darkened(0.3), 4.0)
+	_circle(crown, 70.0, Color(0.25, 0.2, 0.15))
+	_arcd(crown, 70.0, 0.0, TAU, 40, STONE.lightened(0.1), 5.0)
+	_circle(crown, 56.0, GOLD * Color(1, 1, 1, 0.35))
+	_circle(crown, 36.0, Color(1.0, 0.93, 0.8, 0.5))
+	for r: Rect2 in hall_walls():
+		_rect(r, STONE)
+		_rect(Rect2(r.position + Vector2(52, 0), Vector2(8, r.size.y)), STONE.lightened(0.08))
 	# storey slabs seen edge on across the wings' mouths
 	for l in [1, 2]:
 		var y: float = LEVELS[l]
 		for r in [Rect2(HALL_X0 - 30, y, 30 + GALLERY_W, SLAB), Rect2(HALL_X1 - GALLERY_W, y, GALLERY_W + 30, SLAB)]:
-			draw_rect(r, STONE_DARK)
-			walk_edge(self, r)
+			_rect(r, STONE_DARK)
+			_edge(r)
 
 ## Solid stone, the archive hall and the deep archive's passage.
 func _draw_below() -> void:
@@ -384,67 +397,67 @@ func _draw_below() -> void:
 		Rect2(-200, DEEP_Y, WIDTH + 400, 400),
 	]
 	for r: Rect2 in rocks:
-		draw_rect(r, rock)
+		_rect(r, rock)
 		var k := 0
 		var y := r.position.y + 30.0
 		while y < r.end.y:
 			var x := r.position.x + fmod(k * 97.0, 140.0)
 			while x < r.end.x - 60.0:
-				draw_line(Vector2(x, y), Vector2(x + 50.0, y), rock.lightened(0.06), 2.0)
+				_line(Vector2(x, y), Vector2(x + 50.0, y), rock.lightened(0.06), 2.0)
 				x += 140.0
 			y += 46.0
 			k += 1
 	# the hidden reading room behind its wall of pages
-	draw_rect(room, Color(0.1, 0.085, 0.07))
+	_rect(room, Color(0.1, 0.085, 0.07))
 	# the archive hall: cold, orderly, long low shelves and reading tables
 	var arch := Rect2(HALL_X0, FLOOR_Y + SLAB, HALL_W, LOWER_Y - FLOOR_Y - SLAB)
-	draw_rect(arch, Color(0.06, 0.07, 0.085))
+	_rect(arch, Color(0.06, 0.07, 0.085))
 	for row in 3:
 		var y := FLOOR_Y + SLAB + 90.0 + row * 130.0
-		draw_rect(Rect2(HALL_X0 + 340, y, HALL_W - 700, 8), Color(0.16, 0.17, 0.2))
+		_rect(Rect2(HALL_X0 + 340, y, HALL_W - 700, 8), Color(0.16, 0.17, 0.2))
 		var x := HALL_X0 + 350.0
 		var i := 0
 		while x < HALL_X1 - 370.0:
 			var bw := 7.0 + fmod(x * 0.31 + row, 7.0)
 			var c := Color(0.2, 0.24, 0.32).lerp(Color(0.5, 0.55, 0.62), fmod(i * 0.37, 1.0) * 0.5)
-			draw_rect(Rect2(x, y - 36.0, bw, 36.0), c)
+			_rect(Rect2(x, y - 36.0, bw, 36.0), c)
 			x += bw + 2.0
 			i += 1
 	_draw_archive_furniture()
 	for tx in [HALL_X0 + 700.0, HALL_X0 + 1300.0, HALL_X0 + 1800.0]:
-		draw_rect(Rect2(tx, LOWER_Y - 46.0, 160, 8), Color(0.2, 0.17, 0.14))
-		draw_rect(Rect2(tx + 10, LOWER_Y - 38.0, 8, 38), Color(0.15, 0.12, 0.1))
-		draw_rect(Rect2(tx + 142, LOWER_Y - 38.0, 8, 38), Color(0.15, 0.12, 0.1))
-	draw_rect(Rect2(-200, LOWER_Y, SHAFT.position.x + 200, SLAB), STONE_DARK)
-	draw_rect(Rect2(SHAFT.end.x, LOWER_Y, HALL_X1 - SHAFT.end.x, SLAB), STONE_DARK)
-	walk_edge(self, Rect2(-200, LOWER_Y, SHAFT.position.x + 200, 0))
-	walk_edge(self, Rect2(SHAFT.end.x, LOWER_Y, HALL_X1 - SHAFT.end.x, 0))
+		_rect(Rect2(tx, LOWER_Y - 46.0, 160, 8), Color(0.2, 0.17, 0.14))
+		_rect(Rect2(tx + 10, LOWER_Y - 38.0, 8, 38), Color(0.15, 0.12, 0.1))
+		_rect(Rect2(tx + 142, LOWER_Y - 38.0, 8, 38), Color(0.15, 0.12, 0.1))
+	_rect(Rect2(-200, LOWER_Y, SHAFT.position.x + 200, SLAB), STONE_DARK)
+	_rect(Rect2(SHAFT.end.x, LOWER_Y, HALL_X1 - SHAFT.end.x, SLAB), STONE_DARK)
+	_edge(Rect2(-200, LOWER_Y, SHAFT.position.x + 200, 0))
+	_edge(Rect2(SHAFT.end.x, LOWER_Y, HALL_X1 - SHAFT.end.x, 0))
 	# the well's winding stair
-	draw_rect(WELL.grow_individual(0, -SLAB, 0, 0), Color(0.045, 0.045, 0.05))
+	_rect(WELL.grow_individual(0, -SLAB, 0, 0), Color(0.045, 0.045, 0.05))
 	for k in 12:   # its courses of stone
 		for j in 4:
 			var sx := WELL.position.x + 6.0 + j * 65.0 + (k % 2) * 22.0
-			draw_rect(Rect2(sx, WELL.position.y + SLAB + 8.0 + k * 43.0, minf(56.0, WELL.end.x - sx - 4.0), 36), Color(0.075, 0.075, 0.085))
+			_rect(Rect2(sx, WELL.position.y + SLAB + 8.0 + k * 43.0, minf(56.0, WELL.end.x - sx - 4.0), 36), Color(0.075, 0.075, 0.085))
 	for r: Rect2 in well_ledges:
-		draw_rect(r, STONE)
-		walk_edge(self, r)
+		_rect(r, STONE)
+		_edge(r)
 	# the deep archive's passage: almost black
-	draw_rect(Rect2(DEEP_X0, LOWER_Y + SLAB, HALL_X1 - DEEP_X0, DEEP_Y - LOWER_Y - SLAB), Color(0.02, 0.02, 0.025))
-	walk_edge(self, Rect2(DEEP_X0, DEEP_Y, 8000 - DEEP_X0, 0))
+	_rect(Rect2(DEEP_X0, LOWER_Y + SLAB, HALL_X1 - DEEP_X0, DEEP_Y - LOWER_Y - SLAB), Color(0.02, 0.02, 0.025))
+	_edge(Rect2(DEEP_X0, DEEP_Y, 8000 - DEEP_X0, 0))
 
 ## The page merchant's stall: a counter with pages laid out, and a lamp hung from a crooked post.
 func _draw_stall() -> void:
 	var mx: float = L.PEOPLE.page_merchant[1]
 	var y := L.storey_y(L.PEOPLE.page_merchant[0])
-	draw_rect(Rect2(mx - 104, y - 42, 70, 42), Color(0.22, 0.16, 0.1))
+	_rect(Rect2(mx - 104, y - 42, 70, 42), Color(0.22, 0.16, 0.1))
 	for k in 4:
-		draw_line(Vector2(mx - 100 + k * 20.0, y - 32), Vector2(mx - 100 + k * 20.0, y - 2), Color(0.15, 0.1, 0.065), 2.0)
-	draw_rect(Rect2(mx - 110, y - 48, 82, 7), Color(0.34, 0.25, 0.15))
+		_line(Vector2(mx - 100 + k * 20.0, y - 32), Vector2(mx - 100 + k * 20.0, y - 2), Color(0.15, 0.1, 0.065), 2.0)
+	_rect(Rect2(mx - 110, y - 48, 82, 7), Color(0.34, 0.25, 0.15))
 	for k in 3:
-		draw_rect(Rect2(mx - 104 + k * 24.0, y - 51.0 - k % 2 * 3.0, 18, 3.0 + k % 2 * 3.0), Color(0.72, 0.67, 0.57))
-	draw_polyline(PackedVector2Array([Vector2(mx - 114, y), Vector2(mx - 112, y - 112), Vector2(mx - 88, y - 120), Vector2(mx - 76, y - 112)]), Color(0.25, 0.18, 0.11), 3.5)
-	draw_circle(Vector2(mx - 76, y - 102), 26.0, Color(1.0, 0.75, 0.4, 0.12))
-	draw_circle(Vector2(mx - 76, y - 102), 5.0, Color(1.0, 0.8, 0.5))
+		_rect(Rect2(mx - 104 + k * 24.0, y - 51.0 - k % 2 * 3.0, 18, 3.0 + k % 2 * 3.0), Color(0.72, 0.67, 0.57))
+	_pline(PackedVector2Array([Vector2(mx - 114, y), Vector2(mx - 112, y - 112), Vector2(mx - 88, y - 120), Vector2(mx - 76, y - 112)]), Color(0.25, 0.18, 0.11), 3.5)
+	_circle(Vector2(mx - 76, y - 102), 26.0, Color(1.0, 0.75, 0.4, 0.12))
+	_circle(Vector2(mx - 76, y - 102), 5.0, Color(1.0, 0.8, 0.5))
 
 ## What the archive is furnished with: stone piers and arches between the stacks, ladders, hanging
 ## lamps, and books and papers left on the reading tables.
@@ -453,64 +466,258 @@ func _draw_archive_furniture() -> void:
 	var top := FLOOR_Y + SLAB
 	for i in 6:
 		var x := HALL_X0 + 330.0 + i * 340.0
-		draw_rect(Rect2(x, top, 26, LOWER_Y - top), pier)
-		draw_rect(Rect2(x + 20, top, 6, LOWER_Y - top), pier.lightened(0.08))
-		draw_rect(Rect2(x - 8, LOWER_Y - 22, 42, 22), pier.lightened(0.04))
-		draw_rect(Rect2(x - 8, top + 74, 42, 10), pier.lightened(0.06))
+		_rect(Rect2(x, top, 26, LOWER_Y - top), pier)
+		_rect(Rect2(x + 20, top, 6, LOWER_Y - top), pier.lightened(0.08))
+		_rect(Rect2(x - 8, LOWER_Y - 22, 42, 22), pier.lightened(0.04))
+		_rect(Rect2(x - 8, top + 74, 42, 10), pier.lightened(0.06))
+		for row in 3:   # brass labels for the rows
+			_rect(Rect2(x + 4, top + 106.0 + row * 130.0, 18, 9), Color(0.55, 0.42, 0.22))
 		if i < 5:
-			draw_arc(Vector2(x + 183, top + 160), 172.0, PI * 1.16, PI * 1.84, 24, pier, 12.0)
+			_arcd(Vector2(x + 183, top + 160), 172.0, PI * 1.16, PI * 1.84, 24, pier, 12.0)
 	for x in [HALL_X0 + 560.0, HALL_X0 + 1560.0]:
 		for side in [0.0, 26.0]:
-			draw_line(Vector2(x + side, LOWER_Y), Vector2(x + 34 + side, top + 70), Color(0.3, 0.22, 0.14), 4.0)
+			_line(Vector2(x + side, LOWER_Y), Vector2(x + 34 + side, top + 70), Color(0.3, 0.22, 0.14), 4.0)
 		for k in 15:
 			var t := (k + 0.5) / 15.0
 			var p := Vector2(x + 34.0 * t, lerpf(LOWER_Y, top + 70, t))
-			draw_line(p, p + Vector2(26, 0), Color(0.25, 0.18, 0.11), 3.0)
+			_line(p, p + Vector2(26, 0), Color(0.25, 0.18, 0.11), 3.0)
 	for x in ARCHIVE_LAMPS:
-		draw_line(Vector2(x, top), Vector2(x, LAMP_Y - 16), Color(0.05, 0.05, 0.055), 2.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(x - 7, LAMP_Y - 18), Vector2(x + 7, LAMP_Y - 18), Vector2(x + 22, LAMP_Y - 2), Vector2(x - 22, LAMP_Y - 2)]), Color(0.17, 0.13, 0.09))
-		draw_circle(Vector2(x, LAMP_Y), 6.0, Color(1.0, 0.86, 0.6))
+		_line(Vector2(x, top), Vector2(x, LAMP_Y - 16), Color(0.05, 0.05, 0.055), 2.0)
+		_poly(PackedVector2Array([Vector2(x - 7, LAMP_Y - 18), Vector2(x + 7, LAMP_Y - 18), Vector2(x + 22, LAMP_Y - 2), Vector2(x - 22, LAMP_Y - 2)]), Color(0.17, 0.13, 0.09))
+		_circle(Vector2(x, LAMP_Y), 6.0, Color(1.0, 0.86, 0.6))
 	for tx in [HALL_X0 + 700.0, HALL_X0 + 1300.0, HALL_X0 + 1800.0]:
 		for k in 4:
-			draw_rect(Rect2(tx + 14 + (k % 2) * 4.0, LOWER_Y - 53.0 - k * 7.0, 38.0 - k * 3.0, 6), Color.from_hsv(0.03 + k * 0.17, 0.35, 0.34))
-		draw_colored_polygon(PackedVector2Array([Vector2(tx + 84, LOWER_Y - 48), Vector2(tx + 108, LOWER_Y - 54), Vector2(tx + 132, LOWER_Y - 48)]), Color(0.72, 0.68, 0.6))
+			_rect(Rect2(tx + 14 + (k % 2) * 4.0, LOWER_Y - 53.0 - k * 7.0, 38.0 - k * 3.0, 6), Color.from_hsv(0.03 + k * 0.17, 0.35, 0.34))
 
 func _draw_stairs() -> void:
 	# each ledge is a stone bracket set into a slim column of stacked books
 	for r: Rect2 in ledges:
-		draw_rect(Rect2(r.position + Vector2(10, 14), Vector2(r.size.x - 20, 22)), WOOD.darkened(0.45))
+		_rect(Rect2(r.position + Vector2(10, 14), Vector2(r.size.x - 20, 22)), WOOD.darkened(0.45))
 		for k in 7:
 			var bx := r.position.x + 14.0 + k * 13.0
-			draw_rect(Rect2(bx, r.position.y + 15, 10, 18), Color.from_hsv(0.03 + 0.01 * k, 0.4, 0.22))
-		draw_rect(Rect2(r.position - Vector2(4, 0), Vector2(r.size.x + 8, 14)), STONE)
-		walk_edge(self, r.grow_individual(4, 0, 4, 0))
-		draw_line(r.position + Vector2(r.size.x * 0.5, 36), r.position + Vector2(r.size.x * 0.5, 64), Color(0, 0, 0, 0.5), 3.0)
+			_rect(Rect2(bx, r.position.y + 15, 10, 18), Color.from_hsv(0.03 + 0.01 * k, 0.4, 0.22))
+		_rect(Rect2(r.position - Vector2(4, 0), Vector2(r.size.x + 8, 14)), STONE)
+		_edge(r.grow_individual(4, 0, 4, 0))
+		_line(r.position + Vector2(r.size.x * 0.5, 36), r.position + Vector2(r.size.x * 0.5, 64), Color(0, 0, 0, 0.5), 3.0)
 
 func _draw_galleries() -> void:
 	# the top bridge across the hall, hung from the dome
 	var b := Rect2(HALL_X0 + GALLERY_W, LEVELS[2], HALL_W - GALLERY_W * 2.0, 14)
 	for k in 5:
 		var hx := b.position.x + 120.0 + k * 240.0
-		draw_line(Vector2(hx, b.position.y), Vector2(hx, TOP_Y + 200.0), STONE.darkened(0.3), 3.0)
-	draw_rect(Rect2(b.position, Vector2(b.size.x, 24)), STONE_DARK)
+		_line(Vector2(hx, b.position.y), Vector2(hx, TOP_Y + 200.0), STONE.darkened(0.3), 3.0)
+	_rect(Rect2(b.position, Vector2(b.size.x, 24)), STONE_DARK)
 	for k in 13:
-		draw_rect(Rect2(b.position.x + 20 + k * 96.0, b.position.y + 24, 28, 12), STONE_DARK.darkened(0.2))
-	walk_edge(self, b)
+		_rect(Rect2(b.position.x + 20 + k * 96.0, b.position.y + 24, 28, 12), STONE_DARK.darkened(0.2))
+	_edge(b)
 	# the near galleries of the upper storeys, with a balustrade along the open edge
 	for l in [1, 2]:
 		var y: float = LEVELS[l]
 		for side in [-1, 1]:
 			var x0: float = HALL_X0 if side < 0 else HALL_X1 - GALLERY_W
-			draw_rect(Rect2(x0, y, GALLERY_W, 30), STONE_DARK)
-			walk_edge(self, Rect2(x0, y, GALLERY_W, 0))
+			_rect(Rect2(x0, y, GALLERY_W, 30), STONE_DARK)
+			_edge(Rect2(x0, y, GALLERY_W, 0))
 			for k in 3:
-				draw_rect(Rect2(x0 + 30 + k * 200.0, y + 30, 60, 26 - k * 4.0), STONE_DARK.darkened(0.2))
+				_rect(Rect2(x0 + 30 + k * 200.0, y + 30, 60, 26 - k * 4.0), STONE_DARK.darkened(0.2))
 			var edge: float = x0 + GALLERY_W - 6.0 if side < 0 else x0 + 6.0
-			draw_line(Vector2(edge, y - 34), Vector2(edge, y), STONE.lightened(0.06), 6.0)
+			_line(Vector2(edge, y - 34), Vector2(edge, y), STONE.lightened(0.06), 6.0)
 			var rail_from: float = x0 + 40.0 if side < 0 else edge
 			var rail_to: float = edge if side < 0 else x0 + GALLERY_W - 40.0
-			draw_line(Vector2(rail_from, y - 34), Vector2(rail_to, y - 34), STONE.lightened(0.06), 4.0)
+			_line(Vector2(rail_from, y - 34), Vector2(rail_to, y - 34), STONE.lightened(0.06), 4.0)
 			var bx: float = rail_from
 			while bx < rail_to:
-				draw_line(Vector2(bx, y - 32), Vector2(bx, y - 2), STONE.darkened(0.15), 3.0)
+				_line(Vector2(bx, y - 32), Vector2(bx, y - 2), STONE.darkened(0.15), 3.0)
 				bx += 22.0
+
+
+## Small things that make the rooms feel used: the same flat, code-drawn style, just more of it.
+## Seeded, so every tile paints exactly the same piece.
+func _draw_details() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	# a worn runner leading to the stone index, its fringe in gold
+	_rect(Rect2(INDEX_X - 420, FLOOR_Y - 2, 840, 6), Color(0.3, 0.09, 0.07))
+	_rect(Rect2(INDEX_X - 420, FLOOR_Y - 2, 840, 1.5), Color(0.42, 0.16, 0.1))
+	for k in 29:
+		_rect(Rect2(INDEX_X - 414 + k * 29.0, FLOOR_Y + 1, 10, 2), GOLD.darkened(0.55))
+	# candles on the index's plinth
+	for side in [-1, 1]:
+		for k in 3:
+			var cx: float = INDEX_X + side * (136.0 - k * 20.0)
+			var h := 22.0 - k * 5.0
+			_candle(Vector2(cx, FLOOR_Y - 52), h)
+	# piles of books left on the floor, and loose pages
+	for pile in [[HALL_X0 + 880.0, 5], [HALL_X0 + 1590.0, 3], [HALL_X0 + 2150.0, 6], [HALL_X0 + 1000.0, 2]]:
+		_book_pile(rng, Vector2(pile[0], FLOOR_Y), pile[1])
+	for k in 9:
+		_page(Vector2(HALL_X0 + 820.0 + k * 170.0 + rng.randf_range(-30, 30), FLOOR_Y - 1), rng.randf_range(-0.5, 0.5))
+	# tattered banners under the upper galleries, one each side
+	for bx in [HALL_X0 + 150.0, HALL_X1 - 150.0]:
+		_banner(Vector2(bx, LEVELS[1] + 30.0), 190.0)
+	# old webs in the corners under the galleries
+	for corner in [[HALL_X0, 1], [HALL_X1, -1]]:
+		for l in [1, 2]:
+			_web(Vector2(corner[0], LEVELS[l] + 30.0), corner[1], 70.0)
+
+	# the archive hall: candles and open books on the reading tables
+	for tx in [HALL_X0 + 700.0, HALL_X0 + 1300.0, HALL_X0 + 1800.0]:
+		_candle(Vector2(tx + 130, LOWER_Y - 46), 16.0)
+		_open_book(Vector2(tx + 86, LOWER_Y - 46))
+	# the index cabinet of little drawers, by the memory scribe
+	var cab := Rect2(HALL_X0 + 330, LOWER_Y - 120, 110, 120)
+	_rect(cab, Color(0.2, 0.15, 0.1))
+	for r in 5:
+		for c in 3:
+			var d := Rect2(cab.position.x + 8 + c * 33.0, cab.position.y + 8 + r * 22.0, 28, 17)
+			_rect(d, Color(0.27, 0.2, 0.13))
+			_rect(Rect2(d.get_center() - Vector2(3, 1), Vector2(6, 3)), GOLD.darkened(0.4))
+	_rect(Rect2(cab.position.x - 6, cab.position.y - 8, cab.size.x + 12, 8), Color(0.25, 0.18, 0.11))
+	# flagstones of the archive floor
+	for k in int(HALL_W / 90.0):
+		var x := HALL_X0 + k * 90.0 + (k % 2) * 20.0
+		if x > SHAFT.position.x - 10 and x < SHAFT.end.x + 10:
+			continue
+		_line(Vector2(x, LOWER_Y + 6), Vector2(x - 6, LOWER_Y + 30), Color(0, 0, 0, 0.3), 1.5)
+
+	# the deep passage: books fallen from somewhere above, and chains
+	for k in 6:
+		var x := DEEP_X0 + 60.0 + k * 70.0 + rng.randf_range(-15, 15)
+		if x > SHAFT.position.x - 20 and x < SHAFT.end.x + 20:
+			continue
+		_book_pile(rng, Vector2(x, DEEP_Y), 1 + rng.randi() % 3)
+	for cx in [DEEP_X0 + 120.0, DEEP_X0 + 420.0]:
+		var y := LOWER_Y + SLAB
+		while y < LOWER_Y + SLAB + 260.0:
+			_rect(Rect2(cx - 3, y, 6, 10), Color(0.05, 0.05, 0.055))
+			_rect(Rect2(cx - 5, y + 11, 10, 5), Color(0.05, 0.05, 0.055))
+			y += 18.0
+
+func _candle(base: Vector2, h: float) -> void:
+	_circle(base - Vector2(0, h + 8), 16.0, Color(1.0, 0.75, 0.4, 0.08))
+	_rect(Rect2(base.x - 3, base.y - h, 6, h), Color(0.86, 0.8, 0.68))
+	_rect(Rect2(base.x - 5, base.y - 3, 10, 3), GOLD.darkened(0.5))
+	_circle(base - Vector2(0, h + 5), 3.0, Color(1.0, 0.82, 0.5))
+	_circle(base - Vector2(0, h + 7), 1.6, Color(1.0, 0.95, 0.8))
+
+func _book_pile(rng: RandomNumberGenerator, base: Vector2, n: int) -> void:
+	var y := base.y
+	for k in n:
+		var w := rng.randf_range(34, 52)
+		var h := rng.randf_range(7, 11)
+		var x := base.x + rng.randf_range(-7, 7) - w * 0.5
+		var c := Color(rng.randf_range(0.18, 0.4), rng.randf_range(0.1, 0.2), rng.randf_range(0.07, 0.14))
+		_rect(Rect2(x, y - h, w, h), c)
+		_rect(Rect2(x + 2, y - h + 2, w - 4, 2), Color(0.82, 0.78, 0.68, 0.7))
+		_rect(Rect2(x + w * 0.3, y - h, 3, h), GOLD.darkened(0.5))
+		y -= h
+
+func _page(p: Vector2, tilt: float) -> void:
+	var d := Vector2(cos(tilt), sin(tilt) * 0.3)
+	_poly(PackedVector2Array([p, p + d * 16.0, p + d * 16.0 + Vector2(-2, -3), p + Vector2(-2, -3)]), Color(0.86, 0.83, 0.76, 0.75))
+
+func _banner(top: Vector2, h: float) -> void:
+	var w := 70.0
+	_line(top + Vector2(-w * 0.5 - 8, 0), top + Vector2(w * 0.5 + 8, 0), Color(0.24, 0.18, 0.1), 5.0)
+	var pts := PackedVector2Array([top + Vector2(-w * 0.5, 0), top + Vector2(w * 0.5, 0), top + Vector2(w * 0.5, h)])
+	for k in 5:
+		var t := 1.0 - (k + 0.5) / 5.0
+		pts.append(top + Vector2(-w * 0.5 + w * t, h - (22.0 if k % 2 == 0 else 4.0)))
+	pts.append(top + Vector2(-w * 0.5, h - 10))
+	_poly(pts, Color(0.26, 0.07, 0.06))
+	_rect(Rect2(top.x - w * 0.5 + 6, top.y + 4, 4, h - 30), GOLD.darkened(0.45))
+	_rect(Rect2(top.x + w * 0.5 - 10, top.y + 4, 4, h - 30), GOLD.darkened(0.45))
+	# the library's ring, sewn in gold
+	_arcd(top + Vector2(0, h * 0.4), 16.0, 0.0, TAU, 24, GOLD.darkened(0.3), 3.0)
+	_circle(top + Vector2(0, h * 0.4), 4.0, GOLD.darkened(0.3))
+
+func _web(corner: Vector2, dir: int, r: float) -> void:
+	var col := Color(0.8, 0.78, 0.74, 0.18)
+	for k in 5:
+		var a := k / 4.0 * PI * 0.5
+		_line(corner, corner + Vector2(cos(a) * dir, sin(a)) * r, col, 1.0)
+	for ring in [0.35, 0.6, 0.85]:
+		var pts := PackedVector2Array()
+		for k in 5:
+			var a := k / 4.0 * PI * 0.5
+			pts.append(corner + Vector2(cos(a) * dir, sin(a)) * r * ring)
+		_pline(pts, col, 1.0)
+
+func _open_book(p: Vector2) -> void:
+	_poly(PackedVector2Array([p + Vector2(-26, 0), p + Vector2(0, -3), p + Vector2(0, -10), p + Vector2(-24, -8)]), Color(0.85, 0.81, 0.72))
+	_poly(PackedVector2Array([p + Vector2(26, 0), p + Vector2(0, -3), p + Vector2(0, -10), p + Vector2(24, -8)]), Color(0.8, 0.76, 0.67))
+	for k in 3:
+		_line(p + Vector2(-20, -6 + k * 2.0), p + Vector2(-5, -7 + k * 2.0), Color(0.3, 0.25, 0.2, 0.6), 1.0)
+		_line(p + Vector2(5, -7 + k * 2.0), p + Vector2(20, -6 + k * 2.0), Color(0.3, 0.25, 0.2, 0.6), 1.0)
+
+# --- painting in tiles -------------------------------------------------------------------------
+
+const CHUNK := Vector2(700, 600)
+const PAINTED := Rect2(-400, TOP_Y - 400, WIDTH + 800, BOTTOM_Y - TOP_Y + 800)
+var _canvas: CanvasItem = self
+var _clip := PAINTED
+
+class Chunk extends Node2D:
+	var room: Node2D
+	var area: Rect2
+	func _draw() -> void:
+		room.paint_into(self, area)
+
+func _make_chunks() -> void:
+	var nx := ceili(PAINTED.size.x / CHUNK.x)
+	var ny := ceili(PAINTED.size.y / CHUNK.y)
+	for j in ny:
+		for i in nx:
+			var c := Chunk.new()
+			c.room = self
+			c.area = Rect2(PAINTED.position + Vector2(i * CHUNK.x, j * CHUNK.y), CHUNK)
+			c.name = "Tile%d_%d" % [i, j]
+			add_child(c)
+
+func paint_into(c: CanvasItem, area: Rect2) -> void:
+	_canvas = c
+	_clip = area
+	_paint()
+	_canvas = self
+	_clip = PAINTED
+
+## A shape that crosses tiles belongs to the one tile holding its centre, so it is drawn once.
+func _owns(p: Vector2) -> bool:
+	return _clip.has_point(p.clamp(PAINTED.position, PAINTED.end - Vector2.ONE))
+
+## walk_edge, painted into tiles.
+func _edge(r: Rect2) -> void:
+	_rect(Rect2(r.position, Vector2(r.size.x, 3)), EDGE)
+	_rect(Rect2(r.position + Vector2(0, 3), Vector2(r.size.x, 4)), EDGE.darkened(0.55))
+
+func _rect(r: Rect2, col: Color) -> void:
+	var k := r.abs().intersection(_clip)   # rects are cut to the tile, so big ones cost nothing extra
+	if k.has_area():
+		_canvas.draw_rect(k, col)
+
+func _line(a: Vector2, b: Vector2, col: Color, w := -1.0) -> void:
+	if _owns((a + b) * 0.5):
+		_canvas.draw_line(a, b, col, w)
+
+func _circle(p: Vector2, r: float, col: Color) -> void:
+	if _owns(p):
+		_canvas.draw_circle(p, r, col)
+
+func _arcd(p: Vector2, r: float, a0: float, a1: float, n: int, col: Color, w := -1.0) -> void:
+	if _owns(p):
+		_canvas.draw_arc(p, r, a0, a1, n, col, w)
+
+func _centre(pts: PackedVector2Array) -> Vector2:
+	var lo := pts[0]
+	var hi := pts[0]
+	for q in pts:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	return (lo + hi) * 0.5
+
+func _poly(pts: PackedVector2Array, col: Color) -> void:
+	if _owns(_centre(pts)):
+		_canvas.draw_colored_polygon(pts, col)
+
+func _pline(pts: PackedVector2Array, col: Color, w := -1.0) -> void:
+	if _owns(_centre(pts)):
+		_canvas.draw_polyline(pts, col, w)

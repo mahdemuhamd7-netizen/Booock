@@ -65,7 +65,8 @@ func _process(delta: float) -> void:
 		if _wait <= 0.0:
 			var next: Array = ACTS[kind].keys().filter(func(a): return a != _last)
 			play(next.pick_random())
-	queue_redraw()
+	if OnScreen.near(self):
+		queue_redraw()
 
 func play(what: String) -> void:
 	act = what

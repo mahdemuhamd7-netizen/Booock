@@ -45,7 +45,8 @@ func _process(delta: float) -> void:
 	if target and player_near:
 		face(target.global_position.x)
 	_prompt = move_toward(_prompt, 1.0 if player_near and not talking else 0.0, delta * 4.0)
-	queue_redraw()
+	if OnScreen.near(self):
+		queue_redraw()
 
 func _draw() -> void:
 	var f := float(facing)

@@ -81,7 +81,8 @@ func platform_y() -> float:
 	return _body.global_position.y
 
 func _process(_delta: float) -> void:
-	queue_redraw()
+	if OnScreen.near(self, 1300.0):
+		queue_redraw()
 
 func _draw() -> void:
 	var wood := Color(0.16, 0.12, 0.09)

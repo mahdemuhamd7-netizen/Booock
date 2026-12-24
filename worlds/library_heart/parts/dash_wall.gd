@@ -39,7 +39,8 @@ func _physics_process(delta: float) -> void:
 			if fx:
 				fx.scatter(global_position, size.y, 50)
 			_open()
-	queue_redraw()
+	if OnScreen.near(self, 700.0):
+		queue_redraw()
 
 func _draw() -> void:
 	if broken:
