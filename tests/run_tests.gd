@@ -40,7 +40,7 @@ func _run() -> void:
 	HALL_X0 = room_script.HALL_X0
 	FLOOR_Y = room_script.FLOOR_Y
 	# the Main Scene starts the game and the Scene Manager puts the library heart in it
-	var entry: Node = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	var entry: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(entry)
 	await process_frame
 	# tests never read or write the player's real save
