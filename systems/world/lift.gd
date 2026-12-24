@@ -92,7 +92,7 @@ func platform_y() -> float:
 	return _body.global_position.y
 
 func _process(_delta: float) -> void:
-	if OnScreen.near(self, 1300.0):
+	if OnScreen.near(self, 800.0, Vector2(0.0, _body.position.y)):
 		queue_redraw()
 
 func _draw() -> void:

@@ -8,10 +8,13 @@ const FAR := Color(0.085, 0.072, 0.062)
 const MID := Color(0.12, 0.1, 0.085)
 const NEAR := Color(0.025, 0.022, 0.02)
 const GOLD := Color(0.95, 0.72, 0.42)
+## Every layer reaches from above the roof to below the deep archive's floor (the library runs from
+## -1150 to 1800), so nothing ends in mid-air when the camera goes down. They used to stop at about
+## 1100, and a foreground pillar showed as a black strip cut short in the archive.
+const TALL := 3500.0
 
 var _rng := RandomNumberGenerator.new()
 var _items: Array = []
-var _pillars: Array[ColorRect] = []
 
 func _ready() -> void:
 	_rng.seed = 11 + depth
@@ -25,27 +28,8 @@ func _ready() -> void:
 		2:
 			for i in 16:
 				_items.append([-500.0 + i * 760.0 + _rng.randf_range(-120, 120), _rng.randf_range(80, 140), _rng.randf() < 0.5])
-			for it in _items:
-				if it[2]:
-					var p := ColorRect.new()
-					p.color = NEAR
-					p.position = Vector2(it[0], -1700)
-					p.size = Vector2(it[1], 3600)
-					p.light_mask = 2
-					p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-					add_child(p)
-					_pillars.append(p)
-	set_process(depth == 2)
 
-## Every layer here is drawn once and never redrawn (redrawing kept phones busy). Only the near pillars
-## change: each thins to nothing toward the middle of the screen, so it frames the view but never hides
-## the Wanderer, a door or a ledge.
-func _process(_delta: float) -> void:
-	var to_screen := get_global_transform_with_canvas()
-	for p in _pillars:
-		var sx := (to_screen * (p.position + p.size * 0.5)).x / get_viewport_rect().size.x
-		p.modulate.a = smoothstep(0.3, 0.52, absf(sx - 0.5)) * 0.8
-		p.visible = p.modulate.a > 0.01
+## Drawn once: every layer here is still, so nothing is redrawn frame by frame (that kept phones busy).
 
 func _draw() -> void:
 	match depth:
@@ -59,24 +43,25 @@ func _draw_far() -> void:
 		var x: float = it[0]
 		var w: float = it[1]
 		var shade := FAR * Color(it[2], it[2], it[2])
-		draw_rect(Rect2(x, -1300, w, 2200), shade)
+		draw_rect(Rect2(x, -1300, w, TALL), shade)
 	for it in _items:
 		var x: float = it[0]
 		var w: float = it[1]
 		var line := (FAR * Color(it[2], it[2], it[2])).darkened(0.35)
-		for row in range(-25, 14):
+		for row in range(-25, int((-1300.0 + TALL) / 52.0)):
 			draw_rect(Rect2(x, row * 52.0 - 1.0, w, 2.0), line)
 	# columns rising out of sight
 	for i in 14:
 		var x := -700.0 + i * 520.0
-		draw_rect(Rect2(x, -1700, 46, 2700), FAR.darkened(0.3))
+		draw_rect(Rect2(x, -1700, 46, TALL + 400.0), FAR.darkened(0.3))
 
 func _draw_mid() -> void:
 	# six corridor mouths meeting in the heart, three each side of the index
 	var centres := []
 	for i in 18:
 		centres.append(-500.0 + i * 340.0)
-	for dy in [0.0, -560.0, -1120.0]:
+	# one row of mouths per storey: top, upper, ground, the archive and the deep archive
+	for dy in [-1120.0, -560.0, 0.0, 560.0, 1120.0]:
 		_draw_mouths(centres, dy)
 
 func _draw_mouths(centres: Array, dy: float) -> void:
@@ -110,7 +95,16 @@ func _draw_near() -> void:
 	for it in _items:
 		var x: float = it[0]
 		var w: float = it[1]
-		if not it[2]:
+		if it[2]:
+			# a slim column close to the eye, a little see-through so nothing behind it is lost,
+			# with a ring of old gold where each storey's floor would meet it
+			var cw := 18.0 + w * 0.12
+			draw_rect(Rect2(x, -1700, cw, TALL + 400.0), NEAR * Color(1, 1, 1, 0.7))
+			draw_rect(Rect2(x + cw - 3.0, -1700, 3.0, TALL + 400.0), Color(0.09, 0.075, 0.06, 0.6))
+			for y in [-500.0, 60.0, 620.0, 1180.0, 1740.0]:
+				draw_rect(Rect2(x - 4.0, y - 10.0, cw + 8.0, 10.0), Color(0.05, 0.04, 0.03, 0.9))
+				draw_rect(Rect2(x - 4.0, y - 10.0, cw + 8.0, 2.0), GOLD.darkened(0.7))
+		else:
 			# a chain hanging into view: links side on and face on, in turn
 			for k in 50:
 				var y := -1150.0 + k * 14.0

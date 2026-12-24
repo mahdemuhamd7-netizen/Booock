@@ -27,6 +27,20 @@ func _leg(hip: Vector2, foot: Vector2, col: Color) -> void:
 	draw_polyline(PackedVector2Array([hip, knee, foot]), col, 3.0, true)
 	draw_line(foot, foot + Vector2(3.0, 0), col, 3.0, true)
 
+## Where a point of the body goes this frame: the back curves (bend), the head leads or lags (head), the
+## cloth opens (puff) and a wave runs through it from the shoulders to the hem.
+func _cloth(p: Vector2) -> Vector2:
+	var up := clampf((-p.y - 9.0) / 43.0, 0.0, 1.0)
+	var low := clampf((p.y + 46.0) / 36.0, 0.0, 1.0)
+	var wave: Vector2 = pose.wave   # x: phase, y: strength
+	var q := p
+	q.x = p.x * (1.0 + float(pose.puff) * low * low) + pose.bend * up * up
+	q.x += pose.hem * low + sin(wave.x - low * 2.6 + p.x * 0.1) * wave.y * low * low
+	q.y += pose.lift * low + pose.bob * (1.0 - low * 0.6) + cos(wave.x + p.x * 0.42) * wave.y * 0.45 * low * low * low
+	if p.y < -39.0:
+		q += pose.head
+	return q
+
 func _draw() -> void:
 	if pose.is_empty():
 		return
@@ -52,9 +66,10 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, pose.lean, pose.squash)
 
 	var flap: float = pose.flap
+	var tail := sin(pose.wave.x - 3.4) * float(pose.wave.y)   # the back panel follows the hem a moment later
 	draw_colored_polygon(PackedVector2Array([
-		Vector2(-6, -34 + bob), Vector2(2, -14 + bob),
-		Vector2(-8 + hem, -11 + lift), Vector2(-15 + hem * 1.3 + flap, -8 + lift + bob * 0.5),
+		_cloth(Vector2(-6, -34)), Vector2(2, -14 + bob),
+		Vector2(-8 + hem, -11 + lift), Vector2(-15 + hem * 1.3 + flap + tail * 0.6, -8 + lift + bob * 0.5 - tail),
 	]), INK_BACK)
 
 	draw_set_transform(Vector2.ZERO, 0.0, pose.squash)
@@ -68,9 +83,14 @@ func _draw() -> void:
 	]
 	var cloak := PackedVector2Array()
 	for p in pts:
-		var low := clampf((p.y + 46.0) / 36.0, 0.0, 1.0)
-		cloak.append(Vector2(p.x + hem * low, p.y + lift * low + bob * (1.0 - low * 0.6)))
+		cloak.append(_cloth(p))
 	draw_colored_polygon(cloak, INK)
+	for k in range(1, 5):   # the side toward the light is a tone warmer
+		draw_colored_polygon(PackedVector2Array([cloak[k], cloak[k + 1], cloak[k + 1] - Vector2(3.6, 0), cloak[k] - Vector2(2.4, 0)]), INK.lerp(RIM, 0.16))
+	for fold in [[Vector2(1.5, -33), Vector2(4, -13)], [Vector2(-3, -34), Vector2(-4.5, -13)]]:
+		var a := _cloth(fold[0])
+		var b := _cloth(fold[1])
+		draw_line(a, b, INK_BACK.lightened(0.04), 1.3, true)
 	draw_polyline(cloak.slice(0, 6), RIM, 1.6, true)
 	var ring := cloak.duplicate()
 	ring.append(cloak[0])
@@ -78,13 +98,13 @@ func _draw() -> void:
 
 	# arm (attack, interact) comes out from under the cloak
 	if pose.has("hand"):
-		var shoulder := Vector2(3, -33 + bob)
-		var hand: Vector2 = pose.hand + Vector2(0, bob)
+		var shoulder := _cloth(Vector2(3, -33))
+		var hand: Vector2 = pose.hand + Vector2(pose.bend * 0.6, bob)
 		draw_line(shoulder, hand, INK, 3.4, true)
 		draw_line(shoulder, hand, EDGE * Color(1, 1, 1, 0.35), 0.8, true)
 		draw_circle(hand, 1.7, HAND)
 
-	var face: Vector2 = Vector2(4.2, -41.5 + bob) + pose.get("look", Vector2.ZERO)
+	var face: Vector2 = _cloth(Vector2(4.2, -41.5)) + pose.get("look", Vector2.ZERO)
 	draw_circle(face, 4.3, Color(0.015, 0.013, 0.012))
 	for e in [Vector2(1.7, -0.3), Vector2(-0.6, -0.5)]:
 		var c: Vector2 = face + e

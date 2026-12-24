@@ -18,21 +18,35 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if OnScreen.near(self, 1000.0):
+	if OnScreen.near(self, 1400.0, Vector2(LibraryHeart.CENTER_X, 0.0)):
 		queue_redraw()
 
 func _draw() -> void:
-	# lanterns over the upper galleries of the hall
+	# lanterns over the upper galleries and over the bridge under the dome, swaying a little on their chains
 	var i := 0
+	var lamps: Array = []
 	for l in [1, 2]:
 		for x in [LibraryHeart.HALL_X0 + 300.0, LibraryHeart.HALL_X1 - 300.0]:
-			var p := Vector2(x, LibraryHeart.LEVELS[l] - 200.0)
-			var f := 1.0 + 0.08 * sin(_t * 8.0 + i * 2.1) + 0.05 * sin(_t * 21.0 + i)
-			draw_line(Vector2(p.x, p.y - 300.0), p - Vector2(0, 14), Color(0.08, 0.07, 0.06), 2.0)
-			SoftGlow.paint(self, p, 190.0 * f, Color(GOLD, 0.3))
-			draw_colored_polygon(PackedVector2Array([p + Vector2(-10, -14), p + Vector2(10, -14), p + Vector2(13, 12), p + Vector2(-13, 12)]), Color(0.1, 0.08, 0.06))
-			draw_circle(p, 6.0 * f, GOLD.lightened(0.35))
-			i += 1
+			lamps.append([Vector2(x, LibraryHeart.LEVELS[l] - 200.0), 300.0])
+	for x in [LibraryHeart.CENTER_X - 400.0, LibraryHeart.CENTER_X + 400.0]:
+		lamps.append([Vector2(x, LibraryHeart.LEVELS[2] - 150.0), 330.0])
+	for lamp in lamps:
+		var hang: Vector2 = lamp[0]
+		var chain: float = lamp[1]
+		var top := hang - Vector2(0, chain)
+		var sway := sin(_t * 0.6 + i * 1.7) * 0.025
+		var p := top + Vector2(0, chain).rotated(sway)
+		var f := 1.0 + 0.08 * sin(_t * 8.0 + i * 2.1) + 0.05 * sin(_t * 21.0 + i)
+		draw_line(top, p - Vector2(0, 14).rotated(sway), Color(0.08, 0.07, 0.06), 2.0)
+		SoftGlow.paint(self, p, 190.0 * f, Color(GOLD, 0.3))
+		draw_set_transform(p, sway, Vector2.ONE)
+		draw_colored_polygon(PackedVector2Array([Vector2(-12, -18), Vector2(12, -18), Vector2(8, -24), Vector2(-8, -24)]), GOLD.darkened(0.55))
+		draw_colored_polygon(PackedVector2Array([Vector2(-10, -14), Vector2(10, -14), Vector2(13, 12), Vector2(-13, 12)]), Color(0.1, 0.08, 0.06))
+		draw_colored_polygon(PackedVector2Array([Vector2(-6, -9), Vector2(6, -9), Vector2(8, 7), Vector2(-8, 7)]), GOLD * Color(1, 1, 1, 0.5 * f))
+		draw_rect(Rect2(-13, 12, 26, 4), GOLD.darkened(0.55))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		draw_circle(p, 5.0 * f, GOLD.lightened(0.35))
+		i += 1
 	var glow := 0.85 + 0.15 * sin(_t * 0.9)
 	for n in _names:
 		var c := GOLD * Color(1, 1, 1, n[3] * glow)

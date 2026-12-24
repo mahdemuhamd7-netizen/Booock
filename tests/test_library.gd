@@ -384,7 +384,6 @@ func _run() -> void:
 			"lift_loop", "lift_stop", "seal_crack", "seal_break", "floor_break", "pages_burst", "page", "ink", "panel_open", "panel_close", "book_open", "book_shut", "reveal"]:
 		check(sound.has(id), "there is a sound file for " + id)
 	var fx: Fx = get_first_node_in_group("fx")
-	var rest: Vector2 = cam.offset
 	fx.sparks(w.global_position, Vector2.UP, 20)
 	fx.shards(Rect2(w.global_position, Vector2(20, 20)), 20, Color.GRAY)
 	fx.letters(w.global_position, 10)
@@ -394,7 +393,7 @@ func _run() -> void:
 	fx.shake(10.0)
 	check(fx.count() >= 62, "bursts of every kind appear")
 	await frames(200)
-	check(fx.count() < 12 and cam.offset.distance_to(rest) < 0.01, "then clear, and the camera comes back to rest (%d left)" % fx.count())
+	check(fx.count() < 12 and fx._shaken == Vector2.ZERO, "then clear, and the camera comes back to rest (%d left)" % fx.count())
 
 	# what was found and earned is kept
 	PM.save_game()

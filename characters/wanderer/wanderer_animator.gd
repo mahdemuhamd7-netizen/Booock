@@ -20,11 +20,65 @@ func _ready() -> void:
 	body.landed.connect(_on_land)
 	body.turned.connect(_on_turn)
 	body.state_changed.connect(_on_state)
+	_base_scale = scale
+	animation_finished.connect(func(): _extra = "")
 	play("idle")
 
-func _process(_delta: float) -> void:
+# Squash and stretch on top of the drawn frames: a springy squash on landing, a stretch on take-off and
+# while falling fast, a slight lean into a run and a slow breath when standing. The feet stay planted
+# because the sprite's origin is at its feet. Looks only: the body and its timing are untouched.
+var _base_scale := Vector2.ONE
+var _sq := Vector2.ONE
+var _sq_v := Vector2.ZERO
+var _breath := 0.0
+
+func _kick(to: Vector2) -> void:
+	_sq = to
+	_sq_v = Vector2.ZERO
+
+func _shape(delta: float) -> void:
+	var target := Vector2.ONE
+	if not body.is_on_floor():
+		var s := clampf(absf(body.velocity.y) / 1000.0, 0.0, 1.0) * 0.07
+		target = Vector2(1.0 - s * 0.6, 1.0 + s)
+	_sq_v += ((target - _sq) * 320.0 - _sq_v * 17.0) * delta
+	_sq += _sq_v * delta
+	var breathe := 1.0
+	if body.state == Wanderer.State.IDLE:
+		_breath += delta
+		breathe = 1.0 + 0.012 * sin(_breath * 2.4)
+	scale = _base_scale * Vector2(_sq.x, _sq.y * breathe)
+	var lean := 0.0
+	if body.is_on_floor() and body.state in [Wanderer.State.RUN, Wanderer.State.WALK]:
+		lean = clampf(body.velocity.x / Wanderer.RUN_SPEED, -1.0, 1.0) * 0.05
+	rotation = lerpf(rotation, lean, minf(1.0, delta * 10.0))
+
+## Movements that only the picture knows about: braking, swinging round, and looking about when left alone.
+## Each belongs to one state and gives way the moment he does anything else.
+const EXTRA_IN := {"stop": Wanderer.State.IDLE, "turn": Wanderer.State.RUN, "look": Wanderer.State.IDLE}
+const LOOK_AFTER := Vector2(4.0, 8.0)
+var _extra := ""
+var _look_in := 5.0
+
+func _extra_now(delta: float) -> String:
+	if body.state != Wanderer.State.IDLE or body.frozen:
+		_look_in = randf_range(LOOK_AFTER.x, LOOK_AFTER.y)
+	elif _extra == "":
+		_look_in -= delta
+		if _look_in <= 0.0:
+			_extra = "look"
+			_look_in = randf_range(LOOK_AFTER.x, LOOK_AFTER.y)
+	if _extra != "" and body.state != EXTRA_IN[_extra]:
+		_extra = ""
+	return _extra
+
+func _process(delta: float) -> void:
+	_shape(delta)
 	flip_h = body.facing < 0
 	var want: String = BY_STATE[body.state]
+	var extra := _extra_now(delta)
+	if extra != "":
+		want = extra
 	if want == "attack":
 		want = ["attack", "attack_up", "attack_down"][body.attack_aim]
 		if want == "attack" and body.is_on_floor() and absf(body.velocity.x) > 60.0:
@@ -64,12 +118,14 @@ func _on_frame() -> void:
 		Sound.play(&"step_wood" if body.on_thin_floor() else &"step_stone", body.global_position, 0.06)
 
 func _on_jump() -> void:
+	_kick(Vector2(0.84, 1.16))
 	Sound.play(&"jump", body.global_position, 0.07)
 	if _fx:
 		_fx.jump(body.global_position)
 		_fx.ring(body.global_position, 26.0, Fx.DUST, true, 0.3)
 
 func _on_pogo() -> void:
+	_kick(Vector2(0.88, 1.12))
 	Sound.play(&"pogo", body.global_position, 0.08)
 	if _fx:
 		var at := body.global_position + Vector2(0, 22)
@@ -82,6 +138,8 @@ func _on_pogo() -> void:
 func _on_land(impact: float) -> void:
 	if impact < 120.0:
 		return
+	var k := clampf(impact / 1600.0, 0.06, 0.22)
+	_kick(Vector2(1.0 + k, 1.0 - k))
 	var hard := impact > 780.0
 	Sound.play(&"land_hard" if hard else &"land", body.global_position, 0.06, -5.0 if impact < 420.0 else 0.0)
 	if _fx:
@@ -96,8 +154,13 @@ func _on_turn() -> void:
 		Sound.play(&"skid", body.global_position)
 		if _fx:
 			_fx.skid(body.global_position, float(body.facing))
+	if body.state == Wanderer.State.RUN and absf(body.velocity.x) > 100.0:
+		_extra = "turn"
+		frame = 0
 
-func _on_state(_from: Wanderer.State, to: Wanderer.State) -> void:
+func _on_state(from: Wanderer.State, to: Wanderer.State) -> void:
+	if from == Wanderer.State.RUN and to == Wanderer.State.IDLE and body.is_on_floor():
+		_extra = "stop"
 	var chest := body.global_position + Vector2(0, -26)
 	if to == Wanderer.State.DASH:
 		Sound.play(&"dash", chest, 0.05)
