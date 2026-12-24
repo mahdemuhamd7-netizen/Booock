@@ -172,6 +172,35 @@ func _check_movement() -> void:
 	await tap("dash")
 	await frames(2)
 	check(w.state != S.DASH, "dash waits for its cooldown")
+	# letting go in the air: he settles within a short drift, and pushing back turns him soon
+	await reset(Vector2(300, 598))
+	Input.action_press("move_right")
+	await frames(30)
+	Input.action_press("jump")
+	await frames(10)
+	Input.action_release("move_right")
+	var xs := w.global_position.x
+	var guard := 0
+	while not w.is_on_floor() and guard < 90:
+		await frames(1)
+		guard += 1
+	var drift := w.global_position.x - xs
+	check(drift > 0.0 and drift < 18.0, "letting go in the air drifts only %.0f px" % drift)
+	release()
+	await frames(20)
+	Input.action_press("move_right")
+	await frames(30)
+	Input.action_press("jump")
+	await frames(8)
+	Input.action_release("move_right")
+	Input.action_press("move_left")
+	guard = 0
+	while w.velocity.x > 0.0 and guard < 60:
+		await frames(1)
+		guard += 1
+	check(not w.is_on_floor() and guard <= 10, "pushing back in the air turns him in %d frames" % guard)
+	release()
+	await frames(60)
 	# air dash keeps height
 	await reset(Vector2(300, 598))
 	Input.action_press("jump")
