@@ -9,6 +9,7 @@ extends Node2D
 @export var edge_colour := Color(0.97, 0.74, 0.44)
 @export var sky_colour := Color(0.05, 0.045, 0.04)
 @export var width := 2000.0
+@export var air := ""   ## what floats in the air here (AreaAir); empty: the wing's own
 
 @onready var wanderer: Wanderer = $Wanderer
 
@@ -25,9 +26,9 @@ func _ready() -> void:
 	# a book sounds and breathes like the wing it stands in; the test shelf like the hall
 	var place := "wing%d" % data.wing_id if data.wing_id > 0 else "hall"
 	Sound.ambience(place)
-	var air := AreaAir.new()
-	add_child(air)
-	air.enter(place)
+	var drift := AreaAir.new()
+	add_child(drift)
+	drift.enter(air if air != "" else place)
 	add_child(Grade.new())
 	$UI/Fade.modulate.a = 0.0
 	var cam := wanderer.get_node_or_null("Camera") as Camera2D

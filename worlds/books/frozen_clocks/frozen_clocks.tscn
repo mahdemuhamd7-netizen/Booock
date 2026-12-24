@@ -1,0 +1,51 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/frozen_clocks/frozen_clocks.gd" id="1"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://worlds/books/frozen_clocks/far_paint.gd" id="6"]
+[ext_resource type="Script" path="res://worlds/books/frozen_clocks/town_paint.gd" id="7"]
+
+[node name="FrozenClocks" type="Node2D"]
+script = ExtResource("1")
+book_id = &"wing1_book1"
+width = 5000.0
+
+[node name="Far" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.3, 0.3)
+
+[node name="FarPaint" type="Node2D" parent="Far"]
+script = ExtResource("6")
+
+[node name="TownPaint" type="Node2D" parent="."]
+script = ExtResource("7")
+
+[node name="Machines" type="Node2D" parent="."]
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(280, 598)
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(280, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+position = Vector2(0, -120)
+limit_left = 0
+limit_top = -1100
+limit_bottom = 1000
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="Front" type="Node2D" parent="."]
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")
