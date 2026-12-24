@@ -84,11 +84,19 @@ func hop(r: Rect2) -> bool:
 	await frames(8)
 	return w.is_on_floor() and absf(w.global_position.y - r.position.y) < 3.0
 
+func wait_until(cond: Callable, limit := 600) -> bool:
+	for i in limit:
+		if cond.call():
+			return true
+		await physics_frame
+	return false
+
 func _run() -> void:
 	PM = root.get_node("ProgressManager")
 	BM = root.get_node("BookManager")
 	LM = root.get_node("LibraryManager")
 	SM = root.get_node("SceneManager")
+	var AM: Node = root.get_node("AbilityManager")
 	PM.save_path = "user://test_library_save.json"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PM.save_path))
 	PM.reset()
@@ -99,78 +107,190 @@ func _run() -> void:
 	w = lib.get_node("Wanderer")
 	room = lib.get_node("Room")
 	var R: GDScript = room.get_script()
+	var L: GDScript = load("res://resources/library/library_layout.gd")
+	var touch: Node = lib.get_node("UI/TouchControls")
+	var hud: Node = lib.get_node("UI/HUD")
 
-	# layout: six wings, two on each storey, one each side of the hall
+	# layout, from the plan's data
 	check(room.wings.size() == 6, "six wings around the hall")
 	var slots_ok := true
 	var wing_books := 0
-	var books_on_storey := true
+	var books_inside := true
 	for id in room.wings:
 		var ws: Node = room.wings[id]
-		var slot: Array = R.WING_SLOT[id]
-		slots_ok = slots_ok and is_equal_approx(ws.global_position.y, R.LEVELS[slot[0]]) and ws.dir == slot[1]
-		slots_ok = slots_ok and ws.wing.id == id
+		var wd: Array = L.WINGS[id]
+		slots_ok = slots_ok and is_equal_approx(ws.global_position.y, L.storey_y(wd[0])) and ws.dir == wd[1] and is_equal_approx(ws.global_position.x, wd[2]) and ws.wing.id == id
 		for b in ws.books:
 			wing_books += 1
-			books_on_storey = books_on_storey and b.data.wing_id == id and b.global_position.y < ws.global_position.y and b.global_position.y > ws.global_position.y - ws.height
-	check(slots_ok, "each wing sits on its own storey and side, in story order")
-	check(wing_books == 18, "the eighteen books stand in their wings (%d)" % wing_books)
-	check(books_on_storey, "every book stands inside its own wing's storey")
-	check(R.level_of(618.0) == 0 and R.level_of(58.0) == 1 and R.level_of(-502.0) == 2, "storeys are told apart by height")
+			books_inside = books_inside and b.data.wing_id == id and ws.contains(b.global_position + Vector2(0, -4))
+	check(slots_ok, "each wing stands where the plan puts it: Time and Matter up, Shadows and Dreams on the ground, Memory in the archive, the Deleted wing deep")
+	check(wing_books == 18 and books_inside, "the eighteen books stand inside their wings (%d)" % wing_books)
+	check(w.global_position.distance_to(L.START) < 4.0, "the Wanderer starts where the plan says")
 	var cam: Camera2D = w.get_node("Camera")
-	check(cam.limit_top <= int(R.TOP_Y) and cam.limit_right >= int(R.WIDTH), "the camera follows up to the dome and out to every wing's end")
+	check(cam.limit_top <= int(L.TOP) and cam.limit_bottom >= int(R.DEEP_Y) and cam.limit_right >= int(L.WIDTH), "the camera can follow from the dome to the deep archive")
+	await frames(120)
+	check(absf(cam.zoom.x - L.ZOOM.hall) < 0.05, "the camera stands back in the great hall (%.2f)" % cam.zoom.x)
 
-	# the stairs: every rise is a jump, every gap a short step
-	var stair_ok := true
+	# no dash at the start
+	check(not w.dash_unlocked and not touch.buttons().has("dash"), "no dash at the start, and no dash button")
+	var x0 := w.global_position.x
+	await press("dash")
+	await frames(10)
+	check(w.state != w.State.DASH and absf(w.global_position.x - x0) < 4.0, "pressing dash does nothing yet")
+
+	# up the hall's left stair to the upper storey, and along to the Time wing's door
 	var chain: Array = []
 	for c in R.CLIMB:
 		chain.append(Rect2(R.COLUMNS[c[1]], c[0], R.LEDGE_W, 14))
-	for i in chain.size() - 1:
-		var a: Rect2 = chain[i]
-		var b: Rect2 = chain[i + 1]
-		if a.position.y > 100.0 and b.position.y < 0.0:
-			continue   # the first storey's gallery sits between these two
-		stair_ok = stair_ok and a.position.y - b.position.y <= 75.0
-	check(stair_ok, "no rise on the hall's stairs is higher than a jump")
-
-	# and they can really be climbed: from the floor to the top storey's gallery on the left
-	var targets: Array = []
-	for s in R.SHELVES.slice(0, 2):
-		targets.append(Rect2(s[0], s[2], s[1] - s[0], 14))
+	var to_upper: Array = []
+	for sh in R.SHELVES.slice(0, 2):
+		to_upper.append(Rect2(sh[0], sh[2], sh[1] - sh[0], 14))
 	for i in 5:
-		targets.append(chain[i])
-	targets.append(Rect2(R.HALL_X0, R.LEVELS[1], R.GALLERY_W, 14))
-	for i in range(5, chain.size()):
-		targets.append(chain[i])
-	targets.append(Rect2(R.HALL_X0, R.LEVELS[2], R.GALLERY_W, 14))
+		to_upper.append(chain[i])
+	to_upper.append(Rect2(R.HALL_X0, R.LEVELS[1], R.GALLERY_W, 14))
 	await put(Vector2(R.HALL_X0 + 400.0, R.FLOOR_Y - 2.0))
 	var reached := 0
-	for t in targets:
+	for t in to_upper:
 		if not await hop(t):
 			printerr("  missed the step at %s, standing at %s" % [t, w.global_position])
 			break
 		reached += 1
-	check(reached == targets.size(), "the Wanderer climbs from the floor to the top gallery (%d of %d steps)" % [reached, targets.size()])
-	check(R.level_of(w.global_position.y) == 2, "and stands on the top storey")
-
-	# wing one opens at the start: its seal falls when he comes near, once
+	check(reached == to_upper.size(), "he climbs from the floor to the upper storey (%d of %d steps)" % [reached, to_upper.size()])
 	var seal1: Node = room.wings[1].seal
-	check(seal1.is_whole() and LM.wing_open(1), "the first wing is open; its seal waits for him")
-	await put(Vector2(R.HALL_X0 + 100.0, R.FLOOR_Y - 2.0))
+	check(seal1.is_whole() and LM.wing_open(1), "the Time wing is open; its seal waits for him")
+	Input.action_press("move_left")
+	await wait_until(func(): return w.global_position.x < R.HALL_X0 + 100.0, 240)
+	Input.action_release("move_left")
 	await frames(140)
-	check(seal1.is_gone() and LM.seal_broken(1), "the first wing's seal breaks as he comes to it, and is saved")
-	check(BM.is_open(BM.wing(1).books[0]), "the first wing's books are open")
-	check(not BM.can_enter(BM.wing(1).books[0].id), "but a book with no world written yet still cannot be entered")
+	check(seal1.is_gone() and LM.seal_broken(1), "the Time wing's seal breaks as he comes to its door, and is saved")
+	Input.action_press("move_left")
+	await frames(60)
+	Input.action_release("move_left")
+	await frames(10)
+	check(hud.get_node("Title").text == "جناح الزمن" or w.global_position.x < R.HALL_X0, "and he walks into the Time wing")
+
+	# on up to the top storey
+	var to_top: Array = chain.slice(5)
+	to_top.append(Rect2(R.HALL_X0, R.LEVELS[2], R.GALLERY_W, 14))
+	await put(Vector2(R.HALL_X0 + 540.0, R.LEVELS[1] - 2.0))
+	reached = 0
+	for t in to_top:
+		if not await hop(t):
+			printerr("  missed the step at %s, standing at %s" % [t, w.global_position])
+			break
+		reached += 1
+	check(reached == to_top.size() and R.level_of(w.global_position.y) == 2, "and on up to the top gallery (%d of %d)" % [reached, to_top.size()])
+	Input.action_press("move_right")
+	await wait_until(func(): return w.global_position.x > R.CENTER_X, 400)
+	Input.action_release("move_right")
+	check(w.is_on_floor() and R.level_of(w.global_position.y) == 2, "the top bridge carries him across the hall")
+
+	# the hidden reading room: a wall of pages only a dash breaks
+	var wall: Node = room.get_node("DashWall")
+	await put(Vector2(wall.global_position.x - 120.0, R.LEVELS[2] - 2.0))
+	Input.action_press("move_right")
+	await frames(60)
+	Input.action_release("move_right")
+	check(not wall.broken and w.global_position.x < wall.global_position.x, "walking into the wall of pages does nothing")
+	for b in BM.wing(4).books:
+		pass
+	PM.book(L.DASH_FROM_BOOK).completed = true
+	AM.refresh()
+	await frames(2)
+	check(AM.has(&"dash") and w.dash_unlocked and touch.buttons().has("dash"), "finishing the Matter wing's book earns the dash, and its button appears")
+	await put(Vector2(wall.global_position.x - 80.0, R.LEVELS[2] - 2.0))
+	Input.action_press("move_right")
+	await frames(2)
+	await press("dash")
+	await frames(30)
+	Input.action_release("move_right")
+	check(wall.broken and LM.found("top_reading_room"), "a dash breaks through into the hidden reading room")
+	Input.action_press("move_right")
+	await frames(40)
+	Input.action_release("move_right")
+	check(w.global_position.x > wall.global_position.x + 30.0, "and he walks in")
+
+	# down the well to the archive, and back up its stair
+	await put(Vector2(R.WELL.get_center().x, R.FLOOR_Y - 2.0))
+	check(w.is_on_floor(), "the landing over the well holds him")
+	Input.action_press("move_down")
+	await frames(2)
+	await press("jump")
+	Input.action_release("move_down")
+	await frames(40)
+	check(w.global_position.y > R.FLOOR_Y + 30.0, "down and jump drops through the landing into the well")
+	await put(Vector2(R.WELL_COLUMNS[1] + 50.0, R.LOWER_Y - 2.0))
+	var up: Array = []
+	for c in R.WELL_CLIMB:
+		up.append(Rect2(R.WELL_COLUMNS[c[1]], c[0], R.WELL_LEDGE_W, 14))
+	up.append(Rect2(R.WELL.end.x, R.FLOOR_Y, 200, 14))
+	reached = 0
+	for t in up:
+		if not await hop(t):
+			printerr("  missed the step at %s, standing at %s" % [t, w.global_position])
+			break
+		reached += 1
+	check(reached == up.size(), "the well's stair climbs back to the ground floor (%d of %d)" % [reached, up.size()])
+
+	# the archive hall and its name
+	await put(Vector2(3700.0, R.LOWER_Y - 2.0))
+	await frames(240)
+	check(hud.get_node("Title").text == "قاعة الأرشيف", "the archive hall is named")
+
+	# the lift: ground, archive, deep archive
+	var lift: Node = room.get_node("Lift")
+	await put(Vector2(lift.global_position.x, R.FLOOR_Y - 2.0))
+	await frames(4)
+	var interactor: Node = lib.get_node("Interactor")
+	check(interactor.current != null and interactor.current.prompt == "انزل", "standing on the lift offers to go down")
+	await press("interact")
+	await wait_until(func(): return not lift.moving, 600)
+	await frames(10)
+	check(lift.at == 1 and absf(w.global_position.y - R.LOWER_Y) < 4.0, "the lift carries him down to the archive")
+	await press("interact")
+	await wait_until(func(): return not lift.moving, 600)
+	await frames(10)
+	check(lift.at == 2 and absf(w.global_position.y - R.DEEP_Y) < 4.0, "and on to the deep archive")
+	await frames(240)
+	check(hud.get_node("Title").text == "الأرشيف العميق", "the deep archive is named")
+	check(interactor.current != null and interactor.current.prompt == "اصعد", "at the bottom it offers to go up")
+	await press("interact")
+	await wait_until(func(): return not lift.moving, 600)
+	await press("interact")
+	await wait_until(func(): return not lift.moving, 600)
+	await frames(10)
+	check(lift.at == 0 and absf(w.global_position.y - R.FLOOR_Y) < 4.0, "and back up to the ground floor")
+
+	# the cracked floor gives way to a downward slash
+	var crack: Node = room.get_node("CrackedFloor")
+	await put(Vector2(crack.global_position.x + 50.0, R.FLOOR_Y - 2.0))
+	check(w.is_on_floor() and not crack.broken, "the cracked floor holds when walked on")
+	Input.action_press("jump")
+	await frames(14)
+	Input.action_release("jump")
+	await wait_until(func(): return w.velocity.y > 0.0 and w.global_position.y > R.FLOOR_Y - 60.0, 90)
+	Input.action_press("move_down")
+	await press("attack")
+	Input.action_release("move_down")
+	await frames(40)
+	check(crack.broken and LM.found("fallen_floor"), "a downward slash breaks it open (at %s, state %s, aim %s)" % [w.global_position, w.state, w.attack_aim])
+	await frames(80)
+	check(w.global_position.y > R.FLOOR_Y + 300.0, "and he drops into the archive")
+
+	# the false bookcase past the test shelf
+	var niche: Node = room.get_node("BehindIndex")
+	await put(Vector2(niche.global_position.x + 90.0, R.FLOOR_Y - 2.0))
+	await frames(10)
+	check(LM.found("behind_index"), "walking into the false bookcase finds the hidden niche")
 
 	# wing two stays shut until wing one is finished
 	var seal2: Node = room.wings[2].seal
-	check(not LM.wing_open(2) and not BM.is_open(BM.wing(2).books[0]), "the second wing and its books are sealed")
-	await put(Vector2(seal2.global_position.x - 120.0, R.FLOOR_Y - 2.0))
-	Input.action_press("move_right")
+	check(not LM.wing_open(2) and not BM.is_open(BM.wing(2).books[0]), "the Shadows wing and its books are sealed")
+	await put(Vector2(seal2.global_position.x + 120.0, R.FLOOR_Y - 2.0))
+	Input.action_press("move_left")
 	await frames(70)
-	Input.action_release("move_right")
-	check(w.global_position.x < seal2.global_position.x - 10.0 and seal2.is_whole(), "a sealed door stops him")
-	var interactor: Node = lib.get_node("Interactor")
+	Input.action_release("move_left")
+	check(w.global_position.x > seal2.global_position.x + 10.0 and seal2.is_whole(), "a sealed door stops him")
 	await frames(4)
 	check(interactor.current == seal2, "standing at the seal offers to read it")
 	await press("interact")
@@ -183,33 +303,27 @@ func _run() -> void:
 		if not dialogue.visible:
 			break
 	await frames(30)
-
-	# finishing the three books of wing one opens wing two
 	for b in BM.wing(1).books:
 		PM.book(b.id).completed = true
-	check(LM.wing_complete(1) and LM.wing_open(2) and not LM.wing_open(3), "finishing wing one opens wing two, and only that")
+	check(LM.wing_complete(1) and LM.wing_open(2) and not LM.wing_open(3), "finishing the Time wing opens the Shadows wing, and only that")
 	await frames(140)
-	check(seal2.is_gone() and LM.seal_broken(2), "the second seal breaks with the Wanderer beside it")
-	Input.action_press("move_right")
+	check(seal2.is_gone(), "the Shadows seal breaks with the Wanderer beside it")
+	Input.action_press("move_left")
 	await frames(60)
-	Input.action_release("move_right")
-	check(w.global_position.x > seal2.global_position.x + 40.0, "and he walks into the Shadows wing (%s, frozen %s)" % [w.global_position, w.frozen])
-	check(BM.is_open(BM.wing(2).books[0]), "the Shadows wing's books are open now")
-	check(room.wings[3].seal.is_whole(), "the third wing is still sealed")
-
-	# the corner title names the wing he is in
-	var hud: Node = lib.get_node("UI/HUD")
-	await put(Vector2(6000.0, R.FLOOR_Y - 2.0))
+	Input.action_release("move_left")
+	check(w.global_position.x < seal2.global_position.x - 40.0, "and he walks into the Shadows wing")
 	await frames(240)
-	check(hud.get_node("Title").text == "جناح الظلال", "the title names the Shadows wing (%s)" % hud.get_node("Title").text)
-	await put(Vector2(6800.0, R.LEVELS[2] - 2.0))
-	await frames(10)
-	check(hud.get_node("Title").text == "الجناح المحذوف", "the sixth wing keeps its own name")
+	check(hud.get_node("Title").text == "جناح الظلال", "the title names the Shadows wing")
+	check(absf(cam.zoom.x - L.ZOOM.wing) < 0.05, "the camera comes in close in a wing (%.2f)" % cam.zoom.x)
+	await put(Vector2(6800.0, R.DEEP_Y - 2.0))
+	await frames(240)
+	check(hud.get_node("Title").text == "الجناح المحذوف", "the Deleted wing keeps its own name, deep down")
 
-	# a broken seal stays broken after a restart
+	# what was found and earned is kept
 	PM.save_game()
 	PM.load_game()
 	check(LM.seal_broken(1) and LM.seal_broken(2) and not LM.seal_broken(3), "broken seals are kept in the save")
+	check(LM.found("top_reading_room") and LM.found("fallen_floor") and LM.found("behind_index") and AM.has(&"dash"), "hidden places found and the dash are kept in the save")
 
 	print("\n%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

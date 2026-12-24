@@ -85,7 +85,7 @@ target_path = NodePath("../Wanderer")
 script = ExtResource("11")
 
 [node name="Wanderer" parent="." instance=ExtResource("6")]
-position = Vector2(3180, 618)
+position = Vector2(3500, 618)
 
 [node name="Glow" type="PointLight2D" parent="Wanderer"]
 position = Vector2(0, -28)
@@ -99,7 +99,7 @@ position = Vector2(0, -60)
 limit_left = 0
 limit_top = -1150
 limit_right = 8400
-limit_bottom = 720
+limit_bottom = 1800
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
 drag_horizontal_enabled = true

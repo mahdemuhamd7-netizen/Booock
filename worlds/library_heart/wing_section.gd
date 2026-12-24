@@ -3,7 +3,8 @@ extends Node2D
 ## One wing of the library: a long hall on its storey running out of the heart, sealed at its door
 ## until it opens, with its three books standing on lecterns along it: one by the door, one up on a
 ## gallery reached by a stair of bookcases, and one on a dais under the wing's round window.
-## Placed by the room at the door, on the storey's floor line. `dir` is +1 when the wing runs right.
+## Placed by the room at the door, on its storey's floor line (see the library's layout data).
+## `dir` is +1 when the wing runs right.
 
 const LENGTH := 2600.0
 const DOOR_H := 320.0
@@ -24,18 +25,17 @@ const CASE_H := 330.0   # the wall above the cases carries the wing's own motif
 
 var wing: WingData
 var dir := 1
-var level := 0
+var storey := "ground"
 var height := 520.0
 var seal: WingSeal
 var books: Array[LibraryBook] = []
 var _font: Font
 var _cases: Array = []   # [lx0, lx1, spines: [[rect], colour]]
 
-func setup(w: WingData, side: int, storey: int) -> void:
+func setup(w: WingData, side: int, storey_id: String) -> void:
 	wing = w
 	dir = side
-	level = storey
-	height = 520.0 if storey < 2 else LibraryHeart.LEVELS[2] - LibraryHeart.TOP_Y
+	storey = storey_id
 	_font = load("res://resources/fonts/Amiri-Bold.ttf")
 	for s in STEPS:
 		_platform(s[0], s[1], s[2], 12.0, true)
@@ -140,7 +140,7 @@ func _draw() -> void:
 	var back := col.darkened(0.9).lerp(Color(0.04, 0.035, 0.03), 0.5)
 	draw_rect(span(30.0, LENGTH, -height, height), back)
 	# the storey's floor and the ceiling slab above (ground floor is drawn by the room)
-	if level > 0:
+	if storey != "ground":
 		draw_rect(span(0.0, LENGTH, 0.0, LibraryHeart.SLAB), STONE.darkened(0.4))
 		draw_rect(span(0.0, LENGTH, 0.0, 5.0), STONE)
 	draw_rect(span(0.0, LENGTH, -height, 26.0), STONE.darkened(0.5))

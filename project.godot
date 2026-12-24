@@ -26,6 +26,7 @@ BookManager="*res://systems/book_manager.gd"
 LibraryManager="*res://systems/library_manager.gd"
 TransitionManager="*res://systems/transition_manager.gd"
 WorldManager="*res://systems/world_manager.gd"
+AbilityManager="*res://systems/ability_manager.gd"
 
 [display]
 

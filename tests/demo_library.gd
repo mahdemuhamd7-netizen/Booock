@@ -67,69 +67,80 @@ func read_book(book: Node2D) -> void:
 	await tap_at(panel_rect_back())
 	await wait(40)
 
-func _play() -> void:
-	var R := LibraryHeart
-	await wait(90)
-	# out of the heart toward the Time wing: its seal gives way
-	await run_to(R.HALL_X0 + 120.0)
-	await wait(130)
-	var wing1: Node = world().get_node("Room/Wing1")
-	await read_book(wing1.get_node("Book1"))
-	# up the stair of bookcases to the gallery, to the second book
-	for s in WingSection.STEPS:
-		await hop(Rect2(wing1.global_position.x - s[1], wing1.global_position.y + s[2], s[1] - s[0], 12))
-	var g := WingSection.GALLERY
-	await hop(Rect2(wing1.global_position.x - g[1], wing1.global_position.y + g[2], g[1] - g[0], 14))
-	await read_book(wing1.get_node("Book2"))
-	# down and over the low case to the third book under the round window
-	await run_to(wing1.global_position.x - 1780.0)
-	await until(func(): return w().is_on_floor(), 120)
-	await jump_over(wing1.global_position.x - 1830.0, wing1.global_position.x - 2060.0)
-	note("over the low case")
-	await read_book(wing1.get_node("Book3"))
-	await wait(30)
-	# back to the heart and up its stairs, past the sealed doors, to the dome
-	await run_to(wing1.global_position.x - 2100.0)
-	await jump_over(wing1.global_position.x - 2050.0, wing1.global_position.x - 1860.0)
-	await run_to(R.SHELVES[0][0] - 60.0)
-	var targets: Array = []
-	for s in R.SHELVES.slice(0, 2):
-		targets.append(Rect2(s[0], s[2], s[1] - s[0], 14))
-	var chain: Array = []
-	for c in R.CLIMB:
-		chain.append(Rect2(R.COLUMNS[c[1]], c[0], R.LEDGE_W, 14))
-	for i in 5:
-		targets.append(chain[i])
-	targets.append(Rect2(R.HALL_X0, R.LEVELS[1], R.GALLERY_W, 14))
+func climb(targets: Array) -> void:
 	for t in targets:
 		await hop(t)
 		note("hop %s" % t.position)
-	# the Memory wing's door: read its seal
-	await run_to(R.HALL_X0 + 5.0)
+
+func _play() -> void:
+	var R := LibraryHeart
+	await wait(120)
+	# up the left stair of the hall to the upper storey
+	var chain: Array = []
+	for c in R.CLIMB:
+		chain.append(Rect2(R.COLUMNS[c[1]], c[0], R.LEDGE_W, 14))
+	var to_upper: Array = []
+	for sh in R.SHELVES.slice(0, 2):
+		to_upper.append(Rect2(sh[0], sh[2], sh[1] - sh[0], 14))
+	for i in 5:
+		to_upper.append(chain[i])
+	to_upper.append(Rect2(R.HALL_X0, R.LEVELS[1], R.GALLERY_W, 14))
+	await run_to(R.SHELVES[0][0] + 100.0)
 	await wait(10)
-	var inter: Node = world().get_node("Interactor")
-	note("at the Memory seal, offered: %s" % [inter.current])
-	await button("talk")
-	await wait(150)
-	await tap_at(Vector2(640, 360))
-	await wait(30)
+	await climb(to_upper)
+	# to the Time wing's door: its seal gives way, and a look inside
+	await run_to(R.HALL_X0 + 120.0)
+	await wait(130)
+	await run_to(R.HALL_X0 - 700.0)
+	await wait(40)
 	await run_to(R.HALL_X0 + R.GALLERY_W - 70.0)
 	await wait(20)
-	for i in range(5, chain.size()):
-		await hop(chain[i])
-		note("hop %s" % chain[i].position)
-	await hop(Rect2(R.HALL_X0, R.LEVELS[2], R.GALLERY_W, 14))
-	await run_to(R.HALL_X0 + 560.0)
+	# on up to the top storey, and across the top bridge to the wall of pages
+	var to_top: Array = chain.slice(5)
+	to_top.append(Rect2(R.HALL_X0, R.LEVELS[2], R.GALLERY_W, 14))
+	await climb(to_top)
+	await run_to(R.HALL_X1 - 40.0)
 	await wait(90)
-	# for the recording: mark the three Time books finished, then the Shadows wing opens
-	for b in BookManager.wing(1).books:
-		ProgressManager.book(b.id).completed = true
-	# drop down into the open middle of the hall and run to the Shadows door
-	await run_to(R.CENTER_X)
+	# drop from the bridge down into the hall
+	await run_to(R.CENTER_X + 300.0)
+	await wait(10)
+	stick(Vector2.DOWN)
+	await wait(2)
+	await button("jump")
+	stick_off()
 	await until(func(): return w().is_on_floor() and w().global_position.y > 600.0, 300)
+	await wait(30)
+	# down the well to the archive
+	await run_to(R.WELL.get_center().x)
 	await wait(20)
-	await run_to(R.HALL_X1 - 140.0)
-	await wait(160)
-	await run_to(R.HALL_X1 + 520.0)
+	stick(Vector2.DOWN)
+	await wait(2)
+	await button("jump")
+	stick_off()
+	await until(func(): return w().is_on_floor() and w().global_position.y > 1100.0, 300)
+	note("in the archive")
+	await wait(40)
+	# along the archive past the Memory Scribe and the Page Merchant, to the lift
+	await run_to(5150.0)
+	await wait(20)
+	if touch().buttons().has("talk"):
+		await button("talk")   # call the lift down
+	var lift: Node = world().get_node("Room/Lift")
+	await until(func(): return not lift.moving and lift.at == 1, 400)
+	await run_to(lift.global_position.x)
+	await wait(20)
+	await button("talk")       # ride down
+	await until(func(): return not lift.moving and lift.at == 2, 400)
+	note("deep archive")
+	await wait(30)
+	# past the Lantern Bearer to the Deleted wing's seal
+	await run_to(5150.0)
+	await wait(40)
+	await run_to(5420.0)
+	await wait(10)
+	if touch().buttons().has("talk"):
+		await button("talk")
+		await wait(170)
+		await tap_at(Vector2(640, 360))
 	await wait(60)
 	get_tree().quit()

@@ -1,8 +1,10 @@
 class_name LibraryHeart
 extends Node2D
-## The library: a round hall, the heart, three storeys high under a dome, with six wings running out
-## of it, one on each side of every storey. The ground floor keeps the stage 1 room (shelves and the
-## stone index). Stairs of ledges climb each side of the hall to the galleries of the upper storeys.
+## The library, built from its plan (resources/library/library_layout.gd): the round hall, the Grand
+## Archive, three storeys high under a dome; the archive hall under it and the deep archive under that;
+## and six wings around it: Time and Matter on the upper storey, Shadows and Dreams on the ground floor,
+## Memory off the archive, and the Deleted wing far down in the deep archive. Stairs of ledges climb the
+## hall, a winding stair goes down to the archive, and an old lift runs to the deep archive.
 ## Everything is drawn in code, in the game's placeholder style (now its permanent style).
 
 const HALL_X0 := 3000.0
@@ -11,14 +13,24 @@ const HALL_X1 := HALL_X0 + HALL_W
 const CENTER_X := HALL_X0 + HALL_W * 0.5
 const WIDTH := 8400.0
 const FLOOR_Y := 620.0
-const LEVELS := [620.0, 60.0, -500.0]   # floor line of each storey
+const LEVELS := [620.0, 60.0, -500.0]   # the hall's storeys, ground up: ground, upper, top
+const LOWER_Y := 1180.0                 # the archive hall's floor
+const DEEP_Y := 1740.0                  # the deep archive's floor
+const BOTTOM_Y := 1800.0
+const L := preload("res://resources/library/library_layout.gd")
 const TOP_Y := -1150.0                  # the roof; the dome's crown sits just under it
 const SLAB := 40.0                      # thickness of an upper floor
 const GALLERY_W := 600.0
 const INDEX_X := CENTER_X
 const TEST_SHELF_X := INDEX_X + 230.0   # the three test books stand here
-## wing id -> [storey, side]; side -1 runs left out of the hall, +1 right
-const WING_SLOT := {1: [0, -1], 2: [0, 1], 3: [1, -1], 4: [1, 1], 5: [2, -1], 6: [2, 1]}
+## the winding stair down to the archive: a one-way landing over its well (down and jump drops through),
+## and ledges inside to climb back up, every rise 70
+const WELL := Rect2(3040, 620, 260, 560)
+const WELL_COLUMNS := [3060.0, 3190.0]
+const WELL_LEDGE_W := 100.0
+const WELL_CLIMB := [[1110.0, 1], [1040.0, 0], [970.0, 1], [900.0, 0], [830.0, 1], [760.0, 0], [690.0, 1]]
+const SHAFT := Rect2(5240, 620, 120, 1120)   # the lift's shaft
+const DEEP_X0 := 4900.0                       # where the deep archive's passage starts
 ## Shelf tops the Wanderer can stand on: [left, right, top]. Each is drawn as a full bookshelf to the floor.
 const SHELVES := [
 	[HALL_X0 + 300.0, HALL_X0 + 520.0, 525.0], [HALL_X0 + 560.0, HALL_X0 + 760.0, 430.0],
@@ -40,6 +52,7 @@ const GOLD := Color(0.95, 0.72, 0.42)
 
 var wings := {}           # id -> WingSection
 var ledges: Array = []    # Rect2 of every stair ledge, both sides
+var well_ledges: Array = []   # ledges inside the well down to the archive
 var _spines: Array = []   # per shelf: list of [rect, colour, faded]
 var _rings: Array = []    # book spines on the far curve of the hall: [rect, colour]
 var _font: Font
@@ -48,16 +61,7 @@ func _ready() -> void:
 	_font = load("res://resources/fonts/Amiri-Bold.ttf")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	_add_box(Rect2(-200, FLOOR_Y, WIDTH + 400, 600))
-	_add_box(Rect2(-200, TOP_Y - 300, WIDTH + 400, 300))
-	_add_box(Rect2(-60, TOP_Y - 300, 460, FLOOR_Y - TOP_Y + 400))
-	_add_box(Rect2(8000, TOP_Y - 300, 460, FLOOR_Y - TOP_Y + 400))
-	for l in [1, 2]:
-		var y: float = LEVELS[l]
-		_add_box(Rect2(400, y, HALL_X0 - 400, SLAB))
-		_add_box(Rect2(HALL_X1, y, 8000 - HALL_X1, SLAB))
-		_add_box(Rect2(HALL_X0, y, GALLERY_W, 14), true)
-		_add_box(Rect2(HALL_X1 - GALLERY_W, y, GALLERY_W, 14), true)
+	_build_shell()
 	for s in SHELVES:
 		_add_box(Rect2(s[0], s[2], s[1] - s[0], 14), true)
 		_spines.append(_make_spines(rng, s))
@@ -66,14 +70,15 @@ func _ready() -> void:
 		for r in [Rect2(x0, c[0], LEDGE_W, 14), Rect2(2.0 * CENTER_X - x0 - LEDGE_W, c[0], LEDGE_W, 14)]:
 			ledges.append(r)
 			_add_box(r, true)
-	for id in WING_SLOT:
-		var slot: Array = WING_SLOT[id]
+	for id in L.WINGS:
+		var wd: Array = L.WINGS[id]
 		var w := WingSection.new()
 		w.name = "Wing%d" % id
-		w.position = Vector2(HALL_X0 if slot[1] < 0 else HALL_X1, LEVELS[slot[0]])
-		w.setup(BookManager.wing(id), slot[1], slot[0])
+		w.position = Vector2(wd[2], L.storey_y(wd[0]))
+		w.setup(BookManager.wing(id), wd[1], wd[0])
 		add_child(w)
 		wings[id] = w
+	_build_parts()
 	# hanging ink orbs over the hall: bounce off them with the downward slash
 	for p in [Vector2(HALL_X0 + 880.0, 545.0), Vector2(HALL_X0 + 970.0, 470.0)]:
 		var orb := PogoTarget.new()
@@ -92,16 +97,111 @@ func _ready() -> void:
 
 ## The place the Wanderer stands in, by name, for the corner title.
 func area_at(p: Vector2) -> String:
-	if p.x >= HALL_X0 and p.x < HALL_X1:
-		return "قلب المكتبة"
 	for id in wings:
 		if wings[id].contains(p):
 			return wings[id].wing.display_name()
+	if p.y > LOWER_Y + 40.0:
+		return "الأرشيف العميق"
+	if p.y > FLOOR_Y + 40.0:
+		return "قاعة الأرشيف"
 	return "قلب المكتبة"
 
-## The storey a height belongs to: 0 ground, 1, 2.
+## How far the camera stands back there: wider in the hall, close in the wings.
+func zoom_at(p: Vector2) -> float:
+	for id in wings:
+		if wings[id].contains(p):
+			return L.ZOOM.wing
+	if p.y > LOWER_Y + 40.0:
+		return L.ZOOM.wing
+	if p.y > FLOOR_Y + 40.0:
+		return L.ZOOM.archive
+	return L.ZOOM.hall
+
+## The storey a height belongs to: 0 ground, 1 upper, 2 top, -1 archive, -2 deep archive.
 static func level_of(y: float) -> int:
+	if y > LOWER_Y + 40.0:
+		return -2
+	if y > FLOOR_Y + 40.0:
+		return -1
 	return 0 if y > LEVELS[1] + 20.0 else (1 if y > LEVELS[2] + 20.0 else 2)
+
+## Solid stone, floors and walls of the whole building.
+func _build_shell() -> void:
+	var top_rock := TOP_Y - 300.0
+	_add_box(Rect2(-200, top_rock, WIDTH + 400, 300))                       # roof
+	_add_box(Rect2(-60, top_rock, 460, BOTTOM_Y - top_rock + 400))          # outer walls
+	_add_box(Rect2(8000, top_rock, 460, BOTTOM_Y - top_rock + 400))
+	# ground floor, with its well, its cracked stretch and the lift shaft left open
+	var crack: Rect2 = L.HIDDEN.fallen_floor[0]
+	for span in [[-200.0, WELL.position.x], [WELL.end.x, crack.position.x], [crack.end.x, SHAFT.position.x], [SHAFT.end.x, WIDTH + 200.0]]:
+		_add_box(Rect2(span[0], FLOOR_Y, span[1] - span[0], SLAB))
+	_add_box(Rect2(WELL.position.x, FLOOR_Y, WELL.size.x, 14), true)       # the landing over the well
+	# upper storey and top: wing floors and ceilings, and the hall's galleries and top bridge
+	for y in [LEVELS[1], LEVELS[2]]:
+		_add_box(Rect2(400, y, HALL_X0 - 400, SLAB))
+		_add_box(Rect2(HALL_X1, y, 8000 - HALL_X1, SLAB))
+		_add_box(Rect2(HALL_X0, y, GALLERY_W, 14), true)
+		_add_box(Rect2(HALL_X1 - GALLERY_W, y, GALLERY_W, 14), true)
+	_add_box(Rect2(HALL_X0 + GALLERY_W, LEVELS[2], HALL_W - GALLERY_W * 2.0, 14), true)   # the top bridge
+	# solid stone above the top storey outside the hall, leaving the hidden reading room
+	var room: Rect2 = L.HIDDEN.top_reading_room[0]
+	_add_box(Rect2(-200, top_rock, HALL_X0 + 200, LEVELS[2] - top_rock))
+	_add_box(Rect2(room.end.x, top_rock, WIDTH + 200 - room.end.x, LEVELS[2] - top_rock))
+	_add_box(Rect2(HALL_X1, top_rock, room.size.x, room.position.y - top_rock))
+	# the archive: its floor, and stone beside it under the right-hand wings
+	_add_box(Rect2(-200, LOWER_Y, SHAFT.position.x + 200, SLAB))
+	_add_box(Rect2(SHAFT.end.x, LOWER_Y, HALL_X1 - SHAFT.end.x, SLAB))
+	_add_box(Rect2(HALL_X1, FLOOR_Y + SLAB, 8000 - HALL_X1, LOWER_Y + SLAB - FLOOR_Y - SLAB))
+	# the deep archive: stone to the left of its passage, and its floor
+	_add_box(Rect2(-200, LOWER_Y + SLAB, DEEP_X0 + 200, DEEP_Y - LOWER_Y - SLAB))
+	_add_box(Rect2(-200, DEEP_Y, WIDTH + 400, 400))
+
+## The stairwell, the lift, the hidden places and the people's places.
+func _build_parts() -> void:
+	for c in WELL_CLIMB:
+		var r := Rect2(WELL_COLUMNS[c[1]], c[0], WELL_LEDGE_W, 14)
+		well_ledges.append(r)
+		_add_box(r, true)
+	var lift := Lift.new()
+	lift.name = "Lift"
+	lift.stops = [FLOOR_Y, LOWER_Y, DEEP_Y]
+	lift.width = SHAFT.size.x
+	lift.position = Vector2(SHAFT.get_center().x, 0)
+	add_child(lift)
+	var crack: Rect2 = L.HIDDEN.fallen_floor[0]
+	var cf := CrackedFloor.new()
+	cf.name = "CrackedFloor"
+	cf.key = "fallen_floor"
+	cf.size = Vector2(crack.size.x, SLAB)
+	cf.position = crack.position
+	add_child(cf)
+	var room: Rect2 = L.HIDDEN.top_reading_room[0]
+	var dw := DashWall.new()
+	dw.name = "DashWall"
+	dw.position = Vector2(room.position.x + 20.0, LEVELS[2])
+	add_child(dw)
+	var niche: Rect2 = L.HIDDEN.behind_index[0]
+	var ls := LibrarySecret.new()
+	ls.name = "BehindIndex"
+	ls.key = "behind_index"
+	ls.size = niche.size
+	ls.position = Vector2(niche.position.x, FLOOR_Y)
+	add_child(ls)
+	var people := {
+		"memory_scribe": ["ناسخة الذكريات", Color(0.72, 0.82, 0.95), false],
+		"page_merchant": ["بائع الصفحات", Color(0.9, 0.75, 0.45), false],
+		"lantern_bearer": ["حامل المصباح", Color(1.0, 0.82, 0.5), false],
+		"last_knight": ["مكان الفارس الأخير", Color(0.75, 0.75, 0.78), true],
+	}
+	for id in people:
+		var p := GrayPerson.new()
+		p.name = String(id).to_pascal_case()
+		p.title = people[id][0]
+		p.colour = people[id][1]
+		p.reserved = people[id][2]
+		var at: Array = L.PEOPLE[id]
+		p.position = Vector2(at[1], L.storey_y(at[0]))
+		add_child(p)
 
 func _add_box(r: Rect2, one_way := false) -> void:
 	var body := StaticBody2D.new()
@@ -151,12 +251,23 @@ func _make_rings(rng: RandomNumberGenerator) -> void:
 
 func _draw() -> void:
 	_draw_hall_shell()
-	# floor
-	draw_rect(Rect2(-200, FLOOR_Y, WIDTH + 400, 600), STONE_DARK)
-	draw_rect(Rect2(-200, FLOOR_Y, WIDTH + 400, 5), STONE)
+	_draw_below()
+	# ground floor, a slab over the archive, with gaps for the well, the cracked stretch and the lift
+	var crack: Rect2 = L.HIDDEN.fallen_floor[0]
+	for span in [[-200.0, WELL.position.x], [WELL.end.x, crack.position.x], [crack.end.x, SHAFT.position.x], [SHAFT.end.x, WIDTH + 200.0]]:
+		draw_rect(Rect2(span[0], FLOOR_Y, span[1] - span[0], SLAB), STONE_DARK)
+		draw_rect(Rect2(span[0], FLOOR_Y, span[1] - span[0], 5), STONE)
 	for i in int(WIDTH / 70.0) + 6:
 		var x := -200.0 + i * 70.0 + (i % 3) * 11.0
-		draw_line(Vector2(x, FLOOR_Y + 6), Vector2(x - 8, FLOOR_Y + 40), Color(0, 0, 0, 0.35), 1.5)
+		if (x > WELL.position.x - 8 and x < WELL.end.x + 8) or (x > SHAFT.position.x - 8 and x < SHAFT.end.x + 8) or (x > crack.position.x - 8 and x < crack.end.x + 8):
+			continue
+		draw_line(Vector2(x, FLOOR_Y + 6), Vector2(x - 8, FLOOR_Y + 34), Color(0, 0, 0, 0.35), 1.5)
+	# the landing over the well: planks, with a mark pointing down
+	draw_rect(Rect2(WELL.position.x, FLOOR_Y, WELL.size.x, 14), WOOD)
+	for k in 9:
+		draw_line(Vector2(WELL.position.x + 8 + k * 30.0, FLOOR_Y + 2), Vector2(WELL.position.x + 8 + k * 30.0, FLOOR_Y + 12), WOOD.darkened(0.4), 2.0)
+	var mx := WELL.get_center().x
+	draw_colored_polygon(PackedVector2Array([Vector2(mx - 10, FLOOR_Y - 26), Vector2(mx + 10, FLOOR_Y - 26), Vector2(mx, FLOOR_Y - 10)]), GOLD * Color(1, 1, 1, 0.5))
 	# bookshelves (tops are the platforms)
 	for i in SHELVES.size():
 		var s: Array = SHELVES[i]
@@ -220,21 +331,84 @@ func _draw_hall_shell() -> void:
 	draw_arc(crown, 70.0, 0.0, TAU, 40, STONE.lightened(0.1), 5.0)
 	draw_circle(crown, 56.0, GOLD * Color(1, 1, 1, 0.35))
 	draw_circle(crown, 36.0, Color(1.0, 0.93, 0.8, 0.5))
-	# walls between the hall and its wings, with a tall arched opening on every storey
-	for x in [HALL_X0 - 30.0, HALL_X1 - 30.0]:
-		var top := TOP_Y
-		for l in [2, 1, 0]:
-			var fy: float = LEVELS[l]
-			var door_top: float = fy - WingSection.DOOR_H
-			draw_rect(Rect2(x, top, 60, door_top - top), STONE)
-			draw_rect(Rect2(x + 52, top, 8, door_top - top), STONE.lightened(0.08))
-			top = fy
+	# walls between the hall and its wings: solid stone, open where a door or the hidden room is
+	var dh := WingSection.DOOR_H
+	var room: Rect2 = L.HIDDEN.top_reading_room[0]
+	var walls := {
+		HALL_X0 - 30.0: [[TOP_Y, LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y - dh]],
+		HALL_X1 - 30.0: [[TOP_Y, room.position.y], [LEVELS[2], LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y], [LOWER_Y + SLAB, DEEP_Y - dh]],
+	}
+	for x in walls:
+		for seg in walls[x]:
+			draw_rect(Rect2(x, seg[0], 60, seg[1] - seg[0]), STONE)
+			draw_rect(Rect2(x + 52, seg[0], 8, seg[1] - seg[0]), STONE.lightened(0.08))
 	# storey slabs seen edge on across the wings' mouths
 	for l in [1, 2]:
 		var y: float = LEVELS[l]
 		for r in [Rect2(HALL_X0 - 30, y, 30 + GALLERY_W, SLAB), Rect2(HALL_X1 - GALLERY_W, y, GALLERY_W + 30, SLAB)]:
 			draw_rect(r, STONE_DARK)
 			draw_rect(Rect2(r.position, Vector2(r.size.x, 5)), STONE)
+
+## Solid stone, the archive hall and the deep archive's passage.
+func _draw_below() -> void:
+	var rock := Color(0.07, 0.06, 0.055)
+	var room: Rect2 = L.HIDDEN.top_reading_room[0]
+	var rocks := [
+		Rect2(-200, TOP_Y - 300, HALL_X0 + 200, LEVELS[2] - TOP_Y + 300),
+		Rect2(room.end.x, TOP_Y - 300, WIDTH + 200 - room.end.x, LEVELS[2] - TOP_Y + 300),
+		Rect2(HALL_X1, TOP_Y - 300, room.size.x, room.position.y - TOP_Y + 300),
+		Rect2(HALL_X1, FLOOR_Y + SLAB, 8000 - HALL_X1, LOWER_Y + SLAB - FLOOR_Y - SLAB),
+		Rect2(-200, LOWER_Y + SLAB, DEEP_X0 + 200, DEEP_Y - LOWER_Y - SLAB),
+		Rect2(-200, DEEP_Y, WIDTH + 400, 400),
+	]
+	for r: Rect2 in rocks:
+		draw_rect(r, rock)
+		var k := 0
+		var y := r.position.y + 30.0
+		while y < r.end.y:
+			var x := r.position.x + fmod(k * 97.0, 140.0)
+			while x < r.end.x - 60.0:
+				draw_line(Vector2(x, y), Vector2(x + 50.0, y), rock.lightened(0.06), 2.0)
+				x += 140.0
+			y += 46.0
+			k += 1
+	# the hidden reading room behind its wall of pages
+	draw_rect(room, Color(0.1, 0.085, 0.07))
+	# the archive hall: cold, orderly, long low shelves and reading tables
+	var arch := Rect2(HALL_X0, FLOOR_Y + SLAB, HALL_W, LOWER_Y - FLOOR_Y - SLAB)
+	draw_rect(arch, Color(0.06, 0.07, 0.085))
+	for row in 3:
+		var y := FLOOR_Y + SLAB + 90.0 + row * 130.0
+		draw_rect(Rect2(HALL_X0 + 340, y, HALL_W - 700, 8), Color(0.16, 0.17, 0.2))
+		var x := HALL_X0 + 350.0
+		var i := 0
+		while x < HALL_X1 - 370.0:
+			var bw := 7.0 + fmod(x * 0.31 + row, 7.0)
+			var c := Color(0.2, 0.24, 0.32).lerp(Color(0.5, 0.55, 0.62), fmod(i * 0.37, 1.0) * 0.5)
+			draw_rect(Rect2(x, y - 36.0, bw, 36.0), c)
+			x += bw + 2.0
+			i += 1
+	for tx in [HALL_X0 + 700.0, HALL_X0 + 1300.0, HALL_X0 + 1800.0]:
+		draw_rect(Rect2(tx, LOWER_Y - 46.0, 160, 8), Color(0.2, 0.17, 0.14))
+		draw_rect(Rect2(tx + 10, LOWER_Y - 38.0, 8, 38), Color(0.15, 0.12, 0.1))
+		draw_rect(Rect2(tx + 142, LOWER_Y - 38.0, 8, 38), Color(0.15, 0.12, 0.1))
+	draw_rect(Rect2(-200, LOWER_Y, SHAFT.position.x + 200, SLAB), STONE_DARK)
+	draw_rect(Rect2(-200, LOWER_Y, SHAFT.position.x + 200, 5), STONE.darkened(0.2))
+	draw_rect(Rect2(SHAFT.end.x, LOWER_Y, HALL_X1 - SHAFT.end.x, SLAB), STONE_DARK)
+	# the page merchant's corner: a counter and a lamp
+	var mx: float = L.PEOPLE.page_merchant[1]
+	draw_rect(Rect2(mx - 90, LOWER_Y - 54, 70, 54), Color(0.22, 0.16, 0.1))
+	draw_rect(Rect2(mx - 96, LOWER_Y - 60, 82, 8), Color(0.3, 0.22, 0.13))
+	draw_circle(Vector2(mx - 56, LOWER_Y - 120), 26.0, Color(1.0, 0.75, 0.4, 0.1))
+	draw_circle(Vector2(mx - 56, LOWER_Y - 120), 5.0, Color(1.0, 0.8, 0.5))
+	# the well's winding stair
+	draw_rect(WELL.grow_individual(0, -SLAB, 0, 0), Color(0.045, 0.045, 0.05))
+	for r: Rect2 in well_ledges:
+		draw_rect(r, STONE)
+		draw_line(r.position, r.position + Vector2(r.size.x, 0), GOLD.darkened(0.5), 2.0)
+	# the deep archive's passage: almost black
+	draw_rect(Rect2(DEEP_X0, LOWER_Y + SLAB, HALL_X1 - DEEP_X0, DEEP_Y - LOWER_Y - SLAB), Color(0.02, 0.02, 0.025))
+	draw_rect(Rect2(DEEP_X0 - 200, DEEP_Y, 8000 - DEEP_X0 + 200, 5), STONE.darkened(0.4))
 
 func _draw_stairs() -> void:
 	# each ledge is a stone bracket set into a slim column of stacked books

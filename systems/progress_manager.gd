@@ -7,8 +7,9 @@ signal saved
 const VERSION := 1
 var save_path := "user://save.json"
 var books := {}          # id -> state, see _new_book()
-var library := {"return_book": "", "return_pos": [], "areas": [], "wings": []}
+var library := {"return_book": "", "return_pos": [], "areas": [], "wings": [], "found": []}
 var location := "library"
+var abilities: Array = []   # lasting abilities earned, by id (see AbilityManager)
 
 func _ready() -> void:
 	load_game()
@@ -41,11 +42,12 @@ func set_event(id: StringName, key: String, value: Variant) -> void:
 
 func reset() -> void:
 	books = {}
-	library = {"return_book": "", "return_pos": [], "areas": [], "wings": []}
+	library = {"return_book": "", "return_pos": [], "areas": [], "wings": [], "found": []}
 	location = "library"
+	abilities = []
 
 func save_game() -> bool:
-	var data := {"version": VERSION, "books": books, "library": library, "location": location}
+	var data := {"version": VERSION, "books": books, "library": library, "location": location, "abilities": abilities}
 	# write a temporary file first so a crash mid-write never destroys the old save
 	var tmp := save_path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -77,4 +79,5 @@ func load_game() -> bool:
 		books[id] = s
 	library.merge(parsed.get("library", {}), true)
 	location = parsed.get("location", "library")
+	abilities = parsed.get("abilities", [])
 	return true

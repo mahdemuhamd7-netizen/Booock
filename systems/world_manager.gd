@@ -47,6 +47,7 @@ func return_to_library() -> bool:
 	ProgressManager.save_game()
 	await TransitionManager.close_book(current_book.cover_colour)
 	current_book = null
+	AbilityManager.refresh()
 	await SceneManager.goto(LibraryManager.LIBRARY_SCENE, false)
 	await TransitionManager.reveal()
 	busy = false

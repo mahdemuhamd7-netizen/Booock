@@ -42,13 +42,26 @@ func set_interact(label: String) -> void:
 				_touches.erase(i)
 		_sync()
 
+var _dash_shown := true
+
+## The dash button shows only once the dash is earned.
+func set_dash_visible(on: bool) -> void:
+	_dash_shown = on
+	if not on:
+		for i in _touches.keys():
+			if _touches[i] == "dash":
+				_touches.erase(i)
+		_sync()
+	queue_redraw()
+
 func buttons() -> Dictionary:
 	var s := get_viewport_rect().size
 	var out := {
 		"jump": [Vector2(s.x - 130, s.y - 120), R_JUMP, "jump"],
 		"attack": [Vector2(s.x - 290, s.y - 95), R_ACT, "attack"],
-		"dash": [Vector2(s.x - 150, s.y - 285), R_ACT, "dash"],
 	}
+	if _dash_shown:
+		out["dash"] = [Vector2(s.x - 150, s.y - 285), R_ACT, "dash"]
 	if _talk_shown:
 		out["talk"] = [Vector2(s.x - 300, s.y - 245), R_TALK, "interact"]
 	return out

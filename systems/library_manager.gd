@@ -2,6 +2,8 @@ extends Node
 ## Library Manager: the library as a place. Remembers where the Wanderer stood before entering a book
 ## so the library can put him back there.
 
+signal place_found(key: String)
+
 const LIBRARY_SCENE := "res://worlds/library_heart/library_heart.tscn"
 
 func set_return(book_id: StringName, pos: Vector2) -> void:
@@ -39,3 +41,13 @@ func break_seal(id: int) -> void:
 	if not seal_broken(id):
 		ProgressManager.library.wings.append("w%d" % id)
 		ProgressManager.save_game()
+
+## Hidden places of the library, once found, stay found.
+func found(key: String) -> bool:
+	return key in ProgressManager.library.get("found", [])
+
+func find(key: String) -> void:
+	if not found(key):
+		ProgressManager.library.found.append(key)
+		ProgressManager.save_game()
+		place_found.emit(key)

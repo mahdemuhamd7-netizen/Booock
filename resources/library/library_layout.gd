@@ -77,9 +77,9 @@ const START := Vector2(3500, 618)          # clear floor ahead, the index in vie
 
 ## hidden places: id -> [rect, what opens it]; "" needs only finding
 const HIDDEN := {
-	"top_reading_room": [Rect2(5400, -820, 500, 320), "dash"],   # a gap over the top bridge's end
-	"fallen_floor": [Rect2(4600, 620, 160, 560), ""],             # a broken floor in the hall drops straight into the archive hall
-	"behind_index": [Rect2(4380, 380, 180, 240), ""],             # a shelf behind the stone index that swings open
+	"top_reading_room": [Rect2(5400, -820, 500, 320), "dash"],   # past the top bridge, behind a wall of loose pages only a dash breaks
+	"fallen_floor": [Rect2(5120, 620, 100, 560), "slash"],        # cracked floor: a downward slash opens a drop to the archive
+	"behind_index": [Rect2(4580, 380, 180, 240), ""],             # past the test shelf, a bookcase that is only a face
 }
 
 ## wings open one after another; the Deleted wing waits for Dreams (approved Dec 24)

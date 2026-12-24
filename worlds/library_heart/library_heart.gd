@@ -15,7 +15,10 @@ var _area := ""
 var _title_hold := 0.0   # seconds the "wing opened" title stays before the place name returns
 
 func _ready() -> void:
+	AbilityManager.apply(wanderer, touch)
+	AbilityManager.granted.connect(_on_ability)
 	keeper.used.connect(func(_by): start_talk())
+	LibraryManager.place_found.connect(_on_place_found)
 	dialogue.finished.connect(_on_talk_finished)
 	panel.confirmed.connect(_on_book_confirmed)
 	panel.closed.connect(_on_panel_closed)
@@ -52,6 +55,11 @@ func _ready() -> void:
 		get_tree().root.add_child.call_deferred(d)
 
 func _process(delta: float) -> void:
+	# the camera stands back in the great hall and comes in close in the wings, gently
+	if not wanderer.frozen and not WorldManager.busy:
+		var cam: Camera2D = wanderer.get_node("Camera")
+		var z: float = $Room.zoom_at(wanderer.global_position)
+		cam.zoom = cam.zoom.lerp(Vector2.ONE * z, 1.0 - exp(-1.5 * delta))
 	# name the place the Wanderer is in: the hall or one of the wings
 	if _title_hold > 0.0:
 		_title_hold -= delta
@@ -92,6 +100,14 @@ func _on_book_confirmed(book: BookData) -> void:
 		cam.offset = Vector2.ZERO
 		_on_panel_closed()
 
+func _on_ability(_id: StringName) -> void:
+	AbilityManager.apply(wanderer, touch)
+
+func _on_place_found(_key: String) -> void:
+	hud.show_title("مكان مخفي")
+	_area = ""
+	_title_hold = 3.0
+
 func _on_seal_broke(id: int) -> void:
 	hud.show_title("انفتح " + BookManager.wing(id).display_name())
 	_area = ""
@@ -127,8 +143,6 @@ func _on_talk_finished() -> void:
 func _frame_talk(on: bool) -> void:
 	var cam: Camera2D = wanderer.get_node("Camera")
 	var mid := (keeper.global_position.x - wanderer.global_position.x) * 0.5
-	# let the camera go below the room edge so the two stay above the dialogue box
-	cam.limit_bottom = 900 if on else 720
 	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.tween_property(cam, "zoom", Vector2.ONE * (1.6 if on else 1.0), 0.8)
 	t.tween_property(cam, "offset", Vector2(mid, 24) if on else Vector2.ZERO, 0.8)

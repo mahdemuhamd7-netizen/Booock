@@ -44,6 +44,8 @@ var frozen := false:
 		if v:
 			_buffer = 0.0
 var facing := 1
+## the dash is an earned ability; worlds set this from the Ability Manager (scenes without one keep it)
+var dash_unlocked := true
 var state := State.IDLE
 var attack_aim := Aim.SIDE
 
@@ -84,11 +86,14 @@ func _physics_process(delta: float) -> void:
 	_coyote = COYOTE_TIME if on_floor else _coyote - delta
 	_buffer -= delta
 	if not frozen and Input.is_action_just_pressed("jump"):
-		_buffer = JUMP_BUFFER
+		if on_floor and Input.is_action_pressed("move_down") and _drop_through():
+			_coyote = 0.0
+		else:
+			_buffer = JUMP_BUFFER
 
 	# actions that take over movement for a moment
 	if not frozen and state != State.DASH and state != State.INTERACT:
-		if Input.is_action_just_pressed("dash") and _dash_cool <= 0.0 and (on_floor or _air_dash):
+		if dash_unlocked and Input.is_action_just_pressed("dash") and _dash_cool <= 0.0 and (on_floor or _air_dash):
 			if dir != 0.0:
 				_face(signf(dir))
 			_air_dash = on_floor
@@ -166,6 +171,19 @@ func _physics_process(delta: float) -> void:
 				if a.has_method("struck"):
 					a.struck()
 				break
+
+## Down and jump on a one-way floor drops through it. True if there was one to drop through.
+func _drop_through() -> bool:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var shape := c.get_collider_shape() as CollisionShape2D
+		if c.get_normal().y < -0.7 and shape and shape.one_way_collision:
+			var body := c.get_collider() as PhysicsBody2D
+			add_collision_exception_with(body)
+			position.y += 2.0
+			get_tree().create_timer(0.3, true, true).timeout.connect(func(): if is_instance_valid(body): remove_collision_exception_with(body))
+			return true
+	return false
 
 ## where the slash can hit: in front, over the head, or under the feet
 const HIT_AREAS := [[Vector2(26, -32), Vector2(36, 44)], [Vector2(4, -72), Vector2(44, 36)], [Vector2(2, 10), Vector2(48, 36)]]
