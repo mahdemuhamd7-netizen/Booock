@@ -11,7 +11,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	queue_redraw()
+	if OnScreen.near(self, 1500.0):
+		queue_redraw()
 
 func _draw() -> void:
 	for i in 3:

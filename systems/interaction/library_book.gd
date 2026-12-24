@@ -21,7 +21,8 @@ func unlocked() -> bool:
 func _process(delta: float) -> void:
 	_t += delta
 	_glow = move_toward(_glow, 1.0 if highlighted else 0.0, delta * 4.0)
-	queue_redraw()
+	if OnScreen.near(self):
+		queue_redraw()
 
 func _draw() -> void:
 	if data == null:

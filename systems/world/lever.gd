@@ -27,7 +27,8 @@ func use(by: Node) -> void:
 	used.emit(by)
 
 func _process(_delta: float) -> void:
-	queue_redraw()
+	if OnScreen.near(self):
+		queue_redraw()
 
 func _draw() -> void:
 	draw_rect(Rect2(-10, -10, 20, 10), Color(0.2, 0.17, 0.14))

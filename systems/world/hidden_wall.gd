@@ -15,7 +15,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if ProgressManager.has(WorldManager.current_id(), "areas", key):
 		_a = move_toward(_a, 0.18, delta * 1.5)
-	queue_redraw()
+	if OnScreen.near(self, 900.0):
+		queue_redraw()
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2(0, -size.y), size), colour * Color(1, 1, 1, _a))

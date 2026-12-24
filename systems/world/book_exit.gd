@@ -19,7 +19,8 @@ func use(by: Node) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	enabled = not GameManager.has_flag("exit_blocked")
-	queue_redraw()
+	if OnScreen.near(self, 600.0):
+		queue_redraw()
 
 func _draw() -> void:
 	var a := 1.0 if enabled else 0.35

@@ -15,6 +15,8 @@ var _area := ""
 var _title_hold := 0.0   # seconds the "wing opened" title stays before the place name returns
 
 func _ready() -> void:
+	# the darkest back of the library is the screen's clear colour, not a giant painted rect
+	RenderingServer.set_default_clear_color(Color(0.045, 0.04, 0.035))
 	AbilityManager.apply(wanderer, touch)
 	AbilityManager.granted.connect(_on_ability)
 	keeper.used.connect(func(_by): start_talk())
@@ -39,7 +41,11 @@ func _ready() -> void:
 	else:
 		create_tween().tween_property(fade, "modulate:a", 0.0, 1.6).set_trans(Tween.TRANS_SINE)
 	var args := OS.get_cmdline_user_args()
-	if "--shots-library" in args and not get_tree().root.has_node("Shots"):
+	if "--profile-library" in args and not get_tree().root.has_node("Profile"):
+		var pr: Node = load("res://tests/profile_library.gd").new()
+		pr.name = "Profile"
+		get_tree().root.add_child.call_deferred(pr)
+	elif "--shots-library" in args and not get_tree().root.has_node("Shots"):
 		var sh: Node = load("res://tests/shots_library.gd").new()
 		sh.name = "Shots"
 		get_tree().root.add_child.call_deferred(sh)

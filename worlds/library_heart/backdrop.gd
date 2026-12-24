@@ -9,7 +9,6 @@ const MID := Color(0.12, 0.1, 0.085)
 const NEAR := Color(0.025, 0.022, 0.02)
 const GOLD := Color(0.95, 0.72, 0.42)
 
-var _t := 0.0
 var _rng := RandomNumberGenerator.new()
 var _items: Array = []
 
@@ -26,10 +25,7 @@ func _ready() -> void:
 			for i in 16:
 				_items.append([-500.0 + i * 760.0 + _rng.randf_range(-120, 120), _rng.randf_range(80, 140), _rng.randf() < 0.5])
 
-func _process(delta: float) -> void:
-	_t += delta
-	if depth == 1:
-		queue_redraw()
+## Drawn once: every layer here is still, so nothing is redrawn frame by frame (that kept phones busy).
 
 func _draw() -> void:
 	match depth:
@@ -38,14 +34,18 @@ func _draw() -> void:
 		2: _draw_near()
 
 func _draw_far() -> void:
-	draw_rect(Rect2(-1500, -1700, 14000, 3100), Color(0.045, 0.04, 0.035))
+	# the sky behind everything is the screen's clear colour (set by the library), so no full-screen fill here
 	for it in _items:
 		var x: float = it[0]
 		var w: float = it[1]
 		var shade := FAR * Color(it[2], it[2], it[2])
 		draw_rect(Rect2(x, -1300, w, 2200), shade)
+	for it in _items:
+		var x: float = it[0]
+		var w: float = it[1]
+		var line := (FAR * Color(it[2], it[2], it[2])).darkened(0.35)
 		for row in range(-25, 14):
-			draw_line(Vector2(x, row * 52.0), Vector2(x + w, row * 52.0), shade.darkened(0.35), 2.0)
+			draw_rect(Rect2(x, row * 52.0 - 1.0, w, 2.0), line)
 	# columns rising out of sight
 	for i in 14:
 		var x := -700.0 + i * 520.0
@@ -73,7 +73,7 @@ func _draw_mouths(centres: Array, dy: float) -> void:
 		draw_colored_polygon(arch, Color(0.015, 0.013, 0.012))
 		draw_polyline(arch, MID.lightened(0.08), 6.0)
 		# a faint light deep in each corridor
-		var flicker := 0.5 + 0.5 * sin(_t * (0.7 + _items[i] * 0.6) + i)
+		var flicker: float = _items[i % _items.size()]
 		draw_circle(Vector2(cx, 420 + dy), 10.0 + 3.0 * flicker, GOLD * Color(1, 1, 1, 0.08 + 0.06 * flicker))
 	if dy != 0.0:
 		return
@@ -81,7 +81,7 @@ func _draw_mouths(centres: Array, dy: float) -> void:
 	for i in 12:
 		var px := 150.0 + i * 520.0
 		var py := 120.0 + fmod(i * 97.0, 160.0)
-		var s := 1.0 + 0.06 * sin(_t * 0.8 + i)
+		var s := 1.0 + 0.06 * sin(i * 1.3)
 		for k in 6:
 			var off := Vector2(cos(k * 1.7 + i) * 18.0, sin(k * 2.3 + i) * 12.0) * s
 			draw_circle(Vector2(px, py) + off, (16.0 - k * 1.6) * s, Color(0.9, 0.88, 0.84, 0.10))
@@ -93,6 +93,10 @@ func _draw_near() -> void:
 		if it[2]:
 			draw_rect(Rect2(x, -1700, w, 2800), NEAR)
 		else:
-			# a chain hanging into view
+			# a chain hanging into view: links side on and face on, in turn
 			for k in 50:
-				draw_arc(Vector2(x, -1150 + k * 14.0), 5.0, 0, TAU, 8, NEAR, 3.0)
+				var y := -1150.0 + k * 14.0
+				if k % 2 == 0:
+					draw_rect(Rect2(x - 3, y - 6, 6, 12), NEAR)
+				else:
+					draw_rect(Rect2(x - 6, y - 3, 12, 6), NEAR)
