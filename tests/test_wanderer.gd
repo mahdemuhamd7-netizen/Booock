@@ -233,6 +233,45 @@ func _check_movement() -> void:
 	check(w.attack_aim == Wanderer.Aim.SIDE, "on the ground, down + attack is a normal side slash")
 	await frames(30)
 
+	# turning while slashing: the slash follows the way the stick is held
+	await reset(Vector2(400, 598))
+	w._face(1.0)
+	Input.action_press("move_left")
+	await tap("attack")
+	check(w.state == S.ATTACK and w.facing == -1, "facing right, holding left and slashing swings to the left")
+	Input.action_release("move_left")
+	await frames(30)
+	await reset(Vector2(400, 598))
+	w._face(1.0)
+	await tap("attack")
+	await frames(4)
+	Input.action_press("move_left")
+	await frames(1)
+	check(w.facing == 1 and w.state == S.ATTACK, "while the slash can still hit, he keeps facing his target")
+	var turned_at := -1
+	for i in 20:
+		if w.facing == -1:
+			turned_at = i
+			break
+		await frames(1)
+	check(turned_at >= 0, "once it has struck, holding the other way turns him at once (%d frames)" % turned_at)
+	Input.action_release("move_left")
+	await frames(30)
+	# a run of slashes one way, then the other way held: the next ones go the new way
+	await reset(Vector2(400, 598))
+	w._face(1.0)
+	var starts := []
+	w.state_changed.connect(func(_f, to): if to == S.ATTACK: starts.append(w.facing))
+	for k in 6:
+		if k == 3:
+			Input.action_press("move_left")
+		await tap("attack")
+		await frames(10)
+	Input.action_release("move_left")
+	await frames(40)
+	check(starts.size() >= 4, "a press during a slash is kept for the next one (%d slashes from 6 quick presses)" % starts.size())
+	check(starts.size() >= 4 and starts[0] == 1 and starts[1] == 1 and starts[-1] == -1, "the chain turns with the stick: %s" % [starts])
+
 	# interact
 	await reset(Vector2(300, 598))
 	w.start_interact()

@@ -22,6 +22,7 @@ const DASH_SPEED := 620.0
 const POGO_SPEED := 560.0        # bounce when the downward slash hits something
 const DASH_COOLDOWN := 0.45
 const LAND_MIN_IMPACT := 250.0
+const ATTACK_BUFFER := 0.3       # a press during a slash is kept for the next one
 ## state lengths match the frame counts so each animation plays exactly once
 const DASH_TIME := 11.0 / WandererPoses.FPS
 const ATTACK_TIME := 20.0 / WandererPoses.FPS
@@ -57,6 +58,7 @@ var _timer := 0.0
 var _dash_cool := 0.0
 var _air_dash := true
 var _pogo_done := false
+var _attack_buffer := 0.0
 
 func _enter_tree() -> void:
 	add_to_group("wanderer")
@@ -76,11 +78,26 @@ func attack_hitting() -> bool:
 	var e := total - _timer
 	return e >= total * 0.2 and e <= total * (0.55 if attack_aim == Aim.DOWN else 0.5)
 
+## past the part of the slash that can hit: only the follow-through is left
+func attack_recovering() -> bool:
+	if state != State.ATTACK:
+		return false
+	var total := ATTACK_DOWN_TIME if attack_aim == Aim.DOWN else ATTACK_TIME
+	return total - _timer > total * (0.55 if attack_aim == Aim.DOWN else 0.5)
+
 func _physics_process(delta: float) -> void:
 	var dir := 0.0 if frozen else Input.get_axis("move_left", "move_right")
 	var on_floor := is_on_floor()
 	_timer -= delta
 	_dash_cool -= delta
+	_attack_buffer -= delta
+	if not frozen and Input.is_action_just_pressed("attack") and state == State.ATTACK:
+		_attack_buffer = ATTACK_BUFFER
+	# once a slash has struck, holding the other way turns him at once and ends its follow-through,
+	# so the next slash goes the way he now faces
+	if state == State.ATTACK and dir != 0.0 and signf(dir) != facing and attack_recovering():
+		_face(signf(dir))
+		_set_state(_resolve(dir))
 	if on_floor:
 		_air_dash = true
 
@@ -101,7 +118,11 @@ func _physics_process(delta: float) -> void:
 			_dash_cool = DASH_COOLDOWN
 			_timer = DASH_TIME
 			_set_state(State.DASH)
-		elif Input.is_action_just_pressed("attack") and state != State.ATTACK:
+		elif (Input.is_action_just_pressed("attack") or _attack_buffer > 0.0) and state != State.ATTACK:
+			_attack_buffer = 0.0
+			# a slash goes the way the stick is held, not the way he happened to face
+			if dir != 0.0:
+				_face(signf(dir))
 			if Input.is_action_pressed("move_up"):
 				attack_aim = Aim.UP
 			elif Input.is_action_pressed("move_down") and not on_floor:
