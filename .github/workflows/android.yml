@@ -53,6 +53,9 @@ jobs:
 
   release:
     needs: build
+    # two builds replacing the release at once break each other
+    concurrency:
+      group: demo-release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
