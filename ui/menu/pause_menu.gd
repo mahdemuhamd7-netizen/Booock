@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## The small mark in the corner while playing, and what it opens: go on, settings, the title, or leave.
+## The small mark in the corner while playing, and what it opens: go on, the map, the journal, settings, the title, or leave.
 
 signal to_title
 
@@ -76,11 +76,29 @@ func _show(p: InkPanel) -> void:
 
 func _main() -> void:
 	var p := InkPanel.new("استراحة")
-	for b in [InkButton.make("متابعة", close), InkButton.make("الإعدادات", _open_settings), InkButton.make("القائمة الرئيسية", _go_title), InkButton.make("خروج من اللعبة", _ask_exit)]:
+	for b in [InkButton.make("متابعة", close), InkButton.make("الخريطة", _open_map), InkButton.make("الدفتر", _open_journal), InkButton.make("الإعدادات", _open_settings), InkButton.make("القائمة الرئيسية", _go_title), InkButton.make("خروج من اللعبة", _ask_exit)]:
 		b.custom_minimum_size.x = 380
 		p.rows.add_child(b)
 		if p.first == null:
 			p.first = b
+	_show(p)
+
+func _open_map() -> void:
+	var map := LibraryMap.new()
+	_page("الخريطة", map, map.caption())
+
+func _open_journal() -> void:
+	_page("الدفتر", Journal.new(), Journal.summary())
+
+## A page with a picture, a line under it, and the way back.
+func _page(title: String, picture: Control, line: String) -> void:
+	var p := InkPanel.new(title)
+	p.rows.add_child(picture)
+	p.rows.add_child(InkPanel.words(line, 22, Color(Ink.PAPER, 0.85)))
+	p.first = InkButton.make("رجوع", _main, 28)
+	p.first.custom_minimum_size.y = 48
+	p.rows.add_child(p.first)
+	p.set_meta("back", _main)
 	_show(p)
 
 func _open_settings(tab := 0) -> void:
