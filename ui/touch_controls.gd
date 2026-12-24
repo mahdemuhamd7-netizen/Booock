@@ -10,6 +10,10 @@ const STICK_R := 80.0          # how far the knob can go from the centre
 const STICK_DEAD := 0.3        # less than this much push does nothing
 const STICK_AREA := Vector2(0.45, 0.35)   # the stick starts anywhere left of 45% across and below 35% down
 
+## the player's settings: how big the controls are and how clearly they show
+static var size_by := 1.0
+static var strength := 1.0
+
 var _stick_id := -1
 var _stick_base := Vector2.ZERO
 var _stick_vec := Vector2.ZERO
@@ -56,29 +60,34 @@ func set_dash_visible(on: bool) -> void:
 
 func buttons() -> Dictionary:
 	var s := get_viewport_rect().size
+	# measured from the corner, so the whole cluster grows and shrinks round it
+	var k := size_by
 	var out := {
-		"jump": [Vector2(s.x - 130, s.y - 120), R_JUMP, "jump"],
-		"attack": [Vector2(s.x - 290, s.y - 95), R_ACT, "attack"],
+		"jump": [s - Vector2(130, 120) * k, R_JUMP * k, "jump"],
+		"attack": [s - Vector2(290, 95) * k, R_ACT * k, "attack"],
 	}
 	if _dash_shown:
-		out["dash"] = [Vector2(s.x - 150, s.y - 285), R_ACT, "dash"]
+		out["dash"] = [s - Vector2(150, 285) * k, R_ACT * k, "dash"]
 	if _talk_shown:
-		out["talk"] = [Vector2(s.x - 300, s.y - 245), R_TALK, "interact"]
+		out["talk"] = [_talk_at(), R_TALK * k, "interact"]
 	return out
+
+func _talk_at() -> Vector2:
+	return get_viewport_rect().size - Vector2(300, 245) * size_by
 
 func button_center(name: String) -> Vector2:
 	return buttons()[name][0]
 
 ## where the movement circle rests when no thumb is on it
 func stick_home() -> Vector2:
-	return Vector2(150, get_viewport_rect().size.y - 150)
+	return Vector2(150 * size_by, get_viewport_rect().size.y - 150 * size_by)
 
 func _in_stick_area(p: Vector2) -> bool:
 	var s := get_viewport_rect().size
 	return p.x < s.x * STICK_AREA.x and p.y > s.y * STICK_AREA.y
 
 func _move_stick(p: Vector2) -> void:
-	_stick_vec = ((p - _stick_base) / STICK_R).limit_length(1.0)
+	_stick_vec = ((p - _stick_base) / (STICK_R * size_by)).limit_length(1.0)
 	_sync()
 
 func _hit(pos: Vector2) -> String:
@@ -153,17 +162,19 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	self_modulate.a = strength
 	# movement circle
 	var base := _stick_base if _stick_id >= 0 else stick_home()
 	var active := _stick_id >= 0
-	draw_circle(base, STICK_R + 10.0, Color(0, 0, 0, 0.4 if active else 0.25))
-	draw_arc(base, STICK_R + 10.0, 0, TAU, 64, Color(1, 1, 1, 0.7 if active else 0.4), 2.0, true)
-	draw_arc(base + Vector2(1.5, -1), STICK_R + 6.0, 0.3, TAU - 0.2, 56, Color(1, 1, 1, 0.18), 1.0, true)
-	var knob := base + _stick_vec * STICK_R
-	draw_circle(knob, 34.0, Color(1, 1, 1, 0.28 if active else 0.16))
-	draw_arc(knob, 34.0, 0, TAU, 40, Color(1, 1, 1, 0.9 if active else 0.55), 2.0, true)
+	var stick := STICK_R * size_by
+	draw_circle(base, stick + 10.0, Color(0, 0, 0, 0.4 if active else 0.25))
+	draw_arc(base, stick + 10.0, 0, TAU, 64, Color(1, 1, 1, 0.7 if active else 0.4), 2.0, true)
+	draw_arc(base + Vector2(1.5, -1), stick + 6.0, 0.3, TAU - 0.2, 56, Color(1, 1, 1, 0.18), 1.0, true)
+	var knob := base + _stick_vec * stick
+	draw_circle(knob, 34.0 * size_by, Color(1, 1, 1, 0.28 if active else 0.16))
+	draw_arc(knob, 34.0 * size_by, 0, TAU, 40, Color(1, 1, 1, 0.9 if active else 0.55), 2.0, true)
 	var all := buttons()
-	all["talk"] = [Vector2(get_viewport_rect().size.x - 300, get_viewport_rect().size.y - 245), R_TALK, "interact"]
+	all["talk"] = [_talk_at(), R_TALK * size_by, "interact"]
 	for name in all:
 		var b: Array = all[name]
 		var a := 1.0 if name != "talk" else _talk_alpha
@@ -179,13 +190,13 @@ func _draw() -> void:
 		var ink := Color(1, 1, 1, (1.0 if down else 0.8) * a)
 		match name:
 			"jump":
-				_label(c, "قفز", 30, ink)
+				_label(c, "قفز", int(30 * size_by), ink)
 			"talk":
-				_label(c, _talk_label, 26 if _talk_label.length() <= 6 else 19, ink)
+				_label(c, _talk_label, int((26 if _talk_label.length() <= 6 else 19) * size_by), ink)
 			"attack":
-				_label(c, "ضربة", 24, ink)
+				_label(c, "ضربة", int(24 * size_by), ink)
 			"dash":
-				_label(c, "اندفاع", 22, ink)
+				_label(c, "اندفاع", int(22 * size_by), ink)
 
 func _label(c: Vector2, text: String, size: int, col: Color) -> void:
 	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, size).x

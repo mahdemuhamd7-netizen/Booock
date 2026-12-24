@@ -139,7 +139,6 @@ func _on_pogo() -> void:
 		_fx.flash(at, 70.0)
 		_fx.ring(at, 46.0)
 		_fx.sparks(at, Vector2.ZERO, 14)
-		_fx.letters(at, 3)
 		_fx.shake(3.0)
 
 func _on_land(impact: float) -> void:
@@ -174,7 +173,6 @@ func _on_state(from: Wanderer.State, to: Wanderer.State) -> void:
 		if _fx:
 			_fx.ring(chest, 34.0, Color(0.6, 0.66, 1.0), false, 0.3)
 			_fx.sparks(chest, Vector2(-body.facing, 0), 9, Color(0.62, 0.68, 1.0), 240.0)
-			_fx.letters(chest, 3, Color(0.62, 0.68, 1.0), 14.0)
 	elif to == Wanderer.State.ATTACK:
 		Sound.play(&"slash", chest, 0.05)
 	elif to == Wanderer.State.INTERACT:

@@ -46,6 +46,16 @@ func reset() -> void:
 	location = "library"
 	abilities = []
 
+## True once a journey has begun, so the title offers to go on with it.
+func has_journey() -> bool:
+	if library.get("started", false) or not library.get("wings", []).is_empty() or not library.get("found", []).is_empty():
+		return true
+	return books.values().any(func(b): return b.entered)
+
+func begin_journey() -> void:
+	library["started"] = true
+	save_game()
+
 func save_game() -> bool:
 	var data := {"version": VERSION, "books": books, "library": library, "location": location, "abilities": abilities}
 	# write a temporary file first so a crash mid-write never destroys the old save

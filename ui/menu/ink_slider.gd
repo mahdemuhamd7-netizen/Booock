@@ -1,0 +1,65 @@
+class_name InkSlider
+extends Control
+## A slider that fills from the right, as the words beside it are read.
+
+signal changed(value: float)
+
+var value := 1.0
+var from := 0.0
+var to := 1.0
+var _held := false
+
+static func make(low: float, high: float, now: float, action: Callable) -> InkSlider:
+	var s := InkSlider.new()
+	s.from = low
+	s.to = high
+	s.value = now
+	s.changed.connect(action)
+	return s
+
+func _init() -> void:
+	custom_minimum_size = Vector2(330, 50)
+	focus_mode = Control.FOCUS_ALL
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	focus_entered.connect(queue_redraw)
+	focus_exited.connect(queue_redraw)
+
+func set_value(v: float) -> void:
+	v = clampf(snappedf(v, (to - from) / 20.0), from, to)
+	if not is_equal_approx(v, value):
+		value = v
+		changed.emit(v)
+		queue_redraw()
+
+func _track() -> Vector2:   # left and right ends of the line; the number sits beyond the left one
+	return Vector2(78.0, size.x - 14.0)
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_held = event.pressed
+		if _held:
+			grab_focus()
+		else:
+			Sound.play(&"ink", null, 0.05, 10.0)
+	if (event is InputEventMouseButton or event is InputEventMouseMotion) and _held:
+		var t := _track()
+		set_value(lerpf(to, from, clampf((event.position.x - t.x) / (t.y - t.x), 0.0, 1.0)))
+		accept_event()
+	elif event.is_action_pressed("ui_left", true):
+		set_value(value + (to - from) / 10.0)
+		accept_event()
+	elif event.is_action_pressed("ui_right", true):
+		set_value(value - (to - from) / 10.0)
+		accept_event()
+
+func _draw() -> void:
+	var t := _track()
+	var y := size.y * 0.5
+	var x := lerpf(t.y, t.x, inverse_lerp(from, to, value))
+	draw_line(Vector2(t.x, y), Vector2(t.y, y), Color(Ink.PAPER, 0.28), 2.0, true)
+	draw_line(Vector2(x, y), Vector2(t.y, y), Ink.GOLD, 4.0, true)
+	if has_focus() or _held:
+		SoftGlow.paint(self, Vector2(x, y), 34.0, Color(Ink.GOLD, 0.6))
+	Ink.diamond(self, Vector2(x, y), 13.0, Ink.PAPER)
+	Ink.diamond(self, Vector2(x, y), 7.0, Ink.INK)
+	draw_string(Ink.regular(), Vector2(0, y + 8), "%d٪" % roundi(value * 100.0), HORIZONTAL_ALIGNMENT_CENTER, 66, 22, Color(Ink.PAPER, 0.8))

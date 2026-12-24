@@ -45,7 +45,7 @@ func _at(a: float, r: float) -> Vector2:
 	p = p.rotated(s[5]) + s[2]
 	return Vector2(p.x * body.facing, p.y)
 
-## Drops of ink and a letter or two flung off the end of the stroke.
+## Drops of ink flung off the end of the stroke.
 func _shed_ink() -> void:
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx == null:
@@ -60,7 +60,6 @@ func _shed_ink() -> void:
 		var along := (_at(a + dir * 0.05, s[3]) - p).normalized()
 		var out := (p - _at(a, 1.0)).normalized()
 		fx.drop(body.global_position + p, (along * randf_range(90, 230) + out * randf_range(20, 90)) + body.velocity * 0.4, INK if i % 3 else GOLD)
-	fx.letters(body.global_position + _at(lerpf(from, to, 0.6), s[3]), 1, PAPER, 6.0)
 
 func _draw() -> void:
 	if _u < 0.0 or _u > 1.0:

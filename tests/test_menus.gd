@@ -1,0 +1,144 @@
+extends SceneTree
+## The title, settings and pause: every way in and out, and that everything fits on wide and square screens.
+
+var passed := 0
+var failed := 0
+var boot: Node
+var PM: Node
+var ST: Node
+var SM: Node
+
+func check(ok: bool, what: String) -> void:
+	if ok:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func wait(secs: float) -> void:
+	await create_timer(secs).timeout
+
+func press(text: String) -> void:
+	for b in root.find_children("*", "Button", true, false):
+		if b.is_visible_in_tree() and b.text == text and not b.is_queued_for_deletion():
+			b.pressed.emit()
+			await process_frame
+			await process_frame
+			return
+	check(false, "no button «%s»" % text)
+
+func labels() -> Array:
+	return root.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree()).map(func(b): return b.text)
+
+func fits(what: String) -> void:
+	var holder: Node = boot.get_node_or_null("Title")
+	if holder == null:
+		holder = boot.pause
+	await process_frame
+	await process_frame
+	var screen := Rect2(Vector2.ZERO, root.get_visible_rect().size).grow(1.0)
+	for c in holder.find_children("*", "Control", true, false):
+		if c.is_visible_in_tree() and not screen.encloses(c.get_global_rect()):
+			check(false, "%s: %s %s off a %s screen" % [what, c, c.get_global_rect(), screen.size])
+	check(root.gui_get_focus_owner() != null, what + ": something has the focus")
+
+func _run() -> void:
+	PM = root.get_node("ProgressManager")
+	ST = root.get_node("Settings")
+	SM = root.get_node("SceneManager")
+	PM.save_path = "user://test_menus.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PM.save_path))
+	var kept: Dictionary = ST.values.duplicate()
+	PM.reset()
+	boot = load("res://scenes/boot.tscn").instantiate()
+	root.add_child(boot)
+	await wait(0.3)
+	var title: Node = boot.get_node("Title")
+	check(title.stage == "team", "it opens on the makers' sign")
+	for i in 2:                                   # two touches pass the opening
+		var e := InputEventScreenTouch.new()
+		e.pressed = true
+		root.push_input(e)
+		await wait(0.2)
+	await wait(1.8)
+	check(title.stage == "menu", "two touches reach the menu")
+	check(labels() == ["ابدأ", "الإعدادات", "خروج"], "a new player: %s" % [labels()])
+	var w: Node = SM.current_world().get_node("Wanderer")
+	check(w.frozen, "he waits behind the title")
+	check(not SM.current_world().get_node("UI").visible, "no controls over the title")
+	for size in [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(1280, 960)]:
+		root.size = size
+		await wait(0.1)
+		await fits("menu")
+		await press("الإعدادات")
+		await fits("settings")
+		await press("رجوع")
+		await press("خروج")
+		await fits("question")
+		await press("لا، رجوع")
+	root.size = Vector2i(1280, 720)
+	# settings take hold, are kept, and can be put back
+	await press("الإعدادات")
+	var bus := AudioServer.get_bus_index("SFX")
+	var before := AudioServer.get_bus_volume_linear(bus)
+	ST.change("effects", 0.5)
+	check(AudioServer.get_bus_volume_linear(bus) < before, "the effects get quieter")
+	ST.change("effects", 0.0)
+	check(AudioServer.is_bus_mute(bus), "and silent at nothing")
+	await press("إرجاع الأصلي")
+	check(ST.values == ST.DEFAULTS and not AudioServer.is_bus_mute(bus), "restoring brings them back")
+	await fits("settings again")
+	var cancel := InputEventAction.new()
+	cancel.action = "ui_cancel"
+	cancel.pressed = true
+	root.push_input(cancel)
+	await wait(0.2)
+	check("ابدأ" in labels(), "back leaves the settings: %s" % [labels()])
+	# begin
+	await press("ابدأ")
+	await wait(2.6)
+	check(not boot.has_node("Title") and not w.frozen, "the game begins")
+	check(SM.current_world().get_node("UI").visible and boot.pause.active, "with controls and the pause")
+	check(w.get_node("Camera").is_current(), "through his own camera")
+	check(PM.has_journey(), "a journey is under way")
+	# pause
+	var tap := InputEventScreenTouch.new()
+	tap.pressed = true
+	tap.position = Vector2(root.get_visible_rect().size.x - 58, 54)
+	root.push_input(tap)
+	await process_frame
+	check(paused, "the mark pauses")
+	await fits("pause")
+	await press("الإعدادات")
+	await fits("settings in the pause")
+	await press("رجوع")
+	await press("متابعة")
+	check(not paused and SM.current_world().get_node("UI/TouchControls").visible, "and he goes on")
+	w.frozen = true
+	boot.pause.open()
+	check(not paused, "no pause in the middle of a talk")
+	w.frozen = false
+	# back to the title, on with it, then a fresh start
+	boot.pause.open()
+	await press("القائمة الرئيسية")
+	await wait(1.6)
+	check(labels() == ["متابعة", "بداية جديدة", "الإعدادات", "خروج"], "a returning player: %s" % [labels()])
+	await fits("returning menu")
+	PM.library["found"] = ["x"]
+	await press("بداية جديدة")
+	await press("لا، رجوع")
+	check(PM.library.found == ["x"], "saying no keeps everything")
+	await press("بداية جديدة")
+	await press("إي، ابدأ من جديد")
+	await wait(2.8)
+	check(PM.library.get("found", []).is_empty(), "a fresh start forgets")
+	check(not boot.has_node("Title") and not SM.current_world().get_node("Wanderer").frozen, "and begins")
+	ST.values = kept
+	ST.apply()
+	ST.store()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PM.save_path))
+	print("%d passed, %d failed" % [passed, failed])
+	quit(1 if failed > 0 else 0)

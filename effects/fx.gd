@@ -129,7 +129,11 @@ func ring(pos: Vector2, radius: float, colour := GOLD, flat := false, life := 0.
 func flash(pos: Vector2, radius: float, colour := GOLD, life := 0.35) -> void:
 	_add(pos, Vector2.ZERO, life, radius, 0.0, FLASH, colour)
 
+static var shake_on := true   # the player's setting
+
 func shake(px: float) -> void:
+	if not shake_on:
+		return
 	_shake = maxf(_shake, px)
 
 func _shake_camera(delta: float) -> void:
