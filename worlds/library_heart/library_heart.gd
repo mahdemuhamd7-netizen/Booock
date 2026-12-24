@@ -47,6 +47,10 @@ func _ready() -> void:
 		var pr: Node = load("res://tests/profile_library.gd").new()
 		pr.name = "Profile"
 		get_tree().root.add_child.call_deferred(pr)
+	elif "--tour-wings" in args and not get_tree().root.has_node("TourWings"):
+		var tw: Node = load("res://tests/tour_wings.gd").new()
+		tw.name = "TourWings"
+		get_tree().root.add_child.call_deferred(tw)
 	elif "--shots-library" in args and not get_tree().root.has_node("Shots"):
 		var sh: Node = load("res://tests/shots_library.gd").new()
 		sh.name = "Shots"

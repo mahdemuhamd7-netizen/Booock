@@ -22,7 +22,16 @@ func _run() -> void:
 	var w: CharacterBody2D = lib.get_node("Wanderer")
 	var cam: Camera2D = w.get_node("Camera")
 	var only := OS.get_environment(ONLY_ENV).split(",", false)
-	for s in SPOTS:
+	var spots: Array = SPOTS.duplicate()
+	if OS.get_environment("SHOTS_WINGS") != "":
+		# three looks inside every wing: by the door, at the stair, past the gallery
+		var room: Node = lib.get_node("Room")
+		spots = []
+		for id in room.wings:
+			var ws: Node2D = room.wings[id]
+			for lx in [330.0, 860.0, 2050.0]:
+				spots.append(["w%d_%d" % [id, int(lx)], ws.global_position + Vector2(ws.x_of(lx), -2.0)])
+	for s in spots:
 		if only.size() > 0 and not (s[0] in only):
 			continue
 		w.global_position = s[1]

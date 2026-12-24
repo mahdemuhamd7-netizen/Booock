@@ -45,12 +45,24 @@ func _draw() -> void:
 	var col := wing_section.wing.colour
 	_lamps(col)
 	match wing_section.wing.id:
-		1: _clocks(col)
-		2: _shadows(col)
-		3: _letters(col)
-		4: _gears(col)
-		5: _dreams(col)
-		6: _blots(col)
+		1:
+			_clocks(col)
+			_pendulum(col)
+		2:
+			_shadows(col)
+			_reflections(col)
+		3:
+			_letters(col)
+			_memory_life(col)
+		4:
+			_gears(col)
+			_machine(col)
+		5:
+			_dreams(col)
+			_dream_life(col)
+		6:
+			_blots(col)
+			_loose_pages(col)
 
 func _clocks(col: Color) -> void:
 	var i := 0
@@ -146,7 +158,8 @@ func _lamps(col: Color) -> void:
 	var ws := wing_section
 	var warm := Color(1.0, 0.78, 0.5).lerp(col, 0.45)
 	var i := 0
-	for lx in [300.0, 950.0, 1600.0, 2150.0]:
+	var spots: Array = {2: [520.0, 1880.0], 6: [1300.0]}.get(ws.wing.id, [300.0, 950.0, 1600.0, 2150.0])
+	for lx in spots:
 		var top := -ws.height + 26.0
 		var p := Vector2(ws.x_of(lx), top + 110.0 + (i % 2) * 30.0)
 		draw_line(Vector2(p.x, top), p - Vector2(0, 14), Color(0.08, 0.07, 0.06), 2.0)
@@ -156,3 +169,118 @@ func _lamps(col: Color) -> void:
 		draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -14), p + Vector2(9, -14), p + Vector2(12, 12), p + Vector2(-12, 12)]), Color(0.1, 0.08, 0.06))
 		draw_circle(p, 6.0 * f, warm.lightened(0.35))
 		i += 1
+
+
+# --- the moving parts of each wing's architecture (WingArchitecture draws the still parts) -------
+
+func _p(lx: float, y: float) -> Vector2:
+	return Vector2(wing_section.x_of(lx), y)
+
+func _wanderer_local() -> Vector2:
+	var w := get_tree().get_first_node_in_group("wanderer") as Node2D
+	return to_local(w.global_position) if w else Vector2(INF, INF)
+
+## Time: the great clock's pendulum swings though its hands stand still; sand runs in the hourglass.
+func _pendulum(col: Color) -> void:
+	var pivot := _p(WingArchitecture.SLOT_B + 100.0, -236.0)
+	var a := sin(_t * 2.1) * 0.32
+	var bob := pivot + Vector2(sin(a), cos(a)) * 82.0
+	draw_line(pivot, bob, col.darkened(0.2), 3.0)
+	draw_circle(bob, 13.0, col.darkened(0.1))
+	draw_circle(bob, 6.0, col.lightened(0.2))
+	var neck := _p(WingArchitecture.SLOT_C + 100.0, -190.0 - 64.0)
+	for k in 5:
+		var f := fmod(_t * 1.6 + k * 0.2, 1.0)
+		draw_circle(neck + Vector2(0, f * 30.0), 1.6, Color(0.9, 0.72, 0.42, 0.9))
+
+## Shadows: each black mirror holds a dark shape of the Wanderer that is a little late to follow
+## him; near the low bookcase a door shows in the wall only when he comes close.
+var _late := Vector2.ZERO
+func _reflections(col: Color) -> void:
+	var me := _wanderer_local()
+	if me.x == INF:
+		return
+	_late = _late.lerp(me, 0.04)
+	for slot in [WingArchitecture.SLOT_A, WingArchitecture.SLOT_B]:
+		var c := _p(slot + 100.0, -230.0)
+		var dx := (_late.x - c.x)
+		if absf(dx) > 700.0:
+			continue
+		var p := c + Vector2(clampf(dx * 0.08, -26.0, 26.0), 70.0)
+		var a := 0.55 * (1.0 - absf(dx) / 700.0)
+		var tone := col.darkened(0.55) * Color(1, 1, 1, a)
+		draw_colored_polygon(PackedVector2Array([p + Vector2(-12, 0), p + Vector2(12, 0), p + Vector2(8, -40), p + Vector2(0, -52), p + Vector2(-8, -40)]), tone)
+		draw_circle(p + Vector2(4, -40), 2.0, Color(0.8, 0.7, 1.0, a))
+	var door := _p(2165.0, 0.0)
+	var near := clampf(1.0 - absf(me.x - door.x) / 260.0, 0.0, 1.0) * (1.0 if absf(me.y) < 80.0 else 0.0)
+	if near > 0.0:
+		var frame := PackedVector2Array([door + Vector2(-38, 0), door + Vector2(-38, -150)])
+		for k in 9:
+			var an := PI + PI * k / 8.0
+			frame.append(door + Vector2(cos(an) * 38.0, -150.0 + sin(an) * 38.0))
+		frame.append(door + Vector2(38, 0))
+		draw_polyline(frame, col.lightened(0.2) * Color(1, 1, 1, 0.6 * near), 3.0)
+
+## Memory: steam over the cup no one drank, the past in the windows coming and going.
+func _memory_life(col: Color) -> void:
+	var cup := _p(660.0 + 78.0, -60.0)
+	for k in 3:
+		var pts := PackedVector2Array()
+		for j in 8:
+			var f := j / 7.0
+			pts.append(cup + Vector2((k - 1) * 4.0 + sin(_t * 2.0 + f * 5.0 + k) * 4.0, -f * 34.0))
+		draw_polyline(pts, PALE_STEAM * Color(1, 1, 1, 0.35), 1.5)
+	for slot in [WingArchitecture.SLOT_A, WingArchitecture.SLOT_C]:
+		var c := _p(slot + 100.0, -250.0)
+		var fade := 0.5 + 0.5 * sin(_t * 0.4 + slot)
+		draw_rect(Rect2(c - Vector2(78, 110), Vector2(156, 220)), Color(0.75, 0.8, 0.88, 0.12 * fade))
+const PALE_STEAM := Color(0.9, 0.92, 0.95)
+
+## Matter: liquid running through the glass pipes, the machine's pistons pumping.
+func _machine(col: Color) -> void:
+	var ws := wing_section
+	for i in 2:
+		var py := -ws.height + 50.0 + i * 22.0
+		var tint := WingArchitecture.AMBER if i == 0 else WingArchitecture.GLASS
+		for k in 6:
+			var lx := fposmod(_t * (120.0 if i == 0 else -90.0) + k * 430.0, WingSection.LENGTH - 60.0) + 30.0
+			draw_circle(_p(lx, py), 5.0, tint * Color(1, 1, 1, 0.75))
+			draw_circle(_p(lx, py), 12.0, tint * Color(1, 1, 1, 0.12))
+	var m := _p(WingArchitecture.SLOT_B + 100.0, -300.0)
+	for k in 2:
+		var off := sin(_t * 3.0 + k * PI) * 18.0
+		var x := -36.0 + k * 72.0
+		draw_rect(Rect2(m + Vector2(x - 6, -150 + off), Vector2(12, 70)), WingArchitecture.COPPER.lightened(0.1))
+		draw_rect(Rect2(m + Vector2(x - 12, -86 + off), Vector2(24, 8)), WingArchitecture.COPPER.darkened(0.2))
+
+## Dreams: a door hanging in the air, small islands drifting, plants and leaves glowing softly.
+func _dream_life(col: Color) -> void:
+	var d := _p(2020.0, -400.0 + sin(_t * 0.8) * 12.0)
+	draw_rect(Rect2(d + Vector2(-26, -50), Vector2(52, 100)), Color(0.3, 0.2, 0.36))
+	draw_rect(Rect2(d + Vector2(-20, -44), Vector2(40, 88)), col.darkened(0.35))
+	draw_circle(d + Vector2(12, 4), 3.0, Color(1.0, 0.85, 0.6))
+	for i in 3:
+		var lx: float = [1100.0, 1480.0, 2350.0][i]
+		var c := _p(lx, -420.0 + sin(_t * 0.7 + i * 2.0) * 10.0)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-40, 0), c + Vector2(40, 0), c + Vector2(14, 26), c + Vector2(-10, 30)]), Color(0.22, 0.16, 0.26))
+		draw_rect(Rect2(c + Vector2(-40, -4), Vector2(80, 5)), Color(0.35, 0.55, 0.45))
+	for lx in [620.0, 1780.0, 2180.0]:
+		var g := 0.5 + 0.5 * sin(_t * 1.4 + lx)
+		var b := _p(lx, -28.0)
+		draw_circle(b, 16.0 + 4.0 * g, col * Color(1, 1, 1, 0.12 + 0.1 * g))
+		draw_circle(b, 4.0, col.lightened(0.4))
+	var crown := _p(WingArchitecture.SLOT_A + 100.0, -260.0)
+	var gc := 0.5 + 0.5 * sin(_t * 0.9)
+	draw_circle(crown, 120.0, col * Color(1, 1, 1, 0.05 + 0.04 * gc))
+
+## Deleted: pages torn loose, drifting up toward the white.
+func _loose_pages(col: Color) -> void:
+	var ws := wing_section
+	for k in 10:
+		var life := fmod(_t * 0.07 + k * 0.1, 1.0)
+		var lx := 200.0 + k * 230.0 + sin(_t * 0.5 + k) * 40.0
+		var p := _p(lx, -20.0 - life * (ws.height - 60.0))
+		var tilt := sin(_t * 1.3 + k) * 0.8
+		var dd := Vector2(cos(tilt), sin(tilt)) * 9.0
+		var e := Vector2(-dd.y, dd.x) * 0.7
+		draw_colored_polygon(PackedVector2Array([p - dd - e, p + dd - e, p + dd + e, p - dd + e]), Color(0.92, 0.91, 0.88, sin(life * PI) * 0.8))

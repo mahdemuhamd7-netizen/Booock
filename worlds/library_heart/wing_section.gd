@@ -43,10 +43,19 @@ func setup(w: WingData, side: int, storey_id: String) -> void:
 	_platform(LOW_CASE[0], LOW_CASE[1], LOW_CASE[2], -LOW_CASE[2], false)
 	# the far end of the wing is solid wall
 	_platform(LENGTH, LENGTH + 400.0, -height, height, false)
+	var arch_back := WingArchitecture.new()
+	arch_back.ws = self
+	arch_back.back = true
+	arch_back.name = "ArchitectureBack"
+	add_child(arch_back)
 	var motif := WingMotif.new()
 	motif.wing_section = self
 	motif.name = "Motif"
 	add_child(motif)
+	var arch_front := WingArchitecture.new()
+	arch_front.ws = self
+	arch_front.name = "ArchitectureFront"
+	add_child(arch_front)
 	for i in wing.books.size():
 		var book := LibraryBook.new()
 		book.data = wing.books[i]
@@ -115,8 +124,9 @@ func _make_cases() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 100 + wing.id
 	var lx := 180.0
+	var skip := WingArchitecture.skipped(wing.id)
 	while lx < LENGTH - 420.0:
-		if absf(lx + 100.0 - STATIONS[0][0]) > 160.0:
+		if absf(lx + 100.0 - STATIONS[0][0]) > 160.0 and not (lx in skip):
 			var spines := []
 			var top := -minf(height - 50.0, CASE_H)
 			var rows := int((-top - 20.0) / 56.0)
@@ -127,6 +137,9 @@ func _make_cases() -> void:
 					var bw := rng.randf_range(7, 14)
 					var bh := rng.randf_range(30, 46)
 					var c := wing.colour.darkened(rng.randf_range(0.55, 0.78))
+					if wing.id == 6 and rng.randf() < 0.65:
+						x += bw + rng.randf_range(0.5, 2.5)
+						continue   # the Deleted wing's shelves stand mostly empty
 					if rng.randf() < (0.3 if wing.id == 6 else 0.06):
 						c = Color(0.78, 0.76, 0.72)   # emptied by the Blankness
 					spines.append([Rect2(x, base - bh, bw, bh), c])
@@ -138,8 +151,7 @@ func _draw() -> void:
 	if wing == null:
 		return
 	var col := wing.colour
-	var back := col.darkened(0.9).lerp(Color(0.04, 0.035, 0.03), 0.5)
-	draw_rect(span(30.0, LENGTH, -height, height), back)
+	# the wing's back wall is drawn by its architecture, behind this (WingArchitecture)
 	# the storey's floor and the ceiling slab above (ground floor is drawn by the room)
 	if storey != "ground":
 		draw_rect(span(0.0, LENGTH, 0.0, LibraryHeart.SLAB), STONE.darkened(0.4))
