@@ -9,6 +9,7 @@ const WINDOWS := [3640.0, 4200.0, 4760.0]   # the great windows, as in room.gd
 const WINDOW_FOOT := -600.0
 
 func _ready() -> void:
+	Fx.finery(self, 1)
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/light_shaft.gdshader")
 	material = mat

@@ -26,6 +26,15 @@ func _ready() -> void:
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = mat
+	add_to_group("air")
+
+func _how_many() -> int:
+	return int(PLACES[place][1] * (0.7 if room.has_area() else 1.0) * Fx.share())
+
+## The quality has changed under it.
+func thin() -> void:
+	if _now and _now.amount != _how_many():
+		_now.amount = _how_many()
 
 func enter(id: String, open_space := Rect2()) -> void:
 	if id == place or not PLACES.has(id):
@@ -42,7 +51,7 @@ func enter(id: String, open_space := Rect2()) -> void:
 	_now.light_mask = 0
 	_now.local_coords = false
 	_now.texture = SoftGlow.texture()
-	_now.amount = int(c[1] * (0.7 if room.has_area() else 1.0))
+	_now.amount = _how_many()
 	_now.lifetime = c[2]
 	_now.preprocess = c[2] * 0.6
 	_now.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE

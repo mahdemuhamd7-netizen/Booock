@@ -10,6 +10,7 @@ const COLD := Color(0.5, 0.66, 1.0)
 var _tex: GradientTexture2D
 
 func _ready() -> void:
+	Fx.finery(self, 1)
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = mat

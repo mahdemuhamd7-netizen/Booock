@@ -83,8 +83,8 @@ func _main() -> void:
 			p.first = b
 	_show(p)
 
-func _open_settings() -> void:
-	_show(InkPanel.settings(_main, _open_settings))
+func _open_settings(tab := 0) -> void:
+	_show(InkPanel.settings(_main, _open_settings, tab))
 
 func _ask_exit() -> void:
 	_show(InkPanel.ask("تطلع من اللعبة؟ تقدّمك محفوظ.", "إي، اطلع", func():

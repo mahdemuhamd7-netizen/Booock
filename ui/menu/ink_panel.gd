@@ -61,24 +61,37 @@ static func ask(question: String, yes: String, on_yes: Callable, on_no: Callable
 
 var first: Control = null    # what takes the focus when it opens
 
-## `reopen` shows the panel afresh, after the original settings are put back.
-static func settings(on_back: Callable, reopen: Callable) -> InkPanel:
+const TABS := ["الصوت", "الرسوم", "التحكم"]
+
+## `reopen` shows the panel afresh on a given tab.
+static func settings(on_back: Callable, reopen: Callable, tab := 0) -> InkPanel:
 	var p := InkPanel.new("الإعدادات")
-	var v: Dictionary = Settings.values
-	for row in [["الصوت العام", "master", 0.0, 1.0], ["المؤثرات الصوتية", "effects", 0.0, 1.0], ["صوت المكان", "ambience", 0.0, 1.0], ["حجم الأزرار", "button_size", 0.7, 1.3], ["وضوح الأزرار", "button_strength", 0.2, 1.0]]:
-		var s := InkSlider.make(row[2], row[3], v[row[1]], func(x): Settings.change(row[1], x))
-		p.add_row(row[0], s)
-		if p.first == null:
-			p.first = s
-	var shake := InkButton.new()
-	shake.add_theme_font_size_override("font_size", 27)
-	shake.custom_minimum_size = Vector2(330, 50)
-	shake.text = "شغّال" if v.shake else "مطفي"
-	shake.pressed.connect(func():
-		Settings.change("shake", not Settings.values.shake)
-		shake.text = "شغّال" if Settings.values.shake else "مطفي"
-		Sound.play(&"ink", null, 0.05, 10.0))
-	p.add_row("اهتزاز الشاشة", shake)
+	var tabs := HBoxContainer.new()
+	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	for i in TABS.size():
+		var b := InkButton.make(TABS[i], reopen.bind(i), 29)
+		b.custom_minimum_size.x = 190
+		b.chosen = i == tab
+		tabs.add_child(b)
+	p.rows.add_child(tabs)
+	match tab:
+		0:
+			p._slide("الصوت العام", "master", 0.0, 1.0)
+			p._slide("المؤثرات الصوتية", "effects", 0.0, 1.0)
+			p._slide("صوت المكان", "ambience", 0.0, 1.0)
+		1:
+			p._choose("جودة الرسوم", "quality", {2: "عالية", 1: "متوسطة", 0: "خفيفة"})
+			p._choose("الدقة", "resolution", {1.0: "كاملة", 0.75: "متوسطة", 0.5: "خفيفة"})
+			p._choose("الإطارات بالثانية", "fps", {0: "أقصى شي", 120: "120", 90: "90", 60: "60", 30: "30"})
+			p._choose("إظهار عدد الإطارات", "show_fps", {false: "مطفي", true: "شغّال"})
+		2:
+			p._slide("حجم الأزرار", "button_size", 0.7, 1.3)
+			p._slide("وضوح الأزرار", "button_strength", 0.2, 1.0)
+			p._choose("اهتزاز الشاشة", "shake", {true: "شغّال", false: "مطفي"})
+	p.first = tabs.get_child(tab)
+	var gap := Control.new()      # the tabs differ in length; the panel keeps one size
+	gap.custom_minimum_size.y = (4 - (4 if tab == 1 else 3)) * 56.0
+	p.rows.add_child(gap)
 	var line := HBoxContainer.new()
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	var back := func():
@@ -86,10 +99,27 @@ static func settings(on_back: Callable, reopen: Callable) -> InkPanel:
 		on_back.call()
 	var reset := func():
 		Settings.restore()
-		reopen.call()
+		reopen.call(tab)
 	for b in [InkButton.make("رجوع", back, 30), InkButton.make("إرجاع الأصلي", reset, 30)]:
 		b.custom_minimum_size.x = 260
 		line.add_child(b)
 	p.rows.add_child(line)
 	p.set_meta("back", back)
 	return p
+
+func _slide(label: String, key: String, low: float, high: float) -> void:
+	add_row(label, InkSlider.make(low, high, Settings.values[key], func(x): Settings.change(key, x)))
+
+## A button that steps through `options` (value: its name) each time it is touched.
+func _choose(label: String, key: String, options: Dictionary) -> void:
+	var b := InkButton.new()
+	b.add_theme_font_size_override("font_size", 27)
+	b.custom_minimum_size = Vector2(330, 50)
+	b.text = "‹  %s  ›" % options.get(Settings.values[key], options.values()[0])
+	b.pressed.connect(func():
+		var at := options.keys().find(Settings.values[key])
+		var next: Variant = options.keys()[(at + 1) % options.size()]
+		Settings.change(key, next)
+		b.text = "‹  %s  ›" % options[next]
+		Sound.play(&"ink", null, 0.05, 10.0))
+	add_row(label, b)

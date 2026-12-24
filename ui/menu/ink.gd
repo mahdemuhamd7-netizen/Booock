@@ -36,34 +36,3 @@ static func stroke(on: CanvasItem, r: Rect2, t: float, colour: Color, edge: Colo
 
 static func diamond(on: CanvasItem, at: Vector2, size: float, colour: Color) -> void:
 	on.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -size), at + Vector2(size * 0.75, 0), at + Vector2(0, size), at + Vector2(-size * 0.75, 0)]), colour)
-
-## Three tilted rings round an open book: the library's sign. `spin` turns them, `show` draws them in.
-static func emblem(on: CanvasItem, at: Vector2, r: float, spin: float, show := 1.0) -> void:
-	if show <= 0.0:
-		return
-	SoftGlow.paint(on, at, r * 2.3, Color(GOLD, 0.42 * show))
-	for front in [false, true]:
-		for k in 3:
-			var flat: float = [0.34, 0.92, 0.55][k] * (0.75 + 0.25 * sin(spin * [0.5, 0.37, 0.61][k] + k * 2.0))
-			var tilt: float = [0.35, -0.5, 1.25][k] + spin * [0.12, -0.09, 0.07][k]
-			var rr: float = r * [1.0, 0.86, 1.13][k]
-			var pts := PackedVector2Array()
-			for i in 25:
-				var a := (0.0 if front else PI) + PI * i / 24.0
-				if i / 24.0 > show:
-					break
-				pts.append(at + Vector2(cos(a) * rr, sin(a) * rr * flat).rotated(tilt))
-			if pts.size() > 1:
-				on.draw_polyline(pts, Color(GOLD, 0.95 if front else 0.42), 3.0 if front else 1.8, true)
-		if not front:
-			_book(on, at, r * 0.46, show)
-
-static func _book(on: CanvasItem, at: Vector2, w: float, open: float) -> void:
-	for side: float in [-1.0, 1.0]:
-		var x := side * w * open
-		on.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -w * 0.38), at + Vector2(x * 0.5, -w * 0.52), at + Vector2(x, -w * 0.4), at + Vector2(x, w * 0.36), at + Vector2(x * 0.5, w * 0.24), at + Vector2(0, w * 0.4)]) if absf(x) > 1.0 else PackedVector2Array([at, at + Vector2(1, 0), at + Vector2(1, 1)]), PAPER if side > 0.0 else PAPER.darkened(0.1))
-		if open > 0.8:
-			for k in 4:
-				var y := -w * 0.24 + k * w * 0.14
-				on.draw_line(at + Vector2(x * 0.18, y), at + Vector2(x * (0.86 - 0.2 * (k % 2)), y - w * 0.05), Color(INK, 0.6), 1.3, true)
-	on.draw_line(at + Vector2(0, -w * 0.4), at + Vector2(0, w * 0.42), Color(0.45, 0.25, 0.14), 2.0, true)

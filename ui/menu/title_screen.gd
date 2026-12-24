@@ -170,8 +170,8 @@ func _close() -> void:
 		_logo.visible = true
 		(_menu.get_child(0) as Control).grab_focus()
 
-func _open_settings() -> void:
-	_open(InkPanel.settings(_close, _open_settings))
+func _open_settings(tab := 0) -> void:
+	_open(InkPanel.settings(_close, _open_settings, tab))
 
 func _ask_exit() -> void:
 	_open(InkPanel.ask("تطلع من اللعبة؟", "إي، اطلع", func(): get_tree().quit(), _close))

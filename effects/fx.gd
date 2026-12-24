@@ -27,6 +27,8 @@ func _ready() -> void:
 	_font = load("res://resources/fonts/Amiri-Bold.ttf")
 
 func _add(pos: Vector2, vel: Vector2, life: float, size: float, grow: float, kind := PUFF, colour := GOLD) -> void:
+	if quality < 2 and not kind in [RING, FLASH] and _rng.randf() > share():
+		return
 	if _p.size() >= MAX:
 		_p.pop_front()
 	_p.append([pos, vel, life, life, size, grow, kind, _rng.randf_range(-6, 6), colour, _floor_under(pos) if kind in LANDS else INF, false])
@@ -129,7 +131,18 @@ func ring(pos: Vector2, radius: float, colour := GOLD, flat := false, life := 0.
 func flash(pos: Vector2, radius: float, colour := GOLD, life := 0.35) -> void:
 	_add(pos, Vector2.ZERO, life, radius, 0.0, FLASH, colour)
 
-static var shake_on := true   # the player's setting
+static var shake_on := true   # the player's settings
+static var quality := 2       # 0 plain, 1 middling, 2 everything
+
+## How much of what floats and flies is kept at this quality.
+static func share() -> float:
+	return [0.35, 0.65, 1.0][quality]
+
+## Marks something as a refinement that shows only from this quality up.
+static func finery(what: Node, level: int) -> void:
+	what.set_meta("finery", level)
+	what.add_to_group("finery")
+	what.set("visible", quality >= level)
 
 func shake(px: float) -> void:
 	if not shake_on:

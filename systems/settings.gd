@@ -2,10 +2,13 @@ extends Node
 ## Settings: what the player prefers, kept in its own file so starting the story again never touches it.
 
 const FILE := "user://settings.cfg"
-const DEFAULTS := {"master": 1.0, "effects": 1.0, "ambience": 1.0, "shake": true, "button_size": 1.0, "button_strength": 1.0}
+const DEFAULTS := {"master": 1.0, "effects": 1.0, "ambience": 1.0, "shake": true, "button_size": 1.0, "button_strength": 1.0,
+	"quality": 2, "resolution": 1.0, "fps": 0, "show_fps": false}   # fps 0: as many as the screen shows
 const BUSES := {"master": &"Master", "effects": &"SFX", "ambience": &"Ambience"}
 
 var values := DEFAULTS.duplicate()
+var _fps := Label.new()
+var _low := false   # whether the picture is being drawn smaller than the screen
 var _base := {}   # each bus's own level in the mix; the player's choice is taken from there
 
 func _ready() -> void:
@@ -17,6 +20,23 @@ func _ready() -> void:
 			var v: Variant = f.get_value("settings", key, DEFAULTS[key])
 			if typeof(v) == typeof(DEFAULTS[key]):
 				values[key] = v
+	var over := CanvasLayer.new()
+	over.layer = 110
+	_fps.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_fps.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_fps.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fps.add_theme_font_size_override("font_size", 26)
+	_fps.add_theme_constant_override("outline_size", 8)
+	_fps.add_theme_color_override("font_outline_color", Color.BLACK)
+	over.add_child(_fps)
+	add_child(over)
+	var tick := Timer.new()
+	tick.autostart = true
+	tick.wait_time = 0.5
+	tick.timeout.connect(func(): _fps.text = "%d" % Engine.get_frames_per_second())
+	add_child(tick)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().root.size_changed.connect(_resolve, CONNECT_DEFERRED)   # turning the phone puts the full size back
 	apply()
 
 func change(key: String, value: Variant) -> void:
@@ -43,5 +63,26 @@ func apply() -> void:
 		if v > 0.0:
 			AudioServer.set_bus_volume_linear(bus, _base[key] * v * v)   # squared: the ear hears it as even steps
 	Fx.shake_on = values.shake
+	Fx.quality = clampi(values.quality, 0, 2)
+	for n in get_tree().get_nodes_in_group("finery"):
+		n.visible = Fx.quality >= n.get_meta("finery")
+	get_tree().call_group("air", "thin")
+	Engine.max_fps = 0 if values.fps <= 0 else maxi(values.fps, 30)
+	_fps.visible = values.show_fps
+	_resolve()
 	TouchControls.size_by = clampf(values.button_size, 0.7, 1.3)
 	TouchControls.strength = clampf(values.button_strength, 0.2, 1.0)
+
+## Draws the whole picture smaller and stretches it over the screen. Godot has no such setting for 2D, so the
+## root viewport is told directly; the layout and the touches never notice.
+func _resolve() -> void:
+	var k := clampf(values.resolution, 0.4, 1.0)
+	if k >= 1.0 and not _low:
+		return
+	_low = k < 1.0
+	var root := get_tree().root
+	var full := Vector2(root.size)
+	var rid := root.get_viewport_rid()
+	RenderingServer.viewport_set_size(rid, int(full.x * k), int(full.y * k))
+	RenderingServer.viewport_set_global_canvas_transform(rid, Transform2D().scaled(Vector2.ONE * k) * root.get_final_transform())
+	RenderingServer.viewport_attach_to_screen(rid, Rect2(Vector2.ZERO, full), root.get_window_id())

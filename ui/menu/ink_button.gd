@@ -2,6 +2,7 @@ class_name InkButton
 extends Button
 ## A line of a menu. Touching or reaching it lays a brush stroke behind the words.
 
+var chosen := false      # the tab being shown keeps a line under it
 var _hot := 0.0
 var _under: Control
 
@@ -49,5 +50,7 @@ func _draw_under() -> void:
 	var w := words + 90.0
 	var r := Rect2((size.x - w) * 0.5, size.y * 0.2, w, size.y * 0.62)
 	Ink.stroke(_under, r, t, Color(Ink.INK, 0.92), Color(Ink.GOLD, 0.9 * t), text.hash())
+	if chosen:
+		_under.draw_line(Vector2(r.position.x + 30.0, r.end.y + 1.0), Vector2(r.end.x - 30.0, r.end.y + 1.0), Ink.GOLD, 2.5, true)
 	if t > 0.02:
 		Ink.diamond(_under, Vector2(r.end.x + 12.0, r.get_center().y), 7.0 * t, Ink.GOLD)

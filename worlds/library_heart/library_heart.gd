@@ -18,6 +18,7 @@ func _ready() -> void:
 	# the darkest back of the library is the screen's clear colour, not a giant painted rect
 	RenderingServer.set_default_clear_color(Color(0.045, 0.04, 0.035))
 	$Room.get_node("AstralIndex").light = $IndexLight
+	Fx.finery($Pages, 2)
 	add_child(Grade.new())
 	AbilityManager.apply(wanderer, touch)
 	AbilityManager.granted.connect(_on_ability)

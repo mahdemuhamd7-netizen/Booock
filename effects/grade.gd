@@ -35,4 +35,5 @@ class Ring extends Control:
 
 func _ready() -> void:
 	layer = 1
+	Fx.finery(self, 1)
 	add_child(Ring.new())
