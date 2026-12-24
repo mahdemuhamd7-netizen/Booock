@@ -31,6 +31,14 @@ func _run() -> void:
 			var ws: Node2D = room.wings[id]
 			for lx in [330.0, 860.0, 2050.0]:
 				spots.append(["w%d_%d" % [id, int(lx)], ws.global_position + Vector2(ws.x_of(lx), -2.0)])
+	if OS.get_environment("SHOTS_BOOKS") != "":
+		# beside each wing's first book, and up at its second
+		var room2: Node = lib.get_node("Room")
+		spots = []
+		for id in room2.wings:
+			var ws2: Node2D = room2.wings[id]
+			spots.append(["b%d_1" % id, ws2.global_position + Vector2(ws2.x_of(450.0), -2.0)])
+			spots.append(["b%d_2" % id, ws2.global_position + Vector2(ws2.x_of(1440.0), -282.0)])
 	for s in spots:
 		if only.size() > 0 and not (s[0] in only):
 			continue
