@@ -286,6 +286,30 @@ func _run() -> void:
 	# wing two stays shut until wing one is finished
 	var seal2: Node = room.wings[2].seal
 	check(not LM.wing_open(2) and not BM.is_open(BM.wing(2).books[0]), "the Shadows wing and its books are sealed")
+	# no way over a whole seal: from every height on the hall side, running and jumping at it,
+	# he never gets past it (there used to be an open gap between the seal's top and the ceiling)
+	var over := []
+	for id in [2, 3, 4, 5, 6]:
+		var wsec: Node = room.wings[id]
+		var sl: Node = wsec.seal
+		if not sl.is_whole():
+			continue
+		var dir: float = signf(wsec.x_of(1.0))
+		var floor_y: float = sl.global_position.y
+		for spot in [[25.0, 360.0], [25.0, 470.0], [70.0, 400.0], [70.0, 500.0], [150.0, 40.0], [150.0, 300.0], [300.0, 480.0]]:
+			var h: float = spot[1]
+			await put(Vector2(sl.global_position.x - dir * spot[0], floor_y - h))
+			var key := "move_left" if dir < 0.0 else "move_right"
+			Input.action_press(key)
+			for k in 4:
+				Input.action_press("jump")
+				await frames(14)
+				Input.action_release("jump")
+				await frames(10)
+			Input.action_release(key)
+			if (w.global_position.x - sl.global_position.x) * dir > 0.0:
+				over.append("%d from %d,%d" % [id, int(spot[0]), int(h)])
+	check(over.is_empty(), "no whole seal can be jumped over from any height %s" % [over])
 	await put(Vector2(seal2.global_position.x + 120.0, R.FLOOR_Y - 2.0))
 	Input.action_press("move_left")
 	await frames(70)

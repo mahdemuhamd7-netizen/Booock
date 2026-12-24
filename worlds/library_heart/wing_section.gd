@@ -60,6 +60,7 @@ func setup(w: WingData, side: int, storey_id: String) -> void:
 	seal = WingSeal.new()
 	seal.wing = wing
 	seal.name = "Seal"
+	seal.H = height
 	seal.position = Vector2(x_of(SEAL_AT), 0)
 	add_child(seal)
 	add_child(_window_light())

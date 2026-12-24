@@ -169,8 +169,6 @@ static func level_of(y: float) -> int:
 ## Solid stone, floors and walls of the whole building.
 func _build_shell() -> void:
 	var top_rock := TOP_Y - 300.0
-	for r in hall_walls():
-		_add_box(r)
 	_add_box(Rect2(-200, top_rock, WIDTH + 400, 300))                       # roof
 	_add_box(Rect2(-60, top_rock, 460, BOTTOM_Y - top_rock + 400))          # outer walls
 	_add_box(Rect2(8000, top_rock, 460, BOTTOM_Y - top_rock + 400))
@@ -186,6 +184,10 @@ func _build_shell() -> void:
 		_add_box(Rect2(HALL_X0, y, GALLERY_W, 14), true)
 		_add_box(Rect2(HALL_X1 - GALLERY_W, y, GALLERY_W, 14), true)
 	_add_box(Rect2(HALL_X0 + GALLERY_W, LEVELS[2], HALL_W - GALLERY_W * 2.0, 14), true)   # the top bridge
+	var walls := hall_walls()
+	for x in walls:
+		for seg in walls[x]:
+			_add_box(Rect2(x, seg[0], 60, seg[1] - seg[0]))
 	# solid stone above the top storey outside the hall, leaving the hidden reading room
 	var room: Rect2 = L.HIDDEN.top_reading_room[0]
 	_add_box(Rect2(-200, top_rock, HALL_X0 + 200, LEVELS[2] - top_rock))
@@ -198,21 +200,6 @@ func _build_shell() -> void:
 	# the deep archive: stone to the left of its passage, and its floor
 	_add_box(Rect2(-200, LOWER_Y + SLAB, DEEP_X0 + 200, DEEP_Y - LOWER_Y - SLAB))
 	_add_box(Rect2(-200, DEEP_Y, WIDTH + 400, 400))
-
-## Walls between the hall and its wings: solid stone, open only where a door or the hidden room is.
-## Drawn and built from this one list, so nothing that looks solid can be walked through.
-static func hall_walls() -> Array[Rect2]:
-	var dh := WingSection.DOOR_H
-	var room: Rect2 = L.HIDDEN.top_reading_room[0]
-	var walls := {
-		HALL_X0 - 30.0: [[TOP_Y, LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y - dh]],
-		HALL_X1 - 30.0: [[TOP_Y, room.position.y], [LEVELS[2], LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y], [LOWER_Y + SLAB, DEEP_Y - dh]],
-	}
-	var out: Array[Rect2] = []
-	for x in walls:
-		for seg in walls[x]:
-			out.append(Rect2(x, seg[0], 60, seg[1] - seg[0]))
-	return out
 
 ## The stairwell, the lift, the hidden places and the people's places.
 func _build_parts() -> void:
@@ -317,6 +304,16 @@ func _make_rings(rng: RandomNumberGenerator) -> void:
 				_rings.append([Rect2(x, base - h, w, h), c])
 				x += w + rng.randf_range(0.5, 2.5)
 
+## The stone between the hall and its wings, by its left x: spans of [top, bottom], open at each door
+## and at the hidden reading room. Drawn by the hall and solid too, so nothing slips through above a door.
+static func hall_walls() -> Dictionary:
+	var dh := WingSection.DOOR_H
+	var room: Rect2 = L.HIDDEN.top_reading_room[0]
+	return {
+		HALL_X0 - 30.0: [[TOP_Y, LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y - dh]],
+		HALL_X1 - 30.0: [[TOP_Y, room.position.y], [LEVELS[2], LEVELS[1] - dh], [LEVELS[1], FLOOR_Y - dh], [FLOOR_Y + SLAB, LOWER_Y], [LOWER_Y + SLAB, DEEP_Y - dh]],
+	}
+
 ## The room's own drawing is still, so it is painted once into tiles (Chunk) instead of one huge item:
 ## a light then only redraws the tiles it touches, and tiles off screen are skipped. That was the stutter.
 func _paint() -> void:
@@ -414,10 +411,13 @@ func _draw_hall_shell() -> void:
 		var len := 104.0 if k % 2 == 0 else 86.0
 		_line(crown + Vector2(cos(a), sin(a)) * 74.0, crown + Vector2(cos(a), sin(a)) * len, GOLD.darkened(0.35), 4.0 if k % 2 == 0 else 2.0)
 	_arcd(crown, 104.0, 0.0, TAU, 48, GOLD.darkened(0.55), 2.0)
-	for r: Rect2 in hall_walls():
-		_rect(r, STONE)
-		_rect(Rect2(r.position + Vector2(52, 0), Vector2(8, r.size.y)), STONE.lightened(0.08))
-		_column_trim(r.position.x, r.position.y, r.end.y)
+	# walls between the hall and its wings: solid stone, open where a door or the hidden room is
+	var walls := hall_walls()
+	for x in walls:
+		for seg in walls[x]:
+			_rect(Rect2(x, seg[0], 60, seg[1] - seg[0]), STONE)
+			_rect(Rect2(x + 52, seg[0], 8, seg[1] - seg[0]), STONE.lightened(0.08))
+			_column_trim(x, seg[0], seg[1])
 	# storey slabs seen edge on across the wings' mouths
 	for l in [1, 2]:
 		var y: float = LEVELS[l]

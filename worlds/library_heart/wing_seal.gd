@@ -6,8 +6,10 @@ extends Interactable
 
 signal broke(id: int)
 
-const H := 320.0
 const W := 34.0
+## The seal fills the wing from floor to ceiling, so there is no gap above it to jump through.
+## The wing sets this to its own height before the seal is added.
+var H := 520.0
 const PALE := Color(0.82, 0.79, 0.73)
 
 var wing: WingData
@@ -105,7 +107,7 @@ func _draw() -> void:
 	draw_rect(r, PALE.darkened(0.25) * Color(1, 1, 1, a))
 	draw_rect(r.grow(-4), PALE.darkened(0.4) * Color(1, 1, 1, a))
 	# the wing's mark: a ring with a stroke for each book, glowing faintly
-	var c := r.position + Vector2(W * 0.5, H * 0.42)
+	var c := r.position + Vector2(W * 0.5, H - 186.0)
 	var pulse := 0.55 + 0.25 * sin(_t * 1.6)
 	if highlighted:
 		pulse = 1.0
@@ -113,8 +115,10 @@ func _draw() -> void:
 	for i in 3:
 		var ang := -PI * 0.5 + i * TAU / 3.0
 		draw_line(c + Vector2(cos(ang), sin(ang)) * 5.0, c + Vector2(cos(ang), sin(ang)) * 16.0, col * Color(1, 1, 1, pulse * a), 2.0)
-	for y in [0.2, 0.62, 0.8]:
-		draw_line(r.position + Vector2(7, H * y), r.position + Vector2(W - 7, H * y), col * Color(1, 1, 1, 0.35 * a), 1.5)
+	for y in [256.0, 122.0, 64.0, 330.0, 420.0]:
+		draw_line(r.position + Vector2(7, H - y), r.position + Vector2(W - 7, H - y), col * Color(1, 1, 1, 0.35 * a), 1.5)
+	# where the sheet meets the ceiling, a band of the wing's colour, so it reads as one wall
+	draw_rect(Rect2(r.position + Vector2(-4, 0), Vector2(W + 8, 10)), col.darkened(0.5) * Color(1, 1, 1, a))
 	if k > 0.0:
 		# cracks of light spreading from the mark
 		for i in 6:
