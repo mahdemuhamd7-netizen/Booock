@@ -25,6 +25,7 @@ func _ready() -> void:
 	if back != null and ProgressManager.location == "library" and WorldManager.current_book == null and SceneManager.current_world() == self:
 		# coming back out of a book: stand where we were when we opened it
 		wanderer.global_position = back
+		wanderer.reset_physics_interpolation()
 		wanderer.get_node("Camera").reset_smoothing.call_deferred()
 	if WorldManager.busy:
 		fade.modulate.a = 0.0

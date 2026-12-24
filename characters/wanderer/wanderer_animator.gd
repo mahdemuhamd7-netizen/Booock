@@ -26,6 +26,13 @@ func _process(_delta: float) -> void:
 	var want: String = BY_STATE[body.state]
 	if want == "attack":
 		want = ["attack", "attack_up", "attack_down"][body.attack_aim]
+		if want == "attack" and body.is_on_floor() and absf(body.velocity.x) > 60.0:
+			want = "attack_run"
+	if animation == "attack_run" and want == "attack" or animation == "attack" and want == "attack_run":
+		# switching between standing and running slash mid-swing keeps the swing where it is
+		var f := frame
+		play(want)
+		set_frame_and_progress(f, frame_progress)
 	if want != animation:
 		if animation in LOOP_SPEED and want in LOOP_SPEED:
 			var phase := (frame + frame_progress) / sprite_frames.get_frame_count(animation)

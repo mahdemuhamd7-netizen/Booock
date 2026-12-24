@@ -20,12 +20,13 @@ const ANIMS := {
 	"land": [12, false],
 	"dash": [11, false],
 	"attack": [20, false],
+	"attack_run": [20, false],
 	"attack_up": [20, false],
 	"attack_down": [16, false],
 	"interact": [30, false],
 }
 ## frames where a foot touches the ground (for footstep dust)
-const CONTACTS := {"walk": [0, 14], "run": [0, 12]}
+const CONTACTS := {"walk": [0, 14], "run": [0, 12], "attack_run": [0, 12]}
 
 static func _scarf(bob: float, wind: float, droop: float, wave: float, amp: float) -> PackedVector2Array:
 	var pts := PackedVector2Array([Vector2(-4, -37 + bob)])
@@ -52,6 +53,14 @@ static func _stride(u: float, contact: float, half: float, lift: float) -> Array
 	return feet
 
 static func make(anim: String, i: int) -> Dictionary:
+	if anim == "attack_run":
+		# the side slash while running: upper body from the slash, legs keep the run's stride
+		var a := make("attack", i)
+		var r := make("run", i % int(ANIMS["run"][0]))
+		for k in ["feet", "hip_y", "bob", "hem", "flap"]:
+			a[k] = r[k]
+		a.lean = r.lean + a.lean
+		return a
 	var n: int = ANIMS[anim][0]
 	var u := float(i) / n
 	var p := _base()

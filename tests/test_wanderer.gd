@@ -2,7 +2,7 @@ extends SceneTree
 ## Wanderer movement + frame-by-frame animation checks, in scenes/tests/wanderer_test.tscn.
 ## godot --headless --path . -s tests/test_wanderer.gd
 
-const GROUND := ["idle", "walk", "run", "land", "attack", "interact"]
+const GROUND := ["idle", "walk", "run", "land", "attack", "attack_run", "interact"]
 const S := Wanderer.State
 
 var room: Node2D
@@ -247,27 +247,33 @@ func scene_wall() -> float:
 func _check_transitions() -> void:
 	await reset()
 	Input.action_press("move_right")
-	var switch_phase := -1.0
-	var walk_phase := -1.0
-	for i in 60:
-		await frames(1)
-		if spr.animation == "walk":
-			walk_phase = (spr.frame + spr.frame_progress) / 28.0
-		if spr.animation == "run" and switch_phase < 0.0:
-			switch_phase = (spr.frame + spr.frame_progress) / 24.0
+	await frames(30)
 	release()
-	await frames(20)
-	check(seen.slice(0, 3) == ["idle", "walk", "run"] or seen.slice(0, 2) == ["walk", "run"], "idle to walk to run (%s)" % [seen])
-	check(walk_phase >= 0.0 and absf(fposmod(switch_phase - walk_phase + 0.5, 1.0) - 0.5) < 0.1, "run picks up the walk at the same step (%.2f -> %.2f)" % [walk_phase, switch_phase])
+	await frames(30)
+	check(after_idle().slice(0, 1) == ["run"] and not "walk" in seen, "from standing straight into the run, no walk in between (%s)" % [seen])
 	check(seen[-1] == "idle", "ends standing still")
 	await reset()
 	Input.action_press("move_right")
 	await frames(4)
-	var loop_speed: float = 120.0 if spr.animation == "walk" else 240.0
-	var expect := clampf(absf(w.velocity.x) / loop_speed, 0.35, 1.8)
+	var expect := clampf(absf(w.velocity.x) / 240.0, 0.35, 1.8)
 	var got := spr.speed_scale
 	release()
-	check(absf(got - expect) < 0.2, "the step plays at the speed of the feet while speeding up")
+	check(absf(got - expect) < 0.2, "the run plays at the speed of the feet while speeding up")
+	# slashing while running: no slowdown, and the legs keep running
+	await reset()
+	Input.action_press("move_right")
+	await frames(20)
+	await tap("attack")
+	var slowest := 999.0
+	var anims := {}
+	for i in 18:
+		await frames(1)
+		slowest = minf(slowest, absf(w.velocity.x))
+		anims[spr.animation] = true
+	release()
+	check(slowest > Wanderer.RUN_SPEED - 1.0, "no slowdown while slashing on the run (slowest %.0f)" % slowest)
+	check(anims.has("attack_run"), "the running slash keeps the legs running")
+	await frames(30)
 
 	await reset()
 	Input.action_press("jump")

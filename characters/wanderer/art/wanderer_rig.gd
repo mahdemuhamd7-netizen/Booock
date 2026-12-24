@@ -2,15 +2,13 @@ class_name WandererRig
 extends Node2D
 ## Draws the Wanderer in one pose. This is the source of the frame-by-frame PNGs
 ## (tools/render_wanderer_frames.gd); the game itself only plays those PNGs.
-## Same look as stage 1: dark hooded cloak with torn hem, pale outline, amber rim, amber scarf, warm eyes.
+## Same look as stage 1: dark hooded cloak with torn hem, pale outline, amber rim, warm eyes.
 ## Coordinates: facing right, origin = ground point between the feet.
 
 const INK := Color(0.07, 0.062, 0.055)
 const INK_BACK := Color(0.13, 0.11, 0.095)
 const EDGE := Color(0.93, 0.88, 0.78)
 const RIM := Color(0.97, 0.74, 0.44)
-const SCARF := Color(0.88, 0.47, 0.22)
-const SCARF_DARK := Color(0.58, 0.28, 0.13)
 const EYE := Color(1.0, 0.88, 0.62)
 const HAND := Color(0.86, 0.8, 0.7)
 const THIGH := 10.5
@@ -44,10 +42,7 @@ func _draw() -> void:
 			var x0 := -16.0 - k * 4.0
 			draw_line(Vector2(x0, y), Vector2(x0 - 22.0 - k * 6.0, y), EDGE * Color(1, 1, 1, 0.5 * pose.streak), 1.4, true)
 
-	# scarf
-	var sc: PackedVector2Array = pose.scarf
-	for i in range(1, sc.size()):
-		draw_line(sc[i - 1], sc[i], SCARF_DARK if i % 2 == 0 else SCARF, lerpf(4.0, 1.4, float(i) / sc.size()), true)
+	# (the scarf that trailed behind was removed at the player's request)
 
 	# legs do not lean: feet stay on the ground line
 	draw_set_transform(Vector2.ZERO, 0.0, pose.squash)

@@ -124,8 +124,6 @@ func _physics_process(delta: float) -> void:
 
 	# always the running speed, on the ground and in the air (the player asked for running, not walking)
 	var top := RUN_SPEED
-	if state == State.ATTACK and on_floor:
-		top = WALK_SPEED * 0.4
 	if state == State.INTERACT:
 		dir = 0.0
 	var rate: float
@@ -179,7 +177,8 @@ func _resolve(dir: float) -> State:
 	var speed := absf(velocity.x)
 	if dir == 0.0 and speed < 5.0:
 		return State.IDLE
-	return State.RUN if speed > WALK_SPEED * 0.8 else State.WALK
+	# the player wanted running, not walking: any movement on the ground is the run
+	return State.RUN
 
 func _face(f: float) -> void:
 	if int(f) != facing:
