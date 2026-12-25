@@ -77,6 +77,11 @@ func strike(bells: Node, k: int) -> void:
 	await press("attack")
 	await frames(30)
 
+func release_all() -> void:
+	for a in ["move_left", "move_right", "move_down", "jump", "attack"]:
+		Input.action_release(a)
+	await frames(2)
+
 func talk_through() -> void:
 	var box: Node = W.get_node("UI/DialogueBox")
 	for i in 40:
@@ -190,8 +195,16 @@ func _run() -> void:
 	await frames(90)
 	check(PM.has(&"wing1_book1", "puzzles", "clock_sand") and W.awake[2] > 0.5, "its lever wakes the third quarter")
 
+	var sand_b: Node = W.get_node("SandB")
+	await frames(150)
+	check(sand_b.top(1) > 590.0, "the fourth chamber's sand ran home by itself behind him")
 	# the way back is never shut: down from the terrace and out by the wheels
 	await walk(5450)
+	await walk(5370)
+	await press("interact")
+	await frames(240)
+	await frames(200)
+	check(absf(w.global_position.y - 260.0) < 3.0, "with the clock right, the sand he turns up stays %s" % w.global_position)
 	await walk(5250)
 	await leap_to(5200)
 	await walk(4690)
@@ -327,6 +340,34 @@ func _run() -> void:
 	check(W.get_node("Plate2").amount > 0.99 and W.get_node("StreetDoor").lift > 0.99, "the bridge and the door stay set")
 	await walk(470)
 	check(PM.has(&"wing1_book1", "items", "clocks_late_page"), "the late page is found where the walk began")
+
+	# the frozen birds: downward slashes from bird to bird carry him up to a roof with a page on it
+	w.global_position = Vector2(6385, 598)
+	w.reset_physics_interpolation()
+	await frames(20)
+	Input.action_press("move_right")
+	Input.action_press("jump")
+	var hold := 0
+	var cool := 0
+	for i in 160:
+		await physics_frame
+		cool -= 1
+		if hold > 0:
+			hold -= 1
+			if hold == 0:
+				Input.action_release("attack")
+				Input.action_release("move_down")
+		for b in ["Bird0", "Bird1", "Bird2"]:
+			var bp: Vector2 = W.get_node(b).global_position
+			if cool <= 0 and w.velocity.y > 0 and absf(w.global_position.x - bp.x) < 40 and w.global_position.y < bp.y - 5 and w.global_position.y > bp.y - 70:
+				Input.action_press("move_down")
+				Input.action_press("attack")
+				hold = 3
+				cool = 12
+		if w.global_position.x > 6800:
+			Input.action_release("move_right")
+	await release_all()
+	check(PM.has(&"wing1_book1", "items", "clocks_bird_page") and w.global_position.y < 302.0, "slashing down from bird to bird, he reaches the roof and its page %s" % w.global_position)
 
 	# the hint
 	PM.book(&"wing1_book1").puzzles = ["clock_gate"]

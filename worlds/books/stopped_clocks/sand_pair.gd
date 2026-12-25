@@ -2,6 +2,9 @@ class_name SandPair
 extends Node2D
 ## Two chambers that share one great hourglass: turn it and the sand sinks in one while it rises in the
 ## other, carrying whoever stands on it. Each chamber has a wheel, so nobody is ever shut in.
+## With `returns`, the right chamber does not keep its sand: a moment after it fills, the hourglass turns
+## back by itself and the sand runs home to the left. Time is against whoever rides it up. Once the
+## quarter's clock is right (its lever pulled), the sand stays where it is.
 
 const FLOOR := 600.0
 const HIGH := 260.0          # the sand's top when a chamber is full
@@ -12,6 +15,8 @@ const SAND := Color(0.8, 0.6, 0.34)
 @export var right := Vector2(4150, 4600)
 @export var right_full := false
 @export var outer_wheel := 0.0               # one more wheel out here, if not 0
+@export var returns := false
+const HOLD := 2.0            # seconds a returning chamber stays full before the sand runs home
 
 class SandWheel extends Interactable:
 	func _ready() -> void:
@@ -31,6 +36,10 @@ var _share := 0.0            # 0: all the sand is on the left, 1: on the right
 var _bodies: Array[AnimatableBody2D] = []
 var _wheels: Array[SandWheel] = []    # the first two stand inside, left and right
 var _t := 0.0
+var held := 0.0              # how long the right chamber has stood full
+var _turned := false         # the right chamber was filled by a wheel (the sand only returns then)
+var _rot := 0.0              # the hourglass's own turn, eased toward _rot_to
+var _rot_to := 0.0
 @onready var city: StoppedClocks = get_parent()
 
 func _ready() -> void:
@@ -56,6 +65,8 @@ func _ready() -> void:
 
 func flip() -> void:
 	right_full = not right_full
+	_turned = right_full
+	_rot_to += PI
 	Sound.play(&"lever", city.wanderer.global_position)
 	Sound.play(&"gate", city.wanderer.global_position)
 
@@ -74,10 +85,17 @@ func _place() -> void:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
+	_rot = move_toward(_rot, _rot_to, delta * PI / 0.45)
 	if running():
+		held = 0.0
 		_share = move_toward(_share, 1.0 if right_full else 0.0, delta / TIME)
 		_place()
 		_keep_clear(1 if right_full else 0)
+	elif returns and right_full and _turned and not city.solved(2):
+		held += delta
+		if held > HOLD:      # the hourglass turns back by itself
+			held = 0.0
+			flip()
 	if OnScreen.near(self, 1100.0, Vector2((left.x + right.y) * 0.5, 400)):
 		queue_redraw()
 
@@ -110,12 +128,32 @@ func _draw() -> void:
 			for k in 3:
 				var at := Vector2((span.x + span.y) * 0.5, 520.0 - k * 80.0 - fmod(_t * 40.0, 80.0))
 				draw_polyline(PackedVector2Array([at + Vector2(-16, 12), at, at + Vector2(16, 12)]), Color(1.0, 0.82, 0.5, 0.7), 4.0, true)
-	# the hourglass over the wall between them
+	# the hourglass over the wall between them: upright, it turns over when a wheel is turned, and the
+	# sand runs from its upper bulb to its lower one while the chambers fill and empty
 	var c := Vector2((left.y + right.x) * 0.5, 150)
 	draw_rect(Rect2(c + Vector2(-4, 72), Vector2(8, 20)), StoppedClocks.BRONZE.darkened(0.5))
+	draw_rect(Rect2(c + Vector2(-46, 64), Vector2(92, 8)), StoppedClocks.BRONZE.darkened(0.3))
+	var fell: float = _share if right_full else 1.0 - _share      # how much of this run has fallen
+	var turning := absf(_rot_to - _rot) > 0.01
+	if turning:
+		fell = 0.0
+	draw_set_transform(c, _rot - _rot_to)
+	var glass := Color(0.7, 0.75, 0.8, 0.14)
+	for up in [-1.0, 1.0]:
+		draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(-34, up * 56), Vector2(34, up * 56)]), glass)
+	# the upper bulb empties from its top down to the neck; the lower one fills from its floor
+	var top_left := 1.0 - fell
+	if top_left > 0.02:
+		var y := -56.0 * sqrt(top_left)
+		draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(-34.0 * sqrt(top_left), y), Vector2(34.0 * sqrt(top_left), y)]), SAND)
+	if fell > 0.02:
+		var h := 56.0 * (1.0 - sqrt(1.0 - fell))
+		var wy := 34.0 * (56.0 - h) / 56.0
+		draw_colored_polygon(PackedVector2Array([Vector2(-34, 56), Vector2(34, 56), Vector2(wy, 56 - h), Vector2(-wy, 56 - h)]), SAND)
+	if running() and not turning:
+		draw_line(Vector2(0, 0), Vector2(0, 54), SAND, 2.5 + sin(_t * 30.0) * 0.5)
+	for up in [-1.0, 1.0]:
+		draw_line(Vector2(-40, up * 58), Vector2(40, up * 58), StoppedClocks.BRONZE, 6.0)
 	for side in [-1.0, 1.0]:
-		draw_colored_polygon(PackedVector2Array([c, c + Vector2(side * 66, -44), c + Vector2(side * 66, 44)]), Color(0.7, 0.75, 0.8, 0.14))
-		var full: float = _share if side > 0.0 else 1.0 - _share
-		if full > 0.02:
-			draw_colored_polygon(PackedVector2Array([c, c + Vector2(side * 60 * full, -40 * full), c + Vector2(side * 60 * full, 40 * full)]), SAND)
-		draw_line(c + Vector2(side * 68, -50), c + Vector2(side * 68, 50), StoppedClocks.BRONZE, 6.0)
+		draw_line(Vector2(side * 38, -58), Vector2(side * 38, 58), StoppedClocks.BRONZE.darkened(0.25), 3.0)
+	draw_set_transform(Vector2.ZERO)
