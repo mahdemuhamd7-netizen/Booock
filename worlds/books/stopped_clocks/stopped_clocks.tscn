@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/stopped_clocks.gd" id="1"]
 [ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
@@ -24,14 +24,16 @@
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/timed_platform.gd" id="22"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/machine_gear.gd" id="23"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/clock_door.gd" id="24"]
+[ext_resource type="Script" path="res://worlds/books/stopped_clocks/tower_lock.gd" id="25"]
+[ext_resource type="Script" path="res://worlds/books/stopped_clocks/clue_clock.gd" id="26"]
 
 [node name="StoppedClocks" type="Node2D"]
 script = ExtResource("1")
 book_id = &"wing1_book1"
-ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 1100, 400), Rect2(900, 740, 300, 260), Rect2(900, 670, 50, 70), Rect2(1200, 600, 6030, 400), Rect2(7230, 800, 560, 200), Rect2(7232, 700, 34, 14), Rect2(7790, 600, 1870, 400), Rect2(1880, 510, 100, 14), Rect2(1760, 420, 100, 14), Rect2(1880, 330, 140, 14), Rect2(2988, -400, 24, 740), Rect2(3470, -400, 30, 580), Rect2(3470, 260, 30, 230), Rect2(3330, 260, 140, 14), Rect2(3320, 90, 14, 184), Rect2(3320, 90, 150, 14), Rect2(3950, 240, 200, 360), Rect2(4600, -400, 30, 890), Rect2(4750, -400, 30, 890), Rect2(5130, 240, 150, 360), Rect2(5630, 260, 500, 340), Rect2(6078, -400, 24, 510), Rect2(8160, 510, 90, 14), Rect2(8280, 420, 90, 14), Rect2(8130, 335, 100, 14), Rect2(9238, -400, 24, 740), Rect2(9600, -400, 60, 1400), Rect2(8060, 410, 24, 190), Rect2(7880, 396, 204, 14), Rect2(7830, 500, 44, 14)])
+ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 1100, 400), Rect2(900, 740, 300, 260), Rect2(900, 670, 50, 70), Rect2(1200, 600, 6030, 400), Rect2(7230, 800, 560, 200), Rect2(7232, 700, 34, 14), Rect2(7790, 600, 2170, 400), Rect2(1880, 510, 100, 14), Rect2(1760, 420, 100, 14), Rect2(1880, 330, 140, 14), Rect2(2988, -400, 24, 740), Rect2(3470, -400, 30, 580), Rect2(3470, 260, 30, 230), Rect2(3330, 260, 140, 14), Rect2(3320, 90, 14, 184), Rect2(3320, 90, 150, 14), Rect2(3950, 240, 200, 360), Rect2(4600, -400, 30, 890), Rect2(4750, -400, 30, 890), Rect2(5130, 240, 150, 360), Rect2(5630, 260, 500, 340), Rect2(6078, -400, 24, 510), Rect2(8160, 510, 90, 14), Rect2(8280, 420, 90, 14), Rect2(8130, 335, 100, 14), Rect2(9238, -400, 24, 740), Rect2(9900, -400, 60, 1400), Rect2(8060, 410, 24, 190), Rect2(7880, 396, 204, 14), Rect2(7830, 500, 44, 14)])
 ground_colour = Color(0.13, 0.1, 0.085, 1)
 edge_colour = Color(0.92, 0.68, 0.36, 1)
-width = 9600
+width = 9900
 
 [node name="Sky" type="Parallax2D" parent="."]
 z_index = -30
@@ -247,12 +249,39 @@ key = "clock_bells"
 size = Vector2(24, 260)
 colour = Color(0.36, 0.25, 0.15, 1)
 
+[node name="Lock" type="Node2D" parent="."]
+position = Vector2(9340, 600)
+script = ExtResource("25")
+
+[node name="LockGate" type="StaticBody2D" parent="."]
+position = Vector2(9620, 600)
+script = ExtResource("8")
+key = "clock_lock"
+size = Vector2(24, 260)
+colour = Color(0.36, 0.25, 0.15, 1)
+
+[node name="ClueMoon" type="Node2D" parent="."]
+position = Vector2(2700, 600)
+script = ExtResource("26")
+
+[node name="ClueSun" type="Node2D" parent="."]
+position = Vector2(3090, 600)
+script = ExtResource("26")
+sign = "sun"
+hour = 8
+
+[node name="ClueStar" type="Node2D" parent="."]
+position = Vector2(6230, 600)
+script = ExtResource("26")
+sign = "star"
+hour = 11
+
 [node name="TornPage" type="Node2D" parent="."]
-position = Vector2(9460, 600)
+position = Vector2(9760, 600)
 script = ExtResource("20")
 
 [node name="TowerExit" type="Node2D" parent="."]
-position = Vector2(9540, 600)
+position = Vector2(9840, 600)
 script = ExtResource("6")
 
 [node name="Page" type="Area2D" parent="."]

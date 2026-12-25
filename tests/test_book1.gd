@@ -292,7 +292,25 @@ func _run() -> void:
 	await frames(90)
 	check(bells.turn == bells.Turn.DONE and W.get_node("BellGate").get_child(0).disabled, "rung in the order of the times: the last gate opens")
 	check(W.get_node("LatePage").visible, "and back at the city gate, a page now lies where nothing was")
-	check(await walk(9440), "and lets him through")
+	check(await walk(9300), "and lets him through")
+
+	# the tower lock: each dial goes to the hour of the street clock under the same sign
+	var lock: Node = W.get_node("Lock")
+	check(not await walk(9720, 300), "the lock holds the last stair shut")
+	for d in lock.dials:
+		await walk(d.global_position.x - 20.0)
+		for i in 12:
+			if d.hour == lock.CODE[d.sign]:
+				break
+			await press("interact")
+			await frames(4)
+		check(d.hour == lock.CODE[d.sign], "the %s dial set to %d" % [d.sign, d.hour])
+	await frames(60)
+	check(PM.has(&"wing1_book1", "puzzles", "clock_lock") and W.get_node("LockGate").get_child(0).disabled, "three hours right: the lock gives")
+	for c in ["ClueMoon", "ClueSun", "ClueStar"]:
+		var clue: Node = W.get_node(c)
+		check(lock.CODE[clue.sign] == clue.hour, "the %s street clock tells its dial's hour" % clue.sign)
+	check(await walk(9740), "up to the page")
 	check(not PM.book(&"wing1_book1").completed, "the book is not finished before the page is read")
 	await press("interact")
 	await frames(10)
