@@ -12,6 +12,9 @@ var blocked := false   # set while a panel or talk is open
 @onready var touch: TouchControls = get_node(touch_path)
 
 func _physics_process(_delta: float) -> void:
+	if not is_instance_valid(current) and touch._talk_shown:   # it was taken and freed: drop its prompt
+		current = null
+		touch.set_interact("")
 	var best: Interactable = null
 	if not blocked and not wanderer.frozen and not WorldManager.busy:
 		var best_d := INF

@@ -86,7 +86,9 @@ func _place() -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	_rot = move_toward(_rot, _rot_to, delta * PI / 0.45)
-	if running():
+	if not AbilityManager.time_runs():
+		pass                 # time held: the sand hangs where it is
+	elif running():
 		held = 0.0
 		_share = move_toward(_share, 1.0 if right_full else 0.0, delta / TIME)
 		_place()

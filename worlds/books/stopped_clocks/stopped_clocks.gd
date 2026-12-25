@@ -9,12 +9,13 @@ const BRONZE := Color(0.92, 0.68, 0.36)
 ## where each quarter begins, its name, and the puzzle that wakes it
 const QUARTERS := [[0.0, "بوابة المدينة", "clock_gate"], [1560.0, "ساحة الظل", "clock_shadow"],
 	[3060.0, "غرف الرمل", "clock_sand"], [6130.0, "ساحة اللحظة", "clock_moments"],
-	[7130.0, "الجسر الميكانيكي", "bridge"], [8130.0, "برج الأجراس", "clock_bells"]]
+	[7130.0, "الجسر الميكانيكي", "bridge"], [8130.0, "جدار العتبات", "wall_beams"],
+	[8830.0, "برج الأجراس", "clock_bells"]]
 const BRIDGE_DONE_X := 7800.0   # the far bank of the canal
 const HINT_AFTER := 90.0     # seconds in a quarter before the picture itself begins to help
 
-var waited := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]     # seconds spent in each quarter while its puzzle stands
-var awake := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]      # 0 still, 1 moving: eases up once a quarter's clock is right
+var waited := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]     # seconds spent in each quarter while its puzzle stands
+var awake := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]      # 0 still, 1 moving: eases up once a quarter's clock is right
 var _quarter := -1
 
 var _talking := false
@@ -28,6 +29,7 @@ func _ready() -> void:
 		get_node(n).noticed.connect(_on_noticed)
 	$TornPage.read.connect(_on_page_read)
 	$Bells.solved.connect(_late_page)
+	$Watch.used.connect(func(_by): $UI/HUD.show_title("لگيت ساعة جيب: إيقاف الزمن"))
 	_late_page()
 
 ## The secret: back at the city gate once the bells have set time going, a page lies where nothing was.
@@ -35,7 +37,7 @@ func _late_page() -> void:
 	var p := get_node_or_null("LatePage")
 	if p == null:
 		return
-	var here := solved(5)
+	var here := solved(6)
 	p.visible = here
 	p.monitoring = here
 	p.set_meta("secret", true)
@@ -76,7 +78,7 @@ func _on_talk_finished() -> void:
 	wanderer.frozen = false
 	$Interactor.blocked = false
 	$UI/TouchControls.visible = true
-	if ProgressManager.book(book_id).completed and wanderer.global_position.x > QUARTERS[5][0]:
+	if ProgressManager.book(book_id).completed and wanderer.global_position.x > QUARTERS[6][0]:
 		$UI/HUD.show_title("اكتمل الكتاب")
 
 func solved(i: int) -> bool:
@@ -96,6 +98,9 @@ func _process(delta: float) -> void:
 	var at := wanderer.global_position
 	if not solved(4) and at.x > BRIDGE_DONE_X and at.x < BRIDGE_DONE_X + 300.0 and at.y < 610.0:
 		ProgressManager.mark(book_id, "puzzles", "bridge")
+	# up the wall of ledges: once he stands on its top, the ledges stay out for good
+	if not solved(5) and at.x > 8455.0 and at.x < 8505.0 and at.y < 142.0 and wanderer.is_on_floor():
+		ProgressManager.mark(book_id, "puzzles", "wall_beams")
 	for i in QUARTERS.size():
 		awake[i] = move_toward(awake[i], 1.0 if solved(i) else 0.0, delta * 0.6)
 	if not solved(quarter()):

@@ -47,6 +47,17 @@ func set_interact(label: String) -> void:
 		_sync()
 
 var _dash_shown := true
+var _stop_shown := false
+
+## The time-stop button shows only once the pocket watch is found.
+func set_stop_visible(on: bool) -> void:
+	_stop_shown = on
+	if not on:
+		for i in _touches.keys():
+			if _touches[i] == "stop":
+				_touches.erase(i)
+		_sync()
+	queue_redraw()
 
 ## The dash button shows only once the dash is earned.
 func set_dash_visible(on: bool) -> void:
@@ -68,6 +79,8 @@ func buttons() -> Dictionary:
 	}
 	if _dash_shown:
 		out["dash"] = [s - Vector2(150, 285) * k, R_ACT * k, "dash"]
+	if _stop_shown:
+		out["stop"] = [s - Vector2(440, 105) * k, R_ACT * k, "time_stop"]
 	if _talk_shown:
 		out["talk"] = [_talk_at(), R_TALK * k, "interact"]
 	return out
@@ -128,7 +141,7 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag and event.index == _stick_id:
 		_move_stick(event.position)
 
-const ACTIONS := {"left": "move_left", "right": "move_right", "up": "move_up", "down": "move_down", "jump": "jump", "talk": "interact", "attack": "attack", "dash": "dash"}
+const ACTIONS := {"left": "move_left", "right": "move_right", "up": "move_up", "down": "move_down", "jump": "jump", "talk": "interact", "attack": "attack", "dash": "dash", "stop": "time_stop"}
 
 ## Presses exactly the actions whose buttons have at least one finger on them.
 func _sync() -> void:
@@ -197,6 +210,8 @@ func _draw() -> void:
 				_label(c, "ضربة", int(24 * size_by), ink)
 			"dash":
 				_label(c, "اندفاع", int(22 * size_by), ink)
+			"stop":
+				_label(c, "إيقاف", int(22 * size_by), ink)
 
 func _label(c: Vector2, text: String, size: int, col: Color) -> void:
 	text = tr(text)

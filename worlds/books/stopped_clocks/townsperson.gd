@@ -60,7 +60,8 @@ func use(by: Node) -> void:
 	noticed.emit(id)
 
 func _process(delta: float) -> void:
-	_t += delta
+	if AbilityManager.time_runs():
+		_t += delta
 	var odd := is_odd()
 	if odd and not _was_odd:
 		Sound.play(&"tap", global_position, 0.0, -10.0, 500.0)

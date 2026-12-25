@@ -6,7 +6,7 @@ extends Control
 const COLUMN := 158.0
 const ROW := 124.0
 const HEAD := 40.0
-const ABILITIES := {&"dash": "الاندفاع"}
+const ABILITIES := {&"time_stop": "إيقاف الزمن", &"dash": "الاندفاع"}
 
 func _init() -> void:
 	custom_minimum_size = Vector2(COLUMN * 6.0, HEAD + ROW * 3.0)

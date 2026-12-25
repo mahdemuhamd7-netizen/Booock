@@ -50,7 +50,7 @@ func leap(act: String, hold := 34) -> void:
 	await frames(30)
 
 ## a full jump steered to land at x
-func leap_to(x: float) -> void:
+func leap_to(x: float, settle := 30) -> void:
 	var dir := signf(x - w.global_position.x)
 	var act := "move_right" if dir > 0.0 else "move_left"
 	Input.action_press(act)
@@ -61,7 +61,7 @@ func leap_to(x: float) -> void:
 			Input.action_release(act)
 	Input.action_release(act)
 	Input.action_release("jump")
-	await frames(30)
+	await frames(settle)
 
 func his_turn(bells: Node) -> void:
 	for i in 900:
@@ -278,13 +278,47 @@ func _run() -> void:
 	check(w.global_position.y < 502.0, "up on the step %s" % w.global_position)
 	await leap_to(7960)
 	check(w.global_position.y < 400.0, "and onto the roof %s" % w.global_position)
+	await walk(7978)
+	check(not root.get_node("AbilityManager").has(&"time_stop"), "no stopping of time yet")
+	await press("interact")
+	await frames(10)
+	check(root.get_node("AbilityManager").has(&"time_stop"), "the pocket watch on the roof gives the stopping of time")
+	check(not W.get_node("UI/TouchControls")._talk_shown, "and its button goes with it")
 	await walk(8150)
 	check(w.global_position.x > 8100.0, "down past the house %s" % w.global_position)
 
+	# the wall of ledges: they slide out of it in a quick ripple and never stay; hold time while all four
+	# are out, and climb
+	var AM: Node = root.get_node("AbilityManager")
+	var beams := [W.get_node("Beam0"), W.get_node("Beam1"), W.get_node("Beam2"), W.get_node("Beam3")]
+	await walk(8370)
+	check(not await walk(8560, 200), "the wall stands in the way")
+	await walk(8370)
+	for i in 300:
+		if beams.all(func(b): return b.amount > 0.99):
+			break
+		await frames(1)
+	await press("time_stop")
+	check(not AM.time_runs(), "time holds")
+	var held_at: Array = beams.map(func(b): return b.position.x)
+	await frames(30)
+	check(beams.map(func(b): return b.position.x) == held_at, "and the ledges hold with it")
+	for y in [500.0, 405.0, 310.0, 215.0]:
+		await leap_to(8420, 4)
+		check(absf(w.global_position.y - y) < 3.0, "up onto the ledge at %d %s" % [y, w.global_position])
+	await leap_to(8478, 4)
+	await frames(10)
+	check(PM.has(&"wing1_book1", "puzzles", "wall_beams") and w.global_position.y < 142.0, "on top of the wall %s" % w.global_position)
+	await frames(200)
+	check(AM.time_runs() and beams.all(func(b): return b.amount > 0.99), "time runs again, and the ledges now stay out")
+	await walk(8580)
+	await frames(40)
+	check(w.global_position.x > 8540.0 and w.global_position.y > 590.0, "down the far side %s" % w.global_position)
+
 	# the bell tower: first the tune, then the bells that carry the moments' times, in time order
 	var bells: Node = W.get_node("Bells")
-	await walk(8380, 900)
-	check(w.global_position.x > 8340.0, "on to the bell tower %s" % w.global_position)
+	await walk(9080, 900)
+	check(w.global_position.x > 9040.0, "on to the bell tower %s" % w.global_position)
 	for i in 2:
 		await his_turn(bells)
 		check(bells.turn == bells.Turn.HIS and bells.tune.size() == 3 + i, "the tower plays %d notes" % bells.tune.size())
@@ -305,11 +339,11 @@ func _run() -> void:
 	await frames(90)
 	check(bells.turn == bells.Turn.DONE and W.get_node("BellGate").get_child(0).disabled, "rung in the order of the times: the last gate opens")
 	check(W.get_node("LatePage").visible, "and back at the city gate, a page now lies where nothing was")
-	check(await walk(9300), "and lets him through")
+	check(await walk(10000), "and lets him through")
 
 	# the tower lock: each dial goes to the hour of the street clock under the same sign
 	var lock: Node = W.get_node("Lock")
-	check(not await walk(9720, 300), "the lock holds the last stair shut")
+	check(not await walk(10420, 300), "the lock holds the last stair shut")
 	for d in lock.dials:
 		await walk(d.global_position.x - 20.0)
 		for i in 12:
@@ -323,7 +357,7 @@ func _run() -> void:
 	for c in ["ClueMoon", "ClueSun", "ClueStar"]:
 		var clue: Node = W.get_node(c)
 		check(lock.CODE[clue.sign] == clue.hour, "the %s street clock tells its dial's hour" % clue.sign)
-	check(await walk(9740), "up to the page")
+	check(await walk(10440), "up to the page")
 	check(not PM.book(&"wing1_book1").completed, "the book is not finished before the page is read")
 	await press("interact")
 	await frames(10)
@@ -335,7 +369,7 @@ func _run() -> void:
 	PM.load_game()
 	await enter()
 	check(not W.get_node("Bridge").get_child(0).disabled and W.get_node("Gate").get_child(0).disabled, "everything stays mended on a later visit")
-	check(W.awake == [1.0, 1.0, 1.0, 1.0, 1.0, 1.0] and not W.get_node("UI/DialogueBox").is_open() and W.get_node("BellGate").get_child(0).disabled and not W.get_node("HourWheel").enabled, "time still runs, and the wheels rest")
+	check(W.awake == [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0] and not W.get_node("UI/DialogueBox").is_open() and W.get_node("BellGate").get_child(0).disabled and not W.get_node("HourWheel").enabled, "time still runs, and the wheels rest")
 
 	check(W.get_node("Plate2").amount > 0.99 and W.get_node("StreetDoor").lift > 0.99, "the bridge and the door stay set")
 	await walk(470)

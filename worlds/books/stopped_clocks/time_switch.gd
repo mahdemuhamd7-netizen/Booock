@@ -26,7 +26,7 @@ func use(by: Node) -> void:
 	used.emit(by)
 
 func _physics_process(delta: float) -> void:
-	if running:
+	if running and AbilityManager.time_runs():
 		clock += delta
 		_turn += delta * 2.4
 	if OnScreen.near(self):
