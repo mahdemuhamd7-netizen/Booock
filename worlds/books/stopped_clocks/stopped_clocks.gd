@@ -10,12 +10,15 @@ const BRONZE := Color(0.92, 0.68, 0.36)
 const QUARTERS := [[0.0, "بوابة المدينة", "clock_gate"], [1560.0, "ساحة الظل", "clock_shadow"],
 	[3060.0, "غرف الرمل", "clock_sand"], [6130.0, "ساحة اللحظة", "clock_moments"],
 	[7130.0, "الجسر الميكانيكي", "bridge"], [8130.0, "جدار العتبات", "wall_beams"],
-	[8830.0, "برج الأجراس", "clock_bells"]]
+	[8830.0, "ساحة البرج", "fountain_drops"], [9630.0, "برج الأجراس", "clock_bells"],
+	[11160.0, "قاعة الرقّاص", "pendulum"], [11960.0, "غرفة التروس", "gear_chain"],
+	[12760.0, "غرفة ضوء القمر", "moon_mirrors"], [13560.0, "وجه الساعة", "clock_face"]]
+const BELLS := 7             # the bell tower's quarter
 const BRIDGE_DONE_X := 7800.0   # the far bank of the canal
 const HINT_AFTER := 90.0     # seconds in a quarter before the picture itself begins to help
 
-var waited := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]     # seconds spent in each quarter while its puzzle stands
-var awake := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]      # 0 still, 1 moving: eases up once a quarter's clock is right
+var waited: Array[float] = []     # seconds spent in each quarter while its puzzle stands
+var awake: Array[float] = []      # 0 still, 1 moving: eases up once a quarter's clock is right
 var _quarter := -1
 
 var _talking := false
@@ -23,6 +26,8 @@ var _talking := false
 func _ready() -> void:
 	super()
 	wanderer.get_node("Camera").zoom = Vector2.ONE      # a city needs more room than a test page
+	waited.resize(QUARTERS.size())
+	awake.resize(QUARTERS.size())
 	for i in QUARTERS.size():
 		awake[i] = 1.0 if solved(i) else 0.0
 	for n in ["Moment1", "Moment2", "Moment3"]:
@@ -37,7 +42,7 @@ func _late_page() -> void:
 	var p := get_node_or_null("LatePage")
 	if p == null:
 		return
-	var here := solved(6)
+	var here := solved(BELLS)
 	p.visible = here
 	p.monitoring = here
 	p.set_meta("secret", true)
@@ -78,7 +83,7 @@ func _on_talk_finished() -> void:
 	wanderer.frozen = false
 	$Interactor.blocked = false
 	$UI/TouchControls.visible = true
-	if ProgressManager.book(book_id).completed and wanderer.global_position.x > QUARTERS[6][0]:
+	if ProgressManager.book(book_id).completed and wanderer.global_position.x > QUARTERS[BELLS][0]:
 		$UI/HUD.show_title("اكتمل الكتاب")
 
 func solved(i: int) -> bool:

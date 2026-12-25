@@ -4,12 +4,16 @@ extends Node2D
 ## street clocks. Each moves only as far as its quarter is awake.
 
 const BIRDS := [[Vector2(520, 250), 0], [Vector2(590, 215), 0], [Vector2(655, 262), 0], [Vector2(1330, 200), 0], [Vector2(2360, 170), 1], [Vector2(2430, 210), 1], [Vector2(2890, 190), 1],
-	[Vector2(5760, 90), 2], [Vector2(5830, 130), 2], [Vector2(6500, 170), 3], [Vector2(6760, 140), 3], [Vector2(8900, 150), 6], [Vector2(9020, 110), 6], [Vector2(9830, 160), 6]]
-const POSTS := [[330.0, 0], [1400.0, 0], [4675.0, 2], [10400.0, 6]]       # street clocks: x, quarter
+	[Vector2(5760, 90), 2], [Vector2(5830, 130), 2], [Vector2(6500, 170), 3], [Vector2(6760, 140), 3], [Vector2(9700, 150), 7], [Vector2(9820, 110), 7], [Vector2(10630, 160), 7]]
+const POSTS := [[330.0, 0], [1400.0, 0], [4675.0, 2], [6905.0, 3], [9420.0, 6]]       # street clocks: x, quarter
 const FOUNTAIN := Vector2(2390, 600)
+const TROUGH := Vector2(6412, 600)      # the water the first of the moment's townsfolk reaches down to
 
-var _t := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]         # each quarter's own time
+var _t: Array[float] = []         # each quarter's own time
 @onready var city: StoppedClocks = get_parent()
+
+func _ready() -> void:
+	_t.resize(StoppedClocks.QUARTERS.size())
 
 func _process(delta: float) -> void:
 	var moving := false
@@ -32,6 +36,11 @@ func _draw() -> void:
 		draw_rect(Rect2(x - 16, 588, 32, 12), Color(0.09, 0.07, 0.06))
 		SoftGlow.paint(self, Vector2(x, 405), 80.0, Color(1.0, 0.75, 0.42, 0.12 + 0.2 * city.awake[p[1]]))
 		CityBackdrop.clock(self, Vector2(x, 405), 32.0, 0.993 + turns / 12.0, 55.0 / 60.0 + turns, StoppedClocks.BRONZE, Color(0.12, 0.09, 0.07))
+	# the trough: a stone box, its water as still as glass
+	var t := TROUGH
+	draw_rect(Rect2(t + Vector2(-26, -28), Vector2(56, 28)), Color(0.17, 0.13, 0.11))
+	draw_rect(Rect2(t + Vector2(-22, -26), Vector2(48, 5)), Color(0.62, 0.78, 0.9, 0.55))
+	draw_line(t + Vector2(-28, -28), t + Vector2(32, -28), StoppedClocks.BRONZE.darkened(0.45), 3.0)
 	# the fountain: a bowl, and drops on their arcs
 	var f := FOUNTAIN
 	draw_colored_polygon(PackedVector2Array([f + Vector2(-70, -34), f + Vector2(70, -34), f + Vector2(48, 0), f + Vector2(-48, 0)]), Color(0.17, 0.13, 0.11))
