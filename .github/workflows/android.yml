@@ -36,20 +36,25 @@ jobs:
           godot --headless -s tests/test_restart_a.gd
           godot --headless -s tests/test_restart_b.gd
       - name: Export APK
+        shell: bash
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /root/debug.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
+          # every build is newer than the one before, so a phone always takes it as an update
+          sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
+          grep "^version/code" export_presets.cfg
           ls -la /root/debug.keystore
           godot --headless --verbose --export-debug "Android" build/forgotten-library.apk
           ls -la build
           test -s build/forgotten-library.apk
+          cp build/forgotten-library.apk "build/forgotten-library-${GITHUB_SHA::7}.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: build/forgotten-library.apk
+          path: build/forgotten-library-*.apk
 
   release:
     needs: build
@@ -67,5 +72,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release delete demo --cleanup-tag -y || true
-          gh release create demo forgotten-library.apk --prerelease --target "$GITHUB_SHA" \
+          gh release create demo forgotten-library-*.apk --prerelease --target "$GITHUB_SHA" \
             --title "نسخة تجربة" --notes "آخر نسخة من فرع ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"
