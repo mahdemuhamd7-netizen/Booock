@@ -45,7 +45,8 @@ func _physics_process(delta: float) -> void:
 	# into the water: its moment closes over him and sets him back on the near bank
 	var w := city.wanderer
 	var local := w.global_position - global_position
-	if not solved() and local.x > 0.0 and local.x < WIDTH and local.y > WATER - 6.0:
+	# (even once the way is set, so a fall from the crowns never leaves him stuck down in the canal)
+	if local.x > 0.0 and local.x < WIDTH and local.y > WATER - 6.0:
 		# the stopped water is thick as honey: he sinks into it slowly, time enough to strike it
 		w.velocity.y = minf(w.velocity.y, 110.0)
 		w.velocity.x *= 0.9
@@ -93,7 +94,7 @@ func _sink() -> void:
 	if fx:
 		fx.ring(w.global_position, 60.0, FROST, true)
 	Sound.play(&"flutter", w.global_position, 0.05, -4.0)
-	while not crowns.is_empty():
+	while not crowns.is_empty() and not solved():
 		_melt(0)
 	w.global_position = global_position + Vector2(-40, 0)
 	w.velocity = Vector2.ZERO

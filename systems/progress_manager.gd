@@ -3,6 +3,7 @@ extends Node
 ## Each book keeps its own state; the library keeps where to put the Wanderer on return.
 
 signal saved
+signal marked(id: StringName, list: String, value: String)   ## a new entry, as a puzzle is solved
 
 const VERSION := 1
 var save_path := "user://save.json"
@@ -35,6 +36,7 @@ func mark(id: StringName, list: String, value: String) -> void:
 	if not value in l:
 		l.append(value)
 		save_game()
+		marked.emit(id, list, value)
 
 func set_event(id: StringName, key: String, value: Variant) -> void:
 	book(id)["events"][key] = value

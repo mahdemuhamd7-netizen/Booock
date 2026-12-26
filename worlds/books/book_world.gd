@@ -29,6 +29,7 @@ func _ready() -> void:
 	add_child(air)
 	air.enter(place)
 	add_child(Grade.new())
+	Atmosphere.lay(self, wanderer, book_id, width)
 	$UI/Fade.modulate.a = 0.0
 	var cam := wanderer.get_node_or_null("Camera") as Camera2D
 	if cam:

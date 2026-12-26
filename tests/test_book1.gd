@@ -327,6 +327,20 @@ func _run() -> void:
 	await leap_to(7830.0)
 	check(await walk(7815) and w.global_position.y < 602.0, "and he steps up onto the far bank %s" % w.global_position)
 	check(PM.has(&"wing1_book1", "puzzles", "bridge"), "the canal's way is set for good")
+	# off the crowns into the water, once the way is set: he is put back on the bank, the crowns stay
+	await walk(7700)
+	await walk(7560)
+	await frames(60)
+	check(w.global_position.y < 680.0 and canal.crowns.size() == 3, "a fall into the canal never leaves him stuck below %s" % w.global_position)
+	await leap_to(7830.0)
+	if w.global_position.x < 7790.0:
+		await walk(7215)
+		await leap_to(7360.0)
+		await leap_to(7520.0)
+		await leap_to(7680.0)
+		await leap_to(7830.0)
+	await walk(7815)
+	check(w.global_position.x > 7790.0 and w.global_position.y < 602.0, "and the crowns still carry him over %s" % w.global_position)
 
 	# the house that knocks back: knock, and it answers short, long, short; knock it back the same
 	var door: Node = W.get_node("StreetDoor")

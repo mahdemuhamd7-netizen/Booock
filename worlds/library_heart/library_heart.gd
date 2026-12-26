@@ -20,6 +20,7 @@ func _ready() -> void:
 	$Room.get_node("AstralIndex").light = $IndexLight
 	Fx.finery($Pages, 2)
 	add_child(Grade.new())
+	Atmosphere.lay(self, wanderer, &"library")
 	AbilityManager.apply(wanderer, touch)
 	AbilityManager.granted.connect(_on_ability)
 	keeper.used.connect(func(_by): start_talk())
