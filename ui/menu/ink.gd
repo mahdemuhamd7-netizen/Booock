@@ -36,3 +36,39 @@ static func stroke(on: CanvasItem, r: Rect2, t: float, colour: Color, edge: Colo
 
 static func diamond(on: CanvasItem, at: Vector2, size: float, colour: Color) -> void:
 	on.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -size), at + Vector2(size * 0.75, 0), at + Vector2(0, size), at + Vector2(-size * 0.75, 0)]), colour)
+
+## The frame every panel shares: a shadow under it, night ink with a faint paper grain, a fine line of old
+## gold and a fainter one inside it, a curl of the pen at each corner and a small mark at the top's middle.
+static func frame(on: CanvasItem, r: Rect2, alpha := 1.0, t := 0.0) -> void:
+	on.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	on.draw_rect(r.grow(6.0), Color(0, 0, 0, 0.28 * alpha))
+	on.draw_rect(r.grow(2.0), Color(0, 0, 0, 0.35 * alpha))
+	on.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
+		PackedColorArray([Color(0.06, 0.05, 0.055, 0.95 * alpha), Color(0.06, 0.05, 0.055, 0.95 * alpha), Color(0.02, 0.018, 0.02, 0.95 * alpha), Color(0.02, 0.018, 0.02, 0.95 * alpha)]))
+	Textures.paint(on, r, Textures.paper(), 0.05 * alpha)
+	var gold := Color(GOLD, 0.8 * alpha)
+	var faint := Color(GOLD, 0.25 * alpha)
+	on.draw_rect(r.grow(-7.0), gold, false, 1.4)
+	on.draw_rect(r.grow(-12.0), faint, false, 1.0)
+	for k in 4:
+		var sx := 1.0 if k % 2 == 0 else -1.0
+		var sy := 1.0 if k < 2 else -1.0
+		var c := Vector2(r.position.x if sx > 0 else r.end.x, r.position.y if sy > 0 else r.end.y) + Vector2(sx, sy) * 7.0
+		diamond(on, c, 7.0, gold)
+		# the pen's curl along each side from the corner
+		var pts := PackedVector2Array()
+		for i in 9:
+			var u := i / 8.0
+			pts.append(c + Vector2(sx * (10.0 + u * 34.0), sy * (5.0 + sin(u * PI) * 5.0)))
+		on.draw_polyline(pts, faint, 1.2, true)
+		var pts2 := PackedVector2Array()
+		for i in 9:
+			var u := i / 8.0
+			pts2.append(c + Vector2(sx * (5.0 + sin(u * PI) * 5.0), sy * (10.0 + u * 24.0)))
+		on.draw_polyline(pts2, faint, 1.2, true)
+	# a small mark at the top's middle: a diamond between two short strokes, breathing a little
+	var top := Vector2(r.get_center().x, r.position.y + 7.0)
+	var glow := 0.75 + 0.25 * sin(t * 2.0)
+	on.draw_line(top + Vector2(-46, 0), top + Vector2(-12, 0), Color(GOLD, 0.6 * alpha), 1.5, true)
+	on.draw_line(top + Vector2(12, 0), top + Vector2(46, 0), Color(GOLD, 0.6 * alpha), 1.5, true)
+	diamond(on, top, 6.0, Color(GOLD, glow * alpha))

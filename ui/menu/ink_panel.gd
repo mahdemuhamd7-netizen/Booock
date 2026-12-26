@@ -41,10 +41,7 @@ func add_row(label: String, control: Control) -> void:
 	rows.add_child(row)
 
 func _draw() -> void:
-	for k in 2:
-		draw_rect(Rect2(Vector2.ZERO, size).grow(-7.0 - k * 5.0), Color(1, 1, 1, 0.7 if k == 0 else 0.22), false, 1.6 - k * 0.6)
-	for c in [Vector2(9, 9), Vector2(size.x - 9, 9), Vector2(9, size.y - 9), size - Vector2(9, 9)]:
-		Ink.diamond(self, c, 8.0, Ink.GOLD)
+	Ink.frame(self, Rect2(Vector2.ZERO, size))
 
 ## A question with two answers.
 static func ask(question: String, yes: String, on_yes: Callable, on_no: Callable) -> InkPanel:

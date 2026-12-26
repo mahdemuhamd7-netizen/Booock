@@ -25,7 +25,9 @@ func _leg(hip: Vector2, foot: Vector2, col: Color) -> void:
 	var h := sqrt(maxf(0.0, THIGH * THIGH - a * a))
 	var knee := hip + dir * a + Vector2(-dir.y, dir.x) * -h   # knee bends forward
 	draw_polyline(PackedVector2Array([hip, knee, foot]), col, 3.0, true)
-	draw_line(foot, foot + Vector2(3.0, 0), col, 3.0, true)
+	# a soft boot: heel, instep and a rounded toe, with a pale welt where it meets the ground
+	draw_colored_polygon(PackedVector2Array([foot + Vector2(-1.6, -2.4), foot + Vector2(2.2, -2.2), foot + Vector2(4.6, -0.8), foot + Vector2(4.6, 0.9), foot + Vector2(-1.8, 0.9)]), col)
+	draw_line(foot + Vector2(-1.6, 0.9), foot + Vector2(4.4, 0.9), Color(EDGE, 0.22), 0.7, true)
 
 ## Where a point of the body goes this frame: the back curves (bend), the head leads or lags (head), the
 ## cloth opens (puff) and a wave runs through it from the shoulders to the hem.
@@ -86,7 +88,17 @@ func _draw() -> void:
 		cloak.append(_cloth(p))
 	if pose.has("hand") and pose.arm_back:   # drawn back behind him
 		_draw_arm()
+	# the hood ends in a soft point at the back that trails a moment behind the head
+	var wave: Vector2 = pose.wave
+	var trail := Vector2(-1.2 - sin(wave.x - 1.2) * wave.y * 0.6 - float(pose.bend) * 0.25, -0.4 + float(pose.bob) * 0.3)
+	draw_colored_polygon(PackedVector2Array([_cloth(Vector2(-4, -51)), _cloth(Vector2(-13.5, -52.5)) + trail, _cloth(Vector2(-9.5, -47))]), INK)
+	draw_polyline(PackedVector2Array([_cloth(Vector2(-4, -51.2)), _cloth(Vector2(-13.5, -52.5)) + trail, _cloth(Vector2(-9.5, -47))]), EDGE * Color(1, 1, 1, 0.35), 1.0, true)
 	draw_colored_polygon(cloak, INK)
+	# loose threads hang from the torn points of the hem and swing a little after it
+	for k in [6, 8, 10, 12]:
+		var tip: Vector2 = cloak[k]
+		var sway := -float(pose.hem) * 0.35 - sin(wave.x + k * 0.9) * (0.6 + wave.y * 0.5)
+		draw_line(tip, tip + Vector2(sway, 2.6 + absf(sway) * 0.2), INK.lerp(INK_BACK, 0.4), 0.9, true)
 	# the hem's lower hand-width falls into deeper shadow, away from the light
 	var deep := PackedVector2Array()
 	for k in range(5, 14):
@@ -97,7 +109,7 @@ func _draw() -> void:
 		draw_colored_polygon(deep, INK.darkened(0.35))
 	for k in range(1, 5):   # the side toward the light is a tone warmer
 		draw_colored_polygon(PackedVector2Array([cloak[k], cloak[k + 1], cloak[k + 1] - Vector2(3.6, 0), cloak[k] - Vector2(2.4, 0)]), INK.lerp(RIM, 0.16))
-	for fold in [[Vector2(1.5, -33), Vector2(4, -13)], [Vector2(-3, -34), Vector2(-4.5, -13)]]:
+	for fold in [[Vector2(1.5, -33), Vector2(4, -13)], [Vector2(-3, -34), Vector2(-4.5, -13)], [Vector2(6, -30), Vector2(8.5, -14)]]:
 		var a := _cloth(fold[0])
 		var b := _cloth(fold[1])
 		draw_line(a, b, INK_BACK.lightened(0.04), 1.3, true)
@@ -116,6 +128,7 @@ func _draw() -> void:
 	var clasp := _cloth(Vector2(4.6, -35.5))
 	draw_circle(clasp, 1.5, RIM.darkened(0.15))
 	draw_circle(clasp + Vector2(-0.4, -0.4), 0.6, EDGE)
+	draw_circle(face + Vector2(0.6, -0.4), 3.0, Color(EYE, 0.12 * float(pose.eyes)))   # the eyes' warmth inside the hood
 	for e in [Vector2(1.7, -0.3), Vector2(-0.6, -0.5)]:
 		var c: Vector2 = face + e
 		if pose.eyes < 0.5:

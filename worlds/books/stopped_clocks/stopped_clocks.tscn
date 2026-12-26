@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/stopped_clocks.gd" id="1"]
 [ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
@@ -36,11 +36,12 @@
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/tower_inside.gd" id="34"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/city_front.gd" id="35"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/city_air.gd" id="36"]
+[ext_resource type="Script" path="res://systems/world/hidden_hollow.gd" id="37"]
 
 [node name="StoppedClocks" type="Node2D"]
 script = ExtResource("1")
 book_id = &"wing1_book1"
-ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 1100, 400), Rect2(900, 740, 300, 260), Rect2(900, 670, 50, 70), Rect2(1200, 600, 6030, 400), Rect2(7230, 800, 560, 200), Rect2(7232, 700, 34, 14), Rect2(7790, 600, 6870, 400), Rect2(1880, 510, 100, 14), Rect2(1760, 420, 100, 14), Rect2(1880, 330, 140, 14), Rect2(2988, -400, 24, 740), Rect2(3470, -400, 30, 580), Rect2(3470, 260, 30, 230), Rect2(3330, 260, 140, 14), Rect2(3320, 90, 14, 184), Rect2(3320, 90, 150, 14), Rect2(3950, 240, 200, 360), Rect2(4600, -400, 30, 890), Rect2(4750, -400, 30, 890), Rect2(5130, 240, 150, 360), Rect2(5630, 260, 500, 340), Rect2(6078, -400, 24, 510), Rect2(9660, 510, 90, 14), Rect2(9780, 420, 90, 14), Rect2(9630, 335, 100, 14), Rect2(10738, -400, 24, 740), Rect2(14600, -400, 60, 1400), Rect2(8060, 410, 24, 190), Rect2(7880, 396, 204, 14), Rect2(7830, 500, 44, 14), Rect2(6760, 300, 120, 14), Rect2(8460, 140, 40, 460), Rect2(8500, 500, 44, 14), Rect2(8500, 405, 44, 14), Rect2(8500, 310, 44, 14), Rect2(8500, 215, 44, 14), Rect2(9420, 260, 80, 340), Rect2(9500, 510, 44, 14), Rect2(9500, 420, 44, 14), Rect2(9500, 330, 44, 14), Rect2(11730, 510, 80, 14), Rect2(11840, 350, 120, 14), Rect2(11910, 364, 40, 236), Rect2(11950, 510, 44, 14), Rect2(11950, 420, 44, 14)])
+ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 1100, 400), Rect2(900, 740, 300, 260), Rect2(900, 670, 50, 70), Rect2(1200, 600, 6030, 400), Rect2(7230, 800, 560, 200), Rect2(7232, 700, 34, 14), Rect2(7790, 600, 1150, 400), Rect2(8940, 600, 20, 14), Rect2(9020, 600, 280, 14), Rect2(8940, 780, 360, 220), Rect2(9300, 600, 5360, 400), Rect2(8970, 700, 40, 14), Rect2(1880, 510, 100, 14), Rect2(1760, 420, 100, 14), Rect2(1880, 330, 140, 14), Rect2(2988, -400, 24, 740), Rect2(3470, -400, 30, 580), Rect2(3470, 260, 30, 230), Rect2(3330, 260, 140, 14), Rect2(3320, 90, 14, 184), Rect2(3320, 90, 150, 14), Rect2(3950, 240, 200, 360), Rect2(4600, -400, 30, 890), Rect2(4750, -400, 30, 890), Rect2(5130, 240, 150, 360), Rect2(5630, 260, 500, 340), Rect2(6078, -400, 24, 510), Rect2(9660, 510, 90, 14), Rect2(9780, 420, 90, 14), Rect2(9630, 335, 100, 14), Rect2(10738, -400, 24, 740), Rect2(14600, -400, 60, 1400), Rect2(8060, 410, 24, 190), Rect2(7880, 396, 204, 14), Rect2(7830, 500, 44, 14), Rect2(6760, 300, 120, 14), Rect2(8460, 140, 40, 460), Rect2(8500, 500, 44, 14), Rect2(8500, 405, 44, 14), Rect2(8500, 310, 44, 14), Rect2(8500, 215, 44, 14), Rect2(9420, 260, 80, 340), Rect2(9500, 510, 44, 14), Rect2(9500, 420, 44, 14), Rect2(9500, 330, 44, 14), Rect2(11730, 510, 80, 14), Rect2(11840, 350, 120, 14), Rect2(11910, 364, 40, 236), Rect2(11950, 510, 44, 14), Rect2(11950, 420, 44, 14)])
 ground_colour = Color(0.13, 0.1, 0.085, 1)
 edge_colour = Color(0.92, 0.68, 0.36, 1)
 width = 14660
@@ -442,6 +443,17 @@ script = ExtResource("18")
 key = "sand_secret"
 size = Vector2(110, 120)
 
+[node name="Cistern" type="Node2D" parent="."]
+position = Vector2(8940, 600)
+script = ExtResource("37")
+ground = Color(0.13, 0.1, 0.085, 1)
+style = "cistern"
+
+[node name="CisternPage" type="Area2D" parent="."]
+position = Vector2(9240, 740)
+script = ExtResource("16")
+key = "clocks_cistern_page"
+
 [node name="Wanderer" parent="." instance=ExtResource("2")]
 position = Vector2(200, 598)
 
@@ -449,7 +461,7 @@ position = Vector2(200, 598)
 position = Vector2(0, -60)
 limit_left = 0
 limit_top = 0
-limit_bottom = 860
+limit_bottom = 1000
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
 

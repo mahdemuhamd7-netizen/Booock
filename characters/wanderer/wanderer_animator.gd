@@ -60,7 +60,7 @@ func _shape(delta: float) -> void:
 
 ## Movements that only the picture knows about: braking, swinging round, and looking about when left alone.
 ## Each belongs to one state and gives way the moment he does anything else.
-const EXTRA_IN := {"stop": Wanderer.State.IDLE, "turn": Wanderer.State.RUN, "look": Wanderer.State.IDLE}
+const EXTRA_IN := {"stop": Wanderer.State.IDLE, "turn": Wanderer.State.RUN, "look": Wanderer.State.IDLE, "look_down": Wanderer.State.IDLE}
 const LOOK_AFTER := Vector2(4.0, 8.0)
 var _extra := ""
 @onready var _slash: SlashStroke = body.get_node_or_null("Slash")
@@ -70,6 +70,12 @@ static func _side(anim: String) -> bool:
 var _look_in := 5.0
 
 func _extra_now(delta: float) -> String:
+	if body.looking_down:
+		_extra = "look_down"
+		_look_in = randf_range(LOOK_AFTER.x, LOOK_AFTER.y)
+		return _extra
+	if _extra == "look_down":
+		_extra = ""
 	if body.state != Wanderer.State.IDLE or body.frozen:
 		_look_in = randf_range(LOOK_AFTER.x, LOOK_AFTER.y)
 	elif _extra == "":

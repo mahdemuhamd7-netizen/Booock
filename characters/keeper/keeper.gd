@@ -64,14 +64,19 @@ func _draw() -> void:
 		draw_line(p - Vector2(3, 0), p + Vector2(3, 0), GOLD * Color(1, 1, 1, al), 1.6, true)
 		draw_line(p + Vector2(-1, 3), p + Vector2(2, 3), GOLD * Color(1, 1, 1, al * 0.7), 1.2, true)
 
+	var sw := sin(_t * 1.1) * 1.2 + (1.0 - _turn) * 4.0 * -f   # the hem sways, and swings out when he turns
 	# robe: tall, shoulders bent toward the one he speaks to
 	var robe := PackedVector2Array([
 		Vector2(3 * f, -82 + b + nod), Vector2(10 * f, -78 + b + nod), Vector2(15 * f, -68 + b + nod),
-		Vector2(14 * f, -58 + b), Vector2(17 * f, -40 + b * 0.6), Vector2(20 * f, -14), Vector2(22 * f, 0),
-		Vector2(14 * f, -3), Vector2(7 * f, 0), Vector2(0, -3), Vector2(-7 * f, 0), Vector2(-14 * f, -3), Vector2(-21 * f, 0),
+		Vector2(14 * f, -58 + b), Vector2(17 * f, -40 + b * 0.6), Vector2(20 * f + sw, -14), Vector2(22 * f + sw * 1.4, 0),
+		Vector2(14 * f + sw, -3), Vector2(7 * f + sw * 1.2, 0), Vector2(0 + sw, -3), Vector2(-7 * f + sw * 1.2, 0), Vector2(-14 * f + sw, -3), Vector2(-21 * f + sw * 1.4, 0),
 		Vector2(-19 * f, -18), Vector2(-16 * f, -46 + b * 0.6), Vector2(-15 * f, -64 + b), Vector2(-10 * f, -76 + b + nod),
 	])
 	draw_colored_polygon(robe, INK)
+	# deep folds falling from the shoulders, the near one catching the lamplight
+	for fold in [[Vector2(-6 * f, -60 + b), Vector2(-9 * f + sw, -4)], [Vector2(-1 * f, -56 + b), Vector2(-2 * f + sw, -5)], [Vector2(11 * f, -50 + b), Vector2(15 * f + sw, -6)]]:
+		draw_line(fold[0], fold[1], ROBE.darkened(0.25), 1.6, true)
+	draw_line(Vector2(12.5 * f, -50 + b), Vector2(17 * f + sw, -6), Color(RIM, 0.25), 1.0, true)
 	# inscription band down the front, like the stone index
 	var band_x := 6.0 * f
 	draw_line(Vector2(band_x, -52 + b), Vector2(band_x + 2 * f, -4), ROBE, 6.0)
@@ -87,6 +92,7 @@ func _draw() -> void:
 	# deep hood and the eyes inside it
 	var face := Vector2(8 * f, -69 + b + nod)
 	draw_circle(face, 5.6, Color(0.015, 0.013, 0.012))
+	draw_circle(face + Vector2(0.8 * f, -0.5), 3.4, Color(1.0, 0.86, 0.6, 0.1 + 0.04 * sin(_t * 2.0)))
 	draw_circle(face + Vector2(2.2 * f, -0.4), 1.0, Color(1.0, 0.86, 0.6, 0.9))
 	draw_circle(face + Vector2(-0.6 * f, -0.6), 0.8, Color(1.0, 0.86, 0.6, 0.6))
 

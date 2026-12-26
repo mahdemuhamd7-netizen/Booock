@@ -102,10 +102,7 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))
 	var b := _box()
-	draw_rect(b, Color(0.015, 0.013, 0.012, 0.94))
-	for k in 2:
-		var r := b.grow(-6.0 - k * 4.0)
-		draw_rect(r, Color(1, 1, 1, 0.7 if k == 0 else 0.22), false, 1.5 if k == 0 else 1.0)
+	Ink.frame(self, b, 1.0, Time.get_ticks_msec() * 0.001)
 	# the book itself on the right, as it stands in the library
 	var state := BookCover.state_of(book)
 	BookCover.draw(self, book, Vector2(b.end.x - 92, b.position.y + 156), 116.0, state, 0.0, Time.get_ticks_msec() * 0.001)
@@ -127,8 +124,12 @@ func _draw() -> void:
 		if name == "enter" and not _can_enter:
 			continue
 		var r := button_rect(name)
-		draw_rect(r, Color(1, 1, 1, 0.08 if name == "back" else 0.16))
-		draw_rect(r, Color(1, 1, 1, 0.8), false, 1.5)
-		var label := tr("ادخل الكتاب" if name == "enter" else "عودة")
+		var main: bool = name == "enter"
+		# the way in is marked by the brush, as the menus mark a choice; the way back is plain ink
+		if main:
+			Ink.stroke(self, r.grow_individual(-8, -10, -8, -10), 1.0, Color(Ink.INK, 0.95), Color(Ink.GOLD, 0.8), 3)
+		draw_line(Vector2(r.position.x + 10, r.end.y), Vector2(r.end.x - 10, r.end.y), Color(Ink.GOLD, 0.6 if main else 0.3), 1.5, true)
+		Ink.diamond(self, Vector2(r.position.x + 4, r.get_center().y), 4.0, Color(Ink.GOLD, 0.8 if main else 0.35))
+		var label := tr("ادخل الكتاب" if main else "عودة")
 		var w := _font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, 26).x
-		draw_string(_font, r.get_center() + Vector2(-w * 0.5, 9), label, HORIZONTAL_ALIGNMENT_CENTER, -1, 26, Color.WHITE)
+		draw_string(_font, r.get_center() + Vector2(-w * 0.5, 9), label, HORIZONTAL_ALIGNMENT_CENTER, -1, 26, Ink.PAPER if main else Color(Ink.PAPER, 0.75))

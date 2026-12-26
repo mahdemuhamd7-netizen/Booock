@@ -25,7 +25,53 @@ func _process(delta: float) -> void:
 			_stir[i] = move_toward(_stir[i], 1.0 if near else 0.0, delta * (4.0 if near else 1.2))
 	queue_redraw()
 
+## The place he enters by, where the six ways of the library meet: a round inlay let into the floor, six
+## bands of the wings' colours running out of it, a worn runner from it to the stone index, two standing
+## candle stands either side, and the dome's light falling on it.
+const ENTRY := Vector2(3500, 620)
+const INDEX_X := 4200.0
+
+func _entry() -> void:
+	var c := ENTRY + Vector2(0, 10)
+	SoftGlow.paint(self, ENTRY + Vector2(0, -70), 230.0, Color(WARM, 0.07 + 0.015 * sin(_t * 0.8)))
+	# the runner, faded where feet have worn it, from the inlay to the index
+	var run := Rect2(Vector2(ENTRY.x + 40, FLOOR + 2), Vector2(INDEX_X - ENTRY.x - 260, 12))
+	draw_rect(run, Color(0.3, 0.1, 0.09, 0.75))
+	draw_rect(Rect2(run.position, Vector2(run.size.x, 2)), Color(0.8, 0.6, 0.35, 0.55))
+	draw_rect(Rect2(run.position + Vector2(0, run.size.y - 2), Vector2(run.size.x, 2)), Color(0.8, 0.6, 0.35, 0.4))
+	for k in int(run.size.x / 26.0):
+		Ink.diamond(self, run.position + Vector2(13 + k * 26, 6), 2.5, Color(0.8, 0.6, 0.35, 0.35))
+	# the inlay: an oval of stone seen at a slant, six bands of colour from its heart, a ring of gold
+	draw_set_transform(c, 0.0, Vector2(1.0, 0.16))
+	draw_circle(Vector2.ZERO, 120.0, Color(0.1, 0.085, 0.075))
+	for k in 6:
+		var wing := BookManager.wing(k + 1)
+		var col: Color = wing.colour if wing else Color(0.8, 0.6, 0.35)
+		var a := k * TAU / 6.0 + PI / 6.0
+		var d := Vector2.from_angle(a)
+		var o := d.orthogonal() * 9.0
+		draw_colored_polygon(PackedVector2Array([o * 0.4, d * 112.0 + o, d * 112.0 - o, -o * 0.4]), Color(col, 0.6))
+	draw_arc(Vector2.ZERO, 112.0, 0, TAU, 64, Color(0.97, 0.74, 0.44, 0.7), 5.0, true)
+	draw_arc(Vector2.ZERO, 98.0, 0, TAU, 64, Color(0.97, 0.74, 0.44, 0.25), 3.0, true)
+	draw_circle(Vector2.ZERO, 26.0, Color(0.97, 0.74, 0.44, 0.55 + 0.1 * sin(_t * 1.5)))
+	draw_circle(Vector2.ZERO, 18.0, Color(0.1, 0.085, 0.075))
+	draw_set_transform(Vector2.ZERO)
+	# candle stands either side of the way in
+	for sx in [-160.0, 160.0]:
+		var b := ENTRY + Vector2(sx, 0)
+		draw_rect(Rect2(b + Vector2(-12, -4), Vector2(24, 4)), IRON)
+		draw_line(b + Vector2(0, -4), b + Vector2(0, -92), IRON.lightened(0.08), 3.0)
+		draw_line(b + Vector2(-16, -92), b + Vector2(16, -92), IRON.lightened(0.08), 2.5)
+		for k in 3:
+			var cp := b + Vector2(-14 + k * 14, -92)
+			draw_rect(Rect2(cp + Vector2(-2.5, -12 - (k % 2) * 4), Vector2(5, 12 + (k % 2) * 4)), PAPER)
+			var f := sin(_t * 9.0 + k + sx) * 1.2
+			var tip := cp + Vector2(f, -22 - (k % 2) * 4)
+			draw_colored_polygon(PackedVector2Array([cp + Vector2(-2.5, -12 - (k % 2) * 4), cp + Vector2(2.5, -12 - (k % 2) * 4), tip]), Color(1.0, 0.8, 0.45))
+		SoftGlow.paint(self, b + Vector2(0, -108), 90.0, Color(WARM, 0.25 + 0.04 * sin(_t * 7.0 + sx)))
+
 func _draw() -> void:
+	_entry()
 	for i in PAGES.size():
 		var x: float = PAGES[i]
 		var lift := _stir[i] * (4.0 + 3.0 * sin(_t * 9.0 + i))

@@ -61,6 +61,28 @@ var _pogo_done := false
 func _enter_tree() -> void:
 	add_to_group("wanderer")
 
+## Holding the stick down while standing still, he looks down and the camera goes down with his gaze, so
+## what lies under the floor (a cave, a hollow, a way below) can be seen before it is reached.
+const LOOK_DOWN_AFTER := 0.3     # a short hold, so passing through down on the stick does nothing
+const LOOK_DOWN_PX := 240.0
+var looking_down := false
+var _down_for := 0.0
+var look_px := 0.0            ## how far below his eyes the camera is looking now
+var _cam_y := NAN
+
+func _look_below(delta: float, dir: float, on_floor: bool) -> void:
+	var want := not frozen and on_floor and dir == 0.0 and Input.is_action_pressed("move_down") \
+		and state == State.IDLE and not Input.is_action_pressed("jump")
+	_down_for = _down_for + delta if want else 0.0
+	looking_down = _down_for >= LOOK_DOWN_AFTER
+	look_px = move_toward(look_px, LOOK_DOWN_PX if looking_down else 0.0, delta * (380.0 if looking_down else 1100.0))
+	# the camera rides lower on its arm; its own offset stays free for the places that set it
+	var cam := get_node_or_null("Camera") as Camera2D
+	if cam:
+		if is_nan(_cam_y):
+			_cam_y = cam.position.y
+		cam.position.y = _cam_y + look_px
+
 @onready var hitbox: Area2D = $Hitbox
 @onready var hit_shape: CollisionShape2D = $Hitbox/Shape
 
@@ -86,6 +108,7 @@ func attack_recovering() -> bool:
 func _physics_process(delta: float) -> void:
 	var dir := 0.0 if frozen else Input.get_axis("move_left", "move_right")
 	var on_floor := is_on_floor()
+	_look_below(delta, dir, on_floor)
 	_timer -= delta
 	_dash_cool -= delta
 	# once a slash has struck, holding the other way turns him at once; the slash still takes its

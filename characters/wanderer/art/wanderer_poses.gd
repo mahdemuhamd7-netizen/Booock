@@ -29,6 +29,7 @@ const ANIMS := {
 	"stop": [14, false],     # braking out of a run
 	"turn": [9, false],      # swinging round at speed
 	"look": [132, false],    # left alone a while, he looks behind him
+	"look_down": [96, true], # the stick held down: he bends a little and looks at the ground below
 }
 ## frames where a foot touches the ground (for footstep dust)
 const CONTACTS := {"walk": [0, 14], "run": [0, 12], "attack_run": [0, 12], "attack_run_b": [0, 12]}
@@ -282,6 +283,19 @@ static func make(anim: String, i: int) -> Dictionary:
 			p.hip_y = -14.8
 			p.bob = 1.5 * (1.0 - e)
 			p.feet = [Vector2(-3, 0).lerp(Vector2(9, 0), e), Vector2(6, 0).lerp(Vector2(-6, 0), e)]
+		"look_down":
+			# leaning over, hood tipped down, eyes on the floor ahead of his feet; breathing slowly
+			var b := sin(TAU * u)
+			p.bob = 0.6 + b * 0.5
+			p.hip_y = -15.2 + b * 0.25
+			p.bend = 2.6 + b * 0.25
+			p.head = Vector2(1.8, 2.2 + b * 0.2)
+			p.look = Vector2(1.4, 3.4)
+			p.hem = 0.8 + sin(TAU * u + 1.0) * 0.5
+			p.flap = sin(TAU * 2.0 * u) * 0.4
+			p.wave = Vector2(TAU * 2.0 * u, 0.6)
+			p.feet = [Vector2(4.5, 0), Vector2(-4.0, 0)]
+			p.eyes = 0.0 if u >= 0.62 and u < 0.65 else 1.0
 		"look":
 			# head round to the back, a pause, up at the shelves, and home again
 			var b := sin(TAU * 2.0 * u)

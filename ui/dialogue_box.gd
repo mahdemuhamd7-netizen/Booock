@@ -92,21 +92,9 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	draw_rect(r, Color(0, 0, 0, 0.82))
-	# a wobbly double border, like ink on paper
-	for pass_i in 2:
-		var pts := PackedVector2Array()
-		var inset := 6.0 + pass_i * 4.0
-		var corners := [Vector2(inset, inset), Vector2(size.x - inset, inset), Vector2(size.x - inset, size.y - inset), Vector2(inset, size.y - inset)]
-		for k in 4:
-			var a: Vector2 = corners[k]
-			var b: Vector2 = corners[(k + 1) % 4]
-			for s in 12:
-				var p := a.lerp(b, s / 12.0)
-				pts.append(p + Vector2(sin(p.x * 0.07 + pass_i) , cos(p.y * 0.09 + pass_i)) * 1.2)
-		pts.append(pts[0])
-		draw_polyline(pts, Color(1, 1, 1, 0.75 if pass_i == 0 else 0.25), 1.6 if pass_i == 0 else 1.0, true)
+	Ink.frame(self, r, 1.0, _t)
 	# "more" mark at the end of the line (left side, since Arabic reads right to left)
 	if line_done():
 		var y := size.y - 22.0 + sin(_t * 4.0) * 2.0
-		draw_colored_polygon(PackedVector2Array([Vector2(28, y - 5), Vector2(40, y - 5), Vector2(34, y + 3)]), Color(1, 1, 1, 0.9))
+		Ink.diamond(self, Vector2(34, y), 6.0, Color(Ink.GOLD, 0.9))
+		draw_line(Vector2(44, y), Vector2(64, y), Color(Ink.GOLD, 0.5), 1.5, true)
