@@ -175,7 +175,7 @@ func _run() -> void:
 	var cart: Node = W.get_node("Cart")
 	var ladder: Node = W.get_node("Ladder")
 	var plank: Node = W.get_node("Plank")
-	await touch_at(1030)
+	await touch_at(1000)
 	check(cart.back, "the cart goes back to where its trace stands")
 	await walk(1180)
 	await leap_to(1235)
@@ -187,11 +187,11 @@ func _run() -> void:
 		await physics_frame
 		if w.is_on_floor() and w.global_position.y > 590.0:
 			break
-	await touch_at(1100)
+	await touch_at(1110)
 	check(ladder.back and not cart.back, "the ladder goes back across the pit, and the cart comes home to today")
 	await walk(1630)
 	check(w.global_position.x > 1600.0 and absf(w.global_position.y - 600.0) < 4.0, "across the pit on the ladder %s" % w.global_position)
-	await touch_at(1600)
+	await touch_at(1615)
 	check(plank.back and not ladder.back, "the plank leans where it leaned, and the ladder goes home")
 	await frames(10)
 	await walk(1960)

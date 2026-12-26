@@ -5,7 +5,7 @@ extends Node2D
 const PAGES := [3360.0, 3610.0, 3890.0, 4470.0, 4720.0, 5020.0]
 const LANTERNS := [Vector2(3420, 100), Vector2(4980, 100)]
 ## book carts: the Index Keeper's books waiting to go back on the shelves, and the Memory Scribe's in the archive
-const CARTS := [Vector2(3790, 620), Vector2(3330, 1180)]
+const CARTS := [Vector2(3790, 620), Vector2(3262, 1180)]
 const FLOOR := 620.0
 const PAPER := Color(0.88, 0.84, 0.74)
 const IRON := Color(0.09, 0.075, 0.065)

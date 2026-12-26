@@ -9,7 +9,7 @@ const BRONZE := Color(0.92, 0.68, 0.36)
 ## where each quarter begins, its name, and the puzzle that wakes it
 const QUARTERS := [[0.0, "بوابة المدينة", "clock_gate"], [1560.0, "ساحة الظل", "clock_shadow"],
 	[3060.0, "غرف الرمل", "clock_sand"], [6130.0, "ساحة اللحظة", "clock_moments"],
-	[7130.0, "الجسر الميكانيكي", "bridge"], [8130.0, "جدار العتبات", "wall_beams"],
+	[7130.0, "القناة الساكنة", "bridge"], [8130.0, "جدار العتبات", "wall_beams"],
 	[8830.0, "ساحة البرج", "fountain_drops"], [9630.0, "برج الأجراس", "clock_bells"],
 	[11160.0, "قاعة الرقّاص", "pendulum"], [11960.0, "غرفة التروس", "gear_chain"],
 	[12760.0, "غرفة ضوء القمر", "moon_mirrors"], [13560.0, "وجه الساعة", "clock_face"]]

@@ -127,10 +127,11 @@ func _draw() -> void:
 	# stalls under striped awnings, a pot hung low from each on a cord
 	for i in POTS.size():
 		var x: float = POTS[i]
-		draw_rect(Rect2(x - 70, -70, 140, 70), Color(0.2, 0.14, 0.1))          # the counter
-		draw_rect(Rect2(x - 74, -74, 148, 6), Color(0.3, 0.21, 0.15))
-		for k in 3:
-			var bx := x - 60.0 + k * 42.0
+		# the counter stands to one side; the pot hangs free beside it, where a hand can reach it
+		draw_rect(Rect2(x - 78, -70, 52, 70), Color(0.2, 0.14, 0.1))
+		draw_rect(Rect2(x - 82, -74, 60, 6), Color(0.3, 0.21, 0.15))
+		for k in 1:
+			var bx := x - 70.0 + k * 42.0
 			draw_colored_polygon(PackedVector2Array([Vector2(bx, -74), Vector2(bx + 30, -74), Vector2(bx + 26, -92), Vector2(bx + 4, -92)]), Color(0.28, 0.2, 0.12))
 			for f in 3:
 				draw_circle(Vector2(bx + 8 + f * 7, -94), 4.0, [Color(0.75, 0.45, 0.2), Color(0.55, 0.6, 0.3), Color(0.7, 0.3, 0.25)][(i + k + f) % 3])
@@ -139,7 +140,9 @@ func _draw() -> void:
 		for k in 7:
 			var sx := x - 80.0 + k * 23.0
 			var col := Color(0.62, 0.3, 0.24) if k % 2 == 0 else Color(0.85, 0.75, 0.6)
-			draw_colored_polygon(PackedVector2Array([Vector2(sx, -236), Vector2(sx + 23, -236), Vector2(sx + 23, -206), Vector2(sx + 11.5, -198), Vector2(sx, -206)]), col.darkened(0.25))
+			# the scallops of the awning stir in the evening air
+			var fl := sin(_t * 2.4 + k * 0.8 + i) * 2.0
+			draw_colored_polygon(PackedVector2Array([Vector2(sx, -236), Vector2(sx + 23, -236), Vector2(sx + 23, -206 + fl), Vector2(sx + 11.5, -198 + fl * 1.4), Vector2(sx, -206 + fl)]), col.darkened(0.25))
 		var p := pot_at(i)
 		var sw: float = sin(_t * 9.0) * 10.0 * _swing[i]
 		draw_line(Vector2(x, -206), p + Vector2(sw, -16), Color(0.5, 0.45, 0.38), 1.5)

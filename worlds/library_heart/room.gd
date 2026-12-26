@@ -580,7 +580,7 @@ func _draw_archive_furniture() -> void:
 			_rect(Rect2(x + 4, top + 106.0 + row * 130.0, 18, 9), Color(0.55, 0.42, 0.22))
 		if i < 5:
 			_arcd(Vector2(x + 183, top + 160), 172.0, PI * 1.16, PI * 1.84, 24, pier, 12.0)
-	for x in [HALL_X0 + 560.0, HALL_X0 + 1560.0]:
+	for x in [HALL_X0 + 880.0, HALL_X0 + 1560.0]:   # clear of the scribe's walk from the drawers to the table
 		for side in [0.0, 26.0]:
 			_line(Vector2(x + side, LOWER_Y), Vector2(x + 34 + side, top + 70), Color(0.3, 0.22, 0.14), 4.0)
 		for k in 15:

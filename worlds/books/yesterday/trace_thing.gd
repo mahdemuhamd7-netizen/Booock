@@ -15,6 +15,7 @@ const IRON := Color(0.22, 0.21, 0.24)
 @export var yday_solid: Array[Rect2] = []         ## what stands yesterday (local)
 @export var ramp_from := Vector2.ZERO             ## a plank leaned yesterday from here...
 @export var ramp_to := Vector2.ZERO               ## ...to here (both local); none if equal
+@export var own_time := false                     ## keeps its own time: not one-at-a-time, and a second touch brings it home
 
 var back := false        ## stands as it did yesterday
 var fixed := false       ## its place is settled: it stays so
@@ -54,7 +55,9 @@ func _box(body: StaticBody2D, r: Rect2) -> CollisionShape2D:
 
 func use(by: Node) -> void:
 	var world := get_tree().get_first_node_in_group("yesterday") as Yesterday
-	if world:
+	if own_time:
+		go_back(not back)
+	elif world:
 		world.restore(self)
 	used.emit(by)
 
@@ -64,7 +67,8 @@ func go_back(on: bool) -> void:
 		return
 	back = on
 	glow = 1.0
-	enabled = not back and not fixed
+	enabled = (not back or own_time) and not fixed
+	prompt = "رجّعه لليوم" if back and own_time else "رجّعه لأمس"
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		var p := global_position + (yday_at if back else Vector2.ZERO) + Vector2(0, -40)
@@ -101,7 +105,13 @@ func _physics_process(delta: float) -> void:
 				if c.rotation != 0.0:
 					var a := global_position + ramp_from
 					var b := global_position + ramp_to
-					clear = w == null or Geometry2D.get_closest_point_to_segment(body, a, b).distance_to(body) > 56.0
+					# not across his body: the plank's height where he stands must miss him, head to feet
+					if w:
+						var feet := w.global_position
+						var in_span := feet.x > minf(a.x, b.x) - 14.0 and feet.x < maxf(a.x, b.x) + 14.0
+						var u := clampf((feet.x - a.x) / (b.x - a.x), 0.0, 1.0)
+						var y := lerpf(a.y, b.y, u)
+						clear = not (in_span and y > feet.y - 90.0 and y < feet.y + 2.0)
 				else:
 					var r := Rect2(c.global_position - (c.shape as RectangleShape2D).size * 0.5, (c.shape as RectangleShape2D).size)
 					clear = w == null or not r.grow(10.0).has_point(w.global_position + Vector2(0, -30))
@@ -208,6 +218,12 @@ func _shape(at: Vector2, whole: bool, real: float) -> void:
 				for k in 4:
 					draw_line(at + Vector2(-26, -28 * k - 8), at + Vector2(26, -28 * k - 8), Color(0.26, 0.22, 0.2), 1.5)
 		"candle":
+			if not trace:
+				# a low stool it stands on
+				draw_rect(Rect2(at + Vector2(-20, -10), Vector2(40, 6)), WOOD)
+				draw_line(at + Vector2(-15, -4), at + Vector2(-18, 0), WOOD.darkened(0.3), 2.0)
+				draw_line(at + Vector2(15, -4), at + Vector2(18, 0), WOOD.darkened(0.3), 2.0)
+			at += Vector2(0, -10)
 			var lit := whole and not trace
 			_box_draw(Rect2(at + Vector2(-7, -46), Vector2(14, 30)), Color(0.9, 0.86, 0.76) if not trace else tc, trace)
 			_box_draw(Rect2(at + Vector2(-16, -16), Vector2(32, 6)), iron, trace)
@@ -220,6 +236,12 @@ func _shape(at: Vector2, whole: bool, real: float) -> void:
 		"key":
 			# yesterday on its hook, today fallen to the floor
 			var c := at + (Vector2(0, -70) if whole else Vector2(0, -6))
+			if not trace:
+				# the board on the wall its hook is fixed to, with the hook empty today
+				draw_rect(Rect2(at + Vector2(-16, -112), Vector2(32, 26)), WOOD.darkened(0.2))
+				draw_rect(Rect2(at + Vector2(-16, -112), Vector2(32, 26)), WOOD.darkened(0.5), false, 1.5)
+				draw_line(at + Vector2(0, -98), at + Vector2(0, -88), IRON.lightened(0.2), 2.0)
+				draw_arc(at + Vector2(2, -88), 2.5, 0, PI, 6, IRON.lightened(0.2), 1.5)
 			if whole:
 				draw_line(at + Vector2(0, -96), at + Vector2(0, -84), iron, lw)
 			draw_circle(c + Vector2(0, -8), 7.0, Color(0.78, 0.62, 0.32) if not trace else tc, false, lw)

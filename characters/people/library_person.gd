@@ -201,6 +201,22 @@ func _cloth(pts: PackedVector2Array, lit: int, fill := INK) -> void:
 			var b := pts[i + 1]
 			if absf(a.y - b.y) > 0.5:
 				draw_colored_polygon(PackedVector2Array([a, b, b - Vector2(5.5, 0), a - Vector2(5.5, 0)]), fill.lerp(colour, 0.17))
+	# folds falling from the shoulders to the hem, and loose threads at the hem that trail the step
+	var box := Rect2(pts[0], Vector2.ZERO)
+	for q in pts:
+		box = box.expand(q)
+	if box.size.y > 24.0:
+		for k in 2:
+			var fx := box.position.x + box.size.x * (0.38 + k * 0.26)
+			var sway := sin(_t * 1.2 + k * 1.7) * 1.2 - 3.0 * _walk
+			draw_line(Vector2(fx, box.position.y + box.size.y * 0.35), Vector2(fx + sway, box.end.y - 3.0), Color(fill.lightened(0.12), 0.55), 1.2, true)
+	var n := 0
+	for i in pts.size():
+		var q := pts[i]
+		if q.y > box.end.y - 3.0 and n < 4:
+			n += 1
+			var tr := Vector2(sin(_t * 2.3 + i) * 1.5 - 4.0 * _walk - 1.0, 5.0 + sin(_t * 1.7 + i) * 1.0)
+			draw_line(q, q + tr, Color(fill.lightened(0.15), 0.8), 1.0, true)
 	var ring := pts.duplicate()
 	ring.append(pts[0])
 	draw_polyline(ring, Color(EDGE, 0.38), 1.1, true)
@@ -212,6 +228,8 @@ func _face(at: Vector2, r: float) -> void:
 	if fmod(_t + title.length(), 4.3) < 0.13:   # a blink
 		draw_line(at + Vector2(-1.6, -0.3), at + Vector2(3.0, -0.3), EYE.darkened(0.3), 0.8, true)
 		return
+	# a faint warmth round the eyes, as the Wanderer's have
+	SoftGlow.paint(self, at + Vector2(0.8, -0.5), r * 1.6, Color(EYE, 0.16 + 0.05 * sin(_t * 1.7)))
 	draw_circle(at + Vector2(2.1, -0.4), 1.0, EYE)
 	draw_circle(at + Vector2(-0.7, -0.6), 0.85, EYE)
 

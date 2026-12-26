@@ -173,7 +173,7 @@ func _run() -> void:
 	var cart: Node = W.get_node("Cart")
 	var ladder: Node = W.get_node("Ladder")
 	var plank: Node = W.get_node("Plank")
-	await touch_at(1030)
+	await touch_at(1000)
 	check(cart.back, "the cart goes back to where its trace stands")
 	await walk(1180)
 	await leap_to(1235)
@@ -185,11 +185,11 @@ func _run() -> void:
 		await physics_frame
 		if w.is_on_floor() and w.global_position.y > 590.0:
 			break
-	await touch_at(1100)
+	await touch_at(1110)
 	check(ladder.back and not cart.back, "the ladder goes back across the pit, and the cart comes home to today")
 	await walk(1630)
 	check(w.global_position.x > 1600.0 and absf(w.global_position.y - 600.0) < 4.0, "across the pit on the ladder %s" % w.global_position)
-	await touch_at(1600)
+	await touch_at(1615)
 	check(plank.back and not ladder.back, "the plank leans where it leaned, and the ladder goes home")
 	await frames(10)
 	await walk(1960)
@@ -261,16 +261,21 @@ func _run() -> void:
 	await frames(20)
 	check(c.is_solved() and w.global_position.x > 5450.0, "and through it %s" % w.global_position)
 
-	# 6. the room of cracks: plate, small jar, vase, big jar, lamp
+	# 6. the room of cracks: a pale crack gives way, a crack of leaked sand holds
 	var r: Node = W.get_node("Cracks")
-	var stand := func(i: int) -> Vector2: return r.global_position + r.at(i)
-	await strike_point(stand.call(1))
-	await frames(80)
-	check(r.broken == [false, false, false, false, false], "out of turn, everything mends")
-	for i in [3, 4, 1, 0, 2]:
-		await strike_point(stand.call(i))
-	await frames(20)
-	check(r.is_solved(), "broken in the wall's order, the floor gives way: %s" % [r.broken])
+	var tx := func(i: int) -> float: return r.global_position.x + r.START + (i + 0.5) * r.TILE
+	await walk(r.global_position.x + 180.0)
+	await leap_to(tx.call(1))
+	check(w.global_position.x < r.global_position.x + 120.0, "a pale crack gives way, and the room puts him back at its door %s" % w.global_position)
+	check(not r.fallen.has(true), "and every tile is whole again")
+	await walk(r.global_position.x + 150.0)
+	await walk(tx.call(0))
+	for i in [2, 4, 5, 7, 9]:
+		await leap_to(tx.call(i))
+		check(r.under(w) == i, "onto tile %d %s" % [i, w.global_position])
+	await walk(r.global_position.x + 900.0)
+	await frames(60)
+	check(r.is_solved(), "at the far end the floor's own crack gives way")
 	await walk(6500)
 	await frames(60)
 	check(w.global_position.y > 880.0, "down into the passage %s" % w.global_position)
@@ -281,15 +286,17 @@ func _run() -> void:
 	await leap_to(7200)
 	check(w.global_position.x > 7140.0 and absf(w.global_position.y - 600.0) < 4.0, "up the shaft to the record room %s" % w.global_position)
 
-	# 7. the record: quill, candle, key
+	# 7. the record: the sunset lays every shadow low; the candle's flame throws the key's up onto the lock
 	var rec: Node = W.get_node("Record")
-	await touch_at(7300)
-	check(rec.latched == 0, "the candle first: the locks stay shut")
-	await touch_at(7640)
-	check(rec.latched == 1, "the quill first opens the first lock")
-	await touch_at(7300)
 	await touch_at(7480)
-	check(rec.open, "and the walk's order opens the case")
+	await frames(90)
+	check(W.get_node("Key").back and not rec.open, "the key on its hook: by the low sun its shadow falls short of the lock %s" % rec.key_shadow())
+	await touch_at(7640)
+	await frames(30)
+	check(W.get_node("Quill").back and W.get_node("Key").back, "the quill too: in this room each thing keeps its own time")
+	await touch_at(7300)
+	await frames(90)
+	check(rec.open, "the candle burning as it did yesterday: the key's shadow climbs onto the lock %s" % rec.key_shadow())
 	await walk(7820)
 	await frames(80)
 	await press("interact")

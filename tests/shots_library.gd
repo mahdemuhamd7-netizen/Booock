@@ -31,6 +31,15 @@ func _run() -> void:
 			var ws: Node2D = room.wings[id]
 			for lx in [330.0, 860.0, 2050.0]:
 				spots.append(["w%d_%d" % [id, int(lx)], ws.global_position + Vector2(ws.x_of(lx), -2.0)])
+	if OS.get_environment("SHOTS_WINGALL") != "":
+		# the whole length of every wing, floor and gallery, for checking where things stand
+		var room3: Node = lib.get_node("Room")
+		spots = []
+		for id in room3.wings:
+			var ws3: Node2D = room3.wings[id]
+			for lx in [500.0, 1100.0, 1700.0, 2400.0]:
+				spots.append(["a%d_%d" % [id, int(lx)], ws3.global_position + Vector2(ws3.x_of(lx), -30.0)])
+			spots.append(["a%d_gal" % id, ws3.global_position + Vector2(ws3.x_of(1480.0), -282.0)])
 	if OS.get_environment("SHOTS_BOOKS") != "":
 		# beside each wing's first book, and up at its second
 		var room2: Node = lib.get_node("Room")

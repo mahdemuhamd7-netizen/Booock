@@ -108,6 +108,32 @@ func strike_point(p: Vector2) -> void:
 			break
 	await frames(8)
 
+## jumps toward x and, falling toward the canal's water there, slashes down into it; ends when he lands
+func splash(x: float) -> void:
+	var dir := signf(x - w.global_position.x)
+	var act := "move_right" if dir > 0.0 else "move_left"
+	Input.action_press(act)
+	Input.action_press("jump")
+	var slashed := false
+	for i in 120:
+		await physics_frame
+		if (x - w.global_position.x) * dir <= 6.0:
+			Input.action_release(act)
+		if i > 20:
+			Input.action_release("jump")
+		if not slashed and w.velocity.y > 0.0 and w.global_position.y > 690.0:
+			slashed = true
+			Input.action_press("move_down")
+			Input.action_press("attack")
+			await frames(4)
+			Input.action_release("attack")
+			Input.action_release("move_down")
+		if slashed and w.is_on_floor():
+			break
+	Input.action_release(act)
+	Input.action_release("jump")
+	await frames(10)
+
 func his_turn(bells: Node) -> void:
 	for i in 900:
 		if bells.turn == bells.Turn.HIS:
@@ -285,36 +311,47 @@ func _run() -> void:
 	await frames(60)
 	check(W.get_node("MomentGate").get_child(0).disabled, "the way to the tower opens")
 
-	# the mechanical bridge: three plates rise from the canal in a wave; stop the machine while all
-	# three stand up and they hold there
-	var sw: Node = W.get_node("BridgeSwitch")
-	var plates := [W.get_node("Plate0"), W.get_node("Plate1"), W.get_node("Plate2")]
-	await walk(sw.global_position.x - 16.0)
-	check(plates.all(func(p): return p.amount < 0.99), "stopped, the plates lie low in the canal")
-	await press("interact")
-	check(sw.running, "the crank starts the machine")
-	for i in 900:
-		if plates.all(func(p): return p.amount > 0.99):
-			break
-		await frames(1)
-	await press("interact")
-	await frames(30)
-	check(not sw.running and plates.all(func(p): return p.amount > 0.99), "stopped while all three stand up, they hold")
-	check(await walk(7815) and w.global_position.y < 602.0, "and he walks across the canal %s" % w.global_position)
-	check(PM.has(&"wing1_book1", "puzzles", "bridge"), "the bridge is set right for good")
+	# the canal: its water stopped with the city. A downward slash into it throws up a splash that stays
+	# frozen, a crown to stand on; the canal holds three at once, a fourth thaws the oldest
+	var canal: Node = W.get_node("Canal")
+	await walk(7215)
+	await leap_to(7300.0)
+	check(w.global_position.x < 7230.0 and w.global_position.y < 602.0, "into the still water: he is set back on the near bank %s" % w.global_position)
+	await walk(7215)
+	await splash(7360.0)
+	check(canal.crowns.size() == 1, "a slash into the still water leaves a frozen crown %s" % w.global_position)
+	check(absf(w.global_position.y - 672.0) < 4.0, "and he lands on it %s" % w.global_position)
+	await splash(7520.0)
+	await splash(7680.0)
+	check(canal.crowns.size() == 3 and absf(w.global_position.y - 672.0) < 4.0, "three crowns across the canal %s %s" % [canal.crowns, w.global_position])
+	await leap_to(7830.0)
+	check(await walk(7815) and w.global_position.y < 602.0, "and he steps up onto the far bank %s" % w.global_position)
+	check(PM.has(&"wing1_book1", "puzzles", "bridge"), "the canal's way is set for good")
 
-	# the clock door, off the way: it stands open only while the street clock's hand passes the top
-	var ds: Node = W.get_node("DoorSwitch")
+	# the house that knocks back: knock, and it answers short, long, short; knock it back the same
 	var door: Node = W.get_node("StreetDoor")
-	await press("interact")
-	check(ds.running, "the house's machine starts")
-	for i in 900:
-		if door.hand_at_top():
+	var kp: Vector2 = door.global_position + door.knocker()
+	await walk(kp.x - 26.0)
+	await frames(6)
+	await press("attack")
+	await frames(24)
+	await press("attack")
+	for i in 200:
+		if door._answer >= 0.0:
 			break
 		await frames(1)
-	await press("interact")
-	await frames(30)
-	check(not ds.running and door.lift > 0.9, "stopped with the hand at the top, the door stays up")
+	check(door._answer >= 0.0, "two knocks are not its knock: the house knocks its own way back")
+	for i in 300:
+		if door._answer < 0.0:
+			break
+		await frames(1)
+	check(door._marks == [false, true, false], "and its knock shows on the lintel: short, long, short")
+	for gap in [0.45, 1.0, 0.45]:
+		await press("attack")
+		await frames(int(gap * 60.0) - 4)
+	await press("attack")
+	await frames(150)
+	check(door.is_saved() and door.lift > 0.9, "knocked back the same, the door is opened from inside")
 	await walk(7990)
 	check(PM.has(&"wing1_book1", "items", "clocks_door_page") and PM.has(&"wing1_book1", "puzzles", "street_door"), "inside lies a page")
 	await walk(7815)
@@ -512,7 +549,7 @@ func _run() -> void:
 	check(not W.get_node("Bridge").get_child(0).disabled and W.get_node("Gate").get_child(0).disabled, "everything stays mended on a later visit")
 	check(W.awake.all(func(a): return a == 1.0) and not W.get_node("UI/DialogueBox").is_open() and W.get_node("BellGate").get_child(0).disabled and not W.get_node("HourWheel").enabled, "time still runs, and the wheels rest")
 
-	check(W.get_node("Plate2").amount > 0.99 and W.get_node("StreetDoor").lift > 0.99, "the bridge and the door stay set")
+	check(W.get_node("Canal").crowns.size() == 3 and W.get_node("StreetDoor").lift > 0.99, "the canal's crowns and the door stay set")
 	await walk(470)
 	check(PM.has(&"wing1_book1", "items", "clocks_late_page"), "the late page is found where the walk began")
 

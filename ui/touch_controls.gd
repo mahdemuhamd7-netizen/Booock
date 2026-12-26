@@ -301,6 +301,12 @@ func _icon_interact(c: Vector2, u: float, col: Color, label: String) -> void:
 		var tip := c + Vector2.from_angle(-PI * 0.2) * u * 0.85
 		draw_colored_polygon(PackedVector2Array([tip + Vector2(-u * 0.35, -u * 0.25), tip + Vector2(u * 0.3, -u * 0.2), tip + Vector2(0, u * 0.35)]), col)
 		draw_circle(c, u * 0.22, Color(AMBER, col.a))
+	elif t == "رجّعه لليوم":
+		# the same arc, turning forward again: home to today
+		draw_arc(c, u * 0.85, -PI * 0.2, PI * 1.35, 24, col, thin, true)
+		var tip2 := c + Vector2.from_angle(PI * 1.35) * u * 0.85
+		draw_colored_polygon(PackedVector2Array([tip2 + Vector2(-u * 0.3, -u * 0.1), tip2 + Vector2(u * 0.35, -u * 0.2), tip2 + Vector2(0, u * 0.35)]), col)
+		draw_circle(c, u * 0.22, col)
 	elif t == "اسمع":
 		draw_arc(c + Vector2(-u * 0.2, 0), u * 0.45, -PI * 0.6, PI * 0.6, 12, col, thin, true)
 		draw_arc(c + Vector2(-u * 0.2, 0), u * 0.85, -PI * 0.5, PI * 0.5, 14, Color(col, col.a * 0.7), thin, true)

@@ -54,6 +54,9 @@ func _shed_ink() -> void:
 	var from := deg_to_rad(s[0])
 	var to := deg_to_rad(s[1])
 	var dir := signf(to - from)
+	# sparks thrown off the brush's point
+	var tip := _at(to, s[3])
+	fx.sparks(body.global_position + tip, (tip - _at(to, 1.0)).normalized(), 6, GOLD, 220.0)
 	for i in 9:
 		var a := lerpf(from, to, randf_range(0.35, 0.95))
 		var p := _at(a, s[3])
@@ -76,6 +79,10 @@ func _draw() -> void:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _seed
+	# a soft gold light along the whole swing, so the stroke reads at a glance even on a small screen
+	_band(from, to, tail, head, r + 7.0, 28.0, 0.6, Color(GOLD, 0.16 * fade), rng, 0.0)
+	for k in 4:
+		SoftGlow.paint(self, _at(lerpf(from, to, lerpf(tail, head, (k + 0.5) / 4.0)), r - 6.0), 34.0, Color(GOLD, 0.1 * fade))
 	# ink: the widest and last to go, its inner side torn into bristles
 	_band(from, to, tail, head, r + 1.0, 17.0, 0.55, Color(INK, 0.82 * fade), rng, 0.55)
 	# paper-white body, and the gold edge that leads

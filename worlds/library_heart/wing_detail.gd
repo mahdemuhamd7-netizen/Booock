@@ -212,8 +212,11 @@ func _curtain(col: Color) -> void:
 	draw_rect(Rect2(-30, -246, 66, 6), BRASS.darkened(0.4))
 
 func _snuffer(col: Color) -> void:
-	draw_line(Vector2(-14, -2), Vector2(14, -40), BRASS.darkened(0.3), 2.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(12, -40), Vector2(20, -46), Vector2(22, -36)]), BRASS.darkened(0.2))
+	# standing in its iron cup, not leaning on air
+	draw_rect(Rect2(-7, -10, 14, 10), Color(0.14, 0.14, 0.16))
+	draw_rect(Rect2(-9, -12, 18, 3), Color(0.2, 0.2, 0.22))
+	draw_line(Vector2(0, -10), Vector2(3, -52), BRASS.darkened(0.3), 2.0)
+	draw_colored_polygon(PackedVector2Array([Vector2(3, -52), Vector2(-5, -58), Vector2(9, -60)]), BRASS.darkened(0.2))
 
 # ---------------- Memory ----------------
 

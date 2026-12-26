@@ -1,167 +1,171 @@
 class_name CrackRoom
 extends Node2D
-## The room of cracks. Five things stand whole on their stands, yet the cracks they will have are already
-## on them, and on the wall above, the dust has kept their shapes in the order they will fall: the traces
-## came before the breaking. One shape on the wall belongs to no thing in this room; it is a memory from
-## elsewhere, with sand still in it. Break the five in the wall's order and the floor, whose crack is
-## already drawn too, gives way to the passage below. Break one out of turn and all of them go back to
-## yesterday, whole.
+## The room of cracks. Its floor is laid in tiles over the dark, and every crack it will have is already
+## drawn on it: the trace comes before the breaking, so a tile with a pale crack gives way the moment he
+## stands on it. But some cracks are not this floor's at all. They are memories leaked in from elsewhere,
+## tinted with sand, with grains still running out of them, and those tiles hold. Cross on the whole tiles
+## and the sand-cracked ones. Fall, and the room goes back to yesterday, every tile whole again, and he is
+## standing at its door. At the far end the floor's own crack waits: it gives way to the passage below.
 
 signal solved
 
 const KEY := "cracks"
 const PLACE := 5
-const STANDS := [200.0, 320.0, 440.0, 560.0, 680.0]
-const ON_STANDS := ["jar_big", "vase", "lamp", "plate", "jar_small"]
-const WALL := ["plate", "jar_small", "hourglass", "vase", "jar_big", "lamp"]
-const ORDER := ["plate", "jar_small", "vase", "jar_big", "lamp"]
-const TOP := -50.0
+const START := 200.0          # where the tiles begin; the room's door floor is solid before that
+const TILE := 64.0
+## per tile: "" whole, "t" a trace crack (it will break), "s" a crack of leaked sand (it holds)
+const TILES := ["", "t", "s", "t", "s", "s", "t", "", "t", "s"]
 const FLOOR := Rect2(840, 0, 120, 140)
+const BACK_AT := 40.0
 const TRACE := Yesterday.TRACE
 const DUSK := Yesterday.DUSK
+const SAND := Color(0.92, 0.72, 0.4)
 
-var broken := [false, false, false, false, false]
-var next := 0
-var _mend := -1.0
-var _strike := StrikeSpot.new()
+var fallen: Array[bool] = []
+var _shapes: Array[CollisionShape2D] = []
 var _floor: CollisionShape2D
+var _give := -1.0             # time standing on the floor's own crack
 var _t := 0.0
 @onready var world: Yesterday = get_parent()
 
 func _ready() -> void:
 	var body := StaticBody2D.new()
 	add_child(body)
+	for i in TILES.size():
+		var c := CollisionShape2D.new()
+		var s := RectangleShape2D.new()
+		s.size = Vector2(TILE - 2.0, 14)
+		c.shape = s
+		c.position = tile_rect(i).get_center()
+		body.add_child(c)
+		_shapes.append(c)
+		fallen.append(false)
 	_floor = CollisionShape2D.new()
-	var s := RectangleShape2D.new()
-	s.size = FLOOR.size
-	_floor.shape = s
+	var f := RectangleShape2D.new()
+	f.size = FLOOR.size
+	_floor.shape = f
 	_floor.position = FLOOR.get_center()
 	body.add_child(_floor)
 	if is_solved():
-		broken = [true, true, true, true, true]
-		next = ORDER.size()
 		_floor.disabled = true
 
 func is_solved() -> bool:
 	return ProgressManager.has(WorldManager.current_id(), "puzzles", KEY)
 
-func at(i: int) -> Vector2:
-	return Vector2(STANDS[i], TOP - 20.0)
+func tile_rect(i: int) -> Rect2:
+	return Rect2(START + i * TILE + 1.0, 0, TILE - 2.0, 14)
+
+## the tile he is standing on, or -1
+func under(w: Wanderer) -> int:
+	if not w.is_on_floor():
+		return -1
+	var l := w.global_position - global_position
+	if absf(l.y) > 4.0:
+		return -1
+	var i := int(floor((l.x - START) / TILE))
+	return i if i >= 0 and i < TILES.size() else -1
 
 func _physics_process(delta: float) -> void:
 	_t += delta
-	if not is_solved() and _mend < 0.0:
-		var pts := []
-		for i in STANDS.size():
-			pts.append(global_position + at(i))
-		var k := _strike.struck(world.wanderer, pts, 24.0)
-		if k >= 0 and not broken[k]:
-			_break(k)
-	if _mend >= 0.0:
-		_mend -= delta
-		if _mend < 0.0:
-			# out of turn: the room goes back to how it stood yesterday
-			broken = [false, false, false, false, false]
-			next = 0
-			Sound.play(&"reveal", global_position + Vector2(440, -80), 0.05, -4.0)
-			var fx := get_tree().get_first_node_in_group("fx") as Fx
-			if fx:
-				for i in STANDS.size():
-					fx.motes(global_position + at(i), 8, DUSK, 20.0)
-	if OnScreen.near(self, 900.0, Vector2(500, -150)):
+	var w := world.wanderer
+	var l := w.global_position - global_position
+	if not is_solved():
+		var i := under(w)
+		if i >= 0 and TILES[i] == "t" and not fallen[i]:
+			_fall(i)
+		# down into the dark: the room goes back to how it stood yesterday, and he to its door
+		if l.x > START and l.x < FLOOR.position.x and l.y > 60.0:
+			_mend()
+			w.global_position = global_position + Vector2(BACK_AT, 0)
+			w.velocity = Vector2.ZERO
+		# the floor's own crack: stand on it and it gives way
+		if l.x > FLOOR.position.x and l.x < FLOOR.end.x and absf(l.y) < 4.0 and w.is_on_floor():
+			_give = maxf(_give, 0.0) + delta
+			if _give > 0.5:
+				_open()
+		else:
+			_give = -1.0
+	if OnScreen.near(self, 900.0, Vector2(500, 0)):
 		queue_redraw()
 
-func _break(i: int) -> void:
-	broken[i] = true
+func _fall(i: int) -> void:
+	fallen[i] = true
+	_shapes[i].set_deferred("disabled", true)
+	Sound.play(&"seal_crack", global_position + tile_rect(i).get_center(), 0.08, -2.0)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
-		fx.shards(Rect2(global_position + at(i) - Vector2(14, 20), Vector2(28, 40)), 12, _colour(ON_STANDS[i]))
-	Sound.play(&"seal_crack", global_position + at(i), 0.08, -2.0)
-	if ON_STANDS[i] != ORDER[next]:
-		_mend = 0.9
-		Sound.play(&"skid", global_position + at(i), 0.05, -10.0)
-		return
-	next += 1
-	if next == ORDER.size():
-		ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-		_floor.set_deferred("disabled", true)
-		Sound.play(&"floor_break", global_position + FLOOR.get_center(), 0.02, 2.0)
-		if fx:
-			fx.shake(6.0)
-			fx.shards(Rect2(global_position + FLOOR.position, Vector2(FLOOR.size.x, 20)), 22, Color(0.3, 0.22, 0.16), Vector2(0, 60))
-		solved.emit()
+		fx.shards(Rect2(global_position + tile_rect(i).position, Vector2(TILE, 14)), 10, Color(0.3, 0.22, 0.16), Vector2(0, 80))
 
-func _colour(k: String) -> Color:
-	match k:
-		"vase": return Color(0.34, 0.44, 0.56)
-		"plate": return Color(0.86, 0.84, 0.78)
-		"jar_small", "jar_big": return Color(0.6, 0.38, 0.24)
-		"lamp": return Color(0.75, 0.85, 0.8)
-	return Color(0.92, 0.72, 0.4)
+func _mend() -> void:
+	Sound.play(&"reveal", global_position + Vector2(START + 300, -60), 0.05, -4.0)
+	var fx := get_tree().get_first_node_in_group("fx") as Fx
+	for i in TILES.size():
+		if fallen[i]:
+			fallen[i] = false
+			_shapes[i].set_deferred("disabled", false)
+			if fx:
+				fx.motes(global_position + tile_rect(i).get_center(), 8, DUSK, 20.0)
+
+func _open() -> void:
+	ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
+	_floor.set_deferred("disabled", true)
+	Sound.play(&"floor_break", global_position + FLOOR.get_center(), 0.02, 2.0)
+	var fx := get_tree().get_first_node_in_group("fx") as Fx
+	if fx:
+		fx.shake(6.0)
+		fx.shards(Rect2(global_position + FLOOR.position, Vector2(FLOOR.size.x, 20)), 22, Color(0.3, 0.22, 0.16), Vector2(0, 60))
+	solved.emit()
 
 func _draw() -> void:
-	# the room: a plaster wall, its dust holding the shapes of what will fall
+	# the room: a plaster wall gone dim, and the dark under the tiles
 	Textures.rect(self, Rect2(0, -340, 1000, 340), Color(0.17, 0.13, 0.11), 0.3)
 	draw_rect(Rect2(0, -340, 1000, 12), Color(0.12, 0.09, 0.08))
-	for j in WALL.size():
-		var c := Vector2(150 + j * 110, -230)
-		draw_rect(Rect2(c - Vector2(40, 60), Vector2(80, 90)), Color(0.14, 0.11, 0.09))
-		var leak: bool = WALL[j] == "hourglass"
-		var col := Color(0.92, 0.72, 0.4, 0.4) if leak else Color(TRACE, 0.3 + 0.05 * sin(_t * 2.0 + j))
-		_thing(WALL[j], c + Vector2(0, 20), col, true, false)
-		if leak:
-			for g in 7:
-				draw_circle(c + Vector2(-8 + g * 2.6, 26 + fmod(g * 1.7, 3.0)), 1.2, Color(0.92, 0.72, 0.4, 0.6))
-	# the stands, and the five things on them, cracks already drawn
-	for i in STANDS.size():
-		var x: float = STANDS[i]
-		draw_rect(Rect2(x - 16, TOP, 32, -TOP), Color(0.24, 0.18, 0.14))
-		draw_rect(Rect2(x - 20, TOP - 4, 40, 6), Color(0.3, 0.23, 0.18))
-		var k: String = ON_STANDS[i]
-		_thing(k, Vector2(x, TOP - 2), _colour(k), false, broken[i])
-		if world.hinting(PLACE) and not broken[i] and next < ORDER.size() and k == ORDER[next]:
-			SoftGlow.paint(self, at(i), 44.0, Color(DUSK, 0.22 + 0.08 * sin(_t * 3.0)))
+	draw_rect(Rect2(START, 14, FLOOR.position.x - START, 286), Color(0.04, 0.035, 0.035))
+	SoftGlow.paint(self, Vector2(START + 300, 120), 260.0, Color(DUSK, 0.05))
+	# the sunset comes in low through a gap high in the wall, lying across the tiles
+	draw_colored_polygon(PackedVector2Array([Vector2(60, -300), Vector2(110, -300), Vector2(FLOOR.position.x, 0), Vector2(START + 120, 0)]), Color(1.0, 0.62, 0.36, 0.07))
+	SoftGlow.paint(self, Vector2(START + 320, -10), 300.0, Color(1.0, 0.62, 0.36, 0.08))
+	# the wall keeps the cracks too, running down towards the floor
+	for k in 5:
+		var x := START + 40 + k * 130.0
+		draw_polyline(PackedVector2Array([Vector2(x, -300), Vector2(x + 8, -240), Vector2(x - 4, -180), Vector2(x + 6, -120)]), Color(TRACE, 0.18), 1.2)
+		# plaster dust sifting down out of the crack
+		for g in 3:
+			var u := fposmod(_t * 0.35 + g / 3.0 + k * 0.21, 1.0)
+			draw_circle(Vector2(x + 6 + sin(u * 7.0 + k) * 3.0, -120 + u * 118.0), 1.2, Color(0.75, 0.66, 0.56, 0.5 * (1.0 - u)))
+	var hint := world.hinting(PLACE)
+	for i in TILES.size():
+		if fallen[i]:
+			continue
+		var r := tile_rect(i)
+		Textures.rect(self, r, Color(0.42, 0.32, 0.25), 0.35)
+		draw_rect(Rect2(r.position, Vector2(r.size.x, 2)), Color(0.6, 0.48, 0.36))
+		draw_rect(Rect2(r.position + Vector2(0, 12), Vector2(r.size.x, 2)), Color(0.14, 0.1, 0.08))
+		var c := r.get_center() + Vector2(0, -2)
+		match TILES[i]:
+			"t":
+				_crack(c, Color(TRACE, 0.75 + 0.15 * sin(_t * 2.5 + i)), i)
+			"s":
+				_crack(c, Color(SAND, 0.8), i)
+				# grains still running out of it
+				for g in 3:
+					var y := fmod(_t * 30.0 + g * 9.0 + i * 5.0, 26.0)
+					draw_circle(c + Vector2(-4 + g * 4, 8 + y), 1.2, Color(SAND, 0.7 * (1.0 - y / 26.0)))
+				if hint:
+					SoftGlow.paint(self, c, 34.0, Color(SAND, 0.18 + 0.06 * sin(_t * 3.0)))
 	# the floor's own crack, waiting for it to break
 	if not is_solved():
 		var f := FLOOR
-		var pts := PackedVector2Array([Vector2(f.position.x + 6, 2), Vector2(f.position.x + 30, 6), Vector2(f.position.x + 52, 3), Vector2(f.position.x + 70, 8), Vector2(f.position.x + 96, 4), Vector2(f.end.x - 6, 2)])
-		draw_polyline(pts, Color(TRACE, 0.4 + 0.1 * sin(_t * 2.0)), 1.5)
-		for k in 4:
-			var a := Vector2(f.position.x + 20 + k * 26, 4)
-			draw_line(a, a + Vector2(6, 10), Color(TRACE, 0.3), 1.0)
 		Textures.rect(self, Rect2(f.position, Vector2(f.size.x, 24)), Color(0.2, 0.15, 0.12), 0.4)
-		draw_polyline(pts, Color(TRACE, 0.45), 1.5)
+		var pts := PackedVector2Array([Vector2(f.position.x + 6, 2), Vector2(f.position.x + 30, 6), Vector2(f.position.x + 52, 3), Vector2(f.position.x + 70, 8), Vector2(f.position.x + 96, 4), Vector2(f.end.x - 6, 2)])
+		var a := 0.45 + 0.1 * sin(_t * 2.0) + maxf(_give, 0.0)
+		draw_polyline(pts, Color(TRACE, minf(a, 1.0)), 1.5 + maxf(_give, 0.0) * 3.0)
+		for k in 4:
+			var o := Vector2(f.position.x + 20 + k * 26, 4)
+			draw_line(o, o + Vector2(6, 10), Color(TRACE, 0.3), 1.0)
 
-## a thing standing at p: drawn whole, as an outline in the dust, or as its broken pieces
-func _thing(k: String, p: Vector2, col: Color, outline: bool, is_broken: bool) -> void:
-	var poly: PackedVector2Array
-	match k:
-		"vase": poly = PackedVector2Array([Vector2(-8, 0), Vector2(8, 0), Vector2(15, -20), Vector2(6, -40), Vector2(9, -48), Vector2(-9, -48), Vector2(-6, -40), Vector2(-15, -20)])
-		"plate": poly = PackedVector2Array([Vector2(-4, 0), Vector2(4, 0), Vector2(4, -6), Vector2(18, -20), Vector2(0, -36), Vector2(-18, -20), Vector2(-4, -6)])
-		"jar_small": poly = PackedVector2Array([Vector2(-9, 0), Vector2(9, 0), Vector2(11, -16), Vector2(6, -22), Vector2(-6, -22), Vector2(-11, -16)])
-		"jar_big": poly = PackedVector2Array([Vector2(-14, 0), Vector2(14, 0), Vector2(18, -26), Vector2(9, -36), Vector2(-9, -36), Vector2(-18, -26)])
-		"lamp": poly = PackedVector2Array([Vector2(-6, 0), Vector2(6, 0), Vector2(6, -10), Vector2(14, -22), Vector2(8, -44), Vector2(-8, -44), Vector2(-14, -22), Vector2(-6, -10)])
-		"hourglass": poly = PackedVector2Array([Vector2(-12, 0), Vector2(12, 0), Vector2(12, -4), Vector2(2, -22), Vector2(12, -40), Vector2(12, -44), Vector2(-12, -44), Vector2(-12, -40), Vector2(-2, -22), Vector2(-12, -4)])
-	for j in poly.size():
-		poly[j] += p
-	if outline:
-		var c := poly.duplicate()
-		c.append(poly[0])
-		draw_polyline(c, col, 1.5)
-		return
-	if is_broken:
-		# its pieces, lying on the stand and the floor below it
-		for j in 4:
-			var o := p + Vector2(-14 + j * 9, -2 - (j % 2) * 3)
-			draw_colored_polygon(PackedVector2Array([o, o + Vector2(7, -1), o + Vector2(4, -6)]), col.darkened(0.1 * j))
-		for j in 3:
-			var o := p + Vector2(-20 + j * 18, -TOP + 2)
-			draw_colored_polygon(PackedVector2Array([o, o + Vector2(6, 0), o + Vector2(2, -5)]), col.darkened(0.2))
-		return
-	draw_colored_polygon(poly, col)
-	var edge := poly.duplicate()
-	edge.append(poly[0])
-	draw_polyline(edge, col.darkened(0.35), 1.5)
-	# the crack it will have, already on it
-	var top := p + Vector2(0, -30)
-	draw_polyline(PackedVector2Array([top + Vector2(-4, -6), top + Vector2(1, 0), top + Vector2(-2, 8), top + Vector2(3, 14)]), Color(TRACE, 0.55 + 0.15 * sin(_t * 2.5)), 1.2)
+## a crack across a tile, drawn a little differently on each so no two read the same
+func _crack(c: Vector2, col: Color, seed_i: int) -> void:
+	var s := 1.0 if seed_i % 2 == 0 else -1.0
+	draw_polyline(PackedVector2Array([c + Vector2(-24, -3 * s), c + Vector2(-10, 1), c + Vector2(-2, -2 * s), c + Vector2(9, 3), c + Vector2(24, -1 * s)]), col, 1.5)
+	draw_line(c + Vector2(-2, -2 * s), c + Vector2(2, 5), col, 1.0)

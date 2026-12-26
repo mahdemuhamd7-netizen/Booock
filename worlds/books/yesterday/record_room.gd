@@ -1,36 +1,43 @@
 class_name RecordRoom
 extends Node2D
-## The room of the record. The record lies in a case with three locks: a quill, a candle and a key are
-## drawn on them. Yesterday someone came in here and went to the three things in turn, and the dust has
-## kept the walk: you can read from the prints where they went first, where they turned and where they
-## stopped. Send each thing back to yesterday in the order that walk took, and each lock opens in turn.
-## Out of turn, the locks shut again.
+## The room of the record. The last of the sunset comes in low through the west window, so everything in
+## the room throws a long shadow east, across the floor and up the front of the case where the record lies.
+## The case has one lock, a brass plate with the outline of a key's shadow on it, high up: put the key's
+## shadow there and the lock turns. The low sun alone lays every shadow near the floor. But in this room
+## each thing keeps its own time (touch it again and it comes home to today), and yesterday the candle
+## here was burning: its flame, close and low, throws what stands behind it higher up the case.
+## The candle burning and the key on its hook, both as they were yesterday: the key's shadow climbs onto the
+## lock. The quill, standing yesterday in its ink, throws a shadow too, but not one the lock knows.
 
 signal read
 
 const KEY := "record"
 const PLACE := 6
-const ORDER := ["quill", "candle", "key"]
 const CASE_X := 680.0
+const FACE := CASE_X - 50.0         # the case's front, where the shadows climb
+const LOCK := Vector2(FACE, -100.0)
+const SUN := Vector2(1.0, 0.2)      # low, from the west window
+const CANDLE_X := 160.0
+const KEY_X := 340.0
+const QUILL_X := 500.0
+const HOLD := 1.0                   # the shadow lies on the lock this long, and it turns
 const TRACE := Yesterday.TRACE
 const DUSK := Yesterday.DUSK
 const WOOD := Color(0.28, 0.19, 0.13)
 const BRASS := Color(0.78, 0.6, 0.32)
+const SHADE := Color(0.03, 0.02, 0.03, 0.55)
 
 var things := {}           # name -> TraceThing
-var latched := 0           # locks open, in turn
 var open := false
+var on_lock := 0.0         # how long the key's shadow has lain on the lock
 var swing := 0.0
-var _was := {}
 var _reader: Interactable
 var _t := 0.0
 @onready var world: Yesterday = get_parent()
 
 func _ready() -> void:
-	for k in ORDER:
-		var n := get_node_or_null("../" + k.capitalize()) as TraceThing
-		things[k] = n
-		_was[k] = n.back if n else false
+	for k in ["candle", "key", "quill"]:
+		things[k] = get_node_or_null("../" + k.capitalize()) as TraceThing
 	_reader = Interactable.new()
 	_reader.prompt = "اقرا السجل"
 	_reader.reach = 50.0
@@ -46,31 +53,44 @@ func _ready() -> void:
 func is_solved() -> bool:
 	return ProgressManager.has(WorldManager.current_id(), "puzzles", KEY)
 
+func back(k: String) -> bool:
+	return things.get(k) != null and things[k].back
+
 func _open_now() -> void:
-	latched = ORDER.size()
 	open = true
-	for k in ORDER:
+	on_lock = HOLD
+	for k in things:
 		if things[k]:
 			things[k].fix()
+
+## where a point's shadow lands, cast from the light: up the case's front, or on the floor before it
+func cast(p: Vector2, flame: bool) -> Vector2:
+	var d := (p - flame_at()).normalized() if flame else SUN.normalized()
+	if d.x > 0.001:
+		var y := p.y + d.y * (FACE - p.x) / d.x
+		if y < 0.0 and p.x < FACE:
+			return Vector2(FACE, y)
+	if d.y > 0.001:
+		return Vector2(p.x - p.y * d.x / d.y, 0.0)
+	return Vector2(FACE, p.y)
+
+func flame_at() -> Vector2:
+	return Vector2(CANDLE_X, -64.0)
+
+## the key's shadow, where its ring falls, by the light that throws it
+func key_shadow() -> Vector2:
+	var ring := Vector2(KEY_X, -78.0) if back("key") else Vector2(KEY_X, -14.0)
+	return cast(ring, back("candle"))
 
 func _process(delta: float) -> void:
 	_t += delta
 	if not open:
-		for k in ORDER:
-			var t: TraceThing = things[k]
-			if t == null:
-				continue
-			if t.back and not _was[k]:
-				if latched < ORDER.size() and ORDER[latched] == k:
-					latched += 1
-					Sound.play(&"lever", global_position + Vector2(CASE_X, -70), 0.05)
-				else:
-					latched = 0
-					Sound.play(&"skid", global_position + Vector2(CASE_X, -70), 0.05, -8.0)
-				if latched == ORDER.size():
-					_open_now()
-					Sound.play(&"reveal", global_position + Vector2(CASE_X, -80))
-			_was[k] = t.back
+		var there := back("key") and key_shadow().distance_to(LOCK) < 10.0
+		on_lock = move_toward(on_lock, HOLD if there else 0.0, delta * (1.0 if there else 3.0))
+		if on_lock >= HOLD:
+			_open_now()
+			Sound.play(&"lever", global_position + LOCK, 0.05)
+			Sound.play(&"reveal", global_position + Vector2(CASE_X, -80))
 	swing = move_toward(swing, 1.0 if open else 0.0, delta * 1.2)
 	_reader.enabled = open and swing > 0.8
 	if OnScreen.near(self, 900.0, Vector2(400, -150)):
@@ -90,18 +110,20 @@ func _draw() -> void:
 			draw_rect(Rect2(x, y + 60 - h, w, h), [Color(0.36, 0.2, 0.16), Color(0.24, 0.26, 0.3), Color(0.4, 0.33, 0.2), Color(0.2, 0.24, 0.18)][n % 4])
 			x += w + 2.0
 			n += 1
-	# yesterday's walk, kept in the dust
-	var legs := [[20.0, 500.0], [500.0, 160.0], [160.0, 340.0], [340.0, CASE_X - 30.0]]
-	for j in legs.size():
-		_walk(legs[j][0], legs[j][1], -4.0 - j * 5.0, j)
-	for j in 3:
-		var stop: float = [500.0, 160.0, 340.0][j]
-		var c := Vector2(stop, -6.0 - j * 5.0)
-		var glow := world.hinting(PLACE) and int(_t * 1.2) % 3 == j
-		for s in [-5.0, 5.0]:
-			draw_set_transform(c + Vector2(s, 0), 0.0, Vector2(0.5, 1.0) * 0.6)
-			draw_circle(Vector2.ZERO, 8.0, Color(DUSK, 0.8) if glow else Color(0.05, 0.04, 0.035, 0.8))
-			draw_set_transform(Vector2.ZERO)
+	# the west window, the sun sitting low in it, and its light lying long across the floor
+	var win := Rect2(6, -200, 30, 150)
+	draw_rect(win, Color(0.95, 0.62, 0.34))
+	draw_circle(Vector2(21, -80), 11.0, Color(1.0, 0.82, 0.5))
+	draw_rect(win, WOOD.darkened(0.3), false, 4.0)
+	draw_line(Vector2(21, -200), Vector2(21, -50), WOOD.darkened(0.3), 3.0)
+	draw_colored_polygon(PackedVector2Array([Vector2(36, -200), Vector2(36, -50), Vector2(FACE, 0), Vector2(FACE, -80)]), Color(1.0, 0.66, 0.36, 0.08))
+	SoftGlow.paint(self, Vector2(40, -120), 120.0, Color(1.0, 0.6, 0.3, 0.12))
+	var lit := back("candle")
+	# the shadows, each thing's thrown by whichever light reaches it
+	_shadow_of_key(lit)
+	_shadow_of_quill(lit)
+	if not lit:
+		_streak(Vector2(CANDLE_X, 0), cast(Vector2(CANDLE_X, -46.0), false), 14.0)
 	# the case
 	var r := Rect2(CASE_X - 50, -150, 100, 150)
 	draw_rect(r, WOOD)
@@ -115,38 +137,57 @@ func _draw() -> void:
 	var dw := 40.0 * (1.0 - swing * 0.85)
 	draw_rect(Rect2(inside.position, Vector2(dw, 80)), WOOD.lightened(0.06))
 	draw_rect(Rect2(inside.end - Vector2(dw, 80), Vector2(dw, 80)), WOOD.lightened(0.06))
-	for j in ORDER.size():
-		var c := Vector2(CASE_X - 30 + j * 30, -40)
-		var on := j < latched
-		draw_circle(c, 11.0, BRASS if on else BRASS.darkened(0.5))
-		draw_circle(c, 11.0, Color(0.1, 0.08, 0.06), false, 1.5)
-		_symbol(["quill", "candle", "key"][j], c, Color(0.1, 0.08, 0.06))
+	# the shadows that climb the case's front lie over it
+	_face_shadows(lit)
+	# the lock: a brass plate with a key's shadow drawn on it, high on the case's front
+	var c := LOCK + Vector2(10, 0)
+	draw_rect(Rect2(c - Vector2(12, 16), Vector2(24, 32)), BRASS.darkened(0.15 if on_lock > 0.0 else 0.4))
+	draw_rect(Rect2(c - Vector2(12, 16), Vector2(24, 32)), Color(0.1, 0.08, 0.06), false, 1.5)
+	var hint := world.hinting(PLACE) and not open
+	var oc := Color(0.1, 0.08, 0.06, 0.8) if not hint else Color(DUSK, 0.6 + 0.3 * sin(_t * 3.0))
+	draw_arc(c + Vector2(0, -6), 5.0, 0, TAU, 12, oc, 1.2, true)
+	draw_line(c + Vector2(0, -1), c + Vector2(0, 11), oc, 1.2)
+	draw_line(c + Vector2(0, 8), c + Vector2(4, 8), oc, 1.2)
+	if on_lock > 0.0:
+		SoftGlow.paint(self, c, 30.0, Color(BRASS, 0.3 * on_lock / HOLD))
+	if hint:
+		# a faint line from the flame, past the hook, to the lock
+		for k in 12:
+			var u := k / 11.0
+			draw_circle(flame_at().lerp(LOCK, u), 1.2, Color(DUSK, 0.35))
 	if _reader.highlighted:
 		SoftGlow.paint(self, inside.get_center(), 60.0, Color(DUSK, 0.25))
 
-## prints walking from a to b, toes pointing the way they went
-func _walk(a: float, b: float, y: float, k: int) -> void:
-	var dir := signf(b - a)
-	var x := a + dir * (10.0 + k * 3.0)
-	var n := 0
-	while (b - x) * dir > 14.0:
-		var p := Vector2(x, y + (2.0 if n % 2 == 0 else -2.0))
-		draw_set_transform(p, 0.0, Vector2(1.0, 0.4))
-		draw_circle(Vector2.ZERO, 5.5, Color(0.05, 0.04, 0.035, 0.6))
-		draw_circle(Vector2(dir * 6.0, 0), 2.2, Color(0.05, 0.04, 0.035, 0.6))
-		draw_set_transform(Vector2.ZERO)
-		x += dir * 28.0
-		n += 1
+## a long soft streak of shadow from a thing's foot to where its top's shadow falls
+func _streak(foot: Vector2, tip: Vector2, w: float) -> void:
+	var end := Vector2(minf(tip.x, FACE), 0.0)
+	draw_colored_polygon(PackedVector2Array([foot + Vector2(-w * 0.5, 0), foot + Vector2(w * 0.5, 0), end + Vector2(0, 0), end + Vector2(0, -3)]), SHADE)
 
-func _symbol(k: String, c: Vector2, col: Color) -> void:
-	match k:
-		"quill":
-			draw_line(c + Vector2(-4, 6), c + Vector2(4, -6), col, 1.5)
-			draw_line(c + Vector2(4, -6), c + Vector2(0, -2), col, 2.5)
-		"candle":
-			draw_rect(Rect2(c + Vector2(-2, -2), Vector2(4, 8)), col)
-			draw_circle(c + Vector2(0, -5), 2.0, col)
-		"key":
-			draw_circle(c + Vector2(-3, 0), 3.0, col, false, 1.5)
-			draw_line(c, c + Vector2(6, 0), col, 1.5)
-			draw_line(c + Vector2(5, 0), c + Vector2(5, 3), col, 1.5)
+func _shadow_of_key(lit: bool) -> void:
+	if back("key"):
+		var tip := cast(Vector2(KEY_X, -54.0), lit)
+		_streak(Vector2(KEY_X + 4, 0), tip, 10.0)
+	else:
+		_streak(Vector2(KEY_X + 8, 0), cast(Vector2(KEY_X + 10, -14.0), lit), 8.0)
+
+func _shadow_of_quill(lit: bool) -> void:
+	_streak(Vector2(QUILL_X, 0), cast(Vector2(QUILL_X, -14.0), lit), 16.0)
+	if back("quill"):
+		_streak(Vector2(QUILL_X + 4, 0), cast(Vector2(QUILL_X + 10, -58.0), lit), 4.0)
+
+## what climbs the case's front: the key's ring and stem, the quill's feather
+func _face_shadows(lit: bool) -> void:
+	if back("key"):
+		var ring := key_shadow()
+		var stem := cast(Vector2(KEY_X, -54.0), lit)
+		if ring.x >= FACE - 0.5:
+			draw_arc(ring + Vector2(10, 0), 5.0, 0, TAU, 12, Color(SHADE, 0.85), 2.5, true)
+			if stem.x >= FACE - 0.5:
+				draw_line(ring + Vector2(10, 5), stem + Vector2(10, 0), Color(SHADE, 0.85), 2.5)
+	if back("quill"):
+		var top := cast(Vector2(QUILL_X + 10, -58.0), lit)
+		var low := cast(Vector2(QUILL_X, -14.0), lit)
+		if top.x >= FACE - 0.5:
+			var from := Vector2(FACE + 10, minf(low.y, 0.0))
+			draw_line(from, top + Vector2(10, 0), Color(SHADE, 0.8), 2.5)
+			draw_colored_polygon(PackedVector2Array([top + Vector2(10, 0), top + Vector2(4, 14), top + Vector2(14, 14)]), Color(SHADE, 0.8))
