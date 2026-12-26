@@ -52,6 +52,10 @@ func setup(w: WingData, side: int, storey_id: String) -> void:
 	motif.wing_section = self
 	motif.name = "Motif"
 	add_child(motif)
+	var detail := WingDetail.new()
+	detail.ws = self
+	detail.name = "Detail"
+	add_child(detail)
 	var arch_front := WingArchitecture.new()
 	arch_front.ws = self
 	arch_front.name = "ArchitectureFront"

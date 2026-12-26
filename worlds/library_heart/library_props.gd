@@ -4,6 +4,8 @@ extends Node2D
 
 const PAGES := [3360.0, 3610.0, 3890.0, 4470.0, 4720.0, 5020.0]
 const LANTERNS := [Vector2(3420, 100), Vector2(4980, 100)]
+## book carts: the Index Keeper's books waiting to go back on the shelves, and the Memory Scribe's in the archive
+const CARTS := [Vector2(3790, 620), Vector2(3330, 1180)]
 const FLOOR := 620.0
 const PAPER := Color(0.88, 0.84, 0.74)
 const IRON := Color(0.09, 0.075, 0.065)
@@ -35,6 +37,8 @@ func _draw() -> void:
 		Textures.paint(self, Rect2(c - r, r * 2.0), Textures.paper(), 0.5)
 		for k in 2:
 			draw_line(c + Vector2(-8, -1 + k * 2).rotated(tilt), c + Vector2(7, -1 + k * 2).rotated(tilt), Color(0.2, 0.17, 0.14, 0.45), 1.0)
+	for c in CARTS:
+		_cart(c)
 	for l in LANTERNS:
 		var sway := sin(_t * 0.9 + l.x) * 0.06
 		var end: Vector2 = l + Vector2(0, 160).rotated(-sway)
@@ -51,3 +55,26 @@ func _draw() -> void:
 		draw_rect(Rect2(end + Vector2(-9, 32), Vector2(18, 4)), IRON)
 		for x in [-6.0, 0.0, 6.0]:
 			draw_line(end + Vector2(x, 5), end + Vector2(x * 0.8, 32), IRON, 1.5)
+
+func _cart(at: Vector2) -> void:
+	var wood := Color(0.17, 0.12, 0.085)
+	for side in [-1.0, 1.0]:
+		var wheel := at + Vector2(side * 26.0, -9)
+		draw_circle(wheel, 9.0, IRON)
+		draw_arc(wheel, 9.0, 0, TAU, 14, Color(0.25, 0.2, 0.15), 1.5, true)
+		draw_circle(wheel, 2.0, Color(0.45, 0.35, 0.2))
+	draw_rect(Rect2(at + Vector2(-38, -40), Vector2(76, 24)), wood)
+	Textures.paint(self, Rect2(at + Vector2(-38, -40), Vector2(76, 24)), Textures.wood(), 0.5)
+	draw_rect(Rect2(at + Vector2(-38, -42), Vector2(76, 3)), Color(0.66, 0.5, 0.31))
+	draw_line(at + Vector2(38, -30), at + Vector2(58, -58), wood.lightened(0.1), 3.0)
+	var cols := [Color(0.45, 0.18, 0.14), Color(0.2, 0.3, 0.38), Color(0.4, 0.33, 0.2), Color(0.26, 0.36, 0.26), Color(0.42, 0.24, 0.3)]
+	var x := -34.0
+	for k in 8:
+		var w := 6.0 + (k * 5) % 5
+		var h := 18.0 + (k * 7) % 12
+		var lean := 0.0 if k < 7 else -0.35
+		draw_set_transform(at + Vector2(x, -42), lean, Vector2.ONE)
+		draw_rect(Rect2(0, -h, w, h), cols[k % cols.size()])
+		draw_line(Vector2(1, -h + 4), Vector2(w - 1, -h + 4), Color(0.95, 0.72, 0.42, 0.5), 1.0)
+		draw_set_transform(Vector2.ZERO)
+		x += w + 1.0
