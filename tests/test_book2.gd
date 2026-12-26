@@ -1,0 +1,311 @@
+extends SceneTree
+## Book 2, yesterday: played through with the real controls, from the broken door to the record.
+
+var passed := 0
+var failed := 0
+var PM: Node
+var W: Node
+var w: CharacterBody2D
+const B := &"wing1_book2"
+
+func check(ok: bool, what: String) -> void:
+	if ok:
+		passed += 1
+	else:
+		failed += 1
+	print("PASS " if ok else "FAIL ", what)
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+func press(action: String, hold := 2) -> void:
+	Input.action_press(action)
+	await frames(hold)
+	Input.action_release(action)
+	await frames(2)
+
+## walks until past x, or gives up; true if he got there
+func walk(x: float, limit := 600) -> bool:
+	var act := "move_right" if x > w.global_position.x else "move_left"
+	var dir := signf(x - w.global_position.x)
+	Input.action_press(act)
+	for i in limit:
+		await physics_frame
+		if (x - w.global_position.x) * dir <= 0.0:
+			break
+	Input.action_release(act)
+	await frames(12)
+	return absf(x - w.global_position.x) < 40.0
+
+func leap(act: String, hold := 34) -> void:
+	Input.action_press(act)
+	Input.action_press("jump")
+	await frames(hold)
+	Input.action_release("jump")
+	Input.action_release(act)
+	await frames(30)
+
+## a full jump steered to land at x
+func leap_to(x: float, settle := 30) -> void:
+	var dir := signf(x - w.global_position.x)
+	var act := "move_right" if dir > 0.0 else "move_left"
+	Input.action_press(act)
+	Input.action_press("jump")
+	for i in 60:
+		await physics_frame
+		if (x - w.global_position.x) * dir <= 12.0:
+			Input.action_release(act)
+	Input.action_release(act)
+	Input.action_release("jump")
+	await frames(settle)
+
+## one jump toward x, ending when he lands again
+func hop(x: float) -> void:
+	var dir := signf(x - w.global_position.x)
+	var act := "move_right" if dir > 0.0 else "move_left"
+	Input.action_press(act)
+	Input.action_press("jump")
+	var up := false
+	for i in 90:
+		await physics_frame
+		if (x - w.global_position.x) * dir <= 6.0:
+			Input.action_release(act)
+		if not w.is_on_floor():
+			up = true
+		elif up:
+			break
+	Input.action_release(act)
+	Input.action_release("jump")
+	await frames(2)
+
+## walks up to a point on the wall and slashes it: standing, or at the top of a jump, upward if it is high
+func strike_point(p: Vector2) -> void:
+	if w.global_position.x > p.x - 40.0:
+		await walk(p.x - 70.0)
+	await walk(p.x - 26.0)
+	await frames(6)
+	if p.y > 520.0:
+		await press("attack")
+	else:
+		var up := p.y < 440.0
+		Input.action_press("jump")
+		for i in 40:
+			await physics_frame
+			if not w.is_on_floor() and ((not up and w.global_position.y < p.y + 40.0) or (up and w.velocity.y > -260.0)):
+				break
+		if up:
+			Input.action_press("move_up")
+		await press("attack")
+		Input.action_release("move_up")
+		Input.action_release("jump")
+	for i in 60:
+		await physics_frame
+		if w.is_on_floor():
+			break
+	await frames(8)
+
+func release_all() -> void:
+	for a in ["move_left", "move_right", "move_down", "jump", "attack"]:
+		Input.action_release(a)
+	await frames(2)
+
+func talk_through() -> void:
+	var box: Node = W.get_node("UI/DialogueBox")
+	for i in 40:
+		if not box.is_open():
+			break
+		box.advance()
+		await frames(4)
+	await frames(30)
+
+func enter() -> void:
+	if W:
+		W.queue_free()
+		await frames(3)
+	W = load("res://worlds/books/yesterday/yesterday.tscn").instantiate()
+	root.add_child(W)
+	w = W.get_node("Wanderer")
+	await frames(20)
+
+
+func solved(k: String) -> bool:
+	return PM.has(B, "puzzles", k)
+
+func touch_at(x: float) -> void:
+	await walk(x)
+	await frames(4)
+	await press("interact")
+	await frames(20)
+
+func until(cond: Callable, limit := 900) -> bool:
+	for i in limit:
+		if cond.call():
+			return true
+		await physics_frame
+	return false
+
+func _run() -> void:
+	PM = root.get_node("ProgressManager")
+	PM.save_path = "user://test_book2.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PM.save_path))
+	PM.reset()
+	await enter()
+	await talk_through()
+	check(W.event("arrived"), "the arrival line is the story's own first sentence")
+
+	# 1. the broken door: today its boards are jammed in the frame
+	await walk(1000, 200)
+	check(w.global_position.x < 885.0, "the broken door blocks the way %s" % w.global_position)
+	await press("interact")
+	await frames(20)
+	check(W.get_node("Door").back, "a touch sends the door back to yesterday, whole and open")
+	await walk(1000)
+	check(w.global_position.x > 960.0 and solved("door"), "through the doorway")
+	await frames(200)
+	check(W.talking(), "and only then the sound of its breaking reaches him")
+	await talk_through()
+
+	# 2. the square of dust: one thing back at a time
+	var cart: Node = W.get_node("Cart")
+	var ladder: Node = W.get_node("Ladder")
+	var plank: Node = W.get_node("Plank")
+	await touch_at(1030)
+	check(cart.back, "the cart goes back to where its trace stands")
+	await walk(1180)
+	await leap_to(1235)
+	check(absf(w.global_position.y - 520.0) < 4.0, "up on the cart %s" % w.global_position)
+	await leap_to(1312)
+	check(PM.has(B, "items", "yesterday_page"), "and from it, the window's ledge and the hidden page %s" % w.global_position)
+	await walk(1150)
+	for i in 60:
+		await physics_frame
+		if w.is_on_floor() and w.global_position.y > 590.0:
+			break
+	await touch_at(1100)
+	check(ladder.back and not cart.back, "the ladder goes back across the pit, and the cart comes home to today")
+	await walk(1630)
+	check(w.global_position.x > 1600.0 and absf(w.global_position.y - 600.0) < 4.0, "across the pit on the ladder %s" % w.global_position)
+	await touch_at(1600)
+	check(plank.back and not ladder.back, "the plank leans where it leaned, and the ladder goes home")
+	await frames(10)
+	await walk(1960)
+	check(solved("dust") and absf(w.global_position.y - 350.0) < 6.0, "up the plank to the high street %s" % w.global_position)
+
+	# 3. the house of the letter
+	var house: Node = W.get_node("House")
+	await walk(2450)
+	await frames(30)
+	await press("interact")
+	await frames(10)
+	await talk_through()
+	check(W.get_node("House")._letter_read, "the letter is read before its writer wrote it")
+	for pair in [[2570.0, 2920.0], [2680.0, 3000.0], [2790.0, 3080.0], [3225.0, 3160.0]]:
+		await touch_at(pair[0])
+		check(house.carried != "", "picked up %s" % house.carried)
+		await touch_at(pair[1])
+	check(house.is_solved(), "the mantel stands as the letter tells it: %s" % [house.slot])
+	await talk_through()
+	await walk(3360)
+	check(w.global_position.x > 3320.0, "the back door lets him through")
+
+	# 4. the market of late sounds: struck A, C, B, D, the notes arrive C, A, D, B
+	var m: Node = W.get_node("Market")
+	await walk(4320)
+	await press("interact")
+	await frames(240)
+	var pot := func(i: int) -> Vector2: return m.global_position + m.pot_at(i)
+	await strike_point(pot.call(0))
+	var t0: float = m.clock
+	check(m.ripples.size() == 1, "striking the far pot sends its sound walking")
+	await strike_point(pot.call(2))
+	await until(func(): return m.clock >= t0 + 2.9)
+	await strike_point(pot.call(1))
+	await until(func(): return m.clock >= t0 + 4.4)
+	await strike_point(pot.call(3))
+	await until(func(): return m.is_solved() or m.ripples.is_empty(), 900)
+	await frames(60)
+	check(m.is_solved(), "the tune arrives at the horn in order: %s" % [m.heard])
+	await walk(4560)
+	check(w.global_position.x > 4500.0, "the market gate lets him on")
+
+	# 5. the corridor of traces
+	var c: Node = W.get_node("Corridor")
+	await walk(4776)
+	await press("interact")
+	await frames(30)
+	check(w.global_position.x < 4600.0, "the wet trail was a memory from elsewhere: back to the start")
+	await talk_through()
+	await walk(4650)
+	await leap_to(4745)
+	check(absf(w.global_position.y - 510.0) < 4.0, "up on the ledge %s" % w.global_position)
+	await walk(4776)
+	await press("interact")
+	await frames(20)
+	check(w.global_position.x > 4850.0, "the dust trail goes through %s" % w.global_position)
+	await walk(5076)
+	await press("interact")
+	await frames(20)
+	check(w.global_position.x > 5150.0, "so does the next %s" % w.global_position)
+	await walk(5250)
+	await leap_to(5345)
+	await walk(5370)
+	await press("interact")
+	await frames(20)
+	check(W.get_node("WallGate").back, "the dust remembers a doorway in the last wall")
+	await walk(5376)
+	await press("interact")
+	await frames(20)
+	check(c.is_solved() and w.global_position.x > 5450.0, "and through it %s" % w.global_position)
+
+	# 6. the room of cracks: plate, small jar, vase, big jar, lamp
+	var r: Node = W.get_node("Cracks")
+	var stand := func(i: int) -> Vector2: return r.global_position + r.at(i)
+	await strike_point(stand.call(1))
+	await frames(80)
+	check(r.broken == [false, false, false, false, false], "out of turn, everything mends")
+	for i in [3, 4, 1, 0, 2]:
+		await strike_point(stand.call(i))
+	await frames(20)
+	check(r.is_solved(), "broken in the wall's order, the floor gives way: %s" % [r.broken])
+	await walk(6500)
+	await frames(60)
+	check(w.global_position.y > 880.0, "down into the passage %s" % w.global_position)
+	await walk(6870)
+	await leap_to(6930)
+	await leap_to(7020)
+	await leap_to(7110)
+	await leap_to(7200)
+	check(w.global_position.x > 7140.0 and absf(w.global_position.y - 600.0) < 4.0, "up the shaft to the record room %s" % w.global_position)
+
+	# 7. the record: quill, candle, key
+	var rec: Node = W.get_node("Record")
+	await touch_at(7300)
+	check(rec.latched == 0, "the candle first: the locks stay shut")
+	await touch_at(7640)
+	check(rec.latched == 1, "the quill first opens the first lock")
+	await touch_at(7300)
+	await touch_at(7480)
+	check(rec.open, "and the walk's order opens the case")
+	await walk(7820)
+	await frames(80)
+	await press("interact")
+	await frames(10)
+	await talk_through()
+	check(PM.book(B).completed and solved("record"), "the record ends the book")
+	await walk(7960)
+	check(W.get_node("LastExit").enabled, "the way out is there")
+	var all_ok := true
+	for i in W.PLACES.size():
+		all_ok = all_ok and W.solved(i)
+	check(all_ok, "all seven places settled")
+
+	# coming back: everything stays as it was left
+	await enter()
+	check(W.get_node("Door").back and W.get_node("Plank").back and W.get_node("Ladder").back, "the door, the ladder and the plank stay as yesterday")
+	check(W.get_node("House").lift == 1.0 and W.get_node("Market").lift == 1.0 and W.get_node("Record").open, "the doors and the case stay open")
+	print("RESULT passed=%d failed=%d" % [passed, failed])
+	quit(1 if failed > 0 else 0)

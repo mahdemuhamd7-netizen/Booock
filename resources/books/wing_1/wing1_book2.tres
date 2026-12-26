@@ -7,4 +7,6 @@ script = ExtResource("1_llkjn")
 id = &"wing1_book2"
 title = "أمس"
 wing_id = 1
+world_scene = "res://worlds/books/yesterday/yesterday.tscn"
+description = "عالم تظهر فيه آثار الماضي قبل وقوع الأحداث التي تركتها."
 cover_colour = Color(0.414, 0.306, 0.162, 1)

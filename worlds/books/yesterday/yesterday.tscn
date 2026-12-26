@@ -1,0 +1,174 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/yesterday/yesterday.gd" id="1"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://systems/world/pickup.gd" id="7"]
+[ext_resource type="Script" path="res://worlds/books/yesterday/yesterday_backdrop.gd" id="8"]
+[ext_resource type="Script" path="res://worlds/books/yesterday/yesterday_set.gd" id="9"]
+[ext_resource type="Script" path="res://worlds/books/yesterday/trace_thing.gd" id="10"]
+[ext_resource type="Script" path="res://worlds/books/yesterday/letter_house.gd" id="11"]
+[ext_resource type="Script" path="res://worlds/books/yesterday/late_market.gd" id="12"]
+[ext_resource type="Script" path="res://worlds/books/yesterday/trace_corridor.gd" id="13"]
+[ext_resource type="Script" path="res://worlds/books/yesterday/crack_room.gd" id="14"]
+[ext_resource type="Script" path="res://worlds/books/yesterday/record_room.gd" id="15"]
+
+[node name="Yesterday" type="Node2D"]
+script = ExtResource("1")
+book_id = &"wing1_book2"
+ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 1500, 400), Rect2(880, -400, 40, 800), Rect2(1300, 840, 260, 160), Rect2(1300, 760, 40, 14), Rect2(1360, 680, 40, 14), Rect2(1560, 600, 340, 400), Rect2(1900, 350, 420, 650), Rect2(1275, 430, 70, 14), Rect2(2320, 600, 1000, 400), Rect2(3270, -400, 40, 800), Rect2(3320, 600, 1200, 400), Rect2(4440, -400, 40, 800), Rect2(4520, 600, 1080, 400), Rect2(4520, 240, 1080, 30), Rect2(4800, 270, 30, 330), Rect2(5100, 270, 30, 330), Rect2(5400, 270, 30, 330), Rect2(4690, 510, 110, 14), Rect2(4990, 510, 110, 14), Rect2(5290, 510, 110, 14), Rect2(5600, 600, 840, 400), Rect2(6560, 600, 80, 140), Rect2(6600, -400, 40, 1140), Rect2(6440, 900, 700, 100), Rect2(6640, 600, 240, 140), Rect2(7140, 600, 960, 400), Rect2(8040, -400, 60, 1400), Rect2(6900, 820, 60, 14), Rect2(6990, 740, 60, 14), Rect2(7080, 660, 60, 14)])
+ground_colour = Color(0.15, 0.105, 0.09, 1)
+edge_colour = Color(0.96, 0.62, 0.42, 1)
+sky_colour = Color(0.1, 0.06, 0.13, 1)
+width = 8100
+
+[node name="Sky" type="Parallax2D" parent="."]
+z_index = -30
+scroll_scale = Vector2(0.05, 1)
+
+[node name="Town" type="Node2D" parent="Sky"]
+script = ExtResource("8")
+sky = true
+
+[node name="Far" type="Parallax2D" parent="."]
+z_index = -29
+scroll_scale = Vector2(0.3, 1)
+
+[node name="Town" type="Node2D" parent="Far"]
+script = ExtResource("8")
+tint = Color(0.24, 0.13, 0.14, 1)
+tallest = 360.0
+length = 5000.0
+seed = 4
+
+[node name="Near" type="Parallax2D" parent="."]
+z_index = -28
+scroll_scale = Vector2(0.6, 1)
+
+[node name="Town" type="Node2D" parent="Near"]
+script = ExtResource("8")
+tint = Color(0.15, 0.09, 0.1, 1)
+tallest = 280.0
+length = 7000.0
+seed = 9
+
+[node name="Set" type="Node2D" parent="."]
+script = ExtResource("9")
+z_index = -5
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(200, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+script = ExtResource("6")
+position = Vector2(80, 600)
+
+[node name="Door" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(900, 600)
+kind = "door"
+today_solid = Array[Rect2]([Rect2(-20, -200, 40, 200)])
+
+[node name="Cart" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(1020, 600)
+kind = "cart"
+yday_at = Vector2(215, 0)
+yday_solid = Array[Rect2]([Rect2(170, -80, 90, 80)])
+
+[node name="Ladder" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(1100, 600)
+kind = "ladder"
+yday_at = Vector2(190, 0)
+yday_solid = Array[Rect2]([Rect2(190, 0, 280, 12)])
+
+[node name="Plank" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(1590, 600)
+kind = "plank"
+ramp_from = Vector2(50, 0)
+ramp_to = Vector2(310, -250)
+
+[node name="WindowPage" type="Area2D" parent="."]
+script = ExtResource("7")
+position = Vector2(1312, 404)
+key = "yesterday_page"
+
+[node name="House" type="Node2D" parent="."]
+script = ExtResource("11")
+position = Vector2(2320, 600)
+
+[node name="Market" type="Node2D" parent="."]
+script = ExtResource("12")
+position = Vector2(3320, 600)
+
+[node name="WallGate" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(5382, 510)
+kind = "wallgate"
+
+[node name="Corridor" type="Node2D" parent="."]
+script = ExtResource("13")
+position = Vector2(4520, 600)
+
+[node name="Cracks" type="Node2D" parent="."]
+script = ExtResource("14")
+position = Vector2(5600, 600)
+
+[node name="Candle" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(7300, 600)
+kind = "candle"
+
+[node name="Key" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(7480, 600)
+kind = "key"
+
+[node name="Quill" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(7640, 600)
+kind = "quill"
+
+[node name="Record" type="Node2D" parent="."]
+script = ExtResource("15")
+position = Vector2(7140, 600)
+
+[node name="LastExit" type="Node2D" parent="."]
+script = ExtResource("6")
+position = Vector2(7960, 600)
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(200, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = 0
+limit_bottom = 1000
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Front" type="Parallax2D" parent="."]
+z_index = 5
+scroll_scale = Vector2(1.25, 1)
+
+[node name="Town" type="Node2D" parent="Front"]
+script = ExtResource("8")
+front = true
+length = 10000.0
+seed = 13
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")

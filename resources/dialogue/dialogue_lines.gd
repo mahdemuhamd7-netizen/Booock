@@ -32,3 +32,24 @@ const STOPPED_CLOCKS_PAGE := [
 	{"who": NARRATOR, "text": "وجد في برج الساعة صفحة ممزقة تشير إلى أن شخصاً ما أوقف الزمن كي يمنع كارثة."},
 	{"who": NARRATOR, "text": "لكن الصفحة لم تذكر من اتخذ القرار ولا ما الذي كان يخشاه."},
 ]
+
+## Book 2 "أمس", the story PDF's own sentences (page 4), split where the game reaches them.
+const YESTERDAY_ARRIVE := [
+	{"who": NARRATOR, "text": "في هذا العالم، تظهر آثار الماضي قبل وقوع الأحداث التي تركتها."},
+]
+const YESTERDAY_DOOR := [
+	{"who": NARRATOR, "text": "يجد الرحّال باباً مكسوراً قبل أن يسمع صوت تحطمه،"},
+]
+const YESTERDAY_LETTER := [
+	{"who": NARRATOR, "text": "ورسالة قديمة قبل أن يكتبها صاحبها."},
+]
+const YESTERDAY_ORDER := [
+	{"who": NARRATOR, "text": "يتعلم أن ترتيب الأشياء هو مفتاح اللغز،"},
+]
+const YESTERDAY_LEAK := [
+	{"who": NARRATOR, "text": "وأن بعض الآثار ليست تنبؤات، بل ذكريات تسربت من مكانها."},
+]
+const YESTERDAY_RECORD := [
+	{"who": NARRATOR, "text": "في نهاية الرحلة، يعثر على سجلّ يذكر أن المكتبة شهدت محاولة قديمة لفصل العوالم عن قوة تمحوها."},
+	{"who": NARRATOR, "text": "ويبدو أن القرار نجح في البداية، لكنه ترك أثراً لا يزال يتسع."},
+]
