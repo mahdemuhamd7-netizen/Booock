@@ -52,6 +52,10 @@ func _shape(delta: float) -> void:
 	var lean := 0.0
 	if body.is_on_floor() and body.state in [Wanderer.State.RUN, Wanderer.State.WALK]:
 		lean = clampf(body.velocity.x / Wanderer.RUN_SPEED, -1.0, 1.0) * 0.05
+	elif not body.is_on_floor() and body.state != Wanderer.State.DASH:
+		# in the air he leans the way he drifts, and a little back as he rises
+		lean = clampf(body.velocity.x / Wanderer.RUN_SPEED, -1.0, 1.0) * 0.08
+		lean -= clampf(-body.velocity.y / 1200.0, -0.4, 0.4) * 0.04 * float(body.facing)
 	rotation = lerpf(rotation, lean, minf(1.0, delta * 10.0))
 
 ## Movements that only the picture knows about: braking, swinging round, and looking about when left alone.

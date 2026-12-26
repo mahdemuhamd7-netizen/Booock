@@ -22,6 +22,7 @@ const ODD_EVERY := 3       # which repetition differs
 @export var minute := 52
 @export var face := 1      # 1 faces right (towards the tower)
 var _t := 0.0
+var _b := 0.0      # breath and blinks, apart from the repeated movement
 var _was_odd := false
 var _shown := 0.0
 var _font: Font
@@ -62,6 +63,7 @@ func use(by: Node) -> void:
 func _process(delta: float) -> void:
 	if AbilityManager.time_runs():
 		_t += delta
+		_b += delta
 	var odd := is_odd()
 	if odd and not _was_odd:
 		Sound.play(&"tap", global_position, 0.0, -10.0, 500.0)
@@ -88,8 +90,9 @@ func _draw() -> void:
 	draw_line(Vector2(-5 * f, -24), Vector2(-7 * f, 0), INK, 4.0)
 	draw_line(Vector2(5 * f, -24), Vector2(6 * f, 0), INK, 4.0)
 	var hip := Vector2(0, -24)
-	var neck := Vector2(bend * f, -58 + bend * 0.4)
-	var coat := PackedVector2Array([neck + Vector2(-9, 0), neck + Vector2(9, 0), hip + Vector2(13, 4), hip + Vector2(-13, 4)])
+	var neck := Vector2(bend * f, -58 + bend * 0.4 + sin(_b * 2.1 + kind) * 0.9)
+	var hem := swing * 2.0 * f      # the coat's hem swings a beat behind the arm
+	var coat := PackedVector2Array([neck + Vector2(-9, 0), neck + Vector2(9, 0), hip + Vector2(13 + hem, 4), hip + Vector2(-13 + hem, 4)])
 	draw_colored_polygon(coat, INK_BACK)
 	draw_colored_polygon(PackedVector2Array([coat[0] + Vector2(2, 2), coat[1] + Vector2(-2, 2), coat[2] + Vector2(-3, -1), coat[3] + Vector2(3, -1)]), INK)
 	draw_line(coat[1], coat[2], EDGE.darkened(0.45), 1.5)
@@ -109,8 +112,11 @@ func _draw() -> void:
 	draw_circle(head, 9.0, INK)
 	draw_arc(head, 9.0, -PI * 0.5 + 0.3 * f, PI * 0.5 * f, 10, EDGE.darkened(0.4), 1.5)
 	var eye := head + Vector2(4 * f, -1 - 3 * look)
-	draw_circle(eye, 1.6, EYE)
-	draw_circle(eye + Vector2(-4 * f, 0), 1.3, EYE.darkened(0.2))
+	if fmod(_b + kind * 1.3, 3.6 + kind * 0.7) > 0.12:      # a blink now and then
+		draw_circle(eye, 1.6, EYE)
+		draw_circle(eye + Vector2(-4 * f, 0), 1.3, EYE.darkened(0.2))
+	else:
+		draw_line(eye + Vector2(-5 * f, 0), eye + Vector2(1.5 * f, 0), EYE.darkened(0.3), 1.0)
 	if odd and not is_noticed():
 		draw_arc(head, 15.0 + look * 3.0, 0.0, TAU, 24, Color(FROST, 0.35 * look), 1.5)
 	if highlighted:

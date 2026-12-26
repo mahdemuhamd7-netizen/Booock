@@ -81,12 +81,28 @@ func _drop(p: Vector2, v: Vector2, held: float, step: bool) -> void:
 		draw_circle(p + Vector2(0, 0), 18.0, Color(WATER, 0.08 * a))
 
 func _draw() -> void:
-	# a wide stone bowl, a column with a bronze clock-hand on top
-	draw_colored_polygon(PackedVector2Array([Vector2(-96, -40), Vector2(96, -40), Vector2(70, 0), Vector2(-70, 0)]), STONE)
-	draw_line(Vector2(-100, -40), Vector2(100, -40), StoppedClocks.BRONZE.darkened(0.4), 5.0)
-	draw_rect(Rect2(-90, -46, 180, 6), Color(WATER, 0.35))
-	draw_rect(Rect2(-9, -96, 18, 56), STONE.lightened(0.05))
-	draw_rect(Rect2(-13, -100, 26, 6), StoppedClocks.BRONZE.darkened(0.3))
+	# a wide stone bowl with still water in it, a column, and a small upper basin the jet rises from
+	SoftGlow.paint(self, Vector2(0, -60), 200.0, Color(WATER, 0.07))
+	draw_colored_polygon(PackedVector2Array([Vector2(-130, -46), Vector2(130, -46), Vector2(104, -8), Vector2(96, 0), Vector2(-96, 0), Vector2(-104, -8)]), STONE)
+	draw_rect(Rect2(-122, -52, 244, 8), Color(WATER, 0.45))
+	draw_line(Vector2(-124, -52), Vector2(124, -52), Color(1, 1, 1, 0.18), 1.5)
+	draw_line(Vector2(-134, -46), Vector2(134, -46), StoppedClocks.BRONZE.darkened(0.4), 5.0)
+	for x in [-90.0, -30.0, 30.0, 90.0]:      # carved panels on the bowl
+		draw_rect(Rect2(x - 20, -38, 40, 26), STONE.lightened(0.06), false, 1.5)
+	draw_rect(Rect2(-11, -96, 22, 50), STONE.lightened(0.05))
+	draw_colored_polygon(PackedVector2Array([Vector2(-34, -104), Vector2(34, -104), Vector2(22, -92), Vector2(-22, -92)]), STONE.lightened(0.08))
+	draw_line(Vector2(-36, -104), Vector2(36, -104), StoppedClocks.BRONZE.darkened(0.3), 3.0)
+	# the water spilling from the upper basin into the bowl, on both sides
+	var a0 := age()
+	for k in 14:
+		var side := -1.0 if k % 2 else 1.0
+		var u := fposmod(a0 * 0.9 + k * 0.071, 1.0)
+		var p := Vector2(side * (34.0 + 22.0 * u), -100.0 + 50.0 * u * u)
+		if _held > 0.5:
+			draw_circle(p, 2.4, Color(WATER, 0.9))
+		else:
+			draw_line(p, p + Vector2(0, -7), Color(WATER, 0.45), 2.5, true)
+			draw_circle(p, 2.4, Color(WATER, 0.85))
 	var a := age()
 	if city.hinting(QUARTER):   # the stair, faint, where the water would hold it
 		for s in STEPS:

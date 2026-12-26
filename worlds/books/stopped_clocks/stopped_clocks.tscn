@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/stopped_clocks.gd" id="1"]
 [ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
@@ -34,6 +34,7 @@
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/moon_mirrors.gd" id="32"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/broken_dial.gd" id="33"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/tower_inside.gd" id="34"]
+[ext_resource type="Script" path="res://worlds/books/stopped_clocks/city_front.gd" id="35"]
 
 [node name="StoppedClocks" type="Node2D"]
 script = ExtResource("1")
@@ -72,6 +73,13 @@ tint = Color(0.12, 0.085, 0.085, 1)
 tallest = 300.0
 length = 9500.0
 seed = 8
+
+[node name="Front" type="Parallax2D" parent="."]
+z_index = 5
+scroll_scale = Vector2(1.25, 1)
+
+[node name="City" type="Node2D" parent="Front"]
+script = ExtResource("35")
 
 [node name="Clock" type="Node2D" parent="."]
 position = Vector2(2200, 300)

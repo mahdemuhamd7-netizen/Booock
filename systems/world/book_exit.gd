@@ -36,3 +36,17 @@ func _draw() -> void:
 		draw_line(Vector2(-22, y), Vector2(-5, y + 1), Color(0.2, 0.17, 0.14, 0.5 * a), 1.0)
 		draw_line(Vector2(5, y + 1), Vector2(22, y), Color(0.2, 0.17, 0.14, 0.5 * a), 1.0)
 	draw_line(Vector2(0, -6), Vector2(0, -66), GOLD * Color(1, 1, 1, a), 1.5)
+	# now and then a page lifts from the right and turns over to the left; faster while he stands at it
+	var every := 1.4 if highlighted else 3.2
+	var u := clampf(fmod(_t, every) / 0.8, 0.0, 1.0)
+	if u < 1.0:
+		var x := 26.0 * cos(u * PI)
+		var rise := sin(u * PI) * 6.0
+		var turning := PackedVector2Array([Vector2(0, -6), Vector2(x, -10 - rise), Vector2(x * 1.05, -70 - rise), Vector2(0, -66)])
+		var shade := PAGE.darkened(0.06 + 0.12 * u)
+		draw_colored_polygon(turning, shade * Color(1, 1, 1, a))
+		draw_polyline(turning, GOLD.darkened(0.3) * Color(1, 1, 1, 0.5 * a), 1.0, true)
+		if fmod(_t, every) < 0.05 and a > 0.5:
+			var fx := get_tree().get_first_node_in_group("fx") as Fx
+			if fx:
+				fx.letters(global_position + Vector2(0, -50), 2, GOLD, 10.0)

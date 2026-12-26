@@ -40,6 +40,7 @@ var held := 0.0              # how long the right chamber has stood full
 var _turned := false         # the right chamber was filled by a wheel (the sand only returns then)
 var _rot := 0.0              # the hourglass's own turn, eased toward _rot_to
 var _rot_to := 0.0
+var _wobble := 0.0
 @onready var city: StoppedClocks = get_parent()
 
 func _ready() -> void:
@@ -84,8 +85,13 @@ func _place() -> void:
 		_wheels[i].enabled = _wheels[i].visible
 
 func _physics_process(delta: float) -> void:
-	_t += delta
-	_rot = move_toward(_rot, _rot_to, delta * PI / 0.45)
+	if AbilityManager.time_runs():
+		_t += delta
+		var was := absf(_rot_to - _rot) > 0.01
+		_rot = move_toward(_rot, _rot_to, delta * PI / 0.55)
+		if was and absf(_rot_to - _rot) <= 0.01:
+			_wobble = 1.0            # it lands on its stand with a small rock
+		_wobble = move_toward(_wobble, 0.0, delta * 1.6)
 	if not AbilityManager.time_runs():
 		pass                 # time held: the sand hangs where it is
 	elif running():
@@ -123,9 +129,14 @@ func _draw() -> void:
 			while ly < FLOOR:
 				draw_line(Vector2(span.x, ly), Vector2(span.y, ly + sin(ly) * 5.0), SAND.darkened(0.55), 2.0)
 				ly += 38.0
-		if running() and (i == 1) == right_full:       # it pours in from the hourglass
+		if running() and (i == 1) == right_full:       # it pours in from the hourglass, grain by grain
 			var px := span.y - 20.0 if i == 0 else span.x + 20.0
-			draw_line(Vector2(px, 190), Vector2(px, y), SAND, 7.0 + sin(_t * 30.0))
+			draw_line(Vector2(px, 190), Vector2(px, y), Color(SAND, 0.35), 4.0)
+			_grains(Vector2(px, 190), Vector2(px, y), 26, 5.0, 520.0)
+			for k in 7:   # and splashes where it lands
+				var u := fposmod(_t * 2.2 + k * 0.143, 1.0)
+				var sx := (k - 3) * 4.0 * u
+				draw_circle(Vector2(px + sx, y - 10.0 * sin(u * PI)), 1.6, Color(SAND.lightened(0.2), 1.0 - u))
 		elif not running() and y > FLOOR - 1.0 and city.hinting(2):
 			for k in 3:
 				var at := Vector2((span.x + span.y) * 0.5, 520.0 - k * 80.0 - fmod(_t * 40.0, 80.0))
@@ -139,7 +150,13 @@ func _draw() -> void:
 	var turning := absf(_rot_to - _rot) > 0.01
 	if turning:
 		fell = 0.0
-	draw_set_transform(c, _rot - _rot_to)
+	# the turn: lifted off its stand, swung over with a little overshoot, set down with a rock
+	var p := clampf(1.0 - absf(_rot_to - _rot) / PI, 0.0, 1.0)
+	var k1 := 1.7
+	var eased := 1.0 + (k1 + 1.0) * pow(p - 1.0, 3.0) + k1 * pow(p - 1.0, 2.0)
+	var swing := -PI * (1.0 - eased) + sin(_t * 18.0) * 0.06 * _wobble
+	var lift := Vector2(0, -18.0 * sin(p * PI)) if turning else Vector2.ZERO
+	draw_set_transform(c + lift, swing)
 	var glass := Color(0.7, 0.75, 0.8, 0.14)
 	for up in [-1.0, 1.0]:
 		draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(-34, up * 56), Vector2(34, up * 56)]), glass)
@@ -153,9 +170,17 @@ func _draw() -> void:
 		var wy := 34.0 * (56.0 - h) / 56.0
 		draw_colored_polygon(PackedVector2Array([Vector2(-34, 56), Vector2(34, 56), Vector2(wy, 56 - h), Vector2(-wy, 56 - h)]), SAND)
 	if running() and not turning:
-		draw_line(Vector2(0, 0), Vector2(0, 54), SAND, 2.5 + sin(_t * 30.0) * 0.5)
+		_grains(Vector2(0, 0), Vector2(0, 56.0 - 56.0 * (1.0 - sqrt(1.0 - fell))), 12, 1.5, 160.0)
 	for up in [-1.0, 1.0]:
 		draw_line(Vector2(-40, up * 58), Vector2(40, up * 58), StoppedClocks.BRONZE, 6.0)
 	for side in [-1.0, 1.0]:
 		draw_line(Vector2(side * 38, -58), Vector2(side * 38, 58), StoppedClocks.BRONZE.darkened(0.25), 3.0)
 	draw_set_transform(Vector2.ZERO)
+
+## a stream of single grains from a to b, each with its own little sideways drift
+func _grains(a: Vector2, b: Vector2, n: int, spread: float, speed: float) -> void:
+	var length := maxf(a.distance_to(b), 1.0)
+	for k in n:
+		var u := fposmod(_t * speed / length + float(k) / n, 1.0)
+		var at := a.lerp(b, u) + Vector2(sin(k * 12.9 + _t * 3.0) * spread * u, 0)
+		draw_circle(at, 1.7 if k % 3 else 2.2, SAND.lightened(0.08 * (k % 3)))
