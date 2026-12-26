@@ -86,6 +86,7 @@ func _draw() -> void:
 	var bend := 0.0
 	if kind == 0:
 		bend = maxf(0.0, swing) * 10.0
+	Textures.foot_shadow(self, Vector2.ZERO, 16.0)
 	# legs and a long coat
 	draw_line(Vector2(-5 * f, -24), Vector2(-7 * f, 0), INK, 4.0)
 	draw_line(Vector2(5 * f, -24), Vector2(6 * f, 0), INK, 4.0)

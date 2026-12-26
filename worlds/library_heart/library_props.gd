@@ -1,0 +1,53 @@
+extends Node2D
+## Small things that make the round hall lived in: loose pages fallen on the ground floor, stirring when
+## the Wanderer walks by, and lanterns hung on chains under the galleries, swaying a little.
+
+const PAGES := [3360.0, 3610.0, 3890.0, 4470.0, 4720.0, 5020.0]
+const LANTERNS := [Vector2(3420, 100), Vector2(4980, 100)]
+const FLOOR := 620.0
+const PAPER := Color(0.88, 0.84, 0.74)
+const IRON := Color(0.09, 0.075, 0.065)
+const WARM := Color(1.0, 0.75, 0.42)
+var _t := 0.0
+var _stir: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+func _ready() -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+
+func _process(delta: float) -> void:
+	_t += delta
+	var w := get_tree().get_first_node_in_group("wanderer") as Node2D
+	if w:
+		for i in PAGES.size():
+			var near := absf(w.global_position.x - PAGES[i]) < 40.0 and absf(w.global_position.y - FLOOR) < 10.0
+			_stir[i] = move_toward(_stir[i], 1.0 if near else 0.0, delta * (4.0 if near else 1.2))
+	queue_redraw()
+
+func _draw() -> void:
+	for i in PAGES.size():
+		var x: float = PAGES[i]
+		var lift := _stir[i] * (4.0 + 3.0 * sin(_t * 9.0 + i))
+		var tilt := 0.12 * sin(i * 2.3) + _stir[i] * 0.25 * sin(_t * 7.0 + i)
+		var c := Vector2(x, FLOOR - 1.5 - lift)
+		var r := Vector2(13, 3.5)
+		var pts := PackedVector2Array([c + Vector2(-r.x, r.y).rotated(tilt), c + Vector2(r.x, r.y * 0.4).rotated(tilt), c + Vector2(r.x * 0.9, -r.y).rotated(tilt), c + Vector2(-r.x, -r.y * 0.6).rotated(tilt)])
+		draw_colored_polygon(pts, PAPER.darkened(0.25 + 0.05 * (i % 3)))
+		Textures.paint(self, Rect2(c - r, r * 2.0), Textures.paper(), 0.5)
+		for k in 2:
+			draw_line(c + Vector2(-8, -1 + k * 2).rotated(tilt), c + Vector2(7, -1 + k * 2).rotated(tilt), Color(0.2, 0.17, 0.14, 0.45), 1.0)
+	for l in LANTERNS:
+		var sway := sin(_t * 0.9 + l.x) * 0.06
+		var end: Vector2 = l + Vector2(0, 160).rotated(-sway)
+		var prev: Vector2 = l
+		for k in 9:   # chain links
+			var p: Vector2 = l.lerp(end, (k + 1) / 9.0)
+			draw_line(prev, p, IRON.lightened(0.1), 2.0)
+			draw_circle(p, 1.6, IRON.lightened(0.18))
+			prev = p
+		var flick := sin(_t * 6.0 + l.x) * 0.03 + sin(_t * 11.0) * 0.02
+		SoftGlow.paint(self, end + Vector2(0, 18), 150.0, Color(WARM, 0.2 + flick))
+		draw_colored_polygon(PackedVector2Array([end + Vector2(-10, 4), end + Vector2(10, 4), end + Vector2(7, 32), end + Vector2(-7, 32)]), Color(WARM, 0.85))
+		draw_rect(Rect2(end + Vector2(-12, 0), Vector2(24, 5)), IRON)
+		draw_rect(Rect2(end + Vector2(-9, 32), Vector2(18, 4)), IRON)
+		for x in [-6.0, 0.0, 6.0]:
+			draw_line(end + Vector2(x, 5), end + Vector2(x * 0.8, 32), IRON, 1.5)

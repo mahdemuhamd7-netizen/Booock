@@ -14,7 +14,7 @@ func _ready() -> void:
 	z_index = -20
 
 func _draw() -> void:
-	draw_rect(Rect2(0, -400, length, 1000), STONE)
+	Textures.rect(self, Rect2(0, -400, length, 1000), STONE)
 	# courses of stone, each row a little offset
 	var row := 0
 	var y := 40.0
@@ -40,15 +40,15 @@ func _draw() -> void:
 		draw_polyline(arch.slice(0, 17), MORTAR.lightened(0.1), 3.0, true)
 		var win := Vector2(a + 150.0, 180.0)
 		SoftGlow.paint(self, win, 90.0, Color(MOON, 0.16))
-		draw_rect(Rect2(win - Vector2(14, 40), Vector2(28, 70)), Color(0.05, 0.06, 0.1))
+		Textures.rect(self, Rect2(win - Vector2(14, 40), Vector2(28, 70)), Color(0.05, 0.06, 0.1))
 		draw_circle(win + Vector2(0, -36), 14.0, Color(0.05, 0.06, 0.1))
 		draw_circle(win + Vector2(4, -18), 7.0, Color(MOON, 0.8))
 		draw_line(win + Vector2(0, -50), win + Vector2(0, 30), MORTAR, 3.0)
 	# beams overhead, and the room walls above their doors
 	for x in rooms:
-		draw_rect(Rect2(x - 22, -400, 44, 740), STONE.darkened(0.25))
+		Textures.rect(self, Rect2(x - 22, -400, 44, 740), STONE.darkened(0.25))
 		draw_line(Vector2(x - 22, -400), Vector2(x - 22, 340), MORTAR.lightened(0.15), 2.0)
-	draw_rect(Rect2(0, 70, length, 22), WOOD)
+	Textures.rect(self, Rect2(0, 70, length, 22), WOOD)
 	draw_line(Vector2(0, 92), Vector2(length, 92), WOOD.lightened(0.25), 2.0)
 	var bx := 60.0
 	while bx < length:

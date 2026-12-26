@@ -87,6 +87,14 @@ func _draw() -> void:
 	if pose.has("hand") and pose.arm_back:   # drawn back behind him
 		_draw_arm()
 	draw_colored_polygon(cloak, INK)
+	# the hem's lower hand-width falls into deeper shadow, away from the light
+	var deep := PackedVector2Array()
+	for k in range(5, 14):
+		deep.append(cloak[k])
+	deep.append(_cloth(Vector2(-9.0, -19)))
+	deep.append(_cloth(Vector2(9.6, -19)))
+	if not Geometry2D.triangulate_polygon(deep).is_empty():
+		draw_colored_polygon(deep, INK.darkened(0.35))
 	for k in range(1, 5):   # the side toward the light is a tone warmer
 		draw_colored_polygon(PackedVector2Array([cloak[k], cloak[k + 1], cloak[k + 1] - Vector2(3.6, 0), cloak[k] - Vector2(2.4, 0)]), INK.lerp(RIM, 0.16))
 	for fold in [[Vector2(1.5, -33), Vector2(4, -13)], [Vector2(-3, -34), Vector2(-4.5, -13)]]:
@@ -102,7 +110,12 @@ func _draw() -> void:
 		_draw_arm()
 
 	var face: Vector2 = _cloth(Vector2(4.2, -41.5)) + pose.get("look", Vector2.ZERO)
+	# the hood's lining round the face, a tone lighter than the cloak, and the brass clasp at the throat
+	draw_arc(face, 5.2, PI * 0.6, PI * 1.45, 10, INK_BACK.lightened(0.05), 1.2, true)
 	draw_circle(face, 4.3, Color(0.015, 0.013, 0.012))
+	var clasp := _cloth(Vector2(4.6, -35.5))
+	draw_circle(clasp, 1.5, RIM.darkened(0.15))
+	draw_circle(clasp + Vector2(-0.4, -0.4), 0.6, EDGE)
 	for e in [Vector2(1.7, -0.3), Vector2(-0.6, -0.5)]:
 		var c: Vector2 = face + e
 		if pose.eyes < 0.5:

@@ -25,17 +25,17 @@ func _draw() -> void:
 		var w := rng.randf_range(90.0, 190.0)
 		var h := rng.randf_range(0.35, 1.0) * tallest
 		var top := base - h
-		draw_rect(Rect2(x, top, w, h + 400.0), tint)
+		Textures.rect(self, Rect2(x, top, w, h + 400.0), tint, 0.3)
 		if rng.randf() < 0.5:
 			draw_colored_polygon(PackedVector2Array([Vector2(x - 8, top), Vector2(x + w + 8, top), Vector2(x + w * 0.5, top - w * 0.55)]), tint)
 		else:
-			draw_rect(Rect2(x - 6, top - 10, w + 12, 12), tint.lightened(0.05))
+			Textures.rect(self, Rect2(x - 6, top - 10, w + 12, 12), tint.lightened(0.05))
 		if h > tallest * 0.65:
 			clock(self, Vector2(x + w * 0.5, top + w * 0.38), w * 0.22, 11.0 / 12.0 + 55.0 / 720.0, 55.0 / 60.0, tint.lightened(0.22), tint.darkened(0.3))
 		for wy in range(int(top + w * 0.75), int(base), 46):
 			for wx in range(int(x + 16), int(x + w - 16), 30):
 				if rng.randf() < 0.22:
-					draw_rect(Rect2(wx, wy, 9, 16), Color(0.95, 0.68, 0.36, 0.5))
+					Textures.rect(self, Rect2(wx, wy, 9, 16), Color(0.95, 0.68, 0.36, 0.5))
 		x += w + rng.randf_range(4.0, 46.0)
 
 ## A round clock; `hour` and `minute` are turns of each hand (0 to 1). A negative one leaves its hand out.

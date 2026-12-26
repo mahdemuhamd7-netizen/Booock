@@ -48,5 +48,5 @@ func _ready() -> void:
 func _draw() -> void:
 	draw_rect(Rect2(-400, -600, width + 800, 2000), sky_colour)
 	for r in ground:
-		draw_rect(r, ground_colour)
+		Textures.rect(self, r, ground_colour)
 		draw_line(r.position, Vector2(r.end.x, r.position.y), edge_colour.darkened(0.4), 2.0)

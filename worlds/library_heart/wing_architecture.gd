@@ -55,7 +55,7 @@ func _draw() -> void:
 			6: _deleted_front(col)
 
 func _wall(c: Color) -> void:
-	draw_rect(ws.span(30.0, WingSection.LENGTH, -ws.height, ws.height), c)
+	Textures.rect(self, ws.span(30.0, WingSection.LENGTH, -ws.height, ws.height), c)
 
 # --- 1. Time: bronze panels, a great stopped clock, a round door, an hourglass niche ------------
 
@@ -63,8 +63,8 @@ func _time_back(col: Color) -> void:
 	_wall(col.darkened(0.9).lerp(Color(0.05, 0.04, 0.03), 0.5))
 	var lx := 60.0
 	while lx < WingSection.LENGTH:
-		draw_rect(ws.span(lx, lx + 110.0, -ws.height + 40.0, ws.height - 60.0), col.darkened(0.86))
-		draw_rect(ws.span(lx + 4.0, lx + 106.0, -ws.height + 44.0, 2.0), col.darkened(0.6))
+		Textures.rect(self, ws.span(lx, lx + 110.0, -ws.height + 40.0, ws.height - 60.0), col.darkened(0.86))
+		Textures.rect(self, ws.span(lx + 4.0, lx + 106.0, -ws.height + 44.0, 2.0), col.darkened(0.6))
 		lx += 120.0
 	# half gears sunk in the wall under the band
 	for k in 9:
@@ -84,8 +84,8 @@ func _time_back(col: Color) -> void:
 	draw_line(cc, cc + Vector2(cos(-PI * 0.5 - 0.52), sin(-PI * 0.5 - 0.52)) * 86.0, col.lightened(0.2), 3.0)
 	draw_circle(cc, 8.0, col)
 	# its long case, where the pendulum swings (WingMotif)
-	draw_rect(Rect2(cc + Vector2(-34, 120), Vector2(68, 100)), Color(0.08, 0.06, 0.045))
-	draw_rect(Rect2(cc + Vector2(-34, 120), Vector2(68, 4)), col.darkened(0.3))
+	Textures.rect(self, Rect2(cc + Vector2(-34, 120), Vector2(68, 100)), Color(0.08, 0.06, 0.045))
+	Textures.rect(self, Rect2(cc + Vector2(-34, 120), Vector2(68, 4)), col.darkened(0.3))
 	# a round door by the entrance, rimmed in bronze and studs
 	var dc := _p(SLOT_A + 100.0, -150.0)
 	draw_circle(dc, 118.0, col.darkened(0.55))
@@ -93,7 +93,7 @@ func _time_back(col: Color) -> void:
 	for k in 16:
 		var a := k * TAU / 16.0
 		draw_circle(dc + Vector2(cos(a), sin(a)) * 109.0, 4.0, col.darkened(0.15))
-	draw_rect(Rect2(dc + Vector2(-120, 100), Vector2(240, 50)), col.darkened(0.82))
+	Textures.rect(self, Rect2(dc + Vector2(-120, 100), Vector2(240, 50)), col.darkened(0.82))
 	# the hourglass niche
 	var hc := _p(SLOT_C + 100.0, -230.0)
 	var arch := PackedVector2Array()
@@ -111,14 +111,14 @@ func _time_front(col: Color) -> void:
 		var lx0: float = c[0]
 		_hourglass(_p(lx0 + 40.0, float(c[3]) - 10.0), 0.55, col)
 	for s in WingSection.STEPS:
-		draw_rect(ws.span(s[0] - 2.0, s[1] + 2.0, s[2], 3.0), col.darkened(0.15))
+		Textures.rect(self, ws.span(s[0] - 2.0, s[1] + 2.0, s[2], 3.0), col.darkened(0.15))
 	_sun_moon_window(col)
 
 func _hourglass(base: Vector2, s: float, col: Color) -> void:
 	var w := 22.0 * s
 	var h := 40.0 * s
-	draw_rect(Rect2(base + Vector2(-w - 4, -h * 2 - 4), Vector2(w * 2 + 8, 5 * s)), col.darkened(0.3))
-	draw_rect(Rect2(base + Vector2(-w - 4, -1), Vector2(w * 2 + 8, 5 * s)), col.darkened(0.3))
+	Textures.rect(self, Rect2(base + Vector2(-w - 4, -h * 2 - 4), Vector2(w * 2 + 8, 5 * s)), col.darkened(0.3))
+	Textures.rect(self, Rect2(base + Vector2(-w - 4, -1), Vector2(w * 2 + 8, 5 * s)), col.darkened(0.3))
 	var glass := PackedVector2Array([base + Vector2(-w, -h * 2), base + Vector2(w, -h * 2), base + Vector2(3 * s, -h),
 		base + Vector2(w, 0), base + Vector2(-w, 0), base + Vector2(-3 * s, -h)])
 	draw_colored_polygon(glass, Color(0.7, 0.75, 0.8, 0.18))
@@ -147,8 +147,8 @@ func _shadow_back(col: Color) -> void:
 	_wall(Color(0.025, 0.02, 0.035))
 	var lx := 120.0
 	while lx < WingSection.LENGTH:
-		draw_rect(ws.span(lx, lx + 22.0, -ws.height + 26.0, ws.height - 26.0), Color(0.08, 0.07, 0.09))
-		draw_rect(ws.span(lx + 18.0, lx + 22.0, -ws.height + 26.0, ws.height - 26.0), col.darkened(0.6))
+		Textures.rect(self, ws.span(lx, lx + 22.0, -ws.height + 26.0, ws.height - 26.0), Color(0.08, 0.07, 0.09))
+		Textures.rect(self, ws.span(lx + 18.0, lx + 22.0, -ws.height + 26.0, ws.height - 26.0), col.darkened(0.6))
 		lx += 260.0
 	for slot in [SLOT_A, SLOT_B]:
 		_mirror(_p(slot + 100.0, -230.0), col)
@@ -170,11 +170,11 @@ func _mirror(c: Vector2, col: Color) -> void:
 	draw_polyline(frame, col.darkened(0.3), 3.0)
 	draw_line(c + Vector2(-26, -90), c + Vector2(-8, -110), Color(1, 1, 1, 0.12), 3.0)
 	draw_line(c + Vector2(-30, -60), c + Vector2(-20, -70), Color(1, 1, 1, 0.08), 2.0)
-	draw_rect(Rect2(c + Vector2(-40, 140), Vector2(80, 10)), Color(0.09, 0.075, 0.1))
+	Textures.rect(self, Rect2(c + Vector2(-40, 140), Vector2(80, 10)), Color(0.09, 0.075, 0.1))
 
 func _shadow_front(col: Color) -> void:
 	# the floor shines a little, like black water, under the mirrors
-	draw_rect(ws.span(30.0, WingSection.LENGTH, -2.0, 2.0), col.darkened(0.5) * Color(1, 1, 1, 0.5))
+	Textures.rect(self, ws.span(30.0, WingSection.LENGTH, -2.0, 2.0), col.darkened(0.5) * Color(1, 1, 1, 0.5))
 
 # --- 3. Memory: pale walls, ordered drawers, windows onto the past, traces of people ------------
 
@@ -182,30 +182,30 @@ func _memory_back(col: Color) -> void:
 	_wall(col.darkened(0.82).lerp(Color(0.05, 0.06, 0.08), 0.4))
 	var y := -ws.height + 60.0
 	while y < -20.0:
-		draw_rect(ws.span(30.0, WingSection.LENGTH, y, 1.5), col.darkened(0.7))
+		Textures.rect(self, ws.span(30.0, WingSection.LENGTH, y, 1.5), col.darkened(0.7))
 		y += 44.0
 	for slot in [SLOT_A, SLOT_C]:
 		_past_window(_p(slot + 100.0, -250.0), col, slot == SLOT_A)
 	# a wall of identical drawers, every one labelled
 	var r := ws.span(SLOT_B + 10.0, SLOT_B + 190.0, -330.0, 120.0)
-	draw_rect(r.grow(6.0), col.darkened(0.7))
+	Textures.rect(self, r.grow(6.0), col.darkened(0.7))
 	for row in 4:
 		for k in 5:
 			var d := Rect2(r.position + Vector2(4 + k * 35.0, 4 + row * 29.0), Vector2(31, 25))
-			draw_rect(d, col.darkened(0.55))
-			draw_rect(Rect2(d.position + Vector2(9, 4), Vector2(13, 5)), PALE * Color(1, 1, 1, 0.55))
+			Textures.rect(self, d, col.darkened(0.55))
+			Textures.rect(self, Rect2(d.position + Vector2(9, 4), Vector2(13, 5)), PALE * Color(1, 1, 1, 0.55))
 			draw_circle(d.get_center() + Vector2(0, 5), 2.0, Color(0.75, 0.78, 0.82))
 
 ## A window that shows a room from before: a table and the people who sat at it, faded.
 func _past_window(c: Vector2, col: Color, family: bool) -> void:
 	var r := Rect2(c - Vector2(78, 110), Vector2(156, 220))
-	draw_rect(r.grow(10.0), col.darkened(0.6))
-	draw_rect(r, Color(0.62, 0.7, 0.78, 0.35))
+	Textures.rect(self, r.grow(10.0), col.darkened(0.6))
+	Textures.rect(self, r, Color(0.62, 0.7, 0.78, 0.35))
 	var ghost := Color(0.9, 0.93, 0.97, 0.35)
 	var floor_y := r.end.y - 30.0
-	draw_rect(Rect2(c.x - 50, floor_y - 34, 100, 6), ghost)
-	draw_rect(Rect2(c.x - 44, floor_y - 28, 4, 28), ghost)
-	draw_rect(Rect2(c.x + 40, floor_y - 28, 4, 28), ghost)
+	Textures.rect(self, Rect2(c.x - 50, floor_y - 34, 100, 6), ghost)
+	Textures.rect(self, Rect2(c.x - 44, floor_y - 28, 4, 28), ghost)
+	Textures.rect(self, Rect2(c.x + 40, floor_y - 28, 4, 28), ghost)
 	var people := [-36.0, 34.0] if family else [-30.0]
 	if family:
 		people.append(4.0)
@@ -221,14 +221,14 @@ func _memory_front(col: Color) -> void:
 	# someone's chair, still pulled out, and a cup that was never drunk (its steam in WingMotif)
 	var base := _p(660.0, 0.0)
 	var wood := Color(0.24, 0.22, 0.24)
-	draw_rect(Rect2(base + Vector2(-10, -34), Vector2(40, 5)), wood)
-	draw_rect(Rect2(base + Vector2(-10, -34), Vector2(4, 34)), wood)
-	draw_rect(Rect2(base + Vector2(26, -34), Vector2(4, 34)), wood)
-	draw_rect(Rect2(base + Vector2(-10, -80), Vector2(4, 46)), wood)
-	draw_rect(Rect2(base + Vector2(50, -46), Vector2(60, 5)), wood)
-	draw_rect(Rect2(base + Vector2(56, -41), Vector2(4, 41)), wood)
-	draw_rect(Rect2(base + Vector2(100, -41), Vector2(4, 41)), wood)
-	draw_rect(Rect2(base + Vector2(72, -56), Vector2(12, 10)), PALE)
+	Textures.rect(self, Rect2(base + Vector2(-10, -34), Vector2(40, 5)), wood)
+	Textures.rect(self, Rect2(base + Vector2(-10, -34), Vector2(4, 34)), wood)
+	Textures.rect(self, Rect2(base + Vector2(26, -34), Vector2(4, 34)), wood)
+	Textures.rect(self, Rect2(base + Vector2(-10, -80), Vector2(4, 46)), wood)
+	Textures.rect(self, Rect2(base + Vector2(50, -46), Vector2(60, 5)), wood)
+	Textures.rect(self, Rect2(base + Vector2(56, -41), Vector2(4, 41)), wood)
+	Textures.rect(self, Rect2(base + Vector2(100, -41), Vector2(4, 41)), wood)
+	Textures.rect(self, Rect2(base + Vector2(72, -56), Vector2(12, 10)), PALE)
 	draw_arc(base + Vector2(87, -51), 4.0, -PI * 0.5, PI * 0.5, 8, PALE, 2.0)
 	# a coat left on its hook
 	var hook := _p(SLOT_B + 20.0, -170.0)
@@ -246,26 +246,26 @@ func _matter_back(col: Color) -> void:
 	while lx < WingSection.LENGTH:
 		var y := -ws.height + 30.0
 		while y < -20.0:
-			draw_rect(ws.span(lx, lx + 116.0, y, 76.0), COPPER.darkened(0.82))
+			Textures.rect(self, ws.span(lx, lx + 116.0, y, 76.0), COPPER.darkened(0.82))
 			for corner in [Vector2(6, 6), Vector2(110, 6), Vector2(6, 70), Vector2(110, 70)]:
 				draw_circle(_p(lx + corner.x, y + corner.y), 2.0, COPPER.darkened(0.5))
 			y += 80.0
 		lx += 120.0
 	# glass pipes along the ceiling, dropping into the wall here and there (their flow in WingMotif)
 	for py in [-ws.height + 50.0, -ws.height + 72.0]:
-		draw_rect(ws.span(30.0, WingSection.LENGTH, py - 7.0, 14.0), GLASS * Color(1, 1, 1, 0.22))
-		draw_rect(ws.span(30.0, WingSection.LENGTH, py - 7.0, 2.0), Color(0.85, 0.95, 1.0, 0.3))
+		Textures.rect(self, ws.span(30.0, WingSection.LENGTH, py - 7.0, 14.0), GLASS * Color(1, 1, 1, 0.22))
+		Textures.rect(self, ws.span(30.0, WingSection.LENGTH, py - 7.0, 2.0), Color(0.85, 0.95, 1.0, 0.3))
 	for dx in [SLOT_A + 40.0, SLOT_B + 160.0, SLOT_C + 60.0]:
-		draw_rect(ws.span(dx, dx + 14.0, -ws.height + 50.0, ws.height - 60.0), GLASS * Color(1, 1, 1, 0.18))
+		Textures.rect(self, ws.span(dx, dx + 14.0, -ws.height + 50.0, ws.height - 60.0), GLASS * Color(1, 1, 1, 0.18))
 	# the machine: a boiler with gauges and two pistons (moving in WingMotif)
 	var m := _p(SLOT_B + 100.0, -300.0)
-	draw_rect(Rect2(m + Vector2(-80, -80), Vector2(160, 160)), COPPER.darkened(0.55))
-	draw_rect(Rect2(m + Vector2(-80, -80), Vector2(160, 6)), COPPER.darkened(0.2))
+	Textures.rect(self, Rect2(m + Vector2(-80, -80), Vector2(160, 160)), COPPER.darkened(0.55))
+	Textures.rect(self, Rect2(m + Vector2(-80, -80), Vector2(160, 6)), COPPER.darkened(0.2))
 	for g in [Vector2(-40, -30), Vector2(30, -30)]:
 		draw_circle(m + g, 20.0, Color(0.1, 0.08, 0.06))
 		draw_arc(m + g, 20.0, 0.0, TAU, 24, COPPER.lightened(0.1), 3.0)
 		draw_line(m + g, m + g + Vector2(12, -10), AMBER, 2.0)
-	draw_rect(Rect2(m + Vector2(-60, 20), Vector2(120, 40)), Color(0.08, 0.06, 0.05))
+	Textures.rect(self, Rect2(m + Vector2(-60, 20), Vector2(120, 40)), Color(0.08, 0.06, 0.05))
 	# the mechanical door by the entrance: a wheel of spokes in a ring of teeth
 	var dc := _p(SLOT_A + 100.0, -150.0)
 	_gear(dc, 118.0, 20, COPPER.darkened(0.45), 0.0)
@@ -274,14 +274,14 @@ func _matter_back(col: Color) -> void:
 		var a := k * TAU / 6.0
 		draw_line(dc, dc + Vector2(cos(a), sin(a)) * 90.0, COPPER.darkened(0.3), 8.0)
 	draw_circle(dc, 22.0, COPPER.darkened(0.2))
-	draw_rect(Rect2(dc + Vector2(-120, 110), Vector2(240, 40)), COPPER.darkened(0.7))
+	Textures.rect(self, Rect2(dc + Vector2(-120, 110), Vector2(240, 40)), COPPER.darkened(0.7))
 	# crystals growing out of the wall
 	_crystals(_p(SLOT_C + 100.0, -80.0), 1.6)
 
 func _matter_front(col: Color) -> void:
 	for s in WingSection.STEPS + [WingSection.GALLERY]:
 		var r := ws.span(s[0], s[1], s[2], 6.0)
-		draw_rect(r, COPPER.darkened(0.35))
+		Textures.rect(self, r, COPPER.darkened(0.35))
 		var x := r.position.x + 8.0
 		while x < r.end.x - 4.0:
 			draw_circle(Vector2(x, r.position.y + 3.0), 2.0, COPPER.lightened(0.15))
@@ -306,7 +306,7 @@ func _crystals(base: Vector2, s: float) -> void:
 
 func _dream_back(col: Color) -> void:
 	_wall(Color(0.07, 0.05, 0.1))
-	draw_rect(ws.span(30.0, WingSection.LENGTH, -ws.height, ws.height * 0.45), Color(0.16, 0.1, 0.2, 0.6))
+	Textures.rect(self, ws.span(30.0, WingSection.LENGTH, -ws.height, ws.height * 0.45), Color(0.16, 0.1, 0.2, 0.6))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 55
 	for k in 70:
@@ -320,7 +320,7 @@ func _dream_back(col: Color) -> void:
 		var body := PackedVector2Array([root - side * 22.0, root + side * 22.0, root + side * 18.0 + up * 120.0, root + up * 150.0, root - side * 18.0 + up * 120.0])
 		draw_colored_polygon(body, Color(0.12, 0.08, 0.16))
 		for w in 3:
-			draw_rect(Rect2(root + up * (30.0 + w * 28.0) - Vector2(4, 5), Vector2(8, 10)), Color(1.0, 0.8, 0.95, 0.45))
+			Textures.rect(self, Rect2(root + up * (30.0 + w * 28.0) - Vector2(4, 5), Vector2(8, 10)), Color(1.0, 0.8, 0.95, 0.45))
 	# the strange tree by the door: a trunk that curls, leaves that glow (glow pulse in WingMotif)
 	var tb := _p(SLOT_A + 100.0, 0.0)
 	var trunk := PackedVector2Array()
@@ -335,8 +335,8 @@ func _dream_back(col: Color) -> void:
 	# stairs that climb and stop in the air
 	for k in 7:
 		var sx := _x(SLOT_B - 40.0 + k * 40.0) - (44.0 if ws.dir < 0 else 0.0)
-		draw_rect(Rect2(sx, -230.0 - k * 30.0, 44, 16), Color(0.3, 0.24, 0.36))
-		draw_rect(Rect2(sx, -230.0 - k * 30.0, 44, 3), col.darkened(0.2))
+		Textures.rect(self, Rect2(sx, -230.0 - k * 30.0, 44, 16), Color(0.3, 0.24, 0.36))
+		Textures.rect(self, Rect2(sx, -230.0 - k * 30.0, 44, 3), col.darkened(0.2))
 	var last := _p(SLOT_B - 40.0 + 6 * 40.0 + 22.0, -230.0 - 6 * 30.0)
 	for k in 4:
 		draw_circle(last + Vector2(sin(k * 2.0) * 14.0, -20.0 - k * 16.0), 3.0 - k * 0.5, col * Color(1, 1, 1, 0.5 - k * 0.1))
@@ -348,7 +348,7 @@ func _dream_front(col: Color) -> void:
 			var a := -PI * 0.5 + (k - 1) * 0.45
 			draw_line(b, b + Vector2(cos(a), sin(a)) * 30.0, Color(0.3, 0.45, 0.4), 3.0)
 	for s in WingSection.STEPS:
-		draw_rect(ws.span(s[0], s[1], s[2] + 12.0, 6.0), Color(0.22, 0.16, 0.28))
+		Textures.rect(self, ws.span(s[0], s[1], s[2] + 12.0, 6.0), Color(0.22, 0.16, 0.28))
 
 # --- 6. Deleted: pale and broken, holes in the wall, a door half gone, ink ----------------------
 
@@ -369,11 +369,11 @@ func _deleted_back(col: Color) -> void:
 	# a door with its other half erased: one whole post, half the arch, a stub of the other post
 	var dc := _p(SLOT_B + 100.0, 0.0)
 	var stone := Color(0.32, 0.31, 0.3)
-	draw_rect(Rect2(dc + Vector2(-78, -230), Vector2(16, 230)), stone)
+	Textures.rect(self, Rect2(dc + Vector2(-78, -230), Vector2(16, 230)), stone)
 	draw_arc(dc + Vector2(0, -230), 70.0, PI, PI * 1.42, 14, stone, 14.0)
-	draw_rect(Rect2(dc + Vector2(62, -54), Vector2(16, 54)), stone)
+	Textures.rect(self, Rect2(dc + Vector2(62, -54), Vector2(16, 54)), stone)
 	for k in 5:
-		draw_rect(Rect2(dc + Vector2(30 + k * 9.0, -80 - k * 22.0), Vector2(6, 6)), stone * Color(1, 1, 1, 0.6 - k * 0.1))
+		Textures.rect(self, Rect2(dc + Vector2(30 + k * 9.0, -80 - k * 22.0), Vector2(6, 6)), stone * Color(1, 1, 1, 0.6 - k * 0.1))
 	# black ink running down the wall
 	for k in 6:
 		var p := _p(260.0 + k * 410.0, -ws.height + 120.0 + fmod(k * 77.0, 90.0))
@@ -390,7 +390,7 @@ func _deleted_front(col: Color) -> void:
 		var p := _p(rng.randf_range(120.0, WingSection.LENGTH - 120.0), -1.0)
 		if k % 2 == 0:
 			# a torn book, its pages spilled
-			draw_rect(Rect2(p + Vector2(-16, -7), Vector2(32, 7)), Color(0.3, 0.29, 0.28))
+			Textures.rect(self, Rect2(p + Vector2(-16, -7), Vector2(32, 7)), Color(0.3, 0.29, 0.28))
 			draw_colored_polygon(PackedVector2Array([p + Vector2(14, -6), p + Vector2(34, -2), p + Vector2(30, 0), p + Vector2(12, 0)]), PALE)
 		else:
 			draw_colored_polygon(PackedVector2Array([p, p + Vector2(18, -3), p + Vector2(17, 0), p + Vector2(1, 2)]), PALE * Color(1, 1, 1, 0.8))
@@ -400,7 +400,7 @@ func _deleted_front(col: Color) -> void:
 	# the far end, where the colours are eaten, fading the whole wing toward white
 	for k in 8:
 		var lx0 := WingSection.LENGTH - 900.0 + k * 112.0
-		draw_rect(ws.span(lx0, lx0 + 112.0, -ws.height, ws.height), Color(0.95, 0.94, 0.9, 0.03 + k * 0.012))
+		Textures.rect(self, ws.span(lx0, lx0 + 112.0, -ws.height, ws.height), Color(0.95, 0.94, 0.9, 0.03 + k * 0.012))
 
 # --- shared ---------------------------------------------------------------------------------
 

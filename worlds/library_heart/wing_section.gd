@@ -153,49 +153,49 @@ func _draw() -> void:
 	# the wing's back wall is drawn by its architecture, behind this (WingArchitecture)
 	# the storey's floor and the ceiling slab above (ground floor is drawn by the room)
 	if storey != "ground":
-		draw_rect(span(0.0, LENGTH, 0.0, LibraryHeart.SLAB), STONE.darkened(0.4))
+		Textures.rect(self, span(0.0, LENGTH, 0.0, LibraryHeart.SLAB), STONE.darkened(0.4))
 		LibraryHeart.walk_edge(self, span(0.0, LENGTH, 0.0, 0.0))
-	draw_rect(span(0.0, LENGTH, -height, 26.0), STONE.darkened(0.5))
+	Textures.rect(self, span(0.0, LENGTH, -height, 26.0), STONE.darkened(0.5))
 	# far end wall
-	draw_rect(span(LENGTH, LENGTH + 400.0, -height, height + 40.0), STONE.darkened(0.3))
-	draw_rect(span(LENGTH, LENGTH + 10.0, -height, height), STONE.lightened(0.05))
+	Textures.rect(self, span(LENGTH, LENGTH + 400.0, -height, height + 40.0), STONE.darkened(0.3))
+	Textures.rect(self, span(LENGTH, LENGTH + 10.0, -height, height), STONE.lightened(0.05))
 	for c in _cases:
 		var lx0: float = c[0]
 		var top: float = c[3]
 		var case_rect := span(lx0, lx0 + 200.0, top, -top)
-		draw_rect(case_rect, WOOD.darkened(0.45))
+		Textures.rect(self, case_rect, WOOD.darkened(0.45))
 		for sp in c[2]:
 			var r: Rect2 = sp[0]
 			var a := x_of(r.position.x)
 			var b := x_of(r.position.x + r.size.x)
-			draw_rect(Rect2(minf(a, b), r.position.y, r.size.x, r.size.y), sp[1])
+			Textures.rect(self, Rect2(minf(a, b), r.position.y, r.size.x, r.size.y), sp[1])
 		var rows := int((-top - 20.0) / 56.0)
 		for row in rows + 1:
-			draw_rect(span(lx0, lx0 + 200.0, top + 18.0 + row * 56.0, 5.0), WOOD)
-		draw_rect(span(lx0 - 6.0, lx0 + 206.0, top - 10.0, 14.0), WOOD)
+			Textures.rect(self, span(lx0, lx0 + 200.0, top + 18.0 + row * 56.0, 5.0), WOOD)
+		Textures.rect(self, span(lx0 - 6.0, lx0 + 206.0, top - 10.0, 14.0), WOOD)
 	_draw_window(col)
 	_draw_door(col)
 	# the stair of short bookcases and the gallery
 	for s in STEPS:
-		draw_rect(span(s[0] + 4.0, s[1] - 4.0, s[2] + 12.0, -s[2] - 12.0), WOOD.darkened(0.4))
-		draw_rect(span(s[0] - 2.0, s[1] + 2.0, s[2], 12.0), WOOD)
+		Textures.rect(self, span(s[0] + 4.0, s[1] - 4.0, s[2] + 12.0, -s[2] - 12.0), WOOD.darkened(0.4))
+		Textures.rect(self, span(s[0] - 2.0, s[1] + 2.0, s[2], 12.0), WOOD)
 		_draw_shelf_books(s[0] + 10.0, s[1] - 10.0, s[2] + 12.0, 0.0, col)
 		LibraryHeart.walk_edge(self, span(s[0] - 2.0, s[1] + 2.0, s[2], 0.0))
 	var g := GALLERY
-	draw_rect(span(g[0], g[1], g[2] + 14.0, -g[2] - 14.0), WOOD.darkened(0.35))
-	draw_rect(span(g[0] - 6.0, g[1] + 6.0, g[2], 14.0), WOOD)
+	Textures.rect(self, span(g[0], g[1], g[2] + 14.0, -g[2] - 14.0), WOOD.darkened(0.35))
+	Textures.rect(self, span(g[0] - 6.0, g[1] + 6.0, g[2], 14.0), WOOD)
 	_draw_shelf_books(g[0] + 12.0, g[1] - 12.0, g[2] + 14.0, 0.0, col)
 	for k in 4:   # its uprights
-		draw_rect(span(g[0] + k * 137.0, g[0] + k * 137.0 + 9.0, g[2] + 14.0, -g[2] - 14.0), WOOD)
+		Textures.rect(self, span(g[0] + k * 137.0, g[0] + k * 137.0 + 9.0, g[2] + 14.0, -g[2] - 14.0), WOOD)
 	LibraryHeart.walk_edge(self, span(g[0] - 6.0, g[1] + 6.0, g[2], 0.0))
 	var lc := LOW_CASE
-	draw_rect(span(lc[0], lc[1], lc[2], -lc[2]), WOOD.darkened(0.3))
-	draw_rect(span(lc[0] - 4.0, lc[1] + 4.0, lc[2], 10.0), WOOD)
+	Textures.rect(self, span(lc[0], lc[1], lc[2], -lc[2]), WOOD.darkened(0.3))
+	Textures.rect(self, span(lc[0] - 4.0, lc[1] + 4.0, lc[2], 10.0), WOOD)
 	LibraryHeart.walk_edge(self, span(lc[0] - 4.0, lc[1] + 4.0, lc[2], 0.0))
 	for k in 8:
-		draw_rect(span(lc[0] + 8.0 + k * 13.0, lc[0] + 18.0 + k * 13.0, lc[2] + 16.0, 40.0), col.darkened(0.6 + 0.04 * (k % 3)))
+		Textures.rect(self, span(lc[0] + 8.0 + k * 13.0, lc[0] + 18.0 + k * 13.0, lc[2] + 16.0, 40.0), col.darkened(0.6 + 0.04 * (k % 3)))
 	var d := DAIS
-	draw_rect(span(d[0], d[1], d[2], -d[2]), STONE)
+	Textures.rect(self, span(d[0], d[1], d[2], -d[2]), STONE)
 	LibraryHeart.walk_edge(self, span(d[0], d[1], d[2], 0.0))
 	for st in STATIONS:
 		_draw_lectern(st[0], st[1], col)
@@ -208,8 +208,8 @@ func _draw_details(col: Color) -> void:
 	rng.seed = 300 + wing.id
 	var bx := 200.0
 	while bx < LENGTH - 100.0:
-		draw_rect(span(bx, bx + 26.0, -height + 26.0, 18.0), WOOD.darkened(0.2))
-		draw_rect(span(bx - 6.0, bx + 32.0, -height + 40.0, 6.0), WOOD.darkened(0.35))
+		Textures.rect(self, span(bx, bx + 26.0, -height + 26.0, 18.0), WOOD.darkened(0.2))
+		Textures.rect(self, span(bx - 6.0, bx + 32.0, -height + 40.0, 6.0), WOOD.darkened(0.35))
 		if rng.randf() < 0.5:
 			var c := Vector2(x_of(bx + 26.0), -height + 44.0)
 			var d := 1.0 if x_of(1.0) > x_of(0.0) else -1.0
@@ -222,8 +222,8 @@ func _draw_details(col: Color) -> void:
 		draw_line(Vector2(x, 4), Vector2(x - 6, 22), Color(0, 0, 0, 0.3), 1.5)
 	for st in STATIONS:
 		var r := span(st[0] - 70.0, st[0] + 70.0, st[1] - 3.0, 4.0)
-		draw_rect(r, col.darkened(0.55))
-		draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 1.5), col.darkened(0.3))
+		Textures.rect(self, r, col.darkened(0.55))
+		Textures.rect(self, Rect2(r.position.x, r.position.y, r.size.x, 1.5), col.darkened(0.3))
 	for c in _cases:
 		var lx0: float = c[0]
 		var top: float = c[3]
@@ -231,7 +231,7 @@ func _draw_details(col: Color) -> void:
 			var cx := x_of(lx0 + rng.randf_range(30.0, 170.0))
 			var base := top - 10.0
 			SoftGlow.paint(self, Vector2(cx, base - 22.0), 40.0, Color(1.0, 0.75, 0.4, 0.35))
-			draw_rect(Rect2(cx - 3, base - 16, 6, 16), Color(0.86, 0.8, 0.68))
+			Textures.rect(self, Rect2(cx - 3, base - 16, 6, 16), Color(0.86, 0.8, 0.68))
 			Flames.light(self, to_global(Vector2(cx, base - 16.0)))
 		if rng.randf() < 0.5:
 			var px := x_of(lx0 + 210.0 + rng.randf_range(0.0, 50.0))
@@ -240,8 +240,8 @@ func _draw_details(col: Color) -> void:
 				var w := rng.randf_range(30, 46)
 				var h := rng.randf_range(7, 10)
 				var bc := col.darkened(rng.randf_range(0.45, 0.7))
-				draw_rect(Rect2(px - w * 0.5 + rng.randf_range(-5, 5), y - h, w, h), bc)
-				draw_rect(Rect2(px - w * 0.5 + 2, y - h + 2, w - 4, 2), Color(0.82, 0.78, 0.68, 0.6))
+				Textures.rect(self, Rect2(px - w * 0.5 + rng.randf_range(-5, 5), y - h, w, h), bc)
+				Textures.rect(self, Rect2(px - w * 0.5 + 2, y - h + 2, w - 4, 2), Color(0.82, 0.78, 0.68, 0.6))
 				y -= h
 
 ## Rows of books filling a case between two heights, dimmer than the tall cases behind so the
@@ -253,7 +253,7 @@ func _draw_shelf_books(lx0: float, lx1: float, top: float, bottom: float, col: C
 	var step := (bottom - top) / rows
 	for row in rows:
 		var base := top + (row + 1) * step - 4.0
-		draw_rect(span(lx0, lx1, base, 4.0), WOOD)
+		Textures.rect(self, span(lx0, lx1, base, 4.0), WOOD)
 		var x := lx0
 		while x < lx1 - 13.0:
 			var w := rng.randf_range(7, 13)
@@ -261,7 +261,7 @@ func _draw_shelf_books(lx0: float, lx1: float, top: float, bottom: float, col: C
 			var c := col.darkened(rng.randf_range(0.66, 0.82))
 			if rng.randf() < (0.3 if wing.id == 6 else 0.04):
 				c = Color(0.5, 0.49, 0.46)
-			draw_rect(span(x, x + w, base - h, h), c)
+			Textures.rect(self, span(x, x + w, base - h, h), c)
 			x += w + rng.randf_range(0.5, 2.0)
 
 ## The wing's round window above its last book.

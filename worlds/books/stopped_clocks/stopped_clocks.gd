@@ -119,7 +119,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	for r in ground:
-		draw_rect(r, ground_colour)
+		Textures.rect(self, r, ground_colour)
 		if r.size.y > 300.0 and r.size.x < 100.0:
 			continue                                     # the walls at the ends stay plain
 		# paving: a bright worn lip, then courses of stone

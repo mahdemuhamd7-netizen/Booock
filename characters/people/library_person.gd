@@ -171,6 +171,7 @@ func _figure(at := Vector2.ZERO, tilt := 0.0) -> void:
 func _draw() -> void:
 	# a breath of their own light behind them, so the dark cloth stands clear of the dark room
 	SoftGlow.paint(self, Vector2(0, -46), 92.0, Color(colour, 0.1 if reserved else 0.17))
+	Textures.foot_shadow(self, Vector2.ZERO, 18.0)
 	_figure()
 	if _walk > 0.01:
 		for k in 2:

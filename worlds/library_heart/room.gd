@@ -861,6 +861,7 @@ func _make_chunks() -> void:
 			c.room = self
 			c.area = Rect2(PAINTED.position + Vector2(i * CHUNK.x, j * CHUNK.y), CHUNK)
 			c.name = "Tile%d_%d" % [i, j]
+			c.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED     # the surface grain is laid by world position
 			add_child(c)
 
 func paint_into(c: CanvasItem, area: Rect2) -> void:
@@ -883,6 +884,9 @@ func _rect(r: Rect2, col: Color) -> void:
 	var k := r.abs().intersection(_clip)   # rects are cut to the tile, so big ones cost nothing extra
 	if k.has_area():
 		_canvas.draw_rect(k, col)
+		# solid surfaces (walls, slabs, shelf backs) get their grain: stone, or wood for warm fills
+		if col.a > 0.95 and r.size.x * r.size.y > 2400.0 and minf(r.size.x, r.size.y) > 10.0:
+			Textures.paint(_canvas, k, Textures.for_colour(col), 0.6)
 
 func _line(a: Vector2, b: Vector2, col: Color, w := -1.0) -> void:
 	if _owns((a + b) * 0.5):

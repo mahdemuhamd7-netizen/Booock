@@ -50,6 +50,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var f := float(facing)
+	Textures.foot_shadow(self, Vector2.ZERO, 20.0)
 	var b := sin(_t * 1.6) * 0.8
 	var nod := sin(_t * 0.7) * 0.6 + (1.0 if talking else 0.0) * sin(_t * 5.0) * 0.5
 	# turning narrows him for a moment instead of snapping

@@ -26,7 +26,7 @@ class SandWheel extends Interactable:
 		var col := StoppedClocks.BRONZE if highlighted else StoppedClocks.BRONZE.darkened(0.35)
 		if highlighted:
 			SoftGlow.paint(self, Vector2(0, -34), 60.0, Color(1.0, 0.75, 0.42, 0.35))
-		draw_rect(Rect2(-4, -16, 8, 16), Color(0.11, 0.085, 0.07))
+		Textures.rect(self, Rect2(-4, -16, 8, 16), Color(0.11, 0.085, 0.07))
 		draw_colored_polygon(PackedVector2Array([Vector2(-14, -54), Vector2(14, -54), Vector2(0, -35)]), SAND)
 		draw_colored_polygon(PackedVector2Array([Vector2(-14, -16), Vector2(14, -16), Vector2(0, -35)]), SAND.darkened(0.5))
 		for y in [-55.0, -15.0]:
@@ -117,14 +117,14 @@ func _keep_clear(side: int) -> void:
 func _draw() -> void:
 	for i in 2:
 		var span := left if i == 0 else right
-		draw_rect(Rect2(span.x, 60, span.y - span.x, FLOOR - 60.0), Color(0.075, 0.058, 0.055))
+		Textures.rect(self, Rect2(span.x, 60, span.y - span.x, FLOOR - 60.0), Color(0.075, 0.058, 0.055))
 		for k in 5:
 			var x := lerpf(span.x, span.y, (k + 0.5) / 5.0)
 			draw_line(Vector2(x, 60), Vector2(x, FLOOR), Color(0.1, 0.078, 0.07), 3.0)
 		var y := top(i)
 		if y < FLOOR - 1.0:
-			draw_rect(Rect2(span.x, y, span.y - span.x, FLOOR - y), SAND.darkened(0.45))
-			draw_rect(Rect2(span.x, y, span.y - span.x, minf(12.0, FLOOR - y)), SAND.darkened(0.12))
+			Textures.rect(self, Rect2(span.x, y, span.y - span.x, FLOOR - y), SAND.darkened(0.45))
+			Textures.rect(self, Rect2(span.x, y, span.y - span.x, minf(12.0, FLOOR - y)), SAND.darkened(0.12))
 			var ly := y + 34.0
 			while ly < FLOOR:
 				draw_line(Vector2(span.x, ly), Vector2(span.y, ly + sin(ly) * 5.0), SAND.darkened(0.55), 2.0)
@@ -144,8 +144,8 @@ func _draw() -> void:
 	# the hourglass over the wall between them: upright, it turns over when a wheel is turned, and the
 	# sand runs from its upper bulb to its lower one while the chambers fill and empty
 	var c := Vector2((left.y + right.x) * 0.5, 150)
-	draw_rect(Rect2(c + Vector2(-4, 72), Vector2(8, 20)), StoppedClocks.BRONZE.darkened(0.5))
-	draw_rect(Rect2(c + Vector2(-46, 64), Vector2(92, 8)), StoppedClocks.BRONZE.darkened(0.3))
+	Textures.rect(self, Rect2(c + Vector2(-4, 72), Vector2(8, 20)), StoppedClocks.BRONZE.darkened(0.5))
+	Textures.rect(self, Rect2(c + Vector2(-46, 64), Vector2(92, 8)), StoppedClocks.BRONZE.darkened(0.3))
 	var fell: float = _share if right_full else 1.0 - _share      # how much of this run has fallen
 	var turning := absf(_rot_to - _rot) > 0.01
 	if turning:

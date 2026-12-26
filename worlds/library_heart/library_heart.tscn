@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://worlds/library_heart/library_heart.gd" id="1"]
 [ext_resource type="Script" path="res://worlds/library_heart/backdrop.gd" id="2"]
@@ -14,6 +14,7 @@
 
 [ext_resource type="Script" path="res://effects/flames.gd" id="13"]
 [ext_resource type="Script" path="res://effects/area_air.gd" id="14"]
+[ext_resource type="Script" path="res://worlds/library_heart/library_props.gd" id="15"]
 
 [sub_resource type="Gradient" id="light_grad"]
 offsets = PackedFloat32Array(0, 1)
@@ -57,6 +58,9 @@ script = ExtResource("3")
 
 [node name="Room" type="Node2D" parent="."]
 script = ExtResource("4")
+
+[node name="Props" type="Node2D" parent="."]
+script = ExtResource("15")
 
 [node name="Atmosphere" type="Node2D" parent="."]
 script = ExtResource("12")
