@@ -8,7 +8,7 @@ signal started
 const EYE := Vector2(4560, 285)       # where the title's camera rests, with the index on its left
 const EYE_ZOOM := 0.86
 const TEAM_SECS := 3.4
-const LOGO_SECS := 2.6
+const LOGO_SECS := 4.4
 
 var stage := "team"                   # team, logo, menu, leaving
 var _black := ColorRect.new()
