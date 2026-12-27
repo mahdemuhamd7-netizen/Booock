@@ -14,6 +14,10 @@ var _open := false
 var _alpha := 0.0
 var _t := 0.0
 
+## the pages of how to play are written in a hand of their own (e-Kalem Tezyinat 2). In the copy kept
+## here one ornamental rule is emptied (glyph00006): it was drawn as long stray lines through Arabic text.
+const GUIDE_FONT := preload("res://resources/fonts/eKalem-Tezyinat2.ttf")
+
 @onready var speaker: Label = $Speaker
 @onready var text: Label = $Text
 
@@ -60,6 +64,12 @@ func _show_line() -> void:
 	speaker.text = line["who"]
 	speaker.visible = line["who"] != ""
 	text.text = line["text"]
+	var guide: bool = line["who"] == DialogueLines.GUIDE_TITLE
+	for l in [speaker, text]:
+		if guide:
+			l.add_theme_font_override("font", GUIDE_FONT)
+		else:
+			l.remove_theme_font_override("font")
 	# the narrator speaks in a dimmer, quieter tone than the Keeper
 	text.modulate = Color(0.82, 0.78, 0.72) if line["who"] == "" else Color(1, 1, 1)
 	_shown = 0.0
