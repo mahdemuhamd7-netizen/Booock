@@ -103,7 +103,10 @@ func _letters(col: Color) -> void:
 		var life := fmod(_t * 0.18 + i * 0.37, 1.0)
 		var a := sin(life * PI) * 0.6
 		var q := p + Vector2(sin(_t * 0.5 + i) * 12.0, -life * 60.0)
-		draw_string(_font, q, LETTERS[i % LETTERS.size()], HORIZONTAL_ALIGNMENT_CENTER, -1, 30 + (i % 3) * 8, col * Color(1, 1, 1, a))
+		# a loose page drifting up and turning, where letters used to float (the player asked for no letters)
+		var r := Vector2.from_angle(sin(_t * 0.7 + i) * 0.6) * (9.0 + (i % 3) * 3.0)
+		var n := r.orthogonal() * 1.3
+		draw_colored_polygon(PackedVector2Array([q - r - n, q + r - n, q + r + n, q - r + n]), col * Color(1, 1, 1, a))
 		i += 1
 
 func _gears(col: Color) -> void:

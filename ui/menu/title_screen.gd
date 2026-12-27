@@ -19,7 +19,7 @@ var _logo := GameLogo.new()
 var _menu := VBoxContainer.new()
 var _panel: InkPanel
 var _cam := Camera2D.new()
-var _drift: Array = []                # letters rising past the menu: [letter, x 0..1, y 0..1, speed, size, phase]
+var _drift: Array = []                # motes of gold rising past the menu: [unused, x 0..1, y 0..1, speed, size, phase]
 var _t := 0.0
 var _tween: Tween
 var _load_world: Callable
@@ -259,4 +259,5 @@ func _draw_shade() -> void:
 	for d in _drift:
 		var at := Vector2(d[1] * s.x + sin(_t * 0.5 + d[5]) * 18.0, d[2] * s.y)
 		var a: float = sin(clampf(d[2], 0.0, 1.0) * PI) * (0.16 + 0.1 * sin(_t * 0.8 + d[5]))
-		_shade.draw_string(Ink.bold(), at, d[0], HORIZONTAL_ALIGNMENT_CENTER, -1, d[4], Color(Ink.GOLD, a))
+		SoftGlow.paint(_shade, at, d[4] * 0.7, Color(Ink.GOLD, a))
+		_shade.draw_circle(at, d[4] * 0.07, Color(Ink.GOLD.lightened(0.4), a * 2.5))

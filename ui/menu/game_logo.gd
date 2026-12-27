@@ -12,6 +12,9 @@ var write := 0.0
 var _t := 0.0
 
 var _wide := 0.0
+var _widths := [0.0, 0.0]   # the two words' widths
+var _glow := Vector2(-1, -1)   # where the pen is writing, when it is
+var _off := Vector2.ZERO       # where the book is drawn from, as it settles
 var _size := SIZE         # the name shrinks to fit when it is written in a longer language
 
 const SPINE := Vector2(330, 96)     # the top of the spine, where the two pages meet
@@ -19,42 +22,65 @@ const PAGE := Vector2(292, 214)     # one page
 const LEATHER := Color(0.36, 0.11, 0.08)
 const PARCHMENT := Color(0.88, 0.79, 0.62)    # old paper, warmer and darker than the menus' white
 const SAG := 16.0                             # how far a page bows up from the spine
+const NAME_FONT := preload("res://resources/fonts/MjYalda.ttf")
+const ACT := "الفصل الأول"
 
 func _init() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	custom_minimum_size = BOX
 	size = BOX
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# the words sit in a window that opens from the right
-	var window := Control.new()
-	window.name = "Window"
-	window.clip_contents = true
-	window.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := InkPanel.words(TITLE, SIZE, Color.WHITE, true)
-	l.name = "Words"
-	l.add_theme_color_override("font_shadow_color", Color(0.16, 0.07, 0.03, 0.95))
-	l.add_theme_constant_override("shadow_offset_x", 0)
-	l.add_theme_constant_override("shadow_offset_y", 5)
-	l.add_theme_constant_override("shadow_outline_size", 10)
-	var gilt := ShaderMaterial.new()
-	gilt.shader = load("res://shaders/gilded.gdshader")
-	l.material = gilt
-	window.add_child(l)
-	add_child(window)
+	# each word sits in a window that opens from where it is read from: the first word on the page read
+	# first (the right one in Arabic), the second on the other
+	for n in ["First", "Second"]:
+		var window := Control.new()
+		window.name = n
+		window.clip_contents = true
+		window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var l := InkPanel.words("", SIZE, Color.WHITE, true)
+		l.name = "Words"
+		l.add_theme_color_override("font_shadow_color", Color(0.16, 0.07, 0.03, 0.95))
+		l.add_theme_constant_override("shadow_offset_x", 0)
+		l.add_theme_constant_override("shadow_offset_y", 4)
+		l.add_theme_constant_override("shadow_outline_size", 8)
+		var gilt := ShaderMaterial.new()
+		gilt.shader = load("res://shaders/gilded.gdshader")
+		l.material = gilt
+		window.add_child(l)
+		add_child(window)
 	_fit()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and has_node("Window/Words"):
+	if what == NOTIFICATION_TRANSLATION_CHANGED and has_node("First/Words"):
 		_fit()
 
-func _fit() -> void:
+## the name's font: the player's own (Mj Yalda) for Arabic; it has no Latin letters, so English keeps the menus'
+func _name_font() -> Font:
+	return NAME_FONT if Lang.arabic() else Ink.bold()
+
+## the name split over the two pages: [the word read first, the rest]
+func _halves() -> PackedStringArray:
 	var name := tr(TITLE)
-	_wide = Ink.bold().get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE).x
+	var cut := name.find(" ") if Lang.arabic() else name.rfind(" ")
+	if cut < 0:
+		return PackedStringArray([name, ""])
+	return PackedStringArray([name.substr(0, cut), name.substr(cut + 1)])
+
+func _fit() -> void:
+	var halves := _halves()
+	var f := _name_font()
 	_size = SIZE
-	if _wide > BOX.x - 100.0:
-		_size = int(SIZE * (BOX.x - 100.0) / _wide)
-		_wide = Ink.bold().get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, _size).x
-	($Window/Words as Label).add_theme_font_size_override("font_size", _size)
+	for h in halves:
+		var w := f.get_string_size(h, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE).x
+		if w > PAGE.x - 56.0:
+			_size = mini(_size, int(SIZE * (PAGE.x - 56.0) / w))
+	_wide = 0.0
+	for i in 2:
+		var l: Label = get_node(["First", "Second"][i] + "/Words")
+		l.text = halves[i]
+		l.add_theme_font_override("font", f)
+		l.add_theme_font_size_override("font_size", _size)
+		_widths[i] = f.get_string_size(halves[i], HORIZONTAL_ALIGNMENT_LEFT, -1, _size).x
 
 ## 1 when the name is written right to left, -1 when left to right
 func _way() -> float:
@@ -63,16 +89,24 @@ func _way() -> float:
 func _process(delta: float) -> void:
 	_t += delta
 	var pen := _pen()
-	var left := (BOX.x - _wide) * 0.5 - 20.0
-	var full := _wide + 40.0
-	var window: Control = $Window
 	var rtl := Lang.arabic()
-	window.position = Vector2(left + (full * (1.0 - pen) if rtl else 0.0), 116)
-	window.size = Vector2(full * pen, 176)
-	var l: Label = $Window/Words
-	l.size = Vector2(full, 176)
-	l.position = Vector2(-full * (1.0 - pen) if rtl else 0.0, (SIZE - _size) * 0.55)
-	l.modulate = Color(1, 1, 1, smoothstep(0.0, 0.15, pen))
+	_glow = Vector2(-1, -1)
+	for i in 2:
+		var p := clampf(pen * 2.0 - i, 0.0, 1.0)
+		# the page it is written on: the first word on the page read first
+		var right_page := (i == 0) == rtl
+		var centre := SPINE.x + (PAGE.x * 0.5 if right_page else -PAGE.x * 0.5)
+		var full: float = _widths[i] + 30.0
+		var left := centre - full * 0.5
+		var window: Control = get_node(["First", "Second"][i])
+		window.position = Vector2(left + (full * (1.0 - p) if rtl else 0.0), 116)
+		window.size = Vector2(full * p, 176)
+		var l: Label = window.get_node("Words")
+		l.size = Vector2(full, 176)
+		l.position = Vector2(-full * (1.0 - p) if rtl else 0.0, (SIZE - _size) * 0.5)
+		l.modulate = Color(0.86, 0.52, 0.2, smoothstep(0.0, 0.15, p))   # deep gold, to stand out on the paper
+		if p > 0.0 and p < 1.0:
+			_glow = Vector2(left + full * (1.0 - p) if rtl else left + full * p, 204)
 	queue_redraw()
 
 ## how much of the name is written, 0 to 1
@@ -88,7 +122,8 @@ func _draw() -> void:
 	var light := smoothstep(0.5, 0.8, write) * (0.9 + 0.1 * sin(_t * 1.3))
 	# shut, the book lies in the middle; as it opens it settles with its spine in the middle
 	var shift := PAGE.x * 0.5 * (1.0 - smoothstep(0.16, 0.42, write))
-	draw_set_transform(Vector2(shift, 6.0 * (1.0 - appear)), 0.0, Vector2.ONE)
+	_off = Vector2(shift, 6.0 * (1.0 - appear))
+	draw_set_transform(_off, 0.0, Vector2.ONE)
 	SoftGlow.paint(self, SPINE + Vector2(0, PAGE.y * 0.5), 300.0 * appear, Color(Ink.INK.lightened(0.2), 0.55 * appear))
 	SoftGlow.paint(self, SPINE + Vector2(0, PAGE.y * 0.45), 330.0 * light, Color(Ink.GOLD, 0.32 * light))
 	var a := Color(1, 1, 1, appear)
@@ -116,10 +151,8 @@ func _draw() -> void:
 			var x := SPINE.x + sin(k * 2.7) * 200.0 + sin(_t * 0.7 + k) * 10.0
 			var y := SPINE.y + PAGE.y * 0.62 - u * 190.0
 			draw_circle(Vector2(x, y), 1.4 + (k % 3) * 0.6, Color(1.0, 0.88, 0.6, sin(u * PI) * 0.75 * light))
-	var pen := _pen()
-	if pen > 0.0 and pen < 1.0:
-		var right := (BOX.x + _wide * _way()) * 0.5
-		SoftGlow.paint(self, Vector2(right - _wide * pen * _way() + shift, 204), 60.0, Color(Ink.GOLD, 0.9))
+	if _glow.x >= 0.0:
+		SoftGlow.paint(self, _glow, 60.0, Color(Ink.GOLD, 0.9))
 	draw_set_transform(Vector2.ZERO)
 	_beneath()
 
@@ -147,6 +180,19 @@ func _board(side: float, _k: float, a: Color, face := false) -> void:
 		star.append(mid + Vector2(cos(ang) * absf(w) / PAGE.x, sin(ang)) * (24.0 if k % 2 == 0 else 10.0))
 	draw_colored_polygon(star, gold)
 	SoftGlow.paint(self, mid, 46.0, Color(Ink.GOLD, a.a * (0.25 + 0.15 * sin(_t * 2.0))))
+	# the book's volume, in gilt letters across the top of the cover: the first act
+	var squeeze := absf(w) / (PAGE.x + 8.0)
+	if squeeze > 0.15:
+		var f := NAME_FONT if Lang.arabic() else Ink.bold()
+		var act := tr(ACT)
+		var fs := 34 if Lang.arabic() else 26
+		var tw := f.get_string_size(act, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_set_transform(_off + mid + Vector2(0, -64), 0.0, Vector2(squeeze, 1.0))
+		draw_string(f, Vector2(-tw * 0.5, 0), act, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.16, 0.05, 0.03, a.a))
+		draw_string(f, Vector2(-tw * 0.5, -2), act, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, gold)
+		draw_set_transform(_off, 0.0, Vector2.ONE)
+		var rule := 60.0 * squeeze
+		draw_line(mid + Vector2(-rule, -52), mid + Vector2(rule, -52), Color(gold, gold.a * 0.7), 1.2, true)
 	# the clasp across the fore-edge
 	var edge := top.x + w
 	draw_rect(Rect2(minf(edge, edge - signf(w) * 22.0), mid.y - 9.0, 22.0, 18.0), gold)

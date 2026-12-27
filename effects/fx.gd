@@ -239,9 +239,12 @@ func _draw_bright(p: Array, t: float) -> void:
 			var x := Vector2(cos(a), sin(a)) * float(p[4])
 			var y := Vector2(-x.y, x.x) * 0.6
 			draw_colored_polygon(PackedVector2Array([at - x, at + y, at + x * 0.8, at - y * 0.9]), Color(col, minf(1.0, t * 2.5)))
-		LETTER:
-			var i := int(absf(p[7]) * 97.0) % LETTERS.size()
-			draw_string(_font, at, LETTERS[i], HORIZONTAL_ALIGNMENT_CENTER, -1, int(p[4]), Color(col, sin(t * PI) * 0.9))
+		LETTER:   # a fleck of a page, turning as it rises (no letters: the player asked for none)
+			var a: float = p[7] * (p[3] - p[2]) * 2.0
+			var x := Vector2(cos(a), sin(a)) * float(p[4]) * 0.28
+			var y := Vector2(-x.y, x.x) * 0.7
+			SoftGlow.paint(self, at, p[4] * 1.4, Color(col, sin(t * PI) * 0.35))
+			draw_colored_polygon(PackedVector2Array([at - x - y, at + x - y, at + x + y, at - x + y]), Color(col.lightened(0.3), sin(t * PI) * 0.9))
 		MOTE:
 			SoftGlow.paint(self, at, p[4] * 2.2, Color(col, sin(t * PI) * 0.8))
 			draw_circle(at, p[4] * 0.22, Color(col.lightened(0.5), sin(t * PI)))

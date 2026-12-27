@@ -159,15 +159,17 @@ func _end_book() -> void:
 	_xf = Transform2D.IDENTITY
 	_canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
-## Motes of light and small letters drifting up out of the open book.
+## Motes of light and flecks of pages drifting up out of the open book.
 func _motes(centre: Vector2, scale: float, amount: float) -> void:
 	for i in 26:
 		var life := fmod(_t * 0.9 + i * 0.137, 1.0)
 		var x := centre.x + (sin(i * 12.9) * 120.0 + sin(life * 6.0 + i) * 14.0) * scale
 		var y := centre.y - (20.0 + life * 260.0) * scale
 		var a := sin(life * PI) * amount
-		if i % 3 == 0:
-			_canvas.draw_string(_font, Vector2(x, y), Fx.LETTERS[i % Fx.LETTERS.size()], HORIZONTAL_ALIGNMENT_CENTER, -1, int((18 + i % 4 * 5) * scale), Color(GOLD.lightened(0.3), 0.9 * a))
+		if i % 3 == 0:   # a fleck of a page among the motes
+			var r := Vector2.from_angle(_t * 2.0 + i) * 6.0 * scale
+			var n := r.orthogonal() * 0.7
+			_canvas.draw_colored_polygon(PackedVector2Array([Vector2(x, y) - r - n, Vector2(x, y) + r - n, Vector2(x, y) + r + n, Vector2(x, y) - r + n]), Color(GOLD.lightened(0.3), 0.8 * a))
 		else:
 			SoftGlow.paint(_canvas, Vector2(x, y), (7.0 + (i % 3) * 4.0) * scale, Color(GOLD.lightened(0.3), 0.7 * a))
 
