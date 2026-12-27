@@ -22,13 +22,52 @@ static func paper() -> Texture2D:
 static func paint(c: CanvasItem, r: Rect2, t: Texture2D, strength := 1.0) -> void:
 	c.draw_texture_rect_region(t, r, Rect2(r.position, r.size), Color(1, 1, 1, strength))
 
-## draw_rect, and the grain over it when it is a solid surface big enough to show one
-static func rect(c: CanvasItem, r: Rect2, col: Color, strength := 0.6) -> void:
-	c.draw_rect(r, col)
-	if col.a > 0.95 and absf(r.size.x * r.size.y) > 2400.0 and minf(absf(r.size.x), absf(r.size.y)) > 10.0:
-		if c.texture_repeat != CanvasItem.TEXTURE_REPEAT_ENABLED:
-			c.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		paint(c, r.abs(), for_colour(col), strength)
+## draw_rect, and the grain and wear over it when it is a solid surface big enough to show them.
+## With a Sketch, the shapes and grain go into it instead, to be drawn together by its flush().
+static func rect(c: CanvasItem, r: Rect2, col: Color, strength := 0.6, sk: Sketch = null) -> void:
+	var solid := col.a > 0.95 and absf(r.size.x * r.size.y) > 2400.0 and minf(absf(r.size.x), absf(r.size.y)) > 10.0
+	if sk == null:
+		if not solid:
+			c.draw_rect(r, col)
+			return
+		sk = Sketch.direct(c)
+	sk.rect(r, col)
+	if solid:
+		sk.grain(r.abs(), for_colour(col), strength)
+		wear(sk, r.abs(), col)
+
+## what makes a block read as a made thing and not a flat shape: its top lip catching the light with a
+## shadow under it, darker sides, a few chips knocked out of the edge and, on big faces, a crack running
+## down. Placed by the block's own position, so it is the same every time it is drawn.
+static func wear(sk: Sketch, r: Rect2, col: Color) -> void:
+	var lip := minf(2.0, r.size.y * 0.15)
+	sk.rect(Rect2(r.position, Vector2(r.size.x, lip)), col.lightened(0.16))
+	sk.rect(Rect2(r.position + Vector2(0, lip), Vector2(r.size.x, minf(4.0, r.size.y * 0.2))), Color(0, 0, 0, 0.16))
+	sk.rect(Rect2(r.position + Vector2(0, lip), Vector2(1.5, r.size.y - lip)), col.lightened(0.07))
+	sk.rect(Rect2(r.end.x - 2.0, r.position.y + lip, 2.0, r.size.y - lip), Color(0, 0, 0, 0.22))
+	if r.size.x < 30.0 or r.size.y < 12.0:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector2i(r.position.round()))
+	var dent := col.darkened(0.45)
+	var x := r.position.x + rng.randf_range(20.0, 90.0)
+	while x < r.end.x - 16.0:
+		var w := rng.randf_range(5.0, 13.0)
+		var d := rng.randf_range(2.0, minf(6.0, r.size.y * 0.3))
+		sk.poly(PackedVector2Array([Vector2(x, r.position.y), Vector2(x + w, r.position.y),
+			Vector2(x + w * 0.7, r.position.y + d), Vector2(x + w * 0.2, r.position.y + d * 0.7)]), dent)
+		x += rng.randf_range(70.0, 190.0)
+	if r.size.y < 60.0 or r.size.x < 120.0:
+		return
+	var cx := r.position.x + rng.randf_range(30.0, 260.0)
+	while cx < r.end.x - 30.0:
+		var p := Vector2(cx, r.position.y + 3.0)
+		var line := PackedVector2Array([p])
+		for k in rng.randi_range(3, 5):
+			p += Vector2(rng.randf_range(-7.0, 7.0), rng.randf_range(6.0, 13.0))
+			line.append(p)
+		sk.polyline(line, Color(0, 0, 0, 0.32), 1.2)
+		cx += rng.randf_range(320.0, 700.0)
 
 ## stone for cool or grey fills, wood for warm, saturated ones
 static func for_colour(col: Color) -> Texture2D:

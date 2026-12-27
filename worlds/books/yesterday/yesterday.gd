@@ -153,22 +153,22 @@ func i_of(key: String) -> int:
 	return -1
 
 func _draw() -> void:
+	# the boards and their seams are in the wood itself (Textures); here the sunlit lip and the dust
+	var sk := Sketch.new()
+	var lips := Sketch.new()
 	for r in ground:
-		Textures.rect(self, r, ground_colour)
+		Textures.rect(self, r, ground_colour, 0.6, sk)
 		if r.size.x < 70.0 and r.size.y > 200.0:
 			continue                                   # walls stay plain
-		# worn boards of an old street: a sunlit lip, then a dark seam every course
-		draw_rect(Rect2(r.position, Vector2(r.size.x, 4)), edge_colour.darkened(0.3))
-		draw_line(r.position, Vector2(r.end.x, r.position.y), edge_colour, 2.0)
-		var y := r.position.y + 28.0
-		while y < minf(r.end.y, r.position.y + 140.0):
-			draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), ground_colour.lightened(0.07), 1.2)
-			y += 28.0
+		lips.rect(Rect2(r.position, Vector2(r.size.x, 4)), edge_colour.darkened(0.3))
+		lips.line(r.position, Vector2(r.end.x, r.position.y), edge_colour, 2.0)
 		# dust gathers along each edge: the town has stood still since yesterday
 		var x := r.position.x + 6.0
 		var k := 0
 		while x < r.end.x - 6.0:
 			var h := 1.5 + fmod(sin(x * 0.37) * 43758.5, 1.0) * 2.5
-			draw_line(Vector2(x, r.position.y + 2), Vector2(x + 7, r.position.y + 2), Color(TRACE, 0.08 + 0.04 * (k % 3)), absf(h))
+			lips.line(Vector2(x, r.position.y + 2), Vector2(x + 7, r.position.y + 2), Color(TRACE, 0.08 + 0.04 * (k % 3)), absf(h))
 			x += 11.0
 			k += 1
+	sk.flush(self, "ground")
+	lips.flush(self, "lips")

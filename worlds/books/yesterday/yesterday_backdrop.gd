@@ -42,36 +42,52 @@ func _draw() -> void:
 	if front:
 		_front(rng)
 		return
+	var art := RandomNumberGenerator.new()      # the finer build, kept apart so the skyline stays as it was
+	art.seed = seed + 7919
+	var sk := Sketch.new()
+	var smoke := []
 	var x := -300.0
 	while x < length:
 		var w := rng.randf_range(110.0, 200.0)
 		var h := rng.randf_range(0.4, 1.0) * tallest
 		var top := base - h
-		Textures.rect(self, Rect2(x, top, w, h + 400.0), tint, 0.3)
+		Textures.rect(self, Rect2(x, top, w, h + 400.0), tint, 0.3, sk)
+		Facade.wall(sk, Rect2(x, top, w, h), base, tint, art)
 		# a pitched roof, or a flat one with a parapet; a chimney on most
 		if rng.randf() < 0.7:
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 10, top), Vector2(x + w + 10, top), Vector2(x + w * 0.5, top - w * 0.45)]), tint.darkened(0.15))
+			Facade.roof(sk, x - 10, x + w + 10, top, top - w * 0.45, tint.darkened(0.15))
 		else:
-			Textures.rect(self, Rect2(x - 6, top - 10, w + 12, 12), tint.lightened(0.05))
+			Textures.rect(self, Rect2(x - 6, top - 10, w + 12, 12), tint.lightened(0.05), 0.6, sk)
 		if rng.randf() < 0.75:
 			var cx := x + rng.randf_range(0.2, 0.7) * w
 			var ctop := top - w * 0.3 - rng.randf_range(10.0, 40.0)
-			Textures.rect(self, Rect2(cx, ctop, 16, top - ctop + 10), tint.darkened(0.1))
-			for s in 4:
-				draw_circle(Vector2(cx + 8 + s * 9 + sin(s) * 4, ctop - 12 - s * 16), 7.0 + s * 3.0, Color(0.5, 0.36, 0.38, 0.12 - s * 0.025))
+			Textures.rect(self, Rect2(cx, ctop, 16, top - ctop + 10), tint.darkened(0.1), 0.6, sk)
+			smoke.append(Vector2(cx, ctop))
 		for wy in range(int(top + 30), int(base), 50):
 			for wx in range(int(x + 18), int(x + w - 18), 34):
 				var lit := rng.randf()
 				if lit < 0.2:
-					draw_rect(Rect2(wx, wy, 12, 18), Color(0.98, 0.66, 0.38, 0.55))
+					Facade.window(sk, Rect2(wx, wy, 12, 18), Color(0.98, 0.66, 0.38, 0.55), tint, true)
 				elif lit < 0.24:
 					# a pale shape at a window: someone who stood there, yesterday
-					draw_rect(Rect2(wx, wy, 12, 18), Color(0.14, 0.1, 0.12))
-					draw_circle(Vector2(wx + 6, wy + 6), 3.0, Color(TRACE, 0.4))
-					draw_rect(Rect2(wx + 3, wy + 9, 6, 9), Color(TRACE, 0.35))
+					sk.rect(Rect2(wx, wy, 12, 18), Color(0.14, 0.1, 0.12))
+					sk.poly(_disc(Vector2(wx + 6, wy + 6), 3.0), Color(TRACE, 0.4))
+					sk.rect(Rect2(wx + 3, wy + 9, 6, 9), Color(TRACE, 0.35))
+				elif art.randf() < 0.3:
+					Facade.window(sk, Rect2(wx, wy, 12, 18), tint.darkened(0.4), tint, false)
 		# the long evening shadow each house throws down the street
-		draw_colored_polygon(PackedVector2Array([Vector2(x + w, base), Vector2(x + w + h * 0.5, base + 40), Vector2(x + h * 0.5, base + 40), Vector2(x, base)]), Color(0, 0, 0, 0.18))
+		sk.poly(PackedVector2Array([Vector2(x + w, base), Vector2(x + w + h * 0.5, base + 40), Vector2(x + h * 0.5, base + 40), Vector2(x, base)]), Color(0, 0, 0, 0.18))
 		x += w + rng.randf_range(6.0, 50.0)
+	sk.flush(self)
+	for c in smoke:
+		for s in 4:
+			draw_circle(Vector2(c.x + 8 + s * 9 + sin(s) * 4, c.y - 12 - s * 16), 7.0 + s * 3.0, Color(0.5, 0.36, 0.38, 0.12 - s * 0.025))
+
+static func _disc(c: Vector2, r: float) -> PackedVector2Array:
+	var p := PackedVector2Array()
+	for k in 10:
+		p.append(c + Vector2.from_angle(k * TAU / 10.0) * r)
+	return p
 
 ## the nearest layer: garden railings, a gate left open, a lamp post, all below the walking line
 func _front(rng: RandomNumberGenerator) -> void:

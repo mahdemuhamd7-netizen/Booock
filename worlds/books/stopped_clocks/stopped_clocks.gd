@@ -133,20 +133,14 @@ func _process(delta: float) -> void:
 			_say(DialogueLines.STOPPED_CLOCKS_ARRIVE)
 
 func _draw() -> void:
+	# the courses of the paving are in the stone itself (Textures); here only its bright worn lip
+	var sk := Sketch.new()
+	var lips := Sketch.new()
 	for r in ground:
-		Textures.rect(self, r, ground_colour)
+		Textures.rect(self, r, ground_colour, 0.6, sk)
 		if r.size.y > 300.0 and r.size.x < 100.0:
 			continue                                     # the walls at the ends stay plain
-		# paving: a bright worn lip, then courses of stone
-		draw_rect(Rect2(r.position, Vector2(r.size.x, 5)), edge_colour.darkened(0.35))
-		draw_line(r.position, Vector2(r.end.x, r.position.y), edge_colour, 2.0)
-		var y := r.position.y + 34.0
-		var row := 0
-		while y < minf(r.end.y, 800.0):
-			draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), ground_colour.lightened(0.09), 1.5)
-			var x := r.position.x + 40.0 + 40.0 * (row % 2)
-			while x < r.end.x:
-				draw_line(Vector2(x, y - 34.0), Vector2(x, y), ground_colour.lightened(0.06), 1.5)
-				x += 80.0
-			y += 34.0
-			row += 1
+		lips.rect(Rect2(r.position, Vector2(r.size.x, 5)), edge_colour.darkened(0.35))
+		lips.line(r.position, Vector2(r.end.x, r.position.y), edge_colour, 2.0)
+	sk.flush(self, "ground")
+	lips.flush(self, "lips")
