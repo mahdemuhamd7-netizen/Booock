@@ -15,7 +15,7 @@ const QUARTERS := [[0.0, "بوابة المدينة", "clock_gate"], [1560.0, "�
 	[12760.0, "غرفة ضوء القمر", "moon_mirrors"], [13560.0, "وجه الساعة", "clock_face"]]
 const BELLS := 7             # the bell tower's quarter
 const BRIDGE_DONE_X := 7800.0   # the far bank of the canal
-const HINT_AFTER := 75.0     # seconds in a quarter before help begins: a stir, then a trail, then the answer drawn
+const HINT_AFTER := 180.0    # seconds in a quarter before the trail; a stir at half that, the answer drawn at twice it
 
 var waited: Array[float] = []     # seconds spent in each quarter while its puzzle stands
 var awake: Array[float] = []      # 0 still, 1 moving: eases up once a quarter's clock is right
@@ -35,7 +35,9 @@ func _ready() -> void:
 	$TornPage.read.connect(_on_page_read)
 	$Bells.solved.connect(_late_page)
 	$UI/DialogueBox.finished.connect(_on_talk_finished)
-	$Watch.used.connect(func(_by): $UI/HUD.show_title("لگيت ساعة جيب: إيقاف الزمن"))
+	$Watch.used.connect(func(_by):
+		$UI/HUD.show_title("لگيت ساعة جيب: إيقاف الزمن")
+		_say(DialogueLines.GUIDE["watch"]))
 	_late_page()
 
 ## The secret: back at the city gate once the bells have set time going, a page lies where nothing was.

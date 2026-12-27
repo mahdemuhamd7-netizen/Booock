@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/stopped_clocks.gd" id="1"]
 [ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
@@ -39,6 +39,7 @@
 [ext_resource type="Script" path="res://systems/world/hidden_hollow.gd" id="37"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/canal_splash.gd" id="38"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/knock_door.gd" id="39"]
+[ext_resource type="Script" path="res://systems/world/guide_note.gd" id="40"]
 
 [node name="StoppedClocks" type="Node2D"]
 script = ExtResource("1")
@@ -98,6 +99,21 @@ position = Vector2(200, 598)
 [node name="Exit" type="Node2D" parent="."]
 position = Vector2(140, 600)
 script = ExtResource("6")
+
+[node name="GuideGate" type="Node2D" parent="."]
+position = Vector2(505, 600)
+script = ExtResource("40")
+topic = "gate"
+
+[node name="GuidePuzzles" type="Node2D" parent="."]
+position = Vector2(1640, 600)
+script = ExtResource("40")
+topic = "puzzles"
+
+[node name="GuideSlash" type="Node2D" parent="."]
+position = Vector2(7150, 600)
+script = ExtResource("40")
+topic = "slash"
 
 [node name="Lever" type="Node2D" parent="."]
 position = Vector2(640, 600)

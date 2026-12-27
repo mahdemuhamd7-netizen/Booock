@@ -380,6 +380,8 @@ func _run() -> void:
 	await frames(10)
 	check(root.get_node("AbilityManager").has(&"time_stop"), "the pocket watch on the roof gives the stopping of time")
 	check(not W.get_node("UI/TouchControls")._talk_shown, "and its button goes with it")
+	check(W.get_node("UI/DialogueBox").is_open() and W.get_node("UI/DialogueBox")._lines == DialogueLines.GUIDE["watch"], "a page of how to play tells what the watch does")
+	await talk_through()
 	await walk(8150)
 	check(w.global_position.x > 8100.0, "down past the house %s" % w.global_position)
 
@@ -594,6 +596,14 @@ func _run() -> void:
 			Input.action_release("move_right")
 	await release_all()
 	check(PM.has(&"wing1_book1", "items", "clocks_bird_page") and w.global_position.y < 302.0, "slashing down from bird to bird, he reaches the roof and its page %s" % w.global_position)
+
+	# how to play: pages pinned where each thing is first needed, glowing until read
+	for n in ["GuideGate", "GuidePuzzles", "GuideSlash"]:
+		check(W.get_node(n).has_method("is_read") and DialogueLines.GUIDE.has(W.get_node(n).topic), "%s says how to play" % n)
+	check(DialogueLines.GUIDE.keys().all(func(k): return DialogueLines.GUIDE[k].all(func(l): return TranslationServer.get_translation_object("en").get_message(l["text"]) != "")), "every line of how to play has its English")
+	# the clock puzzles hand nothing over: the shadow reads backwards, the bells carry signs, not times
+	check(W.get_node("Bells").MOMENT_SIGNS.keys() == W.get_node("Bells").MOMENT_BELLS.keys(), "every bell of the moments carries a townsperson's sign")
+	check(W.HINT_AFTER >= 180.0 and W.get_node("Lock").HINT_AFTER >= 360.0, "help waits minutes, not seconds")
 
 	# the hint
 	PM.book(&"wing1_book1").puzzles = ["clock_gate"]

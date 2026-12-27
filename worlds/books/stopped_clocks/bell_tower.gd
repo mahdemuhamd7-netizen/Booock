@@ -3,9 +3,10 @@ extends Node2D
 ## The tower plays a tune on its lamps and bells; the Wanderer strikes the bells below in the same order.
 ## The tune starts at three notes and grows to four. A wrong bell only makes the tower play it again.
 ## Lamps hang in the same order as the bells, so it can be solved by eye, without sound or colour.
-## Then the tower falls silent: three bells carry a small clock face with the times the townsfolk showed
-## in the square of the moment, and he strikes them in the order of those times. A wrong bell starts that
-## round again.
+## Then the tower falls silent: three bells carry the sign of one townsperson's movement (a drop for the
+## one reaching to the water, an open hand for the one waving, a key for the one winding), and he strikes
+## them in the order of the times those three showed in the square of the moment. The bells give no
+## times: he has to remember, or go back and look. A wrong bell starts that round again.
 
 signal solved
 
@@ -14,6 +15,8 @@ const FIRST := 3
 const LAST := 4
 ## bell -> the minute past eleven its clock face shows; struck in the order of the times
 const MOMENT_BELLS := {3: 52, 0: 53, 4: 54}
+## bell -> the movement of the townsperson whose moment it is (Townsperson.kind: reach, wave, wind)
+const MOMENT_SIGNS := {3: 0, 0: 1, 4: 2}
 const BELLS := [-280.0, -140.0, 0.0, 140.0, 280.0]
 const NOTES := [&"bell_a", &"bell_b", &"bell_c", &"bell_d", &"bell_e"]
 const COLOURS := [Color(0.95, 0.42, 0.35), Color(0.98, 0.76, 0.36), Color(0.5, 0.85, 0.5), Color(0.45, 0.72, 0.98), Color(0.8, 0.55, 0.95)]
@@ -199,7 +202,27 @@ func _draw() -> void:
 			SoftGlow.paint(self, c, 34.0, Color(0.72, 0.84, 0.95, 0.35))
 			if city.hinting(StoppedClocks.BELLS) and k == moment_order()[at]:
 				SoftGlow.paint(self, Vector2(BELLS[k], -36), 60.0, Color(1.0, 0.85, 0.5, 0.45 + 0.35 * sin(_t * 4.0)))
-		ClockFace.draw_on(self, c, 15.0, StoppedClocks.BRONZE if now else StoppedClocks.BRONZE.darkened(0.3), Color(0.08, 0.09, 0.12), 11, MOMENT_BELLS[k])
+		draw_circle(c, 15.0, Color(0.08, 0.09, 0.12))
+		var ink := StoppedClocks.BRONZE if now else StoppedClocks.BRONZE.darkened(0.3)
+		draw_circle(c, 15.0, ink, false, 2.0, true)
+		_movement(c, MOMENT_SIGNS[k], ink)
 	# where to stand and hear it again: a listening horn
 	draw_rect(Rect2(-423, -34, 6, 34), Color(0.2, 0.15, 0.12))
 	draw_colored_polygon(PackedVector2Array([Vector2(-428, -38), Vector2(-418, -34), Vector2(-396, -44), Vector2(-404, -66)]), StoppedClocks.BRONZE.darkened(0.2))
+
+## the sign of a townsperson's one movement, small, on a bell
+func _movement(c: Vector2, kind: int, col: Color) -> void:
+	match kind:
+		0:   # a drop of the basin's water
+			draw_circle(c + Vector2(0, 3), 5.0, col)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-4.4, 1.5), c + Vector2(0, -9), c + Vector2(4.4, 1.5)]), col)
+		1:   # an open hand, raised
+			draw_circle(c + Vector2(0, 4), 4.5, col)
+			for f in 4:
+				draw_line(c + Vector2(-3.0 + f * 2.0, 2), c + Vector2(-4.5 + f * 3.0, -7.0 + absf(f - 1.5) * 1.5), col, 1.6)
+			draw_line(c + Vector2(4, 4), c + Vector2(8, 0), col, 1.6)
+		_:   # a winding key
+			draw_arc(c + Vector2(-4, -4), 4.0, 0.0, TAU, 12, col, 1.8)
+			draw_line(c + Vector2(-1, -1), c + Vector2(7, 7), col, 1.8)
+			draw_line(c + Vector2(4, 4), c + Vector2(7, 1), col, 1.6)
+			draw_line(c + Vector2(6, 6), c + Vector2(9, 3), col, 1.6)

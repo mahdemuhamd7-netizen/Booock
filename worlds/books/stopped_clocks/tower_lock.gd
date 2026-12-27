@@ -9,7 +9,7 @@ const KEY := "clock_lock"
 const CODE := {"moon": 4, "sun": 8, "star": 11}
 const ORDER := ["star", "moon", "sun"]      # the dials from left to right
 const GAP := 90.0
-const HINT_AFTER := 90.0
+const HINT_AFTER := 360.0    # six minutes by the lock before the right hours show, faintly
 const FROST := Color(0.72, 0.84, 0.95)
 
 class LockDial extends Interactable:
