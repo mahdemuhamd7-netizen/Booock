@@ -11,6 +11,7 @@ const SIZE := 108
 var write := 0.0
 ## 0 to 1 once the menu comes: the book shuts again and turns to show its spine, the name along it
 var close := 0.0
+var _base := Transform2D.IDENTITY   # where the book is drawn this frame; the cover's title is drawn relative to it
 var _t := 0.0
 
 var _wide := 0.0
@@ -112,8 +113,16 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 ## how much of the name is written, 0 to 1
+const SECS := 5.4    # how long the whole opening takes, in seconds
+
+## The opening's timeline without the page turning: the book opens, stops while two leaves are turned
+## (from 2 to 3 seconds in, the leaves taking till 3.4), then the name is written.
+func _tl() -> float:
+	var r := write * SECS
+	return r / 4.4 if r < 2.0 else (2.0 / 4.4 if r < 3.0 else (r - 1.0) / 4.4)
+
 func _pen() -> float:
-	return smoothstep(0.58, 0.94, write)
+	return smoothstep(0.58, 0.94, _tl())
 
 func _draw() -> void:
 	if write <= 0.0:
@@ -123,17 +132,17 @@ func _draw() -> void:
 		_spine_view(smoothstep(0.5, 1.0, close))
 		_beneath()
 		return
-	var appear := smoothstep(0.0, 0.12, write)
+	var appear := smoothstep(0.0, 0.12, _tl())
 	# the cover swings over (with the half of the pages it carries) as the book opens, and back as it shuts
-	var opening := ease(smoothstep(0.18, 0.46, write), -1.8)
+	var opening := ease(smoothstep(0.18, 0.46, _tl()), -1.8)
 	var cover := PI * opening * (1.0 - ease(shut, -1.8))
-	var going := 1.0 if close <= 0.0 else -1.0    # which way it is moving, for the way the paper lags
-	var leaves := smoothstep(0.47, 0.66, write) if close <= 0.0 else 1.0
-	var light := smoothstep(0.5, 0.8, write) * (0.9 + 0.1 * sin(_t * 1.3)) * (1.0 - smoothstep(0.0, 0.3, close))
+	var leaves := clampf((write * SECS - 2.0) / 1.4, 0.0, 1.0) if close <= 0.0 else 1.0
+	var light := smoothstep(0.5, 0.8, _tl()) * (0.9 + 0.1 * sin(_t * 1.3)) * (1.0 - smoothstep(0.0, 0.3, close))
 	# shut, the book lies in the middle; as it opens it settles with its spine in the middle
-	var shift := PAGE.x * 0.5 * (1.0 - smoothstep(0.16, 0.42, write) + shut)
+	var shift := PAGE.x * 0.5 * (1.0 - smoothstep(0.16, 0.42, _tl()) + shut)
 	_off = Vector2(shift, 6.0 * (1.0 - appear))
-	draw_set_transform(_off, 0.0, Vector2.ONE)
+	_base = Transform2D(0.0, _off)
+	draw_set_transform_matrix(_base)
 	SoftGlow.paint(self, SPINE + Vector2(0, PAGE.y * 0.5), 300.0 * appear, Color(Ink.INK.lightened(0.2), 0.55 * appear))
 	SoftGlow.paint(self, SPINE + Vector2(0, PAGE.y * 0.45), 330.0 * light, Color(Ink.GOLD, 0.32 * light))
 	var a := Color(1, 1, 1, appear)
@@ -141,18 +150,16 @@ func _draw() -> void:
 	_board(-1.0, 1.0, a)
 	_pages(-1.0, 1.0, a)
 	# the front half: lying shut over the left block, turning on the spine, or lying open on the right
-	if cover <= 0.001:
-		_board(-1.0, 1.0, a, true)
-	elif cover >= PI - 0.001:
+	if cover >= PI - 0.001:
 		_board(1.0, 1.0, a)
 		_pages(1.0, 1.0, a)
 	else:
-		_turning_half(cover, going, a.a)
+		_turning_half(cover, a)
 	# two leaves turned over from left to right once the cover lies open, each curving as it goes
-	for k in 2:
-		var u := clampf(leaves * 2.0 - k * 0.75, 0.0, 1.0)
+	for k in 2 if close <= 0.0 else 0:
+		var u := clampf((leaves * 1.4 - k * 0.6) / 0.8, 0.0, 1.0)
 		if u > 0.0 and u < 1.0:
-			_turning_leaf(PI * ease(u, -1.6), 1.0, a.a)
+			_turning_leaf(u, a.a)
 	# the rays and the gold dust rising off the open pages
 	if light > 0.0:
 		_rays(light)
@@ -181,8 +188,10 @@ func _spine_view(u: float) -> void:
 	# the cover, narrowing as it turns away
 	if cw > 1.0:
 		var sx := cw / (PAGE.x + 8.0)
-		draw_set_transform(Vector2(x0 + cw - sx * SPINE.x, 0), 0.0, Vector2(sx, 1.0))
-		_board(-1.0, 1.0, Color(1, 1, 1, 1), u < 0.25)
+		_base = Transform2D(Vector2(sx, 0.0), Vector2(0.0, 1.0), Vector2(x0 + cw - sx * SPINE.x, 0.0))
+		draw_set_transform_matrix(_base)
+		_board(-1.0, 1.0, Color(1, 1, 1, 1), true)
+		_base = Transform2D.IDENTITY
 		draw_set_transform(Vector2.ZERO)
 	if sw < 1.0:
 		return
@@ -247,10 +256,10 @@ func _board(side: float, _k: float, a: Color, face := false) -> void:
 		var act := tr(ACT)
 		var fs := 34 if Lang.arabic() else 26
 		var tw := f.get_string_size(act, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_set_transform(_off + mid + Vector2(0, -64), 0.0, Vector2(squeeze, 1.0))
+		draw_set_transform_matrix(_base * Transform2D(0.0, Vector2(squeeze, 1.0), 0.0, mid + Vector2(0, -64)))
 		draw_string(f, Vector2(-tw * 0.5, 0), act, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.16, 0.05, 0.03, a.a))
 		draw_string(f, Vector2(-tw * 0.5, -2), act, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, gold)
-		draw_set_transform(_off, 0.0, Vector2.ONE)
+		draw_set_transform_matrix(_base)
 		var rule := 60.0 * squeeze
 		draw_line(mid + Vector2(-rule, -52), mid + Vector2(rule, -52), Color(gold, gold.a * 0.7), 1.2, true)
 	# the clasp across the fore-edge
@@ -295,110 +304,202 @@ func _page_shape(w: float, off: Vector2, col: Color, alpha: float, top := false)
 			draw_line(SPINE + Vector2(w * 0.12, y), SPINE + Vector2(w * 0.88, y), Color(0.62, 0.42, 0.2, alpha * 0.55), 1.2, true)
 			Ink.diamond(self, SPINE + Vector2(w * 0.5, y), 3.5, Color(0.62, 0.42, 0.2, alpha * 0.7))
 
-const LIFT := 0.3     # how far a sheet standing up off the spine seems to rise toward the eye, per pixel
+# The turning parts of the book are worked out in 3D and projected, so they bend, foreshorten and catch the
+# light like the real thing: X across (0 at the spine, minus to the left), Y down the page from its top
+# edge, Z up off the page toward the eye. Lying flat (Z 0) a point lands exactly where the flat drawings put
+# it, so nothing jumps when a page or the cover settles.
+const FOCAL := 1100.0    # how far the eye is: nearer parts look a little bigger
+const TILT := 0.32       # the eye is a little in front of the book, so what stands up rises on the screen
+const THICK := 12.0      # the half of the book that turns with the cover, cover and pages together
+const LIGHT := Vector2(-0.35, 1.0)    # the light, from the upper left, in (X, Z)
 
-## where a point of a turning sheet is: `d` its distance out from the spine (0 to `w`), `v` 0 at the
-## sheet's top edge to 1 at its foot, `theta` 0 lying on the left to PI lying on the right. Paper lags:
-## its outer part trails the turn by `lag`, the way a page curves as it is lifted.
-func _sheet(d: float, v: float, w: float, theta: float, lag: float, going: float) -> Vector2:
-	var u := d / w
-	var th := clampf(theta - going * lag * sin(theta) * u * u, 0.0, PI)
-	var bow := SAG * sin(pow(u, 0.6) * PI * 0.9)
-	var top := SPINE.y - bow
-	var foot := SPINE.y + PAGE.y - bow * 0.6
-	return Vector2(SPINE.x - cos(th) * d, lerpf(top, foot, v) - sin(th) * d * LIFT)
+func _p3(q: Vector3) -> Vector2:
+	var p := FOCAL / (FOCAL - q.z)
+	return Vector2(SPINE.x + q.x * p, SPINE.y + PAGE.y * 0.5 + (q.y - PAGE.y * 0.5) * p - q.z * TILT * p)
 
-func _outline(w: float, theta: float, lag: float, going: float, v0 := 0.0, v1 := 1.0, d0 := 0.0, d1 := -1.0) -> PackedVector2Array:
-	if d1 < 0.0:
-		d1 = w
-	var pts := PackedVector2Array()
-	for i in 15:
-		pts.append(_sheet(lerpf(d0, d1, i / 14.0), v0, w, theta, lag, going))
-	for i in 15:
-		pts.append(_sheet(lerpf(d1, d0, i / 14.0), v1, w, theta, lag, going))
-	return pts
+## how lit a surface is whose face points along `n` (X, Z): 1 lying face up, darker turned from the light
+func _lit(n: Vector2) -> float:
+	var k := clampf(n.dot(LIGHT.normalized()) / LIGHT.normalized().y, 0.0, 1.0)
+	return lerpf(0.5, 1.0, k)
 
+## the bow of a page lying open, highest by the spine, as the flat drawings have it
+func _bow(u: float, v: float) -> float:
+	return SAG * sin(pow(u, 0.6) * PI * 0.9) * lerpf(1.0, 0.6, v)
 
-## a page of the book wherever it lies or turns: the paper and its grain, the edge browned with age,
-## the shade in the gutter and the fine rules, so a page turning looks the same as one lying still
-func _paper_sheet(w: float, theta: float, lag: float, going: float, col: Color, alpha: float) -> void:
-	var pts := _outline(w, theta, lag, going)
-	draw_colored_polygon(pts, Color(col, alpha))
-	var uvs := PackedVector2Array()
-	for q in pts:
-		uvs.append(q / 256.0)
-	draw_polygon(pts, PackedColorArray([Color(1, 1, 1, alpha * 0.9)]), uvs, Textures.paper())
-	for k in 4:
-		draw_colored_polygon(_outline(w, theta, lag, going, 0.0, 1.0, w * (1.0 - k * 0.07), w), Color(0.42, 0.27, 0.13, alpha * 0.07))
-	draw_colored_polygon(_outline(w, theta, lag, going, 0.0, 1.0, 0.0, w * 0.06), Color(0.3, 0.2, 0.12, alpha * 0.25))
-	var ink := Color(0.62, 0.42, 0.2, alpha * 0.55)
-	for v in [18.0 / PAGE.y, (PAGE.y - 22.0) / PAGE.y]:
-		var a := _sheet(w * 0.12, v, w, theta, lag, going)
-		var b := _sheet(w * 0.88, v, w, theta, lag, going)
-		var m := _sheet(w * 0.5, v, w, theta, lag, going)
-		var line := PackedVector2Array()
-		for i in 9:
-			line.append(_sheet(lerpf(w * 0.12, w * 0.88, i / 8.0), v, w, theta, lag, going))
-		draw_polyline(line, ink, 1.2, true)
-		Ink.diamond(self, m, 3.5, Color(0.62, 0.42, 0.2, alpha * 0.7))
-	draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.45, 0.32, 0.2, alpha * 0.7), 1.2, true)
+## The shadow something lifted throws on what lies under it, the light being up and to the left.
+func _shadow(q: Vector3) -> Vector2:
+	return _p3(Vector3(q.x + q.z * 0.55, q.y + q.z * 0.12, 0.0))
 
-## A single leaf turning over the spine: lifted and curved, its front lit while it rises from the left,
-## its back in shade as it comes down on the right, and the shadow it throws on the page below.
-func _turning_leaf(theta: float, going: float, alpha: float) -> void:
+## One leaf turned over from left to right, `t` 0 lying on the left to 1 lying on the right. It is held by
+## its outer foot corner: that corner lifts first and leads, so the leaf curls along a slant; near the end
+## the part by the spine comes down first and the rest settles after it. The leaf is a mesh of small pieces,
+## each lit by how it faces the light, drawn from the back forward, with its front or its back showing.
+func _turning_leaf(t: float, alpha: float) -> void:
 	var w := PAGE.x - 2.0
-	var side := 1.0 if theta > PI * 0.5 else -1.0
-	var shadow := _outline(w, PI if side > 0.0 else 0.0, 0.0, going)
-	draw_colored_polygon(shadow, Color(0.2, 0.12, 0.05, alpha * 0.18 * sin(theta)))
-	# lit full while it lies flat, a little shaded as it stands up off the page
-	var lit := 1.0 - 0.28 * sin(theta)
-	_paper_sheet(w, theta, 0.55, going, PARCHMENT * Color(lit, lit, lit), alpha)
+	var n := 18
+	var vs := [0.0, 18.0 / PAGE.y, 0.36, 0.64, (PAGE.y - 22.0) / PAGE.y, 1.0]
+	var grid: Array = []
+	var angs: Array = []
+	var flat := PackedFloat32Array()
+	for v in vs:
+		var lead := 0.08 * (float(v) - 0.5)
+		var inner := PI * smoothstep(0.1, 1.0, t)
+		var outer := PI * smoothstep(0.0, 0.84, t + lead)
+		var f := 1.0 - sin((inner + outer) * 0.5)
+		var row := PackedVector3Array()
+		var ang := PackedFloat32Array()
+		var q := Vector2.ZERO
+		for i in n + 1:
+			var u := float(i) / n
+			row.append(Vector3(q.x, float(v) * PAGE.y - _bow(u, v) * f, q.y))
+			ang.append(lerpf(inner, outer, pow(clampf((i - 0.0) / n, 0.0, 1.0), 1.4)))
+			if i < n:
+				var phi := lerpf(inner, outer, pow((i + 0.5) / n, 1.4))
+				q += Vector2(-cos(phi), sin(phi)) * (w / n)
+		grid.append(row)
+		angs.append(ang)
+		flat.append(f)
+	var lift := sin(PI * t)
+	# its shadow on the page below, strongest while it stands up
+	for i in n:
+		var sh := PackedVector2Array([_shadow(grid[0][i]), _shadow(grid[0][i + 1]), _shadow(grid[vs.size() - 1][i + 1]), _shadow(grid[vs.size() - 1][i])])
+		_quad(sh, PackedColorArray([Color(0.12, 0.07, 0.03, alpha * 0.13 * lift)]))
+	# the pieces, farthest from the eye first
+	var order: Array = []
+	for j in vs.size() - 1:
+		for i in n:
+			order.append(Vector3(grid[j][i].z + grid[j + 1][i + 1].z, i, j))
+	order.sort_custom(func(x, y): return x.x < y.x)
+	var ts := Vector2(Textures.paper().get_size())
+	var brown := Color(0.42, 0.27, 0.13)
+	for o in order:
+		var i := int(o.y)
+		var j := int(o.z)
+		var idx := [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]
+		var pts := PackedVector2Array()
+		for c in idx:
+			pts.append(_p3(grid[c.y][c.x]))
+		var area := 0.0
+		for k in 4:
+			area += pts[k].cross(pts[(k + 1) % 4])
+		var front := area < 0.0    # the side that lay face up on the left
+		var cols := PackedColorArray()
+		var tint := PackedColorArray()
+		var uvs := PackedVector2Array()
+		for c in idx:
+			var phi: float = angs[c.y][c.x]
+			var nv := Vector2(sin(phi), cos(phi)) * (1.0 if front else -1.0)
+			var b := _lit(nv)
+			var u := float(c.x) / n
+			var col := PARCHMENT.darkened(0.05) if front else PARCHMENT
+			col = col.lerp(brown, smoothstep(0.72, 1.0, u) * 0.24).lerp(Color(0.3, 0.2, 0.12), 0.25 * (1.0 - smoothstep(0.03, 0.08, u)))
+			cols.append(Color(col.r * b, col.g * b, col.b * b, alpha))
+			tint.append(Color(b, b, b, alpha * 0.9))
+			var d := u * w
+			var y0: float = grid[c.y][c.x].y + _bow(u, vs[c.y]) * flat[c.y] - _bow(u, vs[c.y])
+			uvs.append(Vector2(SPINE.x + (-d if front else d), SPINE.y + y0) / ts)
+		_quad(pts, cols)
+		_quad(pts, tint, uvs, Textures.paper())
+		var b0 := tint[0].r
+		var ink := Color(0.62 * b0, 0.42 * b0, 0.2 * b0, alpha * 0.55)
+		if (j == 1 or j == 4) and i >= 2 and i < n - 2:
+			draw_line(pts[0], pts[1], ink, 1.2, true)
+			if i == n / 2:
+				Ink.diamond(self, pts[0], 3.5, Color(ink, alpha * 0.7))
+		var edge := Color(0.45 * b0, 0.32 * b0, 0.2 * b0, alpha * 0.7)
+		if j == 0:
+			draw_line(pts[0], pts[1], edge, 1.2, true)
+		if j == vs.size() - 2:
+			draw_line(pts[3], pts[2], edge, 1.2, true)
+		if i == n - 1:
+			draw_line(pts[1], pts[2], edge, 1.2, true)
 
-## The front half of the book turning on the spine: the cover with the pages it carries. While it is on
-## the left its leather face is toward us; past the middle, the top page of the half it carries.
-func _turning_half(theta: float, going: float, alpha: float) -> void:
-	var w := PAGE.x + 8.0
-	var face_up := theta < PI * 0.5
+## a four-cornered piece of a mesh, drawn as two triangles so a piece seen edge-on or folded never breaks
+func _quad(pts: PackedVector2Array, cols: PackedColorArray, uvs := PackedVector2Array(), tex: Texture2D = null) -> void:
+	for tri in [[0, 1, 2], [0, 2, 3]]:
+		var p := PackedVector2Array([pts[tri[0]], pts[tri[1]], pts[tri[2]]])
+		if absf((p[1] - p[0]).cross(p[2] - p[0])) < 0.05:
+			continue
+		var c := cols if cols.size() == 1 else PackedColorArray([cols[tri[0]], cols[tri[1]], cols[tri[2]]])
+		if tex:
+			draw_polygon(p, c, PackedVector2Array([uvs[tri[0]], uvs[tri[1]], uvs[tri[2]]]), tex)
+		else:
+			draw_polygon(p, c)
+
+## a point of the half of the book that turns with the cover: `d` out from the spine, `y` down from the
+## page's top, `s` in from the leather toward the pages. `theta` 0 is shut, lying over the left half; PI is
+## lying open on the right. It is a stiff block: board and pages turn together, without bending.
+func _half_pt(d: float, y: float, s: float, theta: float) -> Vector3:
+	return Vector3(-cos(theta) * d - sin(theta) * s, y, sin(theta) * d - cos(theta) * s)
+
+## the flat drawing of one face of the half (the cover as it lies shut, or the pages as they lie open),
+## carried onto that face as it turns
+func _face_xf(theta: float, s: float, pages: bool) -> Transform2D:
+	var c := SPINE + Vector2((PAGE.x * 0.5) * (1.0 if pages else -1.0), PAGE.y * 0.5)
+	var at := func(q: Vector2) -> Vector2:
+		var d := (q.x - SPINE.x) if pages else (SPINE.x - q.x)
+		return _p3(_half_pt(d, q.y - SPINE.y, s, theta))
+	var o: Vector2 = at.call(c)
+	var ax: Vector2 = (at.call(c + Vector2(40, 0)) - o) / 40.0
+	var ay: Vector2 = (at.call(c + Vector2(0, 40)) - o) / 40.0
+	return Transform2D(ax, ay, o - ax * c.x - ay * c.y)
+
+## The cover and the pages it carries, turning on the spine as one stiff block: its shadow, the edges of
+## its pages (the fore-edge and the foot) with the board's thickness, and the leather face, title and all,
+## or the open page, whichever faces the eye. It is thin when it lies, so it meets the flat drawings.
+func _turning_half(theta: float, a: Color) -> void:
 	var lean := sin(theta)
-	# the thickness: the edges of the carried pages, under the cover or over it
-	for k in 4:
-		var off := (3.0 + k * 2.5) * (1.0 if face_up else -1.0)
-		var block := _outline(PAGE.x, theta, 0.08, going)
-		for i in block.size():
-			block[i] += Vector2(0, off * (1.0 - lean * 0.5))
-		draw_colored_polygon(block, Color(PARCHMENT.darkened(0.42 - k * 0.07), alpha))
-	if face_up:
-		var r := _outline(w, theta, 0.08, going, -0.03, 1.03)
-		var shade := 1.0 - 0.3 * lean
-		draw_colored_polygon(r, Color(LEATHER * Color(shade, shade, shade), alpha))
-		draw_polyline(r + PackedVector2Array([r[0]]), Color(LEATHER.darkened(0.45), alpha), 2.0, true)
-		var gold := Color(Ink.GOLD, alpha * 0.9 * shade)
-		var border := _outline(w, theta, 0.08, going, 0.06, 0.94, w * 0.08, w * 0.92)
-		draw_polyline(border + PackedVector2Array([border[0]]), gold, 2.0, true)
-		var mid := _sheet(w * 0.5, 0.5, w, theta, 0.08, going)
-		var sx := absf(_sheet(w * 0.6, 0.5, w, theta, 0.08, going).x - _sheet(w * 0.4, 0.5, w, theta, 0.08, going).x) / (w * 0.2)
-		draw_set_transform(_off + mid, 0.0, Vector2(maxf(sx, 0.02), 1.0))
-		draw_arc(Vector2.ZERO, 34.0, 0.0, TAU, 32, gold, 2.0, true)
-		var star := PackedVector2Array()
-		for k in 16:
-			var ang := k * TAU / 16.0 - PI * 0.5
-			star.append(Vector2(cos(ang), sin(ang)) * (24.0 if k % 2 == 0 else 10.0))
-		draw_colored_polygon(star, gold)
-		var f := NAME_FONT if Lang.arabic() else Ink.bold()
-		var act := tr(ACT)
-		var fs := 34 if Lang.arabic() else 26
-		var tw := f.get_string_size(act, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(f, Vector2(-tw * 0.5, -64), act, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.16, 0.05, 0.03, alpha))
-		draw_string(f, Vector2(-tw * 0.5, -66), act, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, gold)
-		draw_line(Vector2(-60, -52), Vector2(60, -52), Color(gold, gold.a * 0.7), 1.2, true)
-		draw_set_transform(_off, 0.0, Vector2.ONE)
-		var clasp := _sheet(w, 0.5, w, theta, 0.08, going)
-		draw_rect(Rect2(clasp + Vector2(-6, -9), Vector2(12, 18)), gold)
+	var th := THICK * sqrt(lean)
+	var w := PAGE.x + 8.0
+	var y0 := -6.0
+	var y1 := PAGE.y + 6.0
+	var board := th * 0.25
+	# the shadow it throws, while it stands up off the page
+	var sh := PackedVector2Array([_shadow(_half_pt(0, y0, 0, theta)), _shadow(_half_pt(w, y0, 0, theta)), _shadow(_half_pt(w, y1, 0, theta)), _shadow(_half_pt(0, y1, 0, theta))])
+	_quad(sh, PackedColorArray([Color(0.1, 0.06, 0.03, a.a * 0.2 * lean)]))
+	var face_n := Vector3(sin(theta), 0, cos(theta))
+	var mid := _half_pt(w * 0.5, PAGE.y * 0.5, 0, theta)
+	var eye := Vector3(-mid.x / FOCAL, TILT, 1.0)
+	var leather_up := face_n.dot(eye) > 0.0
+	# the fore-edge, facing up off the page while the block turns
+	if th > 0.5:
+		var fore := PackedVector2Array([_p3(_half_pt(w, y0, 0, theta)), _p3(_half_pt(w, y1, 0, theta)), _p3(_half_pt(w, y1, board, theta)), _p3(_half_pt(w, y0, board, theta))])
+		var edge_lit := _lit(Vector2(-cos(theta), sin(theta)))
+		_quad(fore, PackedColorArray([Color(LEATHER.darkened(0.2) * edge_lit, a.a)]))
+		var leaves := PackedVector2Array([_p3(_half_pt(PAGE.x, 0, board, theta)), _p3(_half_pt(PAGE.x, PAGE.y, board, theta)), _p3(_half_pt(PAGE.x, PAGE.y, th, theta)), _p3(_half_pt(PAGE.x, 0, th, theta))])
+		_quad(leaves, PackedColorArray([Color(PARCHMENT.darkened(0.3) * edge_lit, a.a)]))
+		for k in 3:
+			var s := lerpf(board, th, 0.3 + k * 0.22)
+			draw_line(_p3(_half_pt(PAGE.x, 2, s, theta)), _p3(_half_pt(PAGE.x, PAGE.y - 2, s, theta)), Color(PARCHMENT.darkened(0.1) * edge_lit, a.a * 0.8), 1.0, true)
+		# the foot of the block, toward the eye
+		var foot := PackedVector2Array([_p3(_half_pt(0, PAGE.y, board, theta)), _p3(_half_pt(PAGE.x, PAGE.y, board, theta)), _p3(_half_pt(PAGE.x, PAGE.y, th, theta)), _p3(_half_pt(0, PAGE.y, th, theta))])
+		_quad(foot, PackedColorArray([Color(PARCHMENT.darkened(0.38), a.a)]))
+		var bfoot := PackedVector2Array([_p3(_half_pt(0, y1, 0, theta)), _p3(_half_pt(w, y1, 0, theta)), _p3(_half_pt(w, y1, board, theta)), _p3(_half_pt(0, y1, board, theta))])
+		_quad(bfoot, PackedColorArray([Color(LEATHER.darkened(0.35), a.a)]))
+	# the face toward the eye, drawn as it lies flat and carried onto the turned face
+	var shade := _lit(Vector2(face_n.x, face_n.z) * (1.0 if leather_up else -1.0))
+	if leather_up:
+		var keep := _base
+		_base = _base * _face_xf(theta, 0.0, false)
+		draw_set_transform_matrix(_base)
+		_board(-1.0, 1.0, a, true)
+		_base = keep
+		draw_set_transform_matrix(_base)
+		_quad(_face_poly(theta, 0.0, false), PackedColorArray([Color(0, 0, 0, a.a * (1.0 - shade))]))
 	else:
-		var r := _outline(w, theta, 0.08, going, -0.03, 1.03)
-		draw_colored_polygon(r, Color(LEATHER.darkened(0.15), alpha))
-		var lit := 1.0 - 0.25 * lean
-		_paper_sheet(PAGE.x, theta, 0.08, going, PARCHMENT * Color(lit, lit, lit), alpha)
+		var keep := _base
+		_base = _base * _face_xf(theta, th, true)
+		draw_set_transform_matrix(_base)
+		_board(1.0, 1.0, a)
+		_pages(1.0, 1.0, a)
+		_base = keep
+		draw_set_transform_matrix(_base)
+		_quad(_face_poly(theta, th, true), PackedColorArray([Color(0.05, 0.03, 0.02, a.a * (1.0 - shade))]))
+
+## the outline of a turned face, to lay its shade over it
+func _face_poly(theta: float, s: float, pages: bool) -> PackedVector2Array:
+	var w := (PAGE.x + 8.0)
+	return PackedVector2Array([_p3(_half_pt(0, -6, s, theta)), _p3(_half_pt(w, -6, s, theta)), _p3(_half_pt(w, PAGE.y + 6, s, theta)), _p3(_half_pt(0, PAGE.y + 6, s, theta))])
 
 ## rays standing up out of the open pages
 func _rays(a: float) -> void:
@@ -413,7 +514,7 @@ func _rays(a: float) -> void:
 
 ## a fine rule with a diamond each side, and the name in the other language beneath
 func _beneath() -> void:
-	var rule := smoothstep(0.85, 1.0, write)
+	var rule := smoothstep(0.85, 1.0, _tl())
 	var c := Vector2(BOX.x * 0.5, 342)
 	# the name in the other language beneath: Latin letters under the Arabic, the Arabic under the English
 	var latin := "T H E   F O R G O T T E N   L I B R A R Y" if Lang.arabic() else TITLE
@@ -423,5 +524,6 @@ func _beneath() -> void:
 	for side: float in [-1.0, 1.0]:
 		var from := c + Vector2(side * (w * 0.5 + 18.0), 0)
 		draw_line(from, from + Vector2(side * 90.0 * rule, 0), Color(Ink.GOLD, 0.7 * rule), 1.5, true)
-		Ink.diamond(self, from, 5.0 * rule, Ink.GOLD)
+		if rule > 0.02:
+			Ink.diamond(self, from, 5.0 * rule, Ink.GOLD)
 
