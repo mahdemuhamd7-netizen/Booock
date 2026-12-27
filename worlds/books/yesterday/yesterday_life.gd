@@ -64,15 +64,17 @@ func _draw() -> void:
 		SoftGlow.paint(self, Vector2(x, FLOOR - 2), 60.0, Color(1.0, 0.62, 0.34, 0.07))
 	# birds crossing the sunset, slow, high over the streets
 	for k in 5:
-		var bx := fposmod(_t * 22.0 + k * 410.0, 2400.0) + cx - 1200.0
+		# far off, so they slide past slower than the street (as the far town does, at 0.3 of the camera)
+		var bx := Fx.around(_t * 22.0 + k * 410.0 + cx * 0.7, cx, 1200.0)
 		var by := 140.0 + sin(k * 2.3) * 40.0 + sin(_t * 0.7 + k) * 6.0
 		var flap := sin(_t * 6.0 + k * 1.3) * 4.0
 		draw_polyline(PackedVector2Array([Vector2(bx - 8, by - flap), Vector2(bx, by), Vector2(bx + 8, by - flap)]), Color(0.12, 0.06, 0.08, 0.8), 1.6)
 	# dust hanging and settling in the low light
 	for k in 18:
-		var dx := fposmod(k * 173.0 + _t * 6.0, 1600.0) + cx - 800.0
+		# held in the world, not on the screen: each mote has its place in the street and the view passes it
+		var dx := Fx.around(k * 173.0 + _t * 6.0, cx, 800.0)
 		var dy := fposmod(k * 61.0 + _t * 9.0, 420.0) + 160.0
-		draw_circle(Vector2(dx, dy), 1.1, Color(1.0, 0.8, 0.6, 0.18 + 0.1 * sin(_t + k)))
+		draw_circle(Vector2(dx, dy), 1.1, Color(1.0, 0.8, 0.6, (0.18 + 0.1 * sin(_t + k)) * clampf((800.0 - absf(dx - cx)) / 200.0, 0.0, 1.0)))
 
 ## a pale walking shape: hood, shoulders, the swing of a long coat, drawn in yesterday's trace
 func _figure(p: Vector2, dir: float, alpha: float, k: int) -> void:

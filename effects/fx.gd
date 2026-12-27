@@ -22,6 +22,11 @@ var _font: Font
 var _ghosts: Array = []   # [texture, pos, flip, scale, offset, life]
 var _rng := RandomNumberGenerator.new()
 
+## where a thing that lives at world x `at`, repeating every 2*half, shows in the stretch round `cx`:
+## it stays at its own place in the world as the view moves past, it never rides along with the view
+static func around(at: float, cx: float, half: float) -> float:
+	return cx - half + fposmod(at - (cx - half), half * 2.0)
+
 func _ready() -> void:
 	add_to_group("fx")
 	_font = load("res://resources/fonts/text_bold.tres")

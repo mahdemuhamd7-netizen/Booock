@@ -189,5 +189,8 @@ func _run() -> void:
 				check(false, "font has the letter '%s'" % ch)
 	check(font.has_char("ح".unicode_at(0)), "the game font has Arabic letters")
 
+	# the street's air keeps its place in the world as the view walks past it
+	check(is_equal_approx(Fx.around(1500.0, 1000.0, 900.0), 1500.0) and is_equal_approx(Fx.around(1500.0, 1300.0, 900.0), 1500.0), "air stays put in the world while the camera moves")
+	check(absf(Fx.around(50.0, 5000.0, 900.0) - 5000.0) <= 900.0, "air far behind comes round again ahead, inside the view's stretch")
 	print("\n%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
