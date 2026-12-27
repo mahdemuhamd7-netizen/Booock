@@ -2,7 +2,7 @@ extends Node
 ## Settings: what the player prefers, kept in its own file so starting the story again never touches it.
 
 const FILE := "user://settings.cfg"
-const DEFAULTS := {"master": 1.0, "effects": 1.0, "ambience": 1.0, "shake": true, "button_size": 1.0, "button_strength": 1.0,
+const DEFAULTS := {"master": 1.0, "effects": 1.0, "ambience": 1.0, "shake": true, "hints": true, "button_size": 1.0, "button_strength": 1.0,
 	"quality": 2, "resolution": 1.0, "fps": 0, "show_fps": false, "language": "en"}   # fps 0: as many as the screen shows
 const BUSES := {"master": &"Master", "effects": &"SFX", "ambience": &"Ambience"}
 
@@ -92,3 +92,15 @@ func _resolve() -> void:
 	RenderingServer.viewport_set_size(rid, int(full.x * k), int(full.y * k))
 	RenderingServer.viewport_set_global_canvas_transform(rid, Transform2D().scaled(Vector2.ONE * k) * root.get_final_transform())
 	RenderingServer.viewport_attach_to_screen(rid, Rect2(Vector2.ZERO, full), root.get_window_id())
+
+## How far a phone's notch or rounded corners reach into the picture from the left and the right,
+## in the game's own units, so buttons and the place name stay clear of them. Zero where there is none.
+func safe_insets() -> Vector2:
+	var screen := Vector2(DisplayServer.screen_get_size())
+	var safe := DisplayServer.get_display_safe_area()
+	var view := get_viewport().get_visible_rect().size
+	if screen.x <= 0.0 or safe.size.x <= 0 or safe.size.x >= screen.x:
+		return Vector2.ZERO
+	var k := view.x / screen.x
+	return Vector2(safe.position.x, screen.x - safe.end.x) * k
+

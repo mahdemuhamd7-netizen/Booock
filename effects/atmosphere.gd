@@ -262,7 +262,7 @@ class Frame extends Node2D:
 				draw_polyline(pts, ink, 2.0, true)
 				for c in 2:
 					var p := pts[3 + c * 4]
-					draw_colored_polygon(PackedVector2Array([p, p + Vector2(40, 2), p + Vector2(36, 54), p + Vector2(4, 50)]), Color(0.08, 0.04, 0.05, 0.9))
+					draw_colored_polygon(PackedVector2Array([p, p + Vector2(40, 2), p + Vector2(36, 54), p + Vector2(4, 50)]), Color(0.16, 0.08, 0.08, 0.7))
 			else:
 				# a chain hanging from above with an iron sign shaped like a clock on it
 				var ch := 60.0 + (k % 3) * 40.0

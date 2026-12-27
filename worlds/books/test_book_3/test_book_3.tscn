@@ -52,6 +52,7 @@ colour = Color(0.18, 0.13, 0.22, 1)
 position = Vector2(380, 598)
 
 [node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
 position = Vector2(0, -60)
 limit_left = 0
 limit_top = 0

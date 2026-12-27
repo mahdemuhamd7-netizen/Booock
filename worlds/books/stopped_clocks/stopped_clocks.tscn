@@ -395,6 +395,7 @@ key = "clocks_cistern_page"
 position = Vector2(200, 598)
 
 [node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
 position = Vector2(0, -60)
 limit_left = 0
 limit_top = 0

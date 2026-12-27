@@ -14,5 +14,6 @@ script = ExtResource("2")
 position = Vector2(200, 598)
 
 [node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
 position = Vector2(0, -60)
 zoom = Vector2(2, 2)

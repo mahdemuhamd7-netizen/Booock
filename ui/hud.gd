@@ -13,6 +13,7 @@ func show_title(t: String) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	position.x = Settings.safe_insets().x      # clear of a notch on the left
 	var a := clampf(_t / 1.5, 0.0, 1.0)
 	if _t > 5.0:
 		a = lerpf(1.0, 0.45, clampf((_t - 5.0) / 2.0, 0.0, 1.0))

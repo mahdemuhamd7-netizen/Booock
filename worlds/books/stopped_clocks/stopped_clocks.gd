@@ -15,7 +15,7 @@ const QUARTERS := [[0.0, "بوابة المدينة", "clock_gate"], [1560.0, "�
 	[12760.0, "غرفة ضوء القمر", "moon_mirrors"], [13560.0, "وجه الساعة", "clock_face"]]
 const BELLS := 7             # the bell tower's quarter
 const BRIDGE_DONE_X := 7800.0   # the far bank of the canal
-const HINT_AFTER := 90.0     # seconds in a quarter before the picture itself begins to help
+const HINT_AFTER := 75.0     # seconds in a quarter before help begins: a stir, then a trail, then the answer drawn
 
 var waited: Array[float] = []     # seconds spent in each quarter while its puzzle stands
 var awake: Array[float] = []      # 0 still, 1 moving: eases up once a quarter's clock is right
@@ -34,6 +34,7 @@ func _ready() -> void:
 		get_node(n).noticed.connect(_on_noticed)
 	$TornPage.read.connect(_on_page_read)
 	$Bells.solved.connect(_late_page)
+	$UI/DialogueBox.finished.connect(_on_talk_finished)
 	$Watch.used.connect(func(_by): $UI/HUD.show_title("لگيت ساعة جيب: إيقاف الزمن"))
 	_late_page()
 
@@ -46,7 +47,6 @@ func _late_page() -> void:
 	p.visible = here
 	p.monitoring = here
 	p.set_meta("secret", true)
-	$UI/DialogueBox.finished.connect(_on_talk_finished)
 
 func noticed_count() -> int:
 	var n := 0
@@ -96,7 +96,22 @@ func quarter() -> int:
 	return i
 
 func hinting(i: int) -> bool:
-	return waited[i] > HINT_AFTER and not solved(i)
+	return hint_level(i) >= 3
+
+func hint_level(i: int) -> int:
+	return help_level(waited[i], solved(i), HINT_AFTER)
+
+func hint_place() -> int:
+	return quarter()
+
+## what each quarter's puzzle turns on, where the help points
+const HINT_AT := [["Lever", Vector2.ZERO], ["HourWheel", Vector2.ZERO], ["SandLever", Vector2.ZERO], ["Moment2", Vector2.ZERO],
+	["Canal", Vector2(290, 160)], ["WallMachine", Vector2.ZERO], ["Fountain", Vector2.ZERO], ["Bells", Vector2.ZERO],
+	["Pendulum", Vector2(0, 500)], ["Gears", Vector2.ZERO], ["Mirrors", Vector2(400, 0)], ["Dial", Vector2.ZERO]]
+
+func hint_target(i: int) -> Vector2:
+	var n := get_node_or_null(String(HINT_AT[i][0])) as Node2D
+	return (n.global_position if n else Vector2(QUARTERS[i][0] + 300.0, 600.0)) + HINT_AT[i][1]
 
 func _process(delta: float) -> void:
 	# across the canal on the plates, the machine is set right and the plates stay up

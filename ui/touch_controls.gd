@@ -69,8 +69,13 @@ func set_dash_visible(on: bool) -> void:
 		_sync()
 	queue_redraw()
 
+## the phone's notch insets, read from the Settings autoload by path so this script compiles on its own
+func _insets() -> Vector2:
+	var st := get_node_or_null("/root/Settings")
+	return st.safe_insets() if st else Vector2.ZERO
+
 func buttons() -> Dictionary:
-	var s := get_viewport_rect().size
+	var s := get_viewport_rect().size - Vector2(_insets().y, 0)   # clear of a notch on the right
 	# measured from the corner, so the whole cluster grows and shrinks round it
 	var k := size_by
 	var out := {
@@ -86,14 +91,14 @@ func buttons() -> Dictionary:
 	return out
 
 func _talk_at() -> Vector2:
-	return get_viewport_rect().size - Vector2(300, 245) * size_by
+	return get_viewport_rect().size - Vector2(_insets().y, 0) - Vector2(300, 245) * size_by
 
 func button_center(name: String) -> Vector2:
 	return buttons()[name][0]
 
 ## where the movement circle rests when no thumb is on it
 func stick_home() -> Vector2:
-	return Vector2(150 * size_by, get_viewport_rect().size.y - 150 * size_by)
+	return Vector2(_insets().x + 150 * size_by, get_viewport_rect().size.y - 150 * size_by)
 
 func _in_stick_area(p: Vector2) -> bool:
 	var s := get_viewport_rect().size

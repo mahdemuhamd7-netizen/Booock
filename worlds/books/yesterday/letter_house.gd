@@ -72,7 +72,7 @@ func is_solved() -> bool:
 	return ProgressManager.has(WorldManager.current_id(), "puzzles", KEY)
 
 func _on_desk(_by: Node) -> void:
-	Sound.play(&"page2", global_position + DESK, 0.05)
+	Sound.play(&"page", global_position + DESK, 0.05)
 	if not _letter_read:
 		_letter_read = true
 		read_letter.emit()

@@ -12,7 +12,7 @@ const PLACES := [[0.0, "باب الوصول", "door"], [920.0, "ساحة الغ�
 	[2320.0, "بيت الرسالة", "letter"], [3320.0, "سوق الأصوات المتأخرة", "sounds"],
 	[4520.0, "ممر الآثار", "traces"], [5600.0, "غرفة الكسور", "cracks"],
 	[7000.0, "غرفة السجل", "record"]]
-const HINT_AFTER := 90.0
+const HINT_AFTER := 75.0     # seconds in a place before help begins: a stir, then a trail, then the answer drawn
 const DOOR_PAST := 960.0      # past the broken door's frame
 const RAMP_TOP := Rect2(1900, 320, 160, 40)   # standing here, the square is settled
 
@@ -59,7 +59,21 @@ func place() -> int:
 	return i
 
 func hinting(i: int) -> bool:
-	return waited[i] > HINT_AFTER and not solved(i)
+	return hint_level(i) >= 3
+
+func hint_level(i: int) -> int:
+	return help_level(waited[i], solved(i), HINT_AFTER)
+
+func hint_place() -> int:
+	return place()
+
+## what each place's puzzle turns on, where the help points
+const HINT_AT := [["Door", Vector2.ZERO], ["Cart", Vector2.ZERO], ["House", Vector2(130, 0)], ["Market", Vector2(200, 0)],
+	["Corridor", Vector2(280, 0)], ["Cracks", Vector2(330, 0)], ["Candle", Vector2.ZERO]]
+
+func hint_target(i: int) -> Vector2:
+	var n := get_node_or_null(String(HINT_AT[i][0])) as Node2D
+	return (n.global_position if n else Vector2(PLACES[i][0] + 300.0, 600.0)) + HINT_AT[i][1]
 
 ## The touch: this goes back to yesterday, and whatever went back before it comes home to today.
 func restore(t: TraceThing) -> void:

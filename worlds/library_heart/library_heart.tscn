@@ -109,6 +109,7 @@ texture = SubResource("light_tex")
 texture_scale = 0.45
 
 [node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
 position = Vector2(0, -92)
 limit_left = 0
 limit_top = -1150

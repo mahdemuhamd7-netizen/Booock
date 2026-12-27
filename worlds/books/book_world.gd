@@ -30,6 +30,10 @@ func _ready() -> void:
 	air.enter(place)
 	add_child(Grade.new())
 	Atmosphere.lay(self, wanderer, book_id, width)
+	if has_method("hint_target"):
+		var guide := HintGuide.new()
+		guide.world = self
+		add_child(guide)
 	$UI/Fade.modulate.a = 0.0
 	var cam := wanderer.get_node_or_null("Camera") as Camera2D
 	if cam:
@@ -45,6 +49,17 @@ func _ready() -> void:
 		c.position = r.get_center()
 		b.add_child(c)
 		add_child(b)
+
+## How much help a stuck place gives, if hints are on: 1 a faint stir by the thing that matters,
+## 2 a trail towards it, 3 the puzzle's own drawing of the answer. `waited` is seconds spent there.
+func help_level(waited: float, solved: bool, after: float) -> int:
+	if solved or not Settings.values.get("hints", true):
+		return 0
+	if waited > after * 2.0:
+		return 3
+	if waited > after:
+		return 2
+	return 1 if waited > after * 0.5 else 0
 
 func _draw() -> void:
 	draw_rect(Rect2(-400, -600, width + 800, 2000), sky_colour)

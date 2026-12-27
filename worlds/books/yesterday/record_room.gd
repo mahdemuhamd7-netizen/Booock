@@ -44,7 +44,7 @@ func _ready() -> void:
 	_reader.position = Vector2(CASE_X, 0)
 	add_child(_reader)
 	_reader.used.connect(func(_by):
-		Sound.play(&"page3", global_position + Vector2(CASE_X, -60))
+		Sound.play(&"page", global_position + Vector2(CASE_X, -60))
 		read.emit())
 	if is_solved():
 		_open_now()

@@ -599,12 +599,21 @@ func _run() -> void:
 	PM.book(&"wing1_book1").puzzles = ["clock_gate"]
 	await enter()
 	clock = W.get_node("Clock")
-	W.waited[1] = W.HINT_AFTER - 0.1
+	W.waited[1] = W.HINT_AFTER * 0.5 + 0.2
 	await frames(20)
-	check(not W.hinting(1), "no hint while he is elsewhere")
+	check(W.hint_level(1) == 1, "after a while only a faint stir of light by the wheel")
+	W.waited[1] = W.HINT_AFTER + 0.2
+	check(W.hint_level(1) == 2, "later a trail towards it")
+	W.waited[1] = W.HINT_AFTER * 2.0 - 0.1
+	await frames(20)
+	check(not W.hinting(1), "no answer drawn while he is elsewhere")
 	w.global_position = Vector2(2600, 598)
 	await frames(20)
 	check(W.hinting(1), "stuck in the court, the shadow's hands begin to shine")
+	check(W.hint_target(1).distance_to(W.get_node("HourWheel").global_position) < 1.0, "the help points at the hour wheel")
+	root.get_node("Settings").values["hints"] = false
+	check(W.hint_level(1) == 0 and not W.hinting(1), "with hints off, no help at all")
+	root.get_node("Settings").values["hints"] = true
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PM.save_path))
 	print("%d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
