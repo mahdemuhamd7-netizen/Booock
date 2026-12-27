@@ -9,6 +9,8 @@ const BOX := Vector2(660, 372)
 const SIZE := 108
 
 var write := 0.0
+## 0 to 1 once the menu comes: the book shuts again and turns to show its spine, the name along it
+var close := 0.0
 var _t := 0.0
 
 var _wide := 0.0
@@ -104,7 +106,7 @@ func _process(delta: float) -> void:
 		var l: Label = window.get_node("Words")
 		l.size = Vector2(full, 176)
 		l.position = Vector2(-full * (1.0 - p) if rtl else 0.0, (SIZE - _size) * 0.5)
-		l.modulate = Color(0.86, 0.52, 0.2, smoothstep(0.0, 0.15, p))   # deep gold, to stand out on the paper
+		l.modulate = Color(0.86, 0.52, 0.2, smoothstep(0.0, 0.15, p) * (1.0 - smoothstep(0.0, 0.18, close)))   # deep gold, to stand out on the paper
 		if p > 0.0 and p < 1.0:
 			_glow = Vector2(left + full * (1.0 - p) if rtl else left + full * p, 204)
 	queue_redraw()
@@ -116,12 +118,17 @@ func _pen() -> float:
 func _draw() -> void:
 	if write <= 0.0:
 		return
+	var shut := smoothstep(0.1, 0.5, close)        # the cover coming back over
+	if close >= 0.5:
+		_spine_view(smoothstep(0.5, 1.0, close))
+		_beneath()
+		return
 	var appear := smoothstep(0.0, 0.12, write)
-	var open := ease(smoothstep(0.18, 0.46, write), -1.8)     # the cover's swing, slow at both ends
-	var leaves := smoothstep(0.42, 0.62, write)
-	var light := smoothstep(0.5, 0.8, write) * (0.9 + 0.1 * sin(_t * 1.3))
+	var open := ease(smoothstep(0.18, 0.46, write), -1.8) * (1.0 - shut)     # the cover's swing, slow at both ends
+	var leaves := smoothstep(0.42, 0.62, write) if close <= 0.0 else 1.0
+	var light := smoothstep(0.5, 0.8, write) * (0.9 + 0.1 * sin(_t * 1.3)) * (1.0 - smoothstep(0.0, 0.3, close))
 	# shut, the book lies in the middle; as it opens it settles with its spine in the middle
-	var shift := PAGE.x * 0.5 * (1.0 - smoothstep(0.16, 0.42, write))
+	var shift := PAGE.x * 0.5 * (1.0 - smoothstep(0.16, 0.42, write) + shut)
 	_off = Vector2(shift, 6.0 * (1.0 - appear))
 	draw_set_transform(_off, 0.0, Vector2.ONE)
 	SoftGlow.paint(self, SPINE + Vector2(0, PAGE.y * 0.5), 300.0 * appear, Color(Ink.INK.lightened(0.2), 0.55 * appear))
@@ -155,6 +162,56 @@ func _draw() -> void:
 		SoftGlow.paint(self, _glow, 60.0, Color(Ink.GOLD, 0.9))
 	draw_set_transform(Vector2.ZERO)
 	_beneath()
+
+const SPINE_W := 96.0
+const STAND := 1.4    # the spine stands taller than the shut book lay, to carry the name
+
+## The shut book turning on its long edge until only its spine faces out, standing as on a shelf, with
+## the game's name in gilt along it. `u` 0 is the cover full on, 1 the spine full on.
+func _spine_view(u: float) -> void:
+	var tall := (PAGE.y + 12.0) * lerpf(1.0, STAND, u)
+	var top_y := lerpf(SPINE.y - 6.0, 16.0, u)
+	var cw := (PAGE.x + 8.0) * (1.0 - u)
+	var sw := SPINE_W * u
+	var x0 := BOX.x * 0.5 - (cw + sw) * 0.5
+	SoftGlow.paint(self, Vector2(BOX.x * 0.5, top_y + tall * 0.5), 260.0, Color(Ink.INK.lightened(0.2), 0.55))
+	# the cover, narrowing as it turns away
+	if cw > 1.0:
+		var sx := cw / (PAGE.x + 8.0)
+		draw_set_transform(Vector2(x0 + cw - sx * SPINE.x, 0), 0.0, Vector2(sx, 1.0))
+		_board(-1.0, 1.0, Color(1, 1, 1, 1), u < 0.25)
+		draw_set_transform(Vector2.ZERO)
+	if sw < 1.0:
+		return
+	# the spine: rounded leather, raised bands, the name along it, a small gilt star at its foot
+	var r := Rect2(x0 + cw, top_y, sw, tall)
+	var shade := PackedColorArray([LEATHER.darkened(0.35), LEATHER.lightened(0.08), LEATHER.lightened(0.08), LEATHER.darkened(0.35)])
+	draw_polygon(PackedVector2Array([r.position, r.position + Vector2(r.size.x * 0.5, 0), r.position + Vector2(r.size.x * 0.5, r.size.y), r.position + Vector2(0, r.size.y)]), PackedColorArray([shade[0], shade[1], shade[1], shade[0]]))
+	draw_polygon(PackedVector2Array([r.position + Vector2(r.size.x * 0.5, 0), Vector2(r.end.x, r.position.y), r.end, r.position + Vector2(r.size.x * 0.5, r.size.y)]), PackedColorArray([shade[2], shade[3], shade[3], shade[2]]))
+	draw_rect(r, Color(LEATHER.darkened(0.5)), false, 2.0)
+	var gold := Color(Ink.GOLD, u)
+	for y in [14.0, 22.0, tall - 22.0, tall - 14.0]:
+		draw_line(Vector2(r.position.x + 3, top_y + y), Vector2(r.end.x - 3, top_y + y), gold, 2.0, true)
+	var name := tr(TITLE)
+	var f := _name_font()
+	var room := tall - 70.0
+	var fs := 52
+	var w := f.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if w > room:
+		fs = int(fs * room / w)
+		w = f.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	fs = mini(fs, int(sw * 0.62))
+	w = f.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	# written along the spine so that it is read from the top down: the start of the line (the right end in
+	# Arabic, the left in English) at the top
+	var c := r.get_center() + Vector2(0, -4)
+	draw_set_transform(c, -PI * 0.5 if Lang.arabic() else PI * 0.5, Vector2.ONE)
+	var base := Vector2(-w * 0.5, fs * 0.32)
+	draw_string(f, base + Vector2(0, 2), name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.12, 0.04, 0.02, u))
+	draw_string(f, base, name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, gold)
+	draw_set_transform(Vector2.ZERO)
+	SoftGlow.paint(self, c, 70.0, Color(Ink.GOLD, 0.12 * u * (0.8 + 0.2 * sin(_t * 1.3))))
+	Ink.diamond(self, Vector2(r.get_center().x, top_y + tall - 34.0), 5.0 * u, gold)
 
 ## a board of the binding, `side` -1 left of the spine, 1 right (squeezed toward the spine as it turns)
 func _board(side: float, _k: float, a: Color, face := false) -> void:

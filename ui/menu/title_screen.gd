@@ -140,9 +140,12 @@ func _show_menu(slowly: bool) -> void:
 		_tween.tween_property(_black, "modulate:a", 0.0, 1.5)
 		_menu.modulate.a = 0.0
 		_tween.tween_property(_menu, "modulate:a", 1.0, 0.7).set_delay(0.8)
+		_logo.close = 0.0
+		_tween.tween_property(_logo, "close", 1.0, 2.2).set_delay(0.3)   # the book shuts and turns to its spine
 	else:
 		_black.modulate.a = 0.0
 		_menu.modulate.a = 1.0
+		_logo.close = 1.0
 	(_menu.get_child(0) as Control).grab_focus()
 
 ## The name and the menu keep to the right, the index and its light to the left.
