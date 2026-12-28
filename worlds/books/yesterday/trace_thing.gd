@@ -9,13 +9,12 @@ const DUSK := Yesterday.DUSK
 const WOOD := Color(0.36, 0.25, 0.17)
 const IRON := Color(0.22, 0.21, 0.24)
 
-@export_enum("door", "ladder", "cart", "plank", "wallgate", "candle", "key", "quill") var kind := "door"
+@export_enum("door", "ladder", "cart", "plank", "wallgate", "candle", "key", "ledgers") var kind := "door"
 @export var yday_at := Vector2.ZERO               ## where it stood yesterday, from here
 @export var today_solid: Array[Rect2] = []        ## what blocks today (local)
 @export var yday_solid: Array[Rect2] = []         ## what stands yesterday (local)
 @export var ramp_from := Vector2.ZERO             ## a plank leaned yesterday from here...
 @export var ramp_to := Vector2.ZERO               ## ...to here (both local); none if equal
-@export var own_time := false                     ## keeps its own time: not one-at-a-time, and a second touch brings it home
 
 var back := false        ## stands as it did yesterday
 var fixed := false       ## its place is settled: it stays so
@@ -55,9 +54,7 @@ func _box(body: StaticBody2D, r: Rect2) -> CollisionShape2D:
 
 func use(by: Node) -> void:
 	var world := get_tree().get_first_node_in_group("yesterday") as Yesterday
-	if own_time:
-		go_back(not back)
-	elif world:
+	if world:
 		world.restore(self)
 	used.emit(by)
 
@@ -67,8 +64,7 @@ func go_back(on: bool) -> void:
 		return
 	back = on
 	glow = 1.0
-	enabled = (not back or own_time) and not fixed
-	prompt = "رجّعه لليوم" if back and own_time else "رجّعه لأمس"
+	enabled = not back and not fixed
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		var p := global_position + (yday_at if back else Vector2.ZERO) + Vector2(0, -40)
@@ -234,26 +230,22 @@ func _shape(at: Vector2, whole: bool, real: float) -> void:
 			elif not trace:
 				draw_line(at + Vector2(0, -48), at + Vector2(3, -58 - sin(_t * 2.0) * 3.0), Color(0.6, 0.6, 0.6, 0.35), 1.0)
 		"key":
-			# yesterday on its hook, today fallen to the floor
-			var c := at + (Vector2(0, -70) if whole else Vector2(0, -6))
+			# yesterday whole on its hook; today it is broken, its pieces elsewhere (RecordRoom)
 			if not trace:
-				# the board on the wall its hook is fixed to, with the hook empty today
 				draw_rect(Rect2(at + Vector2(-16, -112), Vector2(32, 26)), WOOD.darkened(0.2))
 				draw_rect(Rect2(at + Vector2(-16, -112), Vector2(32, 26)), WOOD.darkened(0.5), false, 1.5)
 				draw_line(at + Vector2(0, -98), at + Vector2(0, -88), IRON.lightened(0.2), 2.0)
 				draw_arc(at + Vector2(2, -88), 2.5, 0, PI, 6, IRON.lightened(0.2), 1.5)
 			if whole:
-				draw_line(at + Vector2(0, -96), at + Vector2(0, -84), iron, lw)
-			draw_circle(c + Vector2(0, -8), 7.0, Color(0.78, 0.62, 0.32) if not trace else tc, false, lw)
-			draw_line(c, c + Vector2(0, 16) if whole else c + Vector2(18, 4), Color(0.78, 0.62, 0.32) if not trace else tc, lw)
-		"quill":
-			# yesterday standing in its ink, today lying dry beside it
-			_box_draw(Rect2(at + Vector2(-8, -14), Vector2(16, 14)), Color(0.12, 0.12, 0.16) if not trace else tc, trace)
-			var tip := at + Vector2(0, -12)
-			var top := at + (Vector2(10, -58) if whole else Vector2(40, -4))
-			var base := at + Vector2(0, -12) if whole else at + Vector2(12, -2)
-			draw_line(base if not whole else tip, top, Color(0.9, 0.88, 0.82) if not trace else tc, lw)
-			draw_colored_polygon(PackedVector2Array([top, top + (Vector2(-10, 22) if whole else Vector2(-20, -6)), top + (Vector2(4, 24) if whole else Vector2(-22, 4))]), Color(0.9, 0.88, 0.82, 0.9) if not trace else tc)
+				var col := tc if trace else Color(0.86, 0.68, 0.38)
+				RecordRoom.piece(self, "bow", at + Vector2(0, -78), 1.0, col)
+				RecordRoom.piece(self, "bit", at + Vector2(0, -65), 1.0, col)
+		"ledgers":
+			# yesterday a pile as high as his shoulder, today slid over the floor
+			for k in 7:
+				var r := Rect2(at + Vector2(-25 + (k % 3) * 2.0, -14.3 * (k + 1)), Vector2(48 - (k % 2) * 4.0, 13)) if whole \
+					else Rect2(at + Vector2(-34 + (k * 17) % 50, -9.0 * (k / 3 + 1)), Vector2(34, 8))
+				_box_draw(r, wood if trace else [Color(0.42, 0.24, 0.19), Color(0.28, 0.3, 0.35), Color(0.46, 0.38, 0.24)][k % 3], trace)
 
 func _poly(pts: PackedVector2Array, col: Color, outline: bool) -> void:
 	if outline:

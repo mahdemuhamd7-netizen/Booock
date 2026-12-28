@@ -74,13 +74,6 @@ func _tick(delta: float) -> void:
 func _solved() -> void:
 	_turned(ahead())
 
-func hint_spot() -> Vector2:
-	if not market:
-		return global_position + Vector2(100, -80)
-	if not ahead():
-		return global_position + Vector2(200, -60)
-	return global_position + Vector2(LANE.x, -40)
-
 func _cart(at_x: float, y: float, s: float, o: Vector2) -> void:
 	var r := Rect2(o + Vector2(at_x - CART.x * 0.5, y - CART.y) * s, CART * s)
 	draw_rect(Rect2(r.position + Vector2(0, r.size.y * 0.25), Vector2(r.size.x, r.size.y * 0.5)), WOOD)
@@ -136,5 +129,3 @@ func _draw() -> void:
 		draw_rect(Rect2(w.end.x - 10, w.end.y - 4, 8, 4), WOOD)
 	else:
 		draw_rect(Rect2(w.end.x - 10, w.position.y + 10, 8, w.size.y - 14), WOOD.darkened(0.2))
-	if world.hinting(place):
-		draw_arc(hint_spot() - global_position, 26.0, 0.0, TAU, 18, Color(DAWN, 0.7), 2.0, true)

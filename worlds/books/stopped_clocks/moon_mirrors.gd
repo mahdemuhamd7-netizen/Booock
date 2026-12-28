@@ -5,7 +5,6 @@ extends Node2D
 ## mirror a quarter round (/ or \). The light runs along the rows and columns, turning at each mirror.
 
 const KEY := "moon_mirrors"
-const QUARTER := 10
 const ROWS := [-200.0, -120.0, -40.0]
 const COLS := [140.0, 250.0, 360.0, 470.0, 580.0]
 const CELLS := [Vector2i(0, 0), Vector2i(0, 2), Vector2i(0, 4), Vector2i(1, 1), Vector2i(1, 4), Vector2i(2, 1), Vector2i(2, 2)]   # (row, column)
@@ -96,16 +95,6 @@ func _draw() -> void:
 		draw_line(pts[k], pts[k + 1], Color(MOON, 0.85), 2.5, true)
 	draw_circle(pts[-1], 6.0, Color(MOON, 0.6))
 	# posts and mirrors
-	var wrong := -1
-	if city.hinting(QUARTER):   # the first mirror on the light's way that is turned wrong
-		for p in pts:
-			var i := -1
-			for j in CELLS.size():
-				if at(j) == p:
-					i = j
-			if i >= 0 and state[i] != ANSWER[i]:
-				wrong = i
-				break
 	for i in CELLS.size():
 		var c := at(i)
 		draw_line(c + Vector2(0, 10), Vector2(c.x, 0), Color(0.12, 0.1, 0.09), 4.0)
@@ -113,8 +102,6 @@ func _draw() -> void:
 		var v := Vector2.from_angle(_turn[i]) * 16.0
 		draw_line(c - v, c + v, SILVER, 5.0, true)
 		draw_line(c - v * 0.8, c + v * 0.8, Color(1, 1, 1, 0.8), 1.5, true)
-		if i == wrong:
-			draw_arc(c, 22.0, 0, TAU, 20, Color(MOON, 0.45), 1.5, true)
 	draw_circle(EYE, 18.0, Color(0.1, 0.1, 0.14))
 	draw_circle(EYE, 18.0, Color(MOON, 0.5 + 0.5 * _lit), false, 3.0, true)
 	draw_circle(EYE, 10.0, Color(MOON, 0.15 + 0.8 * _lit))

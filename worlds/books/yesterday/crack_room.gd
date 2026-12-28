@@ -13,15 +13,11 @@ extends Node2D
 signal solved
 
 const KEY := "cracks"
-const PLACE := 5
 const START := 200.0          # where the tiles begin; the room's door floor is solid before that
 const TILE := 64.0
 ## per tile: "" whole, "t" a trace crack (it bears him once), "s" a crack of leaked sand (it holds),
 ## "m" fallen before he came. Changing this needs the solver again.
 const TILES := ["t", "s", "t", "t", "m", "t", "m", "t", "t", ""]
-## for the last step of help: the tiles to set foot on, and to send back, on the way out and the way back
-const OUT := [1, 2, 4, 5, 6, 8]
-const BACK := [9, 7, 5, 3, 1]
 const FLOOR := Rect2(840, 0, 120, 140)
 const BEAM := Rect2(190, -154, 660, 30)
 const BACK_AT := 40.0
@@ -214,10 +210,6 @@ func _open() -> void:
 		fx.shake(6.0)
 		fx.shards(Rect2(global_position + FLOOR.position, Vector2(FLOOR.size.x, 20)), 22, Color(0.3, 0.22, 0.16), Vector2(0, 60))
 
-## the thing to look at: the key, then its lock
-func hint_spot() -> Vector2:
-	return global_position + (Vector2(LOCK_X, -50) if has_key else KEY_AT)
-
 func _draw() -> void:
 	# the room: a plaster wall gone dim, and the dark under the tiles
 	Textures.rect(self, Rect2(0, -340, 1000, 340), Color(0.17, 0.13, 0.11), 0.3)
@@ -235,12 +227,9 @@ func _draw() -> void:
 		for g in 3:
 			var u := fposmod(_t * 0.35 + g / 3.0 + k * 0.21, 1.0)
 			draw_circle(Vector2(x + 6 + sin(u * 7.0 + k) * 3.0, -120 + u * 118.0), 1.2, Color(0.75, 0.66, 0.56, 0.5 * (1.0 - u)))
-	var hint := world.hinting(PLACE)
 	for i in TILES.size():
 		var r := Rect2(tile_rect(i).position, Vector2(TILE - 2.0, FACE))
 		var c := r.get_center()
-		if hint and i in (BACK if has_key else OUT):
-			SoftGlow.paint(self, c, 40.0, Color(DUSK, 0.24 + 0.08 * sin(_t * 3.0)))
 		if fallen[i]:
 			# the dust remembers it
 			draw_rect(r.grow(-1.0), Color(TRACE, 0.1))

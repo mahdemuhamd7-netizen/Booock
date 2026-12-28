@@ -58,16 +58,6 @@ func _tick(_delta: float) -> void:
 	for i in 3:
 		_reads[i].enabled = there(i)
 
-func hint_spot() -> Vector2:
-	for i in 3:
-		if not _read[i]:
-			if there(i):
-				return global_position + Vector2(STANDS[i], -60)
-			if i == 2 and not gathered:
-				return global_position + Vector2(530, -20)
-			return global_position + Vector2(90, -60)
-	return global_position + Vector2(700, -40)
-
 func _picture(i: int, r: Rect2) -> void:
 	var ink := Color(0.24, 0.17, 0.12)
 	var b := Rect2(r.position + Vector2(8, 16), Vector2(r.size.x - 16, r.size.y - 24))
@@ -118,5 +108,3 @@ func _draw() -> void:
 			draw_set_transform(p, sin(k * 2.3) * 0.6, Vector2.ONE)
 			draw_rect(Rect2(-9, -3, 18, 6), PAPER.darkened(0.15))
 			draw_set_transform(Vector2.ZERO)
-	if world.hinting(place):
-		draw_arc(hint_spot() - global_position, 26.0, 0.0, TAU, 18, Color(DAWN, 0.7), 2.0, true)

@@ -5,7 +5,6 @@ extends Node2D
 ## order, the face is whole, its last piece returns and its hands move again.
 
 const KEY := "clock_face"
-const QUARTER := 11
 const TILE := 62.0
 const CENTRE := Vector2(0, -130)
 const GAP := 8                  # the square that is missing when the face is whole: bottom right
@@ -117,8 +116,6 @@ func _draw() -> void:
 			continue
 		var right := s == p
 		_piece(s, _drawn[s], 1.0)
-		if right and city.hinting(QUARTER):
-			draw_rect(Rect2(_drawn[s] - Vector2.ONE * TILE * 0.5, Vector2.ONE * TILE), Color(MOON, 0.25), false, 2.0)
 	if _whole > 0.0:   # the last piece comes back once the rest are in place
 		_piece(GAP, place(GAP), _whole)
 		draw_circle(CENTRE, 120.0, Color(MOON, 0.06 * _whole))

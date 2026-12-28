@@ -158,7 +158,6 @@ keys,en,ar
 إيقاف,Stop,إيقاف
 إيقاف الزمن,Time Stop,إيقاف الزمن
 لگيت ساعة جيب: إيقاف الزمن,A pocket watch: Time Stop,لگيت ساعة جيب: إيقاف الزمن
-التلميحات,Hints,التلميحات
 طريقة اللعب,How to play,طريقة اللعب
 اقرأ,Read,اقرأ
 حرّك العصا على اليسار لتمشي. زر السهمين للقفز، وكلما أطلت الضغط قفزت أعلى.,"Move the stick on the left to walk. The arrows button jumps, and the longer you hold it the higher you go.",حرّك العصا على اليسار لتمشي. زر السهمين للقفز، وكلما أطلت الضغط قفزت أعلى.
@@ -166,7 +165,6 @@ keys,en,ar
 لا قتال في هذا الكتاب، بل ألغاز فقط. وكل ساعة تُصلحها تُحفظ وحدها.,"There is no fighting in this book, only puzzles. Every clock you set right is saved on its own.",لا قتال في هذا الكتاب، بل ألغاز فقط. وكل ساعة تُصلحها تُحفظ وحدها.
 في كل ساحة ساعة متوقفة ولغز يوقظها. لا أحد سيخبرك بالحل: انظر حولك، فالدليل دائماً في المكان نفسه.,"Every square has a stopped clock and a puzzle that wakes it. Nobody will tell you the answer: look around, the clue is always in the place itself.",في كل ساحة ساعة متوقفة ولغز يوقظها. لا أحد سيخبرك بالحل: انظر حولك، فالدليل دائماً في المكان نفسه.
 جرّب ما شئت، فالخطأ لا يكلّفك شيئاً.,Try whatever you like. A mistake costs you nothing.,جرّب ما شئت، فالخطأ لا يكلّفك شيئاً.
-إن طال بك الوقت، يلمع شيء بخفة قرب ما يهمّ، ثم تظهر أسهم تدلّك، وأخيراً الجواب. يمكنك إطفاء التلميحات من الإعدادات.,"If you are stuck a long while, something glows faintly near what matters, then arrows show the way, and last the answer. You can turn hints off in the settings.",إن طال بك الوقت، يلمع شيء بخفة قرب ما يهمّ، ثم تظهر أسهم تدلّك، وأخيراً الجواب. يمكنك إطفاء التلميحات من الإعدادات.
 اسحب العصا إلى الأسفل وأنت واقف لترى ما تحتك. وعلى منصة رقيقة، اسحبها إلى الأسفل واقفز لتنزل منها.,"Hold the stick down while standing to see what is below you. On a thin ledge, hold it down and jump to drop through.",اسحب العصا إلى الأسفل وأنت واقف لترى ما تحتك. وعلى منصة رقيقة، اسحبها إلى الأسفل واقفز لتنزل منها.
 زر الهلال يضرب. الضربة هنا لا تؤذي أحداً: بها تطرق الأشياء وتديرها وتوقظها.,"The crescent button slashes. Here it hurts no one: you use it to knock, turn and wake things.",زر الهلال يضرب. الضربة هنا لا تؤذي أحداً: بها تطرق الأشياء وتديرها وتوقظها.
 اضرب والعصا إلى الأعلى لتضرب فوقك. وأنت في الهواء، اسحبها إلى الأسفل واضرب لتنطّ عن الشيء الذي تحتك.,"Slash with the stick held up to strike above you. In the air, hold it down and slash to bounce off what is under you.",اضرب والعصا إلى الأعلى لتضرب فوقك. وأنت في الهواء، اسحبها إلى الأسفل واضرب لتنطّ عن الشيء الذي تحتك.
@@ -210,3 +208,10 @@ keys,en,ar
 المفتاح في آخر الغرفة، وقفله هنا. ففكّر في طريق الرجوع قبل أول خطوة.,"The key is at the far end of the room, and its lock is here. So think of the way back before the first step.",المفتاح في آخر الغرفة، وقفله هنا. ففكّر في طريق الرجوع قبل أول خطوة.
 رجّعها لأمس,"Send it back",رجّعها لأمس
 افتح القفل,"Turn the lock",افتح القفل
+للشمس الواطئة ظلّ بحجم الشيء نفسه. وللهب ظلّ يكبر كلما اقترب الشيء منه.,The low sun throws a shadow the size of the thing itself. A flame throws one that grows the nearer the thing hangs to it.,للشمس الواطئة ظلّ بحجم الشيء نفسه. وللهب ظلّ يكبر كلما اقترب الشيء منه.
+على صفيحة القفل ظلّ مفتاح مرسوم. ما يقع عليه بمكانه وحجمه يعرفه القفل.,"On the lock's plate a key's shadow is drawn. What falls on it, in its place and at its size, the lock knows.",على صفيحة القفل ظلّ مفتاح مرسوم. ما يقع عليه بمكانه وحجمه يعرفه القفل.
+وهنا أيضاً، شيء واحد فقط يقف كما كان بالأمس.,"And here too, only one thing stands as it did yesterday.",وهنا أيضاً، شيء واحد فقط يقف كما كان بالأمس.
+خذها,Take,خذها
+علّقها,Hang it,علّقها
+ضعها,Put it down,ضعها
+بدّلها,Swap,بدّلها

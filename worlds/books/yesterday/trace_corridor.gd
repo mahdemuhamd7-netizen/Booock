@@ -14,7 +14,6 @@ extends Node2D
 signal leaked
 
 const KEY := "traces"
-const PLACE := 4
 const WALLS := [540.0, 910.0, 1280.0]
 const WALL_W := 30.0
 const LEVELS := [0.0, -90.0, -180.0]       # the floor and the two ledges before each wall
@@ -88,13 +87,6 @@ func section() -> int:
 		w += 1
 	return w
 
-## the thing to look at, not the answer: his walk by the way in, the cane left behind, the box set down
-func hint_spot() -> Vector2:
-	var w := section()
-	if w >= WALLS.size():
-		return ($"../OwnSteps" as OwnSteps).hint_spot()
-	return global_position + Vector2([170.0, 625.0, 995.0][w], -30.0)
-
 func _process(delta: float) -> void:
 	_t += delta
 	var last: Interactable = _doors[2][1]
@@ -125,8 +117,6 @@ func _draw() -> void:
 				draw_arc(Vector2(x - 21, y - tall + 17), 18.0, PI, TAU, 12, Color(0.3, 0.22, 0.16), 3.0)
 			if it.highlighted:
 				SoftGlow.paint(self, Vector2(x - 21, y - 40), 46.0, Color(DUSK, 0.25))
-			if world.hinting(PLACE) and w == section() and way == TRUE_WAY[w]:
-				SoftGlow.paint(self, Vector2(x - 21, y - 40), 56.0, Color(DUSK, 0.2 + 0.08 * sin(_t * 3.0)))
 			var from: float = x - LEDGES[way] if way > 0 else x - 220.0
 			band(self, from, x - 42.0, y)
 			trail(self, from + 20.0, x - 58.0, y, TRAILS[w][way])

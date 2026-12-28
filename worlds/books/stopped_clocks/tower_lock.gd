@@ -9,7 +9,6 @@ const KEY := "clock_lock"
 const CODE := {"moon": 4, "sun": 8, "star": 11}
 const ORDER := ["star", "moon", "sun"]      # the dials from left to right
 const GAP := 90.0
-const HINT_AFTER := 360.0    # six minutes by the lock before the right hours show, faintly
 const FROST := Color(0.72, 0.84, 0.95)
 
 class LockDial extends Interactable:
@@ -24,7 +23,6 @@ class LockDial extends Interactable:
 		used.emit(by)
 
 var dials: Array[LockDial] = []
-var waited := 0.0
 var _t := 0.0
 @onready var city: StoppedClocks = get_parent()
 
@@ -60,8 +58,6 @@ func _check() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if not is_open() and absf(city.wanderer.global_position.x - (global_position.x + GAP)) < 260.0:
-		waited += delta
 	if OnScreen.near(self, 700.0):
 		queue_redraw()
 
@@ -80,9 +76,6 @@ func _draw() -> void:
 		for k in 12:
 			var a := k * TAU / 12.0
 			draw_line(c + Vector2(cos(a), sin(a)) * 18.0, c + Vector2(cos(a), sin(a)) * 15.0, StoppedClocks.BRONZE, 1.5)
-		if waited > HINT_AFTER and not is_open():   # stuck: the right hour shows faintly
-			var ga := float(CODE[d.sign]) / 12.0 * TAU - PI * 0.5
-			draw_line(c, c + Vector2(cos(ga), sin(ga)) * 15.0, Color(FROST, 0.3 + 0.2 * sin(_t * 3.0)), 3.0)
 		var ha := float(d.hour) / 12.0 * TAU - PI * 0.5
 		draw_line(c, c + Vector2(cos(ha), sin(ha)) * 15.0, StoppedClocks.BRONZE.lightened(0.2), 3.0)
 		draw_circle(c, 3.0, StoppedClocks.BRONZE)

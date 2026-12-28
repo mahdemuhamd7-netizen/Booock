@@ -56,12 +56,6 @@ func _tick(_delta: float) -> void:
 func _solved() -> void:
 	_turned(ahead())
 
-func hint_spot() -> Vector2:
-	var l := at()
-	if l.x < CANAL.y:
-		return global_position + Vector2(240 if not lamp else 150, -50)
-	return global_position + Vector2(690 if lamp else 800, -50)
-
 func _draw() -> void:
 	var busy := full() or (is_solved() and ahead())
 	var empty := ahead() and not busy
@@ -148,5 +142,3 @@ func _draw() -> void:
 	if lamp:
 		for k in 5:
 			figure(Vector2(w2.position.x + 12 + k * 12, w2.end.y - 4), 16.0, Color(0.4, 0.26, 0.18, 0.85))
-	if world.hinting(place):
-		draw_arc(Vector2(240 if not lamp else 690, -40), 26.0, 0.0, TAU, 18, Color(DAWN, 0.7), 2.0, true)

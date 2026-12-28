@@ -36,13 +36,6 @@ func _solved() -> void:
 	stand(_branches, true)
 	world.say(DialogueLines.TOMORROW_ROAD)
 
-func hint_spot() -> Vector2:
-	if not watered:
-		return global_position + Vector2(SEED_X, -30)
-	if not ahead():
-		return global_position + Vector2(430, -60)
-	return global_position + Vector2(SEED_X, -200)
-
 func _draw() -> void:
 	# the wall of the town with its gateway, and the cliff the gate stands under
 	Textures.rect(self, Rect2(-40, -420, 260, 420), STONE.darkened(0.2), 0.4)
@@ -80,5 +73,3 @@ func _draw() -> void:
 				draw_circle(Vector2(r.position.x + 10 + k * r.size.x / 4.0, y - 6), 11.0 * g, Color(0.28, 0.46, 0.26).lerp(Color(0.5, 0.62, 0.3), 0.3 * sin(_t + k)))
 		draw_circle(base + Vector2(-20, -400 * g), 34.0 * g, Color(0.3, 0.48, 0.27))
 		draw_circle(base + Vector2(26, -420 * g), 28.0 * g, Color(0.34, 0.52, 0.3))
-	if world.hinting(place):
-		draw_arc(base + Vector2(0, -20), 30.0, 0.0, TAU, 20, Color(DAWN, 0.7), 2.0, true)

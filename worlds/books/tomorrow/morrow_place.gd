@@ -120,9 +120,6 @@ func _process(delta: float) -> void:
 func _tick(_delta: float) -> void:
 	pass
 
-func hint_spot() -> Vector2:
-	return global_position + Vector2(300, -40)
-
 ## A dawn window: a small frame on a wall that shows tomorrow's light, and inside it whatever the place
 ## draws of tomorrow. Returns the inner rect.
 func window(r: Rect2) -> Rect2:

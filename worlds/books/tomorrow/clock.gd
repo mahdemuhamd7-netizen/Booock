@@ -67,13 +67,6 @@ func _tick(delta: float) -> void:
 	if not is_solved() and at().x > SHAFT.y + 70.0 and at().y < -330.0:
 		solve()
 
-func hint_spot() -> Vector2:
-	if water() != NEED:
-		return global_position + Vector2(380, -40)
-	if not ahead():
-		return global_position + Vector2((SHAFT.x + SHAFT.y) * 0.5, -60)
-	return global_position + Vector2(SHAFT.y + 40, -380)
-
 func _tower(o: Vector2, s: float, level: float, ghost: bool) -> void:
 	var col := Color(0.26, 0.22, 0.26)
 	draw_rect(Rect2(o + Vector2(SHAFT.x - 20, -760) * s, Vector2(20, 640) * s), col)
@@ -106,5 +99,3 @@ func _draw() -> void:
 	# the dawn window: tomorrow's tower, with his shape in the doorway
 	var w := window(Rect2(170, -360, 110, 130))
 	_tower(Vector2(w.position.x - SHAFT.x * 0.14 + 14, w.end.y - 4), 0.14, float(water()), true)
-	if world.hinting(place):
-		draw_arc(hint_spot() - global_position, 26.0, 0.0, TAU, 18, Color(DAWN, 0.7), 2.0, true)

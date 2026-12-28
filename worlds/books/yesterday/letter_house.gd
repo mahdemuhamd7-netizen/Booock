@@ -9,7 +9,6 @@ signal read_letter
 signal solved
 
 const KEY := "letter"
-const PLACE := 2
 const ORDER := ["jug", "cup", "candle", "vase"]        # left to right on the mantel, as the letter tells it
 const SLOTS := [600.0, 680.0, 760.0, 840.0]
 const SHELF := -150.0
@@ -157,9 +156,6 @@ func _draw() -> void:
 		draw_line(c + Vector2(-14, -1), c + Vector2(14, -1), Color(TRACE, 0.35), 1.5)
 		if slot[i] != null:
 			item(self, slot[i], c, 1.0)
-		if world.hinting(PLACE) and slot[i] != ORDER[i]:
-			SoftGlow.paint(self, c + Vector2(0, -20), 40.0, Color(DUSK, 0.2 + 0.1 * sin(_t * 3.0)))
-			item(self, ORDER[i], c + Vector2(0, -2), 0.25)
 		if _slots[i].highlighted:
 			SoftGlow.paint(self, c + Vector2(0, -20), 46.0, Color(DUSK, 0.25))
 	# desk and the letter

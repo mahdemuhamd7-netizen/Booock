@@ -86,10 +86,9 @@ static func settings(on_back: Callable, reopen: Callable, tab := 0) -> InkPanel:
 			p._slide("حجم الأزرار", "button_size", 0.7, 1.3)
 			p._slide("وضوح الأزرار", "button_strength", 0.2, 1.0)
 			p._choose("اهتزاز الشاشة", "shake", {true: "شغّال", false: "مطفي"})
-			p._choose("التلميحات", "hints", {true: "شغّال", false: "مطفي"})
 	p.first = tabs.get_child(tab)
 	var gap := Control.new()      # the tabs differ in length; the panel keeps one size
-	gap.custom_minimum_size.y = (4 - (4 if tab == 1 else 3)) * 56.0
+	gap.custom_minimum_size.y = (4 - (3 if tab == 0 else 4)) * 56.0
 	p.rows.add_child(gap)
 	var line := HBoxContainer.new()
 	line.alignment = BoxContainer.ALIGNMENT_CENTER

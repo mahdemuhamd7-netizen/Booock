@@ -137,10 +137,6 @@ func _draw() -> void:
 				var u := fposmod(_t * 2.2 + k * 0.143, 1.0)
 				var sx := (k - 3) * 4.0 * u
 				draw_circle(Vector2(px + sx, y - 10.0 * sin(u * PI)), 1.6, Color(SAND.lightened(0.2), 1.0 - u))
-		elif not running() and y > FLOOR - 1.0 and city.hinting(2):
-			for k in 3:
-				var at := Vector2((span.x + span.y) * 0.5, 520.0 - k * 80.0 - fmod(_t * 40.0, 80.0))
-				draw_polyline(PackedVector2Array([at + Vector2(-16, 12), at, at + Vector2(16, 12)]), Color(1.0, 0.82, 0.5, 0.7), 4.0, true)
 	# the hourglass over the wall between them: upright, it turns over when a wheel is turned, and the
 	# sand runs from its upper bulb to its lower one while the chambers fill and empty
 	var c := Vector2((left.y + right.x) * 0.5, 150)

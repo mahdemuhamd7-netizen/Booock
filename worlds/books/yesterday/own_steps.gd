@@ -98,10 +98,6 @@ func _finish() -> void:
 	if fx:
 		fx.motes(global_position + Vector2(DOOR_X, -50), 24, DUSK, 80.0)
 
-func hint_spot() -> Vector2:
-	var g: Array = LEGS[mini(leg + (1 if done else 0), LEGS.size() - 1)]
-	return global_position + Vector2(g[1], g[0] - 30.0)
-
 func _process(delta: float) -> void:
 	_t += delta
 	open = move_toward(open, 1.0 if is_solved() else 0.0, delta * 1.2)
@@ -140,5 +136,3 @@ func _draw() -> void:
 	var h := 110.0 * (1.0 - open)
 	if h > 1.0:
 		Textures.rect(self, Rect2(DOOR_X + 4, -110, 22, h), Color(0.36, 0.25, 0.17), 0.4)
-	if world.hinting(TraceCorridor.PLACE) and not solved and world.wanderer.global_position.x > global_position.x:
-		draw_arc(hint_spot() - global_position, 24.0, 0.0, TAU, 18, Color(DUSK, 0.6 + 0.2 * sin(_t * 3.0)), 2.0, true)

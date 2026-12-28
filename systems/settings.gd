@@ -2,7 +2,7 @@ extends Node
 ## Settings: what the player prefers, kept in its own file so starting the story again never touches it.
 
 const FILE := "user://settings.cfg"
-const DEFAULTS := {"master": 1.0, "effects": 1.0, "ambience": 1.0, "shake": true, "hints": true, "button_size": 1.0, "button_strength": 1.0,
+const DEFAULTS := {"master": 1.0, "effects": 1.0, "ambience": 1.0, "shake": true, "button_size": 1.0, "button_strength": 1.0,
 	"quality": 2, "resolution": 1.0, "fps": 0, "show_fps": false, "language": "en"}   # fps 0: as many as the screen shows
 const BUSES := {"master": &"Master", "effects": &"SFX", "ambience": &"Ambience"}
 

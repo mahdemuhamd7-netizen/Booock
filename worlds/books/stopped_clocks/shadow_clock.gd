@@ -91,10 +91,6 @@ func _draw() -> void:
 	SoftGlow.paint(self, Vector2.ZERO, RADIUS * 2.0, Color(1.0, 0.75, 0.42, 0.1 + 0.25 * awake))
 	CityBackdrop.clock(self, Vector2.ZERO, RADIUS, -1.0, -1.0, StoppedClocks.BRONZE, Color(0.1, 0.075, 0.06))
 	_bird(StoppedClocks.BRONZE.darkened(0.15))
-	if city.hinting(1) and not is_solved():     # stuck a long while: the true hands, faint, on the face itself
-		var ghost := Color(0.72, 0.84, 0.95, 0.35 + 0.25 * sin(_t * 3.0))
-		_hand(HOUR, 0.48, 6.0, ghost)
-		_hand(MINUTE, 0.74, 3.0, ghost)
 	if hour >= 0:
 		_hand(_turn.x + _run, 0.48, 10.0, StoppedClocks.BRONZE.lightened(0.25))
 	if minute >= 0:

@@ -146,27 +146,30 @@ script = ExtResource("19")
 position = Vector2(50, 0)
 topic = "cracks"
 
-[node name="Candle" type="Node2D" parent="."]
-script = ExtResource("10")
-position = Vector2(8250, 600)
-kind = "candle"
-own_time = true
-
-[node name="Key" type="Node2D" parent="."]
-script = ExtResource("10")
-position = Vector2(8430, 600)
-kind = "key"
-own_time = true
-
-[node name="Quill" type="Node2D" parent="."]
-script = ExtResource("10")
-position = Vector2(8590, 600)
-kind = "quill"
-own_time = true
-
 [node name="Record" type="Node2D" parent="."]
 script = ExtResource("15")
 position = Vector2(8090, 600)
+
+[node name="RecordNote" type="Node2D" parent="Record"]
+script = ExtResource("19")
+position = Vector2(60, 0)
+topic = "record"
+
+[node name="Candle" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(8280, 600)
+kind = "candle"
+
+[node name="Key" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(8740, 600)
+kind = "key"
+
+[node name="Ledgers" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(8205, 600)
+kind = "ledgers"
+yday_solid = Array[Rect2]([Rect2(-25, -100, 50, 100)])
 
 [node name="LastExit" type="Node2D" parent="."]
 script = ExtResource("6")

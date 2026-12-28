@@ -12,7 +12,6 @@ extends Node2D
 signal solved
 
 const KEY := "market"
-const PLACE := 3
 const PATCH := Rect2(90, -30, 160, 40)        # the soft dust where footprints keep (local)
 const PLATE_A := Vector2(365, 0)              # the light plate, and its half width
 const PLATE_B := Vector2(1000, 0)             # the heavy plate
@@ -314,14 +313,6 @@ func _send_echo() -> void:
 	if fx:
 		fx.motes(global_position + take[0][0] + Vector2(0, -40), 16, TRACE, 30.0)
 
-## where the help points: the dust first, then the pit, then the crate
-func hint_spot() -> Vector2:
-	if not plate_a_pressed():
-		return global_position + PATCH.get_center()
-	if crate_u < 1.0 and world.wanderer.global_position.x - global_position.x < PIT_X.y:
-		return global_position + Vector2((PIT_X.x + PIT_X.y) * 0.5, -40)
-	return global_position + CRATE_REST
-
 func _draw() -> void:
 	# stalls standing back from the street, under striped awnings
 	for x in [170.0, 1060.0]:
@@ -389,13 +380,6 @@ func _draw() -> void:
 			var y := r.position.y + 3.0 + k * 3.0
 			draw_line(Vector2(r.position.x - 10.0 - k * 3.0, y), Vector2(r.position.x + 6.0, y), Color(INK, 0.3 + 0.4 * wet), 1.4)
 	# help, once he has been here long: the way the trace walks, where ink can hold, and the crate
-	if world.hinting(PLACE):
-		for k in 8:
-			draw_circle(Vector2(lerpf(PATCH.end.x, PLATE_A.x, k / 7.0), -10.0), 2.4, Color(DUSK, 0.75))
-		for k in 3:
-			var x := PIT_X.x + 120.0 + k * 120.0
-			draw_line(Vector2(x - 30, -6), Vector2(x + 30, -6), Color(DUSK, 0.6), 2.0)
-		draw_arc(CRATE_REST + Vector2(0, -26), 40.0, 0.0, TAU, 20, Color(DUSK, 0.7), 2.0, true)
 	# the gate, which rises while both plates are down
 	var h := 200.0 * (1.0 - lift)
 	if h > 1.0:

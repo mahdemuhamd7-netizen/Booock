@@ -8,7 +8,6 @@ extends StaticBody2D
 signal passed
 
 const KEY := "street_door"
-const QUARTER := 4
 const PATTERN := [false, true, false]   # the gaps between the four knocks: short, long, short
 const SHORT := Vector2(0.25, 0.62)
 const LONG := Vector2(0.72, 1.5)
@@ -123,9 +122,7 @@ func _draw() -> void:
 	# the lintel: the last knocks, a dot for a short gap and a dash for a long one
 	var y := -size.y - 18.0
 	var marks: Array[bool] = _marks.duplicate()
-	if city.hinting(QUARTER) and not is_saved():
-		marks.assign(PATTERN)
-	var a := maxf(_shown, 0.6 if city.hinting(QUARTER) else 0.0)
+	var a := _shown
 	for i in marks.size():
 		var x := -size.x * 0.5 + 2.0 + i * 12.0
 		if marks[i]:

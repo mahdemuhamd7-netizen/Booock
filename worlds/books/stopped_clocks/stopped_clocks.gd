@@ -15,9 +15,7 @@ const QUARTERS := [[0.0, "بوابة المدينة", "clock_gate"], [1560.0, "�
 	[12760.0, "غرفة ضوء القمر", "moon_mirrors"], [13560.0, "وجه الساعة", "clock_face"]]
 const BELLS := 7             # the bell tower's quarter
 const BRIDGE_DONE_X := 7800.0   # the far bank of the canal
-const HINT_AFTER := 180.0    # seconds in a quarter before the trail; a stir at half that, the answer drawn at twice it
 
-var waited: Array[float] = []     # seconds spent in each quarter while its puzzle stands
 var awake: Array[float] = []      # 0 still, 1 moving: eases up once a quarter's clock is right
 var _quarter := -1
 
@@ -26,7 +24,6 @@ var _talking := false
 func _ready() -> void:
 	super()
 	wanderer.get_node("Camera").zoom = Vector2.ONE      # a city needs more room than a test page
-	waited.resize(QUARTERS.size())
 	awake.resize(QUARTERS.size())
 	for i in QUARTERS.size():
 		awake[i] = 1.0 if solved(i) else 0.0
@@ -97,24 +94,6 @@ func quarter() -> int:
 		i -= 1
 	return i
 
-func hinting(i: int) -> bool:
-	return hint_level(i) >= 3
-
-func hint_level(i: int) -> int:
-	return help_level(waited[i], solved(i), HINT_AFTER)
-
-func hint_place() -> int:
-	return quarter()
-
-## what each quarter's puzzle turns on, where the help points
-const HINT_AT := [["Lever", Vector2.ZERO], ["HourWheel", Vector2.ZERO], ["SandLever", Vector2.ZERO], ["Moment2", Vector2.ZERO],
-	["Canal", Vector2(290, 160)], ["WallMachine", Vector2.ZERO], ["Fountain", Vector2.ZERO], ["Bells", Vector2.ZERO],
-	["Pendulum", Vector2(0, 500)], ["Gears", Vector2.ZERO], ["Mirrors", Vector2(400, 0)], ["Dial", Vector2.ZERO]]
-
-func hint_target(i: int) -> Vector2:
-	var n := get_node_or_null(String(HINT_AT[i][0])) as Node2D
-	return (n.global_position if n else Vector2(QUARTERS[i][0] + 300.0, 600.0)) + HINT_AT[i][1]
-
 func _process(delta: float) -> void:
 	# across the canal on the plates, the machine is set right and the plates stay up
 	var at := wanderer.global_position
@@ -125,8 +104,6 @@ func _process(delta: float) -> void:
 		ProgressManager.mark(book_id, "puzzles", "wall_beams")
 	for i in QUARTERS.size():
 		awake[i] = move_toward(awake[i], 1.0 if solved(i) else 0.0, delta * 0.6)
-	if not solved(quarter()):
-		waited[quarter()] += delta
 	if quarter() != _quarter:
 		_quarter = quarter()
 		$UI/HUD.show_title(QUARTERS[_quarter][1])

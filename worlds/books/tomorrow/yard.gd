@@ -51,15 +51,6 @@ func _solved() -> void:
 	shutter = false
 	_turned(ahead())
 
-func hint_spot() -> Vector2:
-	if not bricks:
-		return global_position + Vector2(400, -30)
-	if not ladder:
-		return global_position + Vector2(690, -60)
-	if shutter:
-		return global_position + Vector2(790, -120)
-	return global_position + Vector2(200, -60)
-
 ## the yard as it stands on a day: `t` true for tomorrow, as the choices have made it
 func _yard(o: Vector2, s: float, t: bool) -> void:
 	var wall_up := is_solved() or (t and built_wall())
@@ -132,6 +123,3 @@ func _draw() -> void:
 	# the dawn window: tomorrow's yard, as the choices stand now
 	var win := window(Rect2(230, -330, 150, 100))
 	_yard(Vector2(win.position.x - 40.0, win.end.y - 6.0), 0.16, true)
-	if world.hinting(place):
-		var spot := hint_spot() - global_position
-		draw_arc(spot, 26.0, 0.0, TAU, 18, Color(DAWN, 0.7), 2.0, true)

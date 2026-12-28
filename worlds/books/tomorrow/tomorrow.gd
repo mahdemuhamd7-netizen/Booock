@@ -15,11 +15,8 @@ const TOMORROW_SHADE := Color(1.0, 0.96, 0.9)
 const PLACES := [[0.0, "باب الغد", "gate"], [1100.0, "المفترق", "fork"], [2600.0, "ورشة البنّاء", "yard"],
 	[3800.0, "ممر الخطر", "danger"], [5000.0, "ساحة العربات", "square"], [6200.0, "ساعة الفجر", "clock"],
 	[7300.0, "الغرفة الأخيرة", "pages"]]
-const NODES := ["Gate", "Fork", "Yard", "Danger", "Square", "Clock", "Pages"]
-const HINT_AFTER := 110.0    # seconds in a place before help begins: a stir, then a trail, then the answer drawn
 
 var ahead := false            ## standing in tomorrow
-var waited: Array[float] = []
 var _place := -1
 var _talking := false
 var _queue: Array = []
@@ -30,7 +27,6 @@ func _ready() -> void:
 	add_to_group("tomorrow")
 	super()
 	wanderer.get_node("Camera").zoom = Vector2.ONE
-	waited.resize(PLACES.size())
 	$UI/DialogueBox.finished.connect(_on_talk_finished)
 	_shade.color = TODAY_SHADE
 	add_child(_shade)
@@ -70,21 +66,6 @@ func cross() -> void:
 	if not event("crossed"):
 		set_event("crossed")
 
-func hinting(i: int) -> bool:
-	return hint_level(i) >= 3
-
-func hint_level(i: int) -> int:
-	return help_level(waited[i], solved(i), HINT_AFTER)
-
-func hint_place() -> int:
-	return place()
-
-func hint_target(i: int) -> Vector2:
-	var n := get_node_or_null(NODES[i])
-	if n and n.has_method("hint_spot"):
-		return n.hint_spot()
-	return Vector2(PLACES[i][0] + 300.0, 560.0)
-
 func say(lines: Array) -> void:
 	if _talking:
 		_queue.append(lines)
@@ -114,8 +95,6 @@ func _on_talk_finished() -> void:
 		$UI/HUD.show_title("اكتمل الكتاب")
 
 func _process(delta: float) -> void:
-	if not solved(place()):
-		waited[place()] += delta
 	if place() != _place:
 		_place = place()
 		$UI/HUD.show_title(PLACES[_place][1])

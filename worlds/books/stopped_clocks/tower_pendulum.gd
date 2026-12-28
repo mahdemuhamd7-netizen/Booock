@@ -5,7 +5,6 @@ extends Node2D
 ## a step up to the gallery. Once he stands on the gallery the pendulum stays at that point.
 
 const KEY := "pendulum"
-const QUARTER := 8
 const LENGTH := 440.0
 const SWING := 0.75          # radians either side
 const PERIOD := 1.6
@@ -65,8 +64,6 @@ func _draw() -> void:
 	for k in 8:
 		draw_line(Vector2(0, -16), Vector2(0, -16) + Vector2.from_angle(esc + k * TAU / 8.0) * 18.0, BRASS.darkened(0.2), 2.0)
 	draw_circle(Vector2(0, -16), 5.0, BRASS)
-	if city.hinting(QUARTER):
-		draw_arc(bob_at(REST), 30.0, 0, TAU, 24, Color(BRASS, 0.3), 2.0, true)
 	var b := bob_at(angle)
 	# rod: two iron bars, and the bob, a brass disc with a ring cut in it
 	draw_line(Vector2.ZERO, b, IRON.lightened(0.15), 5.0, true)

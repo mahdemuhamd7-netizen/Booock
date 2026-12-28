@@ -6,7 +6,6 @@ extends Node2D
 ## Once he stands on the terrace the water keeps that stair for good.
 
 const KEY := "fountain_drops"
-const QUARTER := 6
 const NOZZLE := Vector2(0, -100)
 const SPURT := 2.2            # seconds between spurts
 const GOOD := 0.75            # the age of a spurt at which its drops make the stair
@@ -104,9 +103,6 @@ func _draw() -> void:
 			draw_line(p, p + Vector2(0, -7), Color(WATER, 0.45), 2.5, true)
 			draw_circle(p, 2.4, Color(WATER, 0.85))
 	var a := age()
-	if city.hinting(QUARTER):   # the stair, faint, where the water would hold it
-		for s in STEPS:
-			draw_arc(s, 16.0, 0, TAU, 16, Color(WATER, 0.22), 1.5, true)
 	# the stair-making drops, and the spray around them that never holds a step
 	for k in STEPS.size():
 		var p := drop_at(k, a)

@@ -5,7 +5,6 @@ extends Node2D
 ## Gears that touch turn opposite ways, so three that all touch one another lock fast and nothing moves.
 
 const KEY := "gear_chain"
-const QUARTER := 9
 const R := 38.0
 const NAMES := ["M", "A", "B", "C", "E", "F", "D"]
 const AT := [Vector2(-119, -94), Vector2(-42, -125), Vector2(0, -53), Vector2(41, -125), Vector2(118, -93), Vector2(-78, -22), Vector2(77, -21)]
@@ -110,8 +109,6 @@ func _draw() -> void:
 			col = Color(0.95, 0.55, 0.3)
 		elif i == 6:
 			col = Color(0.72, 0.84, 0.95)
-		if city.hinting(QUARTER) and i in [1, 3, 4]:
-			SoftGlow.paint(self, c, 70.0, Color(1.0, 0.75, 0.42, 0.22))
 		_gear(c, R * (1.0 - 0.12 * out), spin[i] + float(i) * 0.3, col, 10)
 		if dir[i] != 0 and i in [0, 6]:   # which way: an arrow round the motor and the door's gear
 			_arrow(c, R + 12.0, dir[i], Color(col, 0.8))

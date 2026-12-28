@@ -58,13 +58,6 @@ func _solved() -> void:
 	valve_shut = true
 	_turned(ahead())
 
-func hint_spot() -> Vector2:
-	if not propped:
-		return global_position + POST
-	if not valve_shut:
-		return global_position + Vector2(VALVE_X, -30)
-	return global_position + Vector2(190, -60)
-
 func _draw() -> void:
 	# the corridor's back wall
 	Textures.rect(self, Rect2(100, -200, 1080, 200), Color(0.16, 0.14, 0.18), 0.3)
@@ -82,8 +75,6 @@ func _draw() -> void:
 			draw_rect(Rect2(BEAM_X - 6, -174, 12, 174), WOOD)
 		else:
 			draw_colored_polygon(PackedVector2Array([Vector2(BEAM_X + 30, 0), Vector2(BEAM_X + 42, 0), Vector2(BEAM_X - 4, -168), Vector2(BEAM_X - 16, -168)]), WOOD)
-			if world.hinting(place):
-				draw_arc(POST, 22.0, 0.0, TAU, 16, Color(DAWN, 0.7), 2.0, true)
 	# the pipe along the top, the valve on the wall, the drip
 	draw_rect(Rect2(500, -196, 600, 10), Color(0.32, 0.34, 0.36))
 	draw_circle(Vector2(VALVE_X, -60), 12.0, Color(0.5, 0.2, 0.18))
@@ -114,5 +105,3 @@ func _draw() -> void:
 	var w2 := window(Rect2(760, -186, 64, 52))
 	if not valve_shut:
 		draw_rect(Rect2(w2.position.x, w2.end.y - 26, w2.size.x, 26), Color(0.18, 0.34, 0.5, 0.85))
-	if world.hinting(place) and propped and not valve_shut:
-		draw_arc(Vector2(VALVE_X, -60), 24.0, 0.0, TAU, 16, Color(DAWN, 0.7), 2.0, true)

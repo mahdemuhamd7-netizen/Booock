@@ -186,8 +186,6 @@ func _draw() -> void:
 		draw_circle(lamp, 15.0, COLOURS[k].darkened(0.62 * (1.0 - on)), true, -1.0, true)
 		draw_circle(lamp, 15.0, StoppedClocks.BRONZE.darkened(0.3), false, 2.5, true)
 		var tilt: float = sin(_t * 14.0) * 0.3 * _swing[k]
-		if turn == Turn.HIS and city.hinting(StoppedClocks.BELLS) and k == tune[at]:
-			SoftGlow.paint(self, Vector2(x, -36), 60.0, Color(1.0, 0.85, 0.5, 0.45 + 0.35 * sin(_t * 4.0)))
 		draw_set_transform(Vector2(x, -140), tilt)
 		draw_line(Vector2.ZERO, Vector2(0, 78), Color(0.3, 0.23, 0.17), 3.0)
 		draw_colored_polygon(PackedVector2Array([Vector2(-9, 78), Vector2(9, 78), Vector2(16, 104), Vector2(26, 124), Vector2(-26, 124), Vector2(-16, 104)]), COLOURS[k].darkened(0.35).lerp(StoppedClocks.BRONZE.darkened(0.4), 0.35))
@@ -200,8 +198,6 @@ func _draw() -> void:
 		var now := turn == Turn.MOMENTS
 		if now:
 			SoftGlow.paint(self, c, 34.0, Color(0.72, 0.84, 0.95, 0.35))
-			if city.hinting(StoppedClocks.BELLS) and k == moment_order()[at]:
-				SoftGlow.paint(self, Vector2(BELLS[k], -36), 60.0, Color(1.0, 0.85, 0.5, 0.45 + 0.35 * sin(_t * 4.0)))
 		draw_circle(c, 15.0, Color(0.08, 0.09, 0.12))
 		var ink := StoppedClocks.BRONZE if now else StoppedClocks.BRONZE.darkened(0.3)
 		draw_circle(c, 15.0, ink, false, 2.0, true)

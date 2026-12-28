@@ -12,12 +12,10 @@ const PLACES := [[0.0, "باب الوصول", "door"], [920.0, "ساحة الغ�
 	[2320.0, "بيت الرسالة", "letter"], [3320.0, "سوق الأمس", "market"],
 	[4520.0, "ممر الآثار", "traces"], [6550.0, "غرفة الكسور", "cracks"],
 	[7950.0, "غرفة السجل", "record"]]
-const HINT_AFTER := 75.0     # seconds in a place before help begins: a stir, then a trail, then the answer drawn
 const DOOR_PAST := 960.0      # past the broken door's frame
 const RAMP_TOP := Rect2(1900, 320, 160, 40)   # standing here, the square is settled
 
 var held: TraceThing          # the one thing sent back to yesterday just now
-var waited: Array[float] = []
 var _place := -1
 var _talking := false
 var _queue: Array = []        # lines waiting while another talk is open
@@ -26,7 +24,6 @@ func _ready() -> void:
 	add_to_group("yesterday")
 	super()
 	wanderer.get_node("Camera").zoom = Vector2.ONE
-	waited.resize(PLACES.size())
 	$UI/DialogueBox.finished.connect(_on_talk_finished)
 	if solved(0):
 		$Door.fix()
@@ -57,25 +54,6 @@ func place() -> int:
 	while i > 0 and wanderer.global_position.x < PLACES[i][0]:
 		i -= 1
 	return i
-
-func hinting(i: int) -> bool:
-	return hint_level(i) >= 3
-
-func hint_level(i: int) -> int:
-	return help_level(waited[i], solved(i), HINT_AFTER)
-
-func hint_place() -> int:
-	return place()
-
-## what each place's puzzle turns on, where the help points
-const HINT_AT := [["Door", Vector2.ZERO], ["Cart", Vector2.ZERO], ["House", Vector2(130, 0)], ["Market", Vector2(200, 0)],
-	["Corridor", Vector2(280, 0)], ["Cracks", Vector2(330, 0)], ["Candle", Vector2.ZERO]]
-
-func hint_target(i: int) -> Vector2:
-	var n := get_node_or_null(String(HINT_AT[i][0])) as Node2D
-	if n and n.has_method("hint_spot"):
-		return n.hint_spot()
-	return (n.global_position if n else Vector2(PLACES[i][0] + 300.0, 600.0)) + HINT_AT[i][1]
 
 ## The touch: this goes back to yesterday, and whatever went back before it comes home to today.
 func restore(t: TraceThing) -> void:
@@ -139,8 +117,6 @@ func _process(delta: float) -> void:
 			get_node(n).fix()
 	if not solved(i_of("record")) and $Record.open:
 		mark(i_of("record"))
-	if not solved(place()):
-		waited[place()] += delta
 	if place() != _place:
 		_place = place()
 		$UI/HUD.show_title(PLACES[_place][1])
