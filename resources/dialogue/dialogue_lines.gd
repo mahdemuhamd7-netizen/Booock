@@ -53,6 +53,25 @@ const YESTERDAY_RECORD := [
 	{"who": NARRATOR, "text": "في نهاية الرحلة، يعثر على سجلّ يذكر أن المكتبة شهدت محاولة قديمة لفصل العوالم عن قوة تمحوها."},
 	{"who": NARRATOR, "text": "ويبدو أن القرار نجح في البداية، لكنه ترك أثراً لا يزال يتسع."},
 ]
+const TOMORROW_ARRIVE := [
+	{"who": NARRATOR, "text": "لا يقدم هذا العالم مستقبلاً واحداً."},
+]
+const TOMORROW_ROAD := [
+	{"who": NARRATOR, "text": "كل طريق يسلكه الرحّال يكشف نتيجة مختلفة لقرار صغير."},
+]
+const TOMORROW_CITY := [
+	{"who": NARRATOR, "text": "يرى مدينة مزدهرة في مسار، وخالية في مسار آخر،"},
+	{"who": NARRATOR, "text": "ثم يفهم أن المستقبل الذي يراه ليس حقيقة ثابتة، بل احتمال مرتبط بما يختاره."},
+]
+const TOMORROW_ROOM := [
+	{"who": NARRATOR, "text": "في آخر غرفة، يجد ثلاث صفحات تحمل صوراً متعارضة للمكتبة:"},
+]
+const TOMORROW_PAGE1 := [{"who": NARRATOR, "text": "مكتبة مغلقة لا يتغير فيها شيء،"}]
+const TOMORROW_PAGE2 := [{"who": NARRATOR, "text": "ومكتبة مفتوحة تتعرض للخطر،"}]
+const TOMORROW_PAGE3 := [{"who": NARRATOR, "text": "ومكتبة يعاد بناؤها بقواعد جديدة."}]
+const TOMORROW_END := [
+	{"who": NARRATOR, "text": "لا يعرف أيها سيصبح حقيقياً، لكنه يدرك أن مصير المكتبة لن تُحسم بالقوة وحدها."},
+]
 
 ## how to play, on the pages pinned up in the first book where each thing is first needed (GuideNote)
 const GUIDE_TITLE := "طريقة اللعب"
@@ -83,6 +102,10 @@ const GUIDE := {
 	"ink": [
 		{"who": GUIDE_TITLE, "text": "في هذا السوق يجفّ حبر ضربتك في الهواء لحظة، فتقف عليه. اضرب جانباً فيبقى أمام صدرك، أو اضرب والعصا إلى الأسفل وأنت في الهواء فيبقى تحت قدميك."},
 		{"who": GUIDE_TITLE, "text": "تحمل الفرشاة ثلاث ضربات حتى تلمس الأرض. وإن أوقفت الزمن بقي الحبر رطباً حتى يعود."},
+	],
+	"arch": [
+		{"who": GUIDE_TITLE, "text": "قوس الفجر يأخذك إلى غد هذا المكان، كما سيكون بعد ما تختاره اليوم. واعبره ثانية لترجع."},
+		{"who": GUIDE_TITLE, "text": "لا يتغير شيء إلا اليوم؛ في الغد ترى ما صار. وشبابيك الفجر تريك شيئاً من الغد قبل أن تعبر."},
 	],
 	"rewind": [
 		{"who": GUIDE_TITLE, "text": "ما تحرّك بالأمس يبقى أثر طريقه في الغبار. المسه، فيرجع على طريقه حتى يقف حيث كان."},

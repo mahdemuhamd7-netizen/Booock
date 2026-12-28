@@ -7,4 +7,6 @@ script = ExtResource("1_1mpr6")
 id = &"wing1_book3"
 title = "الغد"
 wing_id = 1
+world_scene = "res://worlds/books/tomorrow/tomorrow.tscn"
+description = "عالم لا يقدّم مستقبلاً واحداً: كل طريق يكشف نتيجة مختلفة لقرار صغير."
 cover_colour = Color(0.414, 0.306, 0.162, 1)

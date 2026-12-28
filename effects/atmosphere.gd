@@ -14,6 +14,10 @@ const MOODS := {
 	&"wing1_book2": {"fog": Color(0.86, 0.5, 0.4), "fog_a": 0.18, "mist": Color(0.96, 0.64, 0.46),
 		"shaft": Color(1.0, 0.64, 0.36), "slant": 1.4, "rim": Color(1.0, 0.62, 0.36), "from": Vector2(-1.0, -0.3),
 		"open": [Vector2(-200, 1300), Vector2(1560, 1900), Vector2(2700, 3270), Vector2(3320, 4440)]},
+	# tomorrow's town at first light: the sun coming up on the right, a blue haze warming to gold
+	&"wing1_book3": {"fog": Color(0.66, 0.62, 0.86), "fog_a": 0.14, "mist": Color(0.86, 0.8, 0.96),
+		"shaft": Color(1.0, 0.84, 0.6), "slant": -1.2, "rim": Color(1.0, 0.82, 0.58), "from": Vector2(1.0, -0.35),
+		"open": [Vector2(-200, 3800), Vector2(5000, 6880)]},
 	# the library: lamp and window light, amber from above
 	&"library": {"rim": Color(1.0, 0.76, 0.44), "from": Vector2(-0.3, -1.0)},
 }

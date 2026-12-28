@@ -1,0 +1,143 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/tomorrow/tomorrow.gd" id="1"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://systems/world/pickup.gd" id="7"]
+[ext_resource type="Script" path="res://worlds/books/tomorrow/tomorrow_backdrop.gd" id="8"]
+[ext_resource type="Script" path="res://worlds/books/tomorrow/gate.gd" id="9"]
+[ext_resource type="Script" path="res://worlds/books/tomorrow/fork.gd" id="10"]
+[ext_resource type="Script" path="res://worlds/books/tomorrow/yard.gd" id="11"]
+[ext_resource type="Script" path="res://worlds/books/tomorrow/danger.gd" id="12"]
+[ext_resource type="Script" path="res://worlds/books/tomorrow/square.gd" id="13"]
+[ext_resource type="Script" path="res://worlds/books/tomorrow/clock.gd" id="14"]
+[ext_resource type="Script" path="res://worlds/books/tomorrow/pages.gd" id="15"]
+
+[node name="Tomorrow" type="Node2D"]
+script = ExtResource("1")
+book_id = &"wing1_book3"
+ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 900, 400), Rect2(700, 300, 400, 700), Rect2(1100, 600, 300, 400), Rect2(1400, 900, 320, 100), Rect2(1720, 600, 880, 400), Rect2(2480, -400, 40, 800), Rect2(2600, 600, 800, 400), Rect2(3400, 400, 400, 600), Rect2(3800, 600, 1200, 400), Rect2(3880, -400, 20, 800), Rect2(3900, 380, 1080, 20), Rect2(4980, -400, 20, 800), Rect2(5000, 600, 1200, 400), Rect2(6140, -400, 40, 800), Rect2(6200, 600, 1100, 400), Rect2(6760, -400, 20, 880), Rect2(6880, -400, 60, 560), Rect2(6880, 260, 60, 740), Rect2(6940, 260, 360, 30), Rect2(7300, 600, 900, 400), Rect2(8140, -400, 60, 1400)])
+ground_colour = Color(0.12, 0.11, 0.15, 1)
+edge_colour = Color(0.98, 0.78, 0.55, 1)
+sky_colour = Color(0.07, 0.08, 0.17, 1)
+width = 8200
+
+[node name="Sky" type="Parallax2D" parent="."]
+z_index = -30
+scroll_scale = Vector2(0.05, 1)
+
+[node name="Town" type="Node2D" parent="Sky"]
+script = ExtResource("8")
+sky = true
+
+[node name="Far" type="Parallax2D" parent="."]
+z_index = -29
+scroll_scale = Vector2(0.3, 1)
+
+[node name="Town" type="Node2D" parent="Far"]
+script = ExtResource("8")
+tint = Color(0.2, 0.18, 0.3, 1)
+tallest = 360.0
+length = 5000.0
+seed = 21
+
+[node name="Near" type="Parallax2D" parent="."]
+z_index = -28
+scroll_scale = Vector2(0.6, 1)
+
+[node name="Town" type="Node2D" parent="Near"]
+script = ExtResource("8")
+tint = Color(0.13, 0.12, 0.2, 1)
+tallest = 280.0
+length = 7000.0
+seed = 27
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(200, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+script = ExtResource("6")
+position = Vector2(80, 600)
+
+[node name="Gate" type="Node2D" parent="."]
+script = ExtResource("9")
+position = Vector2(0, 600)
+
+[node name="Fork" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(1100, 600)
+place = 1
+
+[node name="Yard" type="Node2D" parent="."]
+script = ExtResource("11")
+position = Vector2(2600, 600)
+place = 2
+
+[node name="Danger" type="Node2D" parent="."]
+script = ExtResource("12")
+position = Vector2(3800, 600)
+place = 3
+
+[node name="Square" type="Node2D" parent="."]
+script = ExtResource("13")
+position = Vector2(5000, 600)
+place = 4
+
+[node name="Clock" type="Node2D" parent="."]
+script = ExtResource("14")
+position = Vector2(6200, 600)
+place = 5
+
+[node name="Pages" type="Node2D" parent="."]
+script = ExtResource("15")
+position = Vector2(7300, 600)
+place = 6
+
+[node name="TreePage" type="Area2D" parent="."]
+script = ExtResource("7")
+position = Vector2(570, 200)
+key = "tomorrow_tree_page"
+
+[node name="SquarePage" type="Area2D" parent="."]
+script = ExtResource("7")
+position = Vector2(5700, 450)
+key = "tomorrow_square_page"
+
+[node name="LastExit" type="Node2D" parent="."]
+script = ExtResource("6")
+position = Vector2(8060, 600)
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(200, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = 0
+limit_bottom = 1000
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Front" type="Parallax2D" parent="."]
+z_index = 5
+scroll_scale = Vector2(1.25, 1)
+
+[node name="Town" type="Node2D" parent="Front"]
+script = ExtResource("8")
+front = true
+length = 10000.0
+seed = 31
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")

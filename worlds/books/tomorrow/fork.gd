@@ -1,0 +1,152 @@
+extends MorrowPlace
+## 2. The fork. One lamp hangs over the canal, with a handle on each bank. Lit today, tomorrow's city is
+## full of life: a bridge has been built over the canal, but the crowd at the gate stands too thick to pass.
+## Left dark, tomorrow's city is empty: the gate stands open, but the bridge has fallen. He needs both, so
+## he changes his choice half way: lit to cross, dark to go through.
+
+const CANAL := Vector2(300, 620)
+const GATE_X := 1380.0
+var lamp := false
+var _seen_full := false
+var _seen_empty := false
+var _bridge: Array[CollisionShape2D] = []
+var _crowd: Array[CollisionShape2D] = []
+var _gate: Array[CollisionShape2D] = []
+var _near: Interactable
+var _far: Interactable
+
+func _build() -> void:
+	_bridge = solids([Rect2(CANAL.x, 0, CANAL.y - CANAL.x, 14)])
+	_crowd = solids([Rect2(GATE_X - 100, -160, 80, 160)])
+	_gate = solids([Rect2(GATE_X, -200, 40, 200)])
+	_near = choice(Vector2(240, 0), "أشعل الفانوس", func(): _toggle())
+	_far = choice(Vector2(690, 0), "أشعل الفانوس", func(): _toggle())
+	arch(Vector2(150, 0))
+	arch(Vector2(800, 0))
+
+func _toggle() -> void:
+	lamp = not lamp
+	for t in [_near, _far]:
+		t.prompt = "أطفئ الفانوس" if lamp else "أشعل الفانوس"
+	Sound.play(&"lift_stop" if lamp else &"shuffle", global_position + Vector2(460, -180), 0.05, -4.0)
+
+func full() -> bool:
+	return ahead() and lamp
+
+func _turned(_ahead: bool) -> void:
+	stand(_bridge, is_solved() or full())
+	stand(_crowd, full() and not is_solved())
+	stand(_gate, not ahead() and not is_solved())
+
+func _tick(_delta: float) -> void:
+	var l := at()
+	if not is_solved() and l.x > CANAL.x and l.x < CANAL.y and l.y > 60.0:
+		back_to(Vector2(200, 0) if l.x < (CANAL.x + CANAL.y) * 0.5 else Vector2(720, 0))
+	if ahead() and l.x > 0.0 and l.x < GATE_X:
+		if lamp:
+			_seen_full = true
+		else:
+			_seen_empty = true
+		if _seen_full and _seen_empty and not world.event("city") and not world.talking():
+			world.set_event("city")
+			world.say(DialogueLines.TOMORROW_CITY)
+	if not is_solved() and l.x > GATE_X + 50.0:
+		solve()
+
+func _solved() -> void:
+	_turned(ahead())
+
+func hint_spot() -> Vector2:
+	var l := at()
+	if l.x < CANAL.y:
+		return global_position + Vector2(240 if not lamp else 150, -50)
+	return global_position + Vector2(690 if lamp else 800, -50)
+
+func _draw() -> void:
+	var busy := full() or (is_solved() and ahead())
+	var empty := ahead() and not busy
+	# the houses along the street: lit and hung with cloth tomorrow if the lamp was lit, shuttered if not
+	for k in 6:
+		var x := -40.0 + k * 250.0
+		if x > CANAL.x - 90.0 and x < CANAL.y:
+			continue
+		var r := Rect2(x, -330, 170, 330)
+		Textures.rect(self, r, Color(0.2, 0.17, 0.22), 0.35)
+		draw_colored_polygon(PackedVector2Array([r.position + Vector2(-10, 0), Vector2(r.end.x + 10, r.position.y), Vector2(r.get_center().x, r.position.y - 60)]), Color(0.16, 0.13, 0.18))
+		for wy in 3:
+			for wx in 3:
+				var wr := Rect2(x + 24 + wx * 46, -300 + wy * 80, 22, 32)
+				if busy:
+					draw_rect(wr, Color(1.0, 0.78, 0.48, 0.8))
+				elif empty:
+					draw_rect(wr, Color(0.08, 0.07, 0.09))
+					draw_line(wr.position, wr.end, WOOD.darkened(0.3), 2.0)
+				else:
+					draw_rect(wr, Color(0.6, 0.66, 0.86, 0.25 if (wx + wy + k) % 3 == 0 else 0.08))
+		if busy:
+			for c in 5:
+				draw_colored_polygon(PackedVector2Array([Vector2(x + c * 34, -340), Vector2(x + c * 34 + 30, -340), Vector2(x + c * 34 + 15, -318)]), [Color(0.8, 0.32, 0.26), Color(0.9, 0.78, 0.5), Color(0.36, 0.5, 0.7)][c % 3])
+	# the canal: dark water, and a bridge tomorrow if the city lives
+	draw_rect(Rect2(CANAL.x, 0, CANAL.y - CANAL.x, 300), Color(0.04, 0.05, 0.08))
+	for k in 8:
+		var y := 30.0 + k * 34.0
+		draw_line(Vector2(CANAL.x + 10, y + sin(_t + k) * 3.0), Vector2(CANAL.y - 10, y + sin(_t * 1.3 + k) * 3.0), Color(0.3, 0.38, 0.55, 0.25), 1.5)
+	if is_solved() or full():
+		draw_rect(Rect2(CANAL.x - 4, -4, CANAL.y - CANAL.x + 8, 18), WOOD)
+		for k in 9:
+			draw_line(Vector2(CANAL.x + k * 40, -4), Vector2(CANAL.x + k * 40, 14), WOOD.darkened(0.3), 2.0)
+			draw_line(Vector2(CANAL.x + k * 40, -4), Vector2(CANAL.x + k * 40, -40), WOOD.darkened(0.2), 2.0)
+		draw_line(Vector2(CANAL.x, -40), Vector2(CANAL.y, -40), WOOD.darkened(0.2), 2.5)
+	elif empty:
+		draw_rect(Rect2(CANAL.x - 4, -4, 40, 18), WOOD.darkened(0.2))
+		draw_rect(Rect2(CANAL.y - 36, -4, 40, 18), WOOD.darkened(0.2))
+		draw_colored_polygon(PackedVector2Array([Vector2(CANAL.x + 36, 14), Vector2(CANAL.x + 60, 200), Vector2(CANAL.x + 46, 204), Vector2(CANAL.x + 30, 16)]), WOOD.darkened(0.3))
+	# the lamp, hung over the canal on a rope between two posts, a handle on each bank
+	for px in [CANAL.x - 40.0, CANAL.y + 40.0]:
+		draw_rect(Rect2(px - 4, -240, 8, 240), WOOD.darkened(0.25))
+	draw_line(Vector2(CANAL.x - 40, -230), Vector2(460, -200), Color(0.5, 0.45, 0.4), 1.5)
+	draw_line(Vector2(CANAL.y + 40, -230), Vector2(460, -200), Color(0.5, 0.45, 0.4), 1.5)
+	draw_rect(Rect2(448, -200, 24, 30), Color(0.15, 0.13, 0.12))
+	draw_rect(Rect2(452, -196, 16, 22), Color(1.0, 0.8, 0.45, 0.9) if lamp else Color(0.2, 0.2, 0.24))
+	if lamp:
+		SoftGlow.paint(self, Vector2(460, -186), 120.0, Color(1.0, 0.76, 0.42, 0.35 + 0.05 * sin(_t * 3.0)))
+	for hx in [240.0, 690.0]:
+		draw_rect(Rect2(hx - 3, -60, 6, 60), WOOD.darkened(0.3))
+		draw_circle(Vector2(hx, -62), 7.0, Color(0.6, 0.5, 0.3))
+	# tomorrow's people: many in the living city, and a thick crowd at the gate; nobody in the empty one
+	if busy:
+		for k in 9:
+			var x := fposmod(k * 157.0 + _t * (18.0 + k * 3.0) * (1.0 if k % 2 == 0 else -1.0), 1300.0)
+			if x > CANAL.x and x < CANAL.y and not is_solved() and not full():
+				continue
+			figure(Vector2(x, 0), 40.0, Color(DAWN.darkened(0.2), 0.7))
+		if not is_solved():
+			for k in 6:
+				figure(Vector2(GATE_X - 96 + k * 14, 0), 46.0 + (k % 2) * 6.0, Color(DAWN.darkened(0.35), 0.9))
+			draw_rect(Rect2(GATE_X - 100, -70, 70, 50), WOOD)
+			draw_circle(Vector2(GATE_X - 86, -16), 14.0, WOOD.darkened(0.3))
+			draw_circle(Vector2(GATE_X - 44, -16), 14.0, WOOD.darkened(0.3))
+	elif empty:
+		for k in 12:
+			draw_circle(Vector2(fposmod(k * 113.0 + _t * 12.0, 1300.0), -4.0 - fmod(k * 7.0, 20.0)), 1.5, Color(0.7, 0.66, 0.6, 0.4))
+	# the gate: shut today; open tomorrow
+	if not ahead() and not is_solved():
+		draw_rect(Rect2(GATE_X, -200, 40, 200), WOOD.darkened(0.15))
+		for k in 4:
+			draw_line(Vector2(GATE_X, -180 + k * 50), Vector2(GATE_X + 40, -180 + k * 50), WOOD.darkened(0.4), 3.0)
+	else:
+		draw_colored_polygon(PackedVector2Array([Vector2(GATE_X, -200), Vector2(GATE_X - 30, -186), Vector2(GATE_X - 30, -12), Vector2(GATE_X, 0)]), WOOD.darkened(0.2))
+	# dawn windows: tomorrow's canal, from the near bank; tomorrow's gate, from the far one
+	var w1 := window(Rect2(60, -300, 96, 72))
+	draw_rect(Rect2(w1.position.x + 8, w1.end.y - 18, w1.size.x - 16, 14), Color(0.1, 0.12, 0.2))
+	if lamp:
+		draw_rect(Rect2(w1.position.x + 6, w1.end.y - 22, w1.size.x - 12, 4), WOOD)
+		for k in 4:
+			figure(Vector2(w1.position.x + 18 + k * 18, w1.end.y - 22), 14.0, Color(0.4, 0.26, 0.18, 0.8))
+	var w2 := window(Rect2(900, -300, 96, 72))
+	draw_rect(Rect2(w2.end.x - 22, w2.position.y + 10, 10, w2.size.y - 14), WOOD.darkened(0.2) if lamp else Color(0.1, 0.08, 0.1))
+	if lamp:
+		for k in 5:
+			figure(Vector2(w2.position.x + 12 + k * 12, w2.end.y - 4), 16.0, Color(0.4, 0.26, 0.18, 0.85))
+	if world.hinting(place):
+		draw_arc(Vector2(240 if not lamp else 690, -40), 26.0, 0.0, TAU, 18, Color(DAWN, 0.7), 2.0, true)
