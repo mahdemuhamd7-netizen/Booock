@@ -121,8 +121,8 @@ func _draw() -> void:
 		var dir := signf(g[2] - g[1])
 		var walked := solved or i < leg or (i == leg and done)
 		var col := Color(1.0, 0.8, 0.45) if walked else Color(0.09, 0.06, 0.05)
-		# the way back is trodden over the way there, a little off it, so both can be read
-		var shift := 12.0 * dir if dir < 0.0 else 0.0
+		# the way back falls between the prints of the way there, so both can be read
+		var shift := 0.0 if dir > 0.0 else (-12.0 if g[0] == 0.0 else 4.0)
 		for k in int(absf(g[2] - g[1]) / TraceCorridor.STRIDE) + 1:
 			TraceCorridor.step(self, Vector2(g[1] + shift + k * TraceCorridor.STRIDE * dir, g[0]), dir, "R" if k % 2 == 0 else "L", GAIT, col)
 		if g[3]:
