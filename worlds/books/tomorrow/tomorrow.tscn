@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://worlds/books/tomorrow/tomorrow.gd" id="1"]
 [ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
@@ -15,15 +15,16 @@
 [ext_resource type="Script" path="res://worlds/books/tomorrow/square.gd" id="13"]
 [ext_resource type="Script" path="res://worlds/books/tomorrow/clock.gd" id="14"]
 [ext_resource type="Script" path="res://worlds/books/tomorrow/pages.gd" id="15"]
+[ext_resource type="Script" path="res://worlds/books/tomorrow/mornings.gd" id="16"]
 
 [node name="Tomorrow" type="Node2D"]
 script = ExtResource("1")
 book_id = &"wing1_book3"
-ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 900, 400), Rect2(700, 300, 400, 700), Rect2(1100, 600, 300, 400), Rect2(1400, 900, 320, 100), Rect2(1720, 600, 880, 400), Rect2(2480, -400, 40, 800), Rect2(2600, 600, 800, 400), Rect2(3400, 400, 400, 600), Rect2(3800, 600, 1200, 400), Rect2(3880, -400, 20, 800), Rect2(3900, 380, 1080, 20), Rect2(4980, -400, 20, 800), Rect2(5000, 600, 1200, 400), Rect2(6140, -400, 40, 800), Rect2(6200, 600, 1100, 400), Rect2(6760, -400, 20, 880), Rect2(6880, -400, 60, 560), Rect2(6880, 260, 60, 740), Rect2(6940, 260, 360, 30), Rect2(7300, 600, 900, 400), Rect2(8140, -400, 60, 1400)])
+ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 900, 400), Rect2(700, 300, 400, 700), Rect2(1100, 600, 300, 400), Rect2(1400, 900, 320, 100), Rect2(1720, 600, 880, 400), Rect2(2480, -400, 40, 800), Rect2(2600, 600, 800, 400), Rect2(3400, 400, 400, 600), Rect2(3800, 600, 1200, 400), Rect2(3880, -400, 20, 800), Rect2(3900, 380, 1080, 20), Rect2(4980, -400, 20, 800), Rect2(5000, 600, 1200, 400), Rect2(6140, -400, 40, 800), Rect2(6200, 600, 1100, 400), Rect2(6760, -400, 20, 880), Rect2(6880, -400, 60, 560), Rect2(6880, 260, 60, 740), Rect2(6940, 260, 360, 30), Rect2(7300, 600, 560, 400), Rect2(7860, 900, 550, 100), Rect2(8410, 600, 1250, 400), Rect2(9600, -400, 60, 1400)])
 ground_colour = Color(0.12, 0.11, 0.15, 1)
 edge_colour = Color(0.98, 0.78, 0.55, 1)
 sky_colour = Color(0.07, 0.08, 0.17, 1)
-width = 8200
+width = 9660
 
 [node name="Sky" type="Parallax2D" parent="."]
 z_index = -30
@@ -91,10 +92,15 @@ script = ExtResource("14")
 position = Vector2(6200, 600)
 place = 5
 
-[node name="Pages" type="Node2D" parent="."]
-script = ExtResource("15")
+[node name="Mornings" type="Node2D" parent="."]
+script = ExtResource("16")
 position = Vector2(7300, 600)
 place = 6
+
+[node name="Pages" type="Node2D" parent="."]
+script = ExtResource("15")
+position = Vector2(8760, 600)
+place = 7
 
 [node name="TreePage" type="Area2D" parent="."]
 script = ExtResource("7")
@@ -108,7 +114,7 @@ key = "tomorrow_square_page"
 
 [node name="LastExit" type="Node2D" parent="."]
 script = ExtResource("6")
-position = Vector2(8060, 600)
+position = Vector2(9520, 600)
 
 [node name="Wanderer" parent="." instance=ExtResource("2")]
 position = Vector2(200, 598)

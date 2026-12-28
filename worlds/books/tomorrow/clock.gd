@@ -36,7 +36,7 @@ func _build() -> void:
 func _pour(i: int) -> void:
 	poured[i] = not poured[i]
 	_jars[i].prompt = "رجّع الماي" if poured[i] else "اسكب الجرة"
-	Sound.play(&"drop", global_position + Vector2(JARS[i][0], -30), 0.05, -2.0)
+	Sound.play(&"ink", global_position + Vector2(JARS[i][0], -30), 0.05, -2.0)
 
 func water() -> int:
 	if is_solved():

@@ -179,6 +179,22 @@ func o3(n: Node) -> float:
 func ahead() -> bool:
 	return W.ahead
 
+## from the bank onto the barge, under the chain of a morning
+func _to_barge(n: Node, m: int) -> void:
+	var o: Vector2 = n.global_position
+	var x: float = n._barge.global_position.x
+	await walk(o.x + 535.0)
+	if x > o.x + 700.0:
+		await hop(o.x + 740.0)
+	await hop(x)
+	await walk(clampf(o.x + n.CHAINS[m].x, x - 50.0, x + 50.0))
+
+func _to_bank(n: Node) -> void:
+	var o: Vector2 = n.global_position
+	if w.global_position.x > o.x + 700.0:
+		await hop(o.x + 740.0)
+	await hop(o.x + 520.0)
+
 func _run() -> void:
 	PM = root.get_node("ProgressManager")
 	PM.save_path = "user://test_book3.json"
@@ -297,20 +313,65 @@ func _run() -> void:
 	await walk(7020.0)
 	check(W.solved(5), "through the doorway his shape stood in")
 
-	# 7. the last room: three pages
-	await walk(7380.0)
-	await use(7500.0)
+	# 7. three mornings: one decision that serves the still one, the wind and the rain
+	var n: Node = W.get_node("Mornings")
+	var only: Array = []
+	for r in 3:
+		for st in 3:
+			for sa in 3:
+				if range(3).all(func(m): return n.reaches(m, r, st, sa)):
+					only.append([r, st, sa])
+	check(only == [[1, 1, 1]], "one decision of 27 serves all three mornings: %s" % [only])
+	var o: float = n.global_position.x
+	await walk(o + 330.0)
+	if ahead():
+		await use(o + 110.0)
+	# a wrong decision first: good for the still morning alone
+	await use(o + 110.0)
+	check(ahead() and n.morning == 0, "the first arch leads to the still morning")
+	await _to_barge(n, 0)
+	await press("interact")
+	check(n.drawn == [true, false, false], "from the barge at the first ring the still morning's bolt is drawn %s" % w.global_position)
+	await _to_bank(n)
+	await use(o + 110.0)
+	await use(o + 390.0)
+	check(n.ring == 1 and n.drawn == [false, false, false], "the ring changed today, tomorrow is another and the bolt shoots back")
+	await use(o + 460.0)
+	await use(o + 530.0)
+	check(n.stones == 1 and n.sail == 1, "a stone aboard and the sail at its first notch")
+	for m in 3:
+		await use(o + 110.0 + m * 100.0)
+		check(ahead() and n.morning == m, "morning %d" % m)
+		await _to_barge(n, m)
+		await press("interact")
+		check(n.drawn[m], "its bolt is drawn from the barge %s" % (w.global_position - n.global_position))
+		if m < 2:
+			await _to_bank(n)
+			await use(o + 110.0 + m * 100.0)
+	check(W.solved(6), "three bolts drawn in one tomorrow: the door opens")
+	await hop(o + 940.0)
+	await hop(o + 1130.0)
+	if w.global_position.x < o + 1100.0:
+		await _to_barge(n, 2)
+		await hop(o + 940.0)
+		await hop(o + 1130.0)
+	await walk(o + 1400.0)
+	check(w.global_position.x > o + 1360.0, "over the basin and through the door %s" % (w.global_position - n.global_position))
+
+	# 8. the last room: three pages
+	await walk(8840.0)
+	await use(8960.0)
 	await talk_through()
-	await use(7720.0)
+	await use(9180.0)
 	await talk_through()
-	await use(7390.0)
-	await use(7830.0)
+	await use(8850.0)
+	await use(9290.0)
 	check(W.get_node("Pages").gathered, "the loose leaves gathered today")
-	await use(7390.0)
-	await use(7940.0)
+	await use(8850.0)
+	await use(9400.0)
 	await talk_through()
-	check(W.solved(6) and PM.book(B).completed, "the three pages read: the book is complete")
-	await walk(8040.0)
+	check(W.solved(7) and PM.book(B).completed, "the three pages read: the book is complete")
+	await walk(9500.0)
 	check(W.get_node("LastExit").enabled, "the way out is there")
 
 	# coming back: everything stays as it was left
@@ -319,7 +380,7 @@ func _run() -> void:
 	var all_ok := true
 	for i in W.PLACES.size():
 		all_ok = all_ok and W.solved(i)
-	check(all_ok, "all seven places settled")
+	check(all_ok, "all eight places settled")
 	check(W.get_node("Gate")._branches[0].disabled == false, "the tree stands today too, once climbed")
 	check(W.get_node("Fork")._gate[0].disabled and not W.get_node("Fork")._bridge[0].disabled, "the bridge and the open gate stay")
 	print("GAMETIME %.1f s" % (Engine.get_physics_frames() / 60.0))

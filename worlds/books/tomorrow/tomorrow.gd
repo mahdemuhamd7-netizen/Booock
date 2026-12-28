@@ -2,7 +2,7 @@ class_name Tomorrow
 extends BookWorld
 ## Book 3, "الغد": a world that offers no single future. Through a dawn arch the Wanderer walks into the
 ## tomorrow of the place he stands in, as it will be after the small choices he makes today; only today can
-## anything be changed, and tomorrow shows what came of it. Seven places, each its own kind of puzzle
+## anything be changed, and tomorrow shows what came of it. Eight places, each its own kind of puzzle
 ## (docs/BOOK3_TOMORROW.md). The narrator's lines are the story file's own sentences.
 
 signal turned(ahead: bool)
@@ -14,7 +14,7 @@ const TOMORROW_SHADE := Color(1.0, 0.96, 0.9)
 ## where each place begins, its name, and the puzzle that settles it
 const PLACES := [[0.0, "باب الغد", "gate"], [1100.0, "المفترق", "fork"], [2600.0, "ورشة البنّاء", "yard"],
 	[3800.0, "ممر الخطر", "danger"], [5000.0, "ساحة العربات", "square"], [6200.0, "ساعة الفجر", "clock"],
-	[7300.0, "الغرفة الأخيرة", "pages"]]
+	[7300.0, "ثلاث صباحات", "mornings"], [8760.0, "الغرفة الأخيرة", "pages"]]
 
 var ahead := false            ## standing in tomorrow
 var _place := -1

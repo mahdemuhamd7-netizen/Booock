@@ -16,7 +16,7 @@ func _build() -> void:
 
 func _water() -> void:
 	watered = true
-	Sound.play(&"drop", global_position + Vector2(SEED_X, -10), 0.05, -2.0)
+	Sound.play(&"ink", global_position + Vector2(SEED_X, -10), 0.05, -2.0)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.motes(global_position + Vector2(SEED_X, -14), 10, Color(0.6, 0.8, 1.0), 14.0)
