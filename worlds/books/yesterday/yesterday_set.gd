@@ -45,11 +45,11 @@ func _draw() -> void:
 	Textures.rect(self, Rect2(4400, 140, 140, 460), STONE, 0.4)
 	draw_arc(Vector2(4460, 400), 40.0, PI, TAU, 14, STONE.lightened(0.12), 8.0)
 	# the passage under the room of cracks, and the shaft up to the record room
-	draw_rect(Rect2(6440, 740, 700, 160), Color(0.03, 0.025, 0.03))
-	SoftGlow.paint(self, Vector2(7010, 680), 180.0, Color(DUSK, 0.12))
+	draw_rect(Rect2(7390, 740, 700, 160), Color(0.03, 0.025, 0.03))
+	SoftGlow.paint(self, Vector2(7960, 680), 180.0, Color(DUSK, 0.12))
 	# dust drifting in the low light, all along the street
 	for k in 60:
-		var x := fmod(k * 137.0, 8000.0)
+		var x := fmod(k * 137.0, 9000.0)
 		var y := 320.0 + fmod(k * 53.0, 260.0) + sin(_t * 0.6 + k) * 8.0
 		draw_circle(Vector2(x + sin(_t * 0.3 + k * 2.0) * 20.0, y), 1.5, Color(DUSK, 0.25))
 

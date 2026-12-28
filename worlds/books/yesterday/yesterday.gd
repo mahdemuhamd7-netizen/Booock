@@ -10,8 +10,8 @@ const TRACE := Color(0.72, 0.8, 0.94)       # what a trace of the past looks lik
 ## where each place begins, its name, and the puzzle that settles it
 const PLACES := [[0.0, "باب الوصول", "door"], [920.0, "ساحة الغبار", "dust"],
 	[2320.0, "بيت الرسالة", "letter"], [3320.0, "سوق الأمس", "market"],
-	[4520.0, "ممر الآثار", "traces"], [5600.0, "غرفة الكسور", "cracks"],
-	[7000.0, "غرفة السجل", "record"]]
+	[4520.0, "ممر الآثار", "traces"], [6550.0, "غرفة الكسور", "cracks"],
+	[7950.0, "غرفة السجل", "record"]]
 const HINT_AFTER := 75.0     # seconds in a place before help begins: a stir, then a trail, then the answer drawn
 const DOOR_PAST := 960.0      # past the broken door's frame
 const RAMP_TOP := Rect2(1900, 320, 160, 40)   # standing here, the square is settled
@@ -144,6 +144,8 @@ func _process(delta: float) -> void:
 	if place() != _place:
 		_place = place()
 		$UI/HUD.show_title(PLACES[_place][1])
+		# the corridor is read print by print, so the view comes closer there
+		create_tween().tween_property(wanderer.get_node("Camera"), "zoom", Vector2.ONE * (1.4 if PLACES[_place][2] == "traces" else 1.0), 0.8).set_trans(Tween.TRANS_SINE)
 		if _place == 0 and not event("arrived") and not _talking:
 			set_event("arrived")
 			say(DialogueLines.YESTERDAY_ARRIVE)
