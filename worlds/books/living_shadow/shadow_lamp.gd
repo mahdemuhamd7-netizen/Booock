@@ -7,6 +7,8 @@ extends Interactable
 @export var light_reach := 1400.0
 var grows := false            ## by its light the shadow is a giant near, and small far
 var hung := false             ## out of reach, lit by a LampCord
+var whose: Shade              ## the shadow it wakes, when a cord lights several lamps together
+var cord: Node                ## the cord it is lit by
 var _t := 0.0
 
 const NEAR := 240.0
@@ -28,7 +30,11 @@ func world() -> LivingShadow:
 	return get_tree().get_first_node_in_group("living_shadow") as LivingShadow
 
 func is_lit() -> bool:
-	return world().lamp == self
+	return (whose if whose else world().shade).lamp == self
+
+## lit together with that one, by one cord
+func with(l: ShadowLamp) -> bool:
+	return cord != null and cord == l.cord
 
 func reaches(p: Vector2) -> bool:
 	return absf(p.x - global_position.x) <= light_reach

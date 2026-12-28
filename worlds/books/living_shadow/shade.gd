@@ -5,6 +5,7 @@ extends CharacterBody2D
 ## place, so anything that stops one of them and not the other sets them apart.
 
 var world: LivingShadow
+var lamp: ShadowLamp               ## the lamp it lives by
 var alive := false
 var _late := 0                    # how many ticks behind him it is
 var _did: Array = []              # [way, leapt, let go, dashed] for each tick he has lived since it rose
@@ -29,17 +30,21 @@ func _ready() -> void:
 	_sprite.scale = Vector2(0.5, 0.5)
 	_sprite.offset = Vector2(0, -60)
 	_sprite.self_modulate = Color(0.1, 0.06, 0.2, 0.94)
-	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/rim_light.gdshader")
-	m.set_shader_parameter("rim", LivingShadow.SHADE)
-	m.set_shader_parameter("reach", 5.0)
-	m.set_shader_parameter("strength", 1.0)
-	_sprite.material = m
+	edge(_sprite, LivingShadow.SHADE)
 	add_child(_sprite)
 	z_index = 1
 	visible = false
 	add_collision_exception_with(world.wanderer)
 	world.wanderer.jumped.connect(func(): _leapt = true)
+
+## the line of light round a shadow that lives
+static func edge(s: AnimatedSprite2D, col: Color) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/rim_light.gdshader")
+	m.set_shader_parameter("rim", col)
+	m.set_shader_parameter("reach", 5.0)
+	m.set_shader_parameter("strength", 1.0)
+	s.material = m
 
 func rise(delay: float) -> void:
 	alive = true
@@ -48,7 +53,7 @@ func rise(delay: float) -> void:
 	_did.clear()
 	velocity = Vector2.ZERO
 	global_position = world.wanderer.global_position
-	_fit(world.lamp.size_at(global_position))
+	_fit(lamp.size_at(global_position))
 	reset_physics_interpolation()
 	Sound.play(&"ink", global_position, 0.05, -4.0)
 	_puff()
@@ -58,7 +63,7 @@ func fade() -> void:
 		return
 	alive = false
 	visible = false
-	world.lamp = null
+	lamp = null
 	Sound.play(&"ink", global_position, 0.1, -6.0)
 	_puff()
 
@@ -101,7 +106,7 @@ func _physics_process(delta: float) -> void:
 	if dir != 0.0:
 		_sprite.flip_h = dir < 0.0
 	_pose(dir)
-	if global_position.y > 960.0 or world.lamp == null or not world.lamp.reaches(global_position):
+	if global_position.y > 960.0 or lamp == null or not lamp.reaches(global_position):
 		fade()
 
 func _fit(s: float) -> void:
@@ -111,7 +116,7 @@ func _fit(s: float) -> void:
 
 ## takes the size the light gives it here; under something too low for that, it waits until it is clear
 func _grow() -> void:
-	var want := world.lamp.size_at(global_position)
+	var want := lamp.size_at(global_position)
 	if want == size:
 		return
 	if want > size:

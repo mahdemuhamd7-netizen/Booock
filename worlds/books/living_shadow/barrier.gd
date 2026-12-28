@@ -45,7 +45,7 @@ func _physics_process(_delta: float) -> void:
 		var d := w.wanderer.global_position - global_position
 		want = d.x > box.end.x and d.x < box.end.x + 26.0 and absf(d.y - box.end.y) < 120.0 and Input.get_axis("move_left", "move_right") < 0.0
 	if not want and _shape.disabled:
-		want = (collision_layer & w.wanderer.collision_mask and _holds(w.wanderer)) or (collision_layer & w.shade.collision_mask and w.shade.alive and _holds(w.shade))
+		want = w.bodies().any(func(b): return collision_layer & b.collision_mask and _holds(b))
 	if want != _shape.disabled:
 		_shape.disabled = want
 		if look in [Look.DOOR, Look.BARS, Look.SHADOW_DOOR, Look.SHY]:

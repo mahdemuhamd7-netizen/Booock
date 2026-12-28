@@ -18,8 +18,7 @@ func under(b: CharacterBody2D) -> bool:
 	return absf(d.x) <= HALF and (not heavy or (b is Shade and b.size > 1.5)) and absf(d.y) < 5.0
 
 func pressed() -> bool:
-	var w := world()
-	return under(w.wanderer) or (w.shade.alive and under(w.shade))
+	return world().bodies().any(under)
 
 func _physics_process(_delta: float) -> void:
 	var on := pressed()

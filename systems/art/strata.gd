@@ -55,8 +55,14 @@ static func wall(c: CanvasItem, r: Rect2, col: Color, kind: Kind) -> void:
 				c.draw_rect(Rect2(r.position.x, r.position.y + j * step.y - 3, r.size.x, 5), col.lightened(0.09))
 		Kind.MIRROR:
 			c.draw_rect(Rect2(r.position, Vector2(2, r.size.y)), col.lightened(0.18))
-			c.draw_rect(Rect2(r.position.x + r.size.x * 0.68, r.position.y, r.size.x * 0.32, r.size.y), col.darkened(0.3))
+			if r.size.x < 100.0:
+				c.draw_rect(Rect2(r.position.x + r.size.x * 0.68, r.position.y, r.size.x * 0.32, r.size.y), col.darkened(0.3))
 			var y := r.end.y - 34.0
+			var seam := ceilf(r.position.x / 160.0) * 160.0
+			while r.size.x >= 100.0 and seam < r.end.x:       # a wide wall: tall slabs, a hair apart
+				c.draw_rect(Rect2(seam, r.position.y, 2, r.size.y), col.darkened(0.35))
+				c.draw_rect(Rect2(seam + 2, r.position.y, 1, r.size.y), col.lightened(0.1))
+				seam += 160.0
 			while y > r.position.y and r.size.x < 100.0 and r.size.x > 30.0:      # a closed eye every so often
 				var m := Vector2(r.get_center().x, y)
 				c.draw_colored_polygon(PackedVector2Array([m + Vector2(-12, 0), m + Vector2(0, 5), m + Vector2(12, 0), m + Vector2(0, 9)]), col.darkened(0.55))

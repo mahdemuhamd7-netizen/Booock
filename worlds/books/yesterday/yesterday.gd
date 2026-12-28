@@ -37,6 +37,10 @@ func _ready() -> void:
 		set_event("leak")
 		say(DialogueLines.YESTERDAY_LEAK))
 
+## how this town is built
+func region() -> Strata.Kind:
+	return Strata.Kind.EARTH
+
 func solved(i: int) -> bool:
 	return ProgressManager.has(book_id, "puzzles", PLACES[i][2])
 
@@ -144,7 +148,7 @@ func _draw() -> void:
 	var sk := Sketch.new()
 	var lips := Sketch.new()
 	for r in ground:
-		Strata.lay(self, sk, r, ground_colour, Strata.Kind.EARTH)
+		Strata.lay(self, sk, r, ground_colour, region())
 		if r.size.x < 70.0 and r.size.y > 200.0:
 			continue                                   # walls stay plain
 		lips.rect(Rect2(r.position, Vector2(r.size.x, 4)), edge_colour.darkened(0.3))

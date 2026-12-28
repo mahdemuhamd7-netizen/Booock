@@ -1,16 +1,22 @@
 class_name LampCord
 extends Interactable
 ## A cord that lights a lamp hung out of reach. His shadow rises where he stands with the cord in his hand,
-## not under the lamp. A cord may also put the lamp out, and the shadow with it.
+## not under the lamp. A cord may also put the lamp out, and the shadow with it, or light several at once, each
+## with a shadow of its own.
 
 var lamp: ShadowLamp
 var puts_out := true
+var others: Array = []
 var _t := 0.0
 
-func _init(at := Vector2.ZERO, l: ShadowLamp = null, out := true) -> void:
+func _init(at := Vector2.ZERO, l: ShadowLamp = null, out := true, more: Array = []) -> void:
 	position = at
 	lamp = l
 	puts_out = out
+	others = more
+	for o: ShadowLamp in [l] + more:
+		if o:
+			o.cord = self
 
 func _ready() -> void:
 	reach = 30.0
@@ -22,12 +28,14 @@ func use(by: Node) -> void:
 		w.shade.fade()
 	else:
 		w.light(lamp)
+		for o: ShadowLamp in others:
+			w.light(o)
 	Sound.play(&"lantern", global_position + Vector2(0, -80))
 	used.emit(by)
 
 func _process(delta: float) -> void:
 	_t += delta
-	prompt = "أطفئ الفانوس" if puts_out and lamp.is_lit() else "أشعل الفانوس"
+	prompt = "أطفئ الفانوس" if puts_out and lamp.is_lit() else ("أشعل الفوانيس" if others else "أشعل الفانوس")
 	if OnScreen.near(self, 400.0):
 		queue_redraw()
 

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Book 4, the living shadow: its places played with the real controls, and the ways round each that must not
 ## work. The layout of the two doors is counted in tests/doors_solver.py, of the
-## stair in tests/stair_solver.py.
+## stair in tests/stair_solver.py, of the chess in tests/chess_solver.py.
 
 var passed := 0
 var failed := 0
@@ -147,6 +147,16 @@ func _run() -> void:
 		await _unlit()
 	if only in ["", "stair"]:
 		await _stair()
+	if only in ["", "taller"]:
+		await _taller()
+	if only in ["", "ownerless"]:
+		await _ownerless()
+	if only in ["", "ending"]:
+		await _ending()
+	if only in ["", "aside"]:
+		await _aside()
+	if only in ["", "secret"]:
+		await _secret()
 	await release_all()
 	print("%d passed, %d failed" % [passed, failed])
 	quit(1 if failed else 0)
@@ -386,3 +396,174 @@ func _stair() -> void:
 	check(W.solved(5), "one way walked, right for both: %.2f %.2f" % [(w.global_position.x - o - n.FROM) / 60.0, (sx() - o - n.FROM) / 60.0])
 	await walk(o + 1800.0)
 	check(w.global_position.x > o + 1760.0, "and the gate is open")
+
+## up a row of house shadows, each leap made when the shadows will stand right `ahead` seconds from now
+func _climb(o: float, n: Node, row: int, ahead: float) -> bool:
+	await use(o + n.LAMPS[row].x)
+	await walk(o + n.FIRST[row] - 28.0)
+	await frames(20)
+	for k in n.COUNT[row] + 1:
+		var way := -1.0 if k % 2 == 0 else 1.0
+		await until(func(): return sin(TAU * (n.clock + ahead) / n.PERIOD) * way > 0.6, 500)
+		Input.action_press("move_right")
+		Input.action_press("jump")
+		await until(func(): return w.global_position.x >= o + n.FIRST[row] + (k + 0.36) * n.W, 60)
+		Input.action_release("move_right")
+		await frames(12)
+		Input.action_release("jump")
+		await frames(24)
+	await walk(o + n.stones[row].position.x + 25.0)
+	return await until(func(): return n.stones[row].pressed(), int(ahead * 60.0) + 100)
+
+func _taller() -> void:
+	var o := 12000.0
+	var n: Node = W.get_node("Taller")
+	await put(o + 60.0)
+	check(not await _climb(o, n, 0, 0.0), "leaping by where the light is now fails")
+	check(await _climb(o, n, 0, 3.0), "leaping by where it will be in three seconds: up both shadows")
+	await walk(o + n.gate_x(0) + 80.0)
+	check(n.done_first(), "through the first gate")
+	check(not await _climb(o, n, 1, 0.0), "up the longer row by where the light is now: fails")
+	check(await _climb(o, n, 1, 4.0), "four shadows up, four seconds ahead")
+	await walk(o + n.gate_x(1) + 90.0)
+	check(W.solved(6), "through the second gate: %.0f" % (w.global_position.x - o))
+
+## keeps by the shadow's side by looking at it
+func _beside(l: Node) -> void:
+	await until(func(): return l.clock < 0.2 or l.settled, 1500)
+	for i in 900:
+		if l.settled:
+			break
+		var d: float = l.global_position.x + l.BESIDE - w.global_position.x
+		Input.action_release("move_left")
+		Input.action_release("move_right")
+		if absf(d) > 6.0:
+			Input.action_press("move_right" if d > 0.0 else "move_left")
+		await physics_frame
+	await release_all()
+
+func _by_heart(l: Node, early: float) -> void:
+	await until(func(): return l.clock < 0.2, 1500)
+	await until(func(): return l.clock >= l.WAIT - early, 600)
+	for leg: Array in l.legs:
+		var act := "" if leg[1] == 0 else ("move_right" if leg[1] > 0 else "move_left")
+		if act != "":
+			Input.action_press(act)
+		await frames(int(round(leg[0] * 60.0)))
+		if act != "":
+			Input.action_release(act)
+	await frames(int(early * 60.0) + 60)
+
+func _ownerless() -> void:
+	var o := 14300.0
+	var n: Node = W.get_node("Ownerless")
+	await put(o + 190.0)
+	await talk_through()
+	await until(func(): return n.first.clock > 6.0, 900)
+	await until(func(): return n.first.clock < 0.2, 1200)
+	check(not n.first.settled, "alone, or left at the start, it only begins again")
+	await _beside(n.first)
+	check(n.first.settled, "kept company from the first step to the last, it stays")
+	await walk(o + 1120.0)
+	check(w.global_position.x > o + 1080.0, "and the gate is open")
+	await use(o + 1120.0)
+	await walk(o + 1594.0)
+	await frames(200)
+	check(absf(sx() - o - 1594.0) < 40.0 and W.shade.global_position.y > 780.0, "his shadow is below, beside it: %.0f" % (sx() - o))
+	await _by_heart(n.second, 0.0)
+	check(not n.second.settled, "walking along with it, his shadow comes three seconds late")
+	await use(o + 1120.0)
+	await walk(o + 1594.0)
+	await frames(200)
+	await _by_heart(n.second, 3.0)
+	check(n.second.settled and W.solved(7), "the walk known by heart and begun before it does")
+	await walk(o + 2560.0)
+	check(w.global_position.x > o + 2520.0, "the way is open")
+
+func _ending() -> void:
+	var o := 16950.0
+	var n: Node = W.get_node("Lost")
+	await put(o + 80.0)
+	await use(o + 150.0)
+	check(W.shades[0].alive and W.shades[1].alive, "one cord, two shadows")
+	await hold("move_right", 420)
+	await frames(400)
+	check(not n.hands(), "leaning on the bars alone does nothing")
+	await use(o + 150.0)
+	check(W.bodies().size() == 3, "the cord calls both back to him")
+	await walk(o + 880.0)
+	await hold("move_right", 100)
+	await frames(72)
+	await walk(o + 384.0)
+	await frames(78)
+	await walk(o + 565.0)
+	check(await until(func(): return n.hands(), 200), "three stones at once: %s" % [W.bodies().map(func(b): return int(b.global_position.x - o))])
+	await use(o + n.THINGS[0])
+	await use(o + n.OWNER)
+	check(not W.solved(8) and n.held == -1, "a thing with a shadow of its own is not the one")
+	await use(o + n.THINGS[1])
+	await use(o + n.OWNER)
+	check(W.solved(8), "the one that casts none is given back")
+	await talk_through()
+	await walk(o + 2985.0)
+	check(PM.book(B).completed and W.get_node("LastExit").enabled, "the archive, and the book is done")
+	check(n._faded > 0.8, "its lines have gone out before him")
+	# left and come back to
+	for q in W.PLACES:
+		PM.mark(B, "puzzles", q[2])
+	await enter()
+	var l: Node = W.get_node("Lost")
+	check(l.gate.gone() and l.door.gone() and W.get_node("Ownerless").second.settled and W.get_node("Taller").gates[1].gone(), "what was opened is open when he comes back")
+
+func _aside() -> void:
+	var stair := solved("stair")            # done already when the whole book is played in one run
+	await put(10100.0)
+	check(not W.get_node("AsideIn").is_open(), "the far door is shut at first")
+	await use(W.get_node("AsideDoor").global_position.x)
+	var a: Node = W.get_node("Aside")
+	check(a.inside() and W.get_node("UI/HUD").title.text == a.title, "in at the chess room")
+	var o: float = a.global_position.x
+	await use(o + a.LEVERS[3])
+	check(a.pieces[0] == Vector2i(3, 0) and a.pieces[1] == a.START[1], "the pale piece moves at once, the dark one not yet")
+	await use(o + 270.0)
+	check(a.pieces == a.START and a.told.is_empty(), "the pieces set back")
+	for c in "rrrdrddlllulllurudd":
+		await use(o + a.LEVERS["ludr".find(c)])
+	check(a.is_solved(), "nineteen moves bring both home")
+	await use(W.get_node("AsideOut").global_position.x)
+	check(absf(w.global_position.x - 11965.0) < 30.0 and W.solved(5) == stair, "out behind the stair, which it does not solve")
+	check(w.get_node("Camera").limit_right == int(W.width), "the view is the book's again")
+
+func _secret() -> void:
+	# the page inside a shadow's wall, and the one the dark covers
+	await put(8300.0)
+	await press("jump", 30)
+	await frames(40)
+	check(PM.has(B, "items", "shadow_wall_page"), "a page hidden in a wall of shadow")
+	await put(9300.0)
+	await use(9350.0)
+	await walk(9688.0)
+	w.global_position = Vector2(9698, 500)
+	w.reset_physics_interpolation()
+	await frames(20)
+	await leap("move_left", 30)
+	check(PM.has(B, "items", "shadow_dark_page"), "a page the dark covers")
+	await put(240.0)
+	await talk_through()
+	await use(205.0)
+	var r: Node = W.get_node("SecretRoom")
+	check(r.inside(), "both pages open the sealed door")
+	var o: float = r.global_position.x
+	await use(o + 190.0)
+	check(W.bodies().size() == 4, "one cord, three shadows")
+	await walk(o + 745.0)
+	await hold("move_right", 170)
+	await frames(150)
+	await walk(o + 512.0)
+	await frames(36)
+	await walk(o + 132.0)
+	await frames(4)
+	await walk(o + 335.0)
+	check(await until(func(): return r.is_solved(), 100), "four stones at once: %s" % [W.bodies().map(func(b): return int(b.global_position.x - o))])
+	await use(o + 60.0)
+	check(absf(w.global_position.x - 205.0) < 30.0, "and back to the book")
