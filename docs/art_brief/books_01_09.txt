@@ -29,7 +29,7 @@
 ناس|رجل يمد يده للماء، امرأة تشير للبرج، رجل يكوك ساعة الشارع. لكل واحد: حلقة الحركة (8 إطارات) + لقطة رفع الرأس نحو البرج (4 إطارات).
 مؤثر|موجة إيقاف الزمن (دائرة تتوسع ويبرد اللون)، رمل، رذاذ ماء، موجة ضرب الجرس، رجوع الزمن.
 صورة|A night city frozen at five minutes to midnight. Tall clock towers of dark red brick and aged brass, round windows, tiled pointed roofs, cobbled street. Birds, laundry and dust motionless in mid-air, one huge still moon. Warm amber glow from clock faces against cold moonlight. A fountain whose water hangs in the air like glass.
-قطع|clock tower door with three dials (moon, sun, star), giant brass pendulum, wheel with eight pin holes, four rising stone columns, seven bronze bells, adjustable brass mirrors, hourglass glass chamber with sand, frozen water crest platform, street clock, pocket watch on a pedestal, lever, winding wheel, cobble ground tile, brick wall tile, tiled roof platform, iron balcony
+قطع|clock tower door with three dials marked moon sun and star, giant brass pendulum, wheel with eight pin holes, four rising stone columns, seven bronze bells, adjustable brass mirrors, hourglass glass chamber with sand, frozen water crest platform, street clock, stone city gate arch, wooden drawbridge, large blank clock face without hands, one hour hand, one minute hand, small brass bird statue, wooden house door with a knocker, wall steps slid in and out, pocket watch on a pedestal, lever in three positions, winding wheel, cobble ground tile, brick wall tile, tiled roof platform, iron balcony
 @@ 2|أمس|Yesterday|الزمن|مبني
 لون|#241A16 #5B4030 #A9744A #D9B07A #8FA3A0
 إحساس|مدينة قديمة أثر الشيء فيها يظهر قبل الشيء. كل قطعة لها شكلان: اليوم (مكسور، مغبر) وأمس (سليم، دافئ).

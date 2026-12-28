@@ -1,0 +1,587 @@
+You are the artist of my original 2D side-view story platformer, THE FORGOTTEN LIBRARY. This file lists all 174 images of the game. Make them ONE BY ONE, in order. Each number is its own separate image: never merge two numbers and never skip one.
+
+HOW WE WORK
+- Start at image 1. After each image write only its number and title. When I write "next", continue with the next number. When I write a number, make that image.
+- The pictures I attached are the exact reference for the traveller, the line style and the painting style. Keep them the same in all images.
+
+STYLE
+Hand-painted 2D game art, inked silhouettes with tapered lines, layered painterly shading, light from the upper left, restrained palette, elegant and melancholic. Original designs only.
+
+RULES FOR EVERY SPRITE SHEET
+- Background MAGENTA means solid flat #FF00FF behind everything. BLACK means solid flat #000000 (used for glowing effects). PAINTING means a full 20:9 landscape painting.
+- Every object and every frame is complete and separate, with wide empty gaps, never touching or cut off.
+- Flat side view, no perspective. No shadow on the background.
+- Animation frames: one action per row, left to right, same size in every frame, feet on the same line, facing right.
+- The traveller always has a thin pale warm rim light around the whole silhouette.
+- No text, letters, numbers, labels, logos or watermark.
+- Highest resolution available.
+
+===== HERO =====
+
+IMAGE 1 - Hero walk and run [MAGENTA]
+The attached hooded traveller. Row 1: run cycle 10 frames. Row 2: walk cycle 8 frames. Row 3: stop 3 frames, turn around 3 frames.
+
+IMAGE 2 - Hero air and idle [MAGENTA]
+Same traveller. Row 1: idle breathing 8 frames. Row 2: jump 4 frames, falling 3 frames, landing 4 frames. Row 3: ink dash 5 frames, hurt 3 frames.
+
+IMAGE 3 - Hero ink-brush attacks [MAGENTA]
+Same traveller swinging an ink brush, without the ink trail. Row 1: forward strike 6 frames. Row 2: second forward strike 6 frames. Row 3: upward strike 6 frames. Row 4: downward strike in the air 6 frames.
+
+IMAGE 4 - Hero actions [MAGENTA]
+Same traveller. Row 1: touching an object 6 frames, looking down 6 frames. Row 2: pushing and pulling 8 frames. Row 3: climbing a ladder seen from behind 6 frames, reading a page 6 frames. Row 4: carrying an object while walking 8 frames.
+
+IMAGE 5 - Hero vanish and enter book [MAGENTA]
+Same traveller. Row 1: dissolving into ink 10 frames. Row 2: stepping into a glowing book 10 frames.
+
+===== LIBRARY PEOPLE =====
+
+IMAGE 6 - Index keeper [MAGENTA]
+Old bearded keeper in a heavy robe with keys and a huge ledger: idle 8 frames, talking 6, turning ledger pages 8, sad 6.
+
+IMAGE 7 - Memory scribe [MAGENTA]
+Woman in a wide-sleeved library robe in the same style as the keeper, scrolls on her shoulder, long quill: idle 8 frames, writing 10, talking 6.
+
+IMAGE 8 - Page merchant [MAGENTA]
+Hooded merchant under a towering backpack of pages: idle 8 frames, offering a page 8, talking 6.
+
+IMAGE 9 - Lantern bearer [MAGENTA]
+Tall thin faceless hooded figure with a lantern on a staff: idle 8 frames, walk 8, raising the lantern 6, talking 6.
+
+IMAGE 10 - Dialogue portraits [MAGENTA]
+Head and shoulders of the keeper, the scribe, the merchant and the lantern bearer, each with 3 expressions: calm, worried, sad.
+
+===== BOSS: THE SEVERED TALE =====
+
+IMAGE 11 - Boss idle and movement [MAGENTA]
+Floating hooded giant made of torn pages, book spines and binding thread, books on its back, lower body fading to white pages. Row 1: idle 10 frames. Row 2: gliding 10 frames.
+
+IMAGE 12 - Boss attacks [MAGENTA]
+Same boss. Row 1: horizontal thread slash 10 frames. Row 2: raising arms to rain pages 10 frames. Row 3: erasing gesture 10 frames.
+
+IMAGE 13 - Boss states [MAGENTA]
+Same boss. Row 1: appearing 12 frames. Row 2: exposed and kneeling 8 frames, hurt 3 frames. Row 3: calming and dissolving into pages 14 frames. Row 4: three damage stages standing.
+
+IMAGE 14 - Boss effects [BLACK]
+Glowing thread slash 6 frames; falling sharp pages 6 frames; page burst 8 frames; white erasing blast 8 frames; ground warning glow 4 frames.
+
+===== SHARED EFFECTS AND PARTICLES =====
+
+IMAGE 15 - Ink effects [MAGENTA]
+Black ink brush slash forward, up and down 5 frames each; ink splash 6 frames; ink dash trail 6 frames; ink drops in 8 shapes.
+
+IMAGE 16 - Dust and movement [BLACK]
+Pale running dust 5 frames; jump puff 5 frames; landing dust ring 6 frames; wall slide dust 4 frames; impact spark 5 frames.
+
+IMAGE 17 - Magic and light [BLACK]
+Puzzle solved golden burst 8 frames; page pickup sparkle 8 frames; book opening light swirl 10 frames; checkpoint glow 8 frames; ability gained burst 10 frames; soft round glow, light shaft, lantern halo.
+
+IMAGE 18 - Loose particles [BLACK]
+Small separate particles in rows, 6 shapes each: dust motes, embers, sparkles, leaves, paper scraps, feathers, bubbles, snow, rain drops, ash.
+
+IMAGE 19 - Fog and weather strips [BLACK]
+Long horizontal seamless strips: thin fog, thick low fog, light rays, rain, drifting smoke.
+
+IMAGE 20 - The Whiteness [MAGENTA]
+Blank white paper eating the world: ragged white edge, horizontal, vertical and corner pieces, each in 4 growth stages; creeping forward 12 frames.
+
+===== INTERFACE =====
+
+IMAGE 21 - Touch buttons [MAGENTA]
+Round ink-and-brass buttons with simple symbols: left, right, jump, strike, touch, dash, ability, pause; each normal, pressed and disabled.
+
+IMAGE 22 - Panels and frames [MAGENTA]
+Empty paper-and-ink dialogue box, portrait frame, menu panel, wide button normal, highlighted and pressed, slider bar and knob, tabs, small arrow, open journal book, map parchment.
+
+IMAGE 23 - Ability and wing icons [MAGENTA]
+Square icons: stopped time, touch of yesterday, dawn arch, living shadow, ink dash; six wing seals: clock, eye in shadow, scroll, crystal gear, dream tree, torn blank page; health drop full and empty; boss bar empty frame.
+
+IMAGE 24 - Book covers 1 to 9 [MAGENTA]
+Nine standing old book covers without text, each with one big symbol: clock, footprint, rising sun, long shadow, lighthouse, black mirror, name plate, pillow moon, sealed letter.
+
+IMAGE 25 - Book covers 10 to 18 [MAGENTA]
+Nine standing old book covers without text, each with one big symbol: glass crown, gear, upside-down wave, flower, cloth doll, keyhole door, quill hand, blank page, golden seed.
+
+IMAGE 26 - Title and endings [PAINTING]
+Four separate 20:9 paintings: the traveller before the giant library door; the traveller writing in a bright living library; a silent closed perfect library; the library dissolving into white with one page left.
+
+===== THE LIBRARY =====
+
+IMAGE 27 - Library far background [PAINTING]
+Endless shelves and stone pillars fading into golden haze, hazy, low contrast, no floor, no characters; edges repeat seamlessly left to right.
+
+IMAGE 28 - Library blocks [MAGENTA]
+Old stone floor tops 3, corners, inner blocks 3, wooden floor, bookshelf wall blocks 3, floating stone steps, carved balcony, bridge pieces start, middle, end.
+
+IMAGE 29 - Library architecture [MAGENTA]
+Root-like stone pillar, tall amber window, curved bookshelf, great door closed, opening and open, old cage lift, spiral stair, cracked floor whole and broken.
+
+IMAGE 30 - Library objects [MAGENTA]
+Stone index desk, three separate golden rings, floating open book, reading table, hanging lamp, chains, book pedestal, armchair, fireplace, merchant counter, guide page, torn page, hidden page, side door, sealed door with page slots.
+
+IMAGE 31 - Wing sets: Time and Shadows [MAGENTA]
+Two groups, each with a tall arched door sealed and open, a round window, a wall block, a floor block and 4 decorations: bronze clocks, hourglasses, round doors; then black columns, violet lamps, dark mirrors.
+
+IMAGE 32 - Wing sets: Memory and Matter [MAGENTA]
+Two groups, each with a tall arched door sealed and open, a round window, a wall block, a floor block and 4 decorations: pale blue tidy shelves, floating papers; then copper pipes, crystal, metal bridges.
+
+IMAGE 33 - Wing sets: Dreams and Deleted [MAGENTA]
+Two groups, each with a tall arched door sealed and open, a round window, a wall block, a floor block and 4 decorations: strange lilac trees, stairs in mid-air; then empty shelves, incomplete walls, white gaps.
+
+===== BOOK 1: THE STOPPED CLOCKS =====
+
+IMAGE 34 - Far background [PAINTING]
+A night city frozen at five minutes to midnight. Tall clock towers of dark red brick and aged brass, round windows, tiled pointed roofs, cobbled street. Birds, laundry and dust motionless in mid-air, one huge still moon. Warm amber glow from clock faces against cold moonlight. A fountain whose water hangs in the air like glass. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #1B1420, #3A2A33, #7A4A2B, #C98A3C, #F2CF86.
+
+IMAGE 35 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: tall clock tower with blank face and no hands; two houses with round windows and pointed tiled roofs; narrow tower; brass street lamp; stopped fountain; hanging laundry line; frozen birds. Palette: #1B1420, #3A2A33, #7A4A2B, #C98A3C, #F2CF86.
+
+IMAGE 36 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: cobble ground tile; brick wall tile; tiled roof platform. Palette: #1B1420, #3A2A33, #7A4A2B, #C98A3C, #F2CF86.
+
+IMAGE 37 - Buildings and decoration [MAGENTA]
+Tall clock tower with blank face and no hands; two houses with round windows and pointed tiled roofs; narrow tower; brass street lamp; stopped fountain; hanging laundry line; frozen birds. Also 4 near-black foreground silhouettes of the same things. Palette: #1B1420, #3A2A33, #7A4A2B, #C98A3C, #F2CF86.
+
+IMAGE 38 - Objects 1 [MAGENTA]
+Clock tower door with three dials marked moon sun and star; giant brass pendulum; wheel with eight pin holes; four rising stone columns; seven bronze bells; adjustable brass mirrors; hourglass glass chamber with sand; frozen water crest platform; street clock; stone city gate arch; wooden drawbridge. Every state of an object drawn separately at the same size. Palette: #1B1420, #3A2A33, #7A4A2B, #C98A3C, #F2CF86.
+
+IMAGE 39 - Objects 2 [MAGENTA]
+Large blank clock face without hands; one hour hand; one minute hand; small brass bird statue; wooden house door with a knocker; wall steps slid in and out; pocket watch on a pedestal; lever in three positions; winding wheel; iron balcony. Every state of an object drawn separately at the same size. Palette: #1B1420, #3A2A33, #7A4A2B, #C98A3C, #F2CF86.
+
+IMAGE 40 - Characters [MAGENTA]
+Three townspeople: a man reaching his hand toward water, a woman pointing up, a man winding a street clock; each 8 frames. Facing right, one row per action. Palette: #1B1420, #3A2A33, #7A4A2B, #C98A3C, #F2CF86.
+
+IMAGE 41 - Effects and particles [BLACK]
+Time-stop shockwave ring 6 frames; falling sand stream 4 frames; water splash 6 frames; bell ring wave 5 frames; still golden dust motes. Palette: #1B1420, #3A2A33, #7A4A2B, #C98A3C, #F2CF86.
+
+===== BOOK 2: YESTERDAY =====
+
+IMAGE 42 - Far background [PAINTING]
+An ancient desert town of clay houses, domes, wind towers and carved wooden lattice windows, half-buried doorways and clay jars. Low late-afternoon sun, long shadows, glowing dust. Broken objects with a faint dust outline showing how they looked yesterday. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #241A16, #5B4030, #A9744A, #D9B07A, #8FA3A0.
+
+IMAGE 43 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: clay house; domed house; wind tower; wooden lattice balcony; half-buried doorway; dry palm; clay jars; cloth awning. Palette: #241A16, #5B4030, #A9744A, #D9B07A, #8FA3A0.
+
+IMAGE 44 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: floor tile intact cracked and fallen; clay ground tile; clay wall tile with lattice. Palette: #241A16, #5B4030, #A9744A, #D9B07A, #8FA3A0.
+
+IMAGE 45 - Buildings and decoration [MAGENTA]
+Clay house; domed house; wind tower; wooden lattice balcony; half-buried doorway; dry palm; clay jars; cloth awning. Also 4 near-black foreground silhouettes of the same things. Palette: #241A16, #5B4030, #A9744A, #D9B07A, #8FA3A0.
+
+IMAGE 46 - Objects 1 [MAGENTA]
+Wooden door broken and whole; ladder lying and as a bridge; wooden cart; high planks; clay jar set; market stall with cloth awning; pressure stones light and heavy. Every state of an object drawn separately at the same size. Palette: #241A16, #5B4030, #A9744A, #D9B07A, #8FA3A0.
+
+IMAGE 47 - Objects 2 [MAGENTA]
+Footprints dry wet deep and dragged; crutch; crate; two halves of a large key; candle; brass balance scale. Every state of an object drawn separately at the same size. Palette: #241A16, #5B4030, #A9744A, #D9B07A, #8FA3A0.
+
+IMAGE 48 - Characters [MAGENTA]
+Dust ghost of the hooded traveller, half transparent, walk 8 frames and idle 6 frames. Facing right, one row per action. Palette: #241A16, #5B4030, #A9744A, #D9B07A, #8FA3A0.
+
+IMAGE 49 - Effects and particles [BLACK]
+Dust gathering into a shape 8 frames; footstep dust puff 5 frames; tile crumbling 6 frames; wet ink stroke drying 5 frames; sunbeams. Palette: #241A16, #5B4030, #A9744A, #D9B07A, #8FA3A0.
+
+===== BOOK 3: TOMORROW =====
+
+IMAGE 50 - Far background [PAINTING]
+A city still being built at dawn: half-finished stone towers wrapped in wooden scaffolding, cranes and pulleys, upper floors existing only as drawn construction lines in the sky. Peach horizon and cool blue air. A stone arch glowing with sunrise leads into tomorrow. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #131E2B, #2F4A5C, #6E93A3, #F0B98A, #FFE3C2.
+
+IMAGE 51 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: half-built stone tower; scaffolding; crane; floor drawn only as construction lines; market flags; bucket and rope. Palette: #131E2B, #2F4A5C, #6E93A3, #F0B98A, #FFE3C2.
+
+IMAGE 52 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: wooden deck tile; new stone wall tile. Palette: #131E2B, #2F4A5C, #6E93A3, #F0B98A, #FFE3C2.
+
+IMAGE 53 - Buildings and decoration [MAGENTA]
+Half-built stone tower; scaffolding; crane; floor drawn only as construction lines; market flags; bucket and rope. Also 4 near-black foreground silhouettes of the same things. Palette: #131E2B, #2F4A5C, #6E93A3, #F0B98A, #FFE3C2.
+
+IMAGE 54 - Objects 1 [MAGENTA]
+Dawn arch idle and active; scaffold platform; crane with hook; brick pile in three arrangements; ladder; window open and boarded; water clock tower with float. Every state of an object drawn separately at the same size. Palette: #131E2B, #2F4A5C, #6E93A3, #F0B98A, #FFE3C2.
+
+IMAGE 55 - Objects 2 [MAGENTA]
+Three jars of growing size; market carts; bell; water dam with wheel; small boat; sail buoy with stones; dry plant and grown tree. Every state of an object drawn separately at the same size. Palette: #131E2B, #2F4A5C, #6E93A3, #F0B98A, #FFE3C2.
+
+IMAGE 56 - Characters [MAGENTA]
+Six townspeople in work and market clothes; each idle 6 frames and walk 8 frames. Facing right, one row per action. Palette: #131E2B, #2F4A5C, #6E93A3, #F0B98A, #FFE3C2.
+
+IMAGE 57 - Effects and particles [BLACK]
+Sunrise portal swirl 8 frames; wind streaks 4 frames; rain drops and splashes 5 frames; sawdust; morning mist strip. Palette: #131E2B, #2F4A5C, #6E93A3, #F0B98A, #FFE3C2.
+
+===== BOOK 4: THE LIVING SHADOW =====
+
+IMAGE 58 - Far background [PAINTING]
+A violet night city that distrusts light. Impossibly thin black needle-like towers and houses, shadows far longer than the buildings that cast them, a glossy black street mirroring everything, black thorns. Only a few small amber lanterns. Lonely and quiet, not horror. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #0C0914, #241B3A, #4B3A73, #8D74B8, #F2C879.
+
+IMAGE 59 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: three thin needle-like black houses of different heights; leaning black tower; black thorns; iron railing; narrow bench. Palette: #0C0914, #241B3A, #4B3A73, #8D74B8, #F2C879.
+
+IMAGE 60 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: glossy black stone ground tile; smooth dark wall tile. Palette: #0C0914, #241B3A, #4B3A73, #8D74B8, #F2C879.
+
+IMAGE 61 - Buildings and decoration [MAGENTA]
+Three thin needle-like black houses of different heights; leaning black tower; black thorns; iron railing; narrow bench. Also 4 near-black foreground silhouettes of the same things. Palette: #0C0914, #241B3A, #4B3A73, #8D74B8, #F2C879.
+
+IMAGE 62 - Objects 1 [MAGENTA]
+Lantern with one to six beads inside lit and unlit; lantern on rail; pull cord; pressure stone up and down; iron bars gate; eye-shaped door open and closed. Every state of an object drawn separately at the same size. Palette: #0C0914, #241B3A, #4B3A73, #8D74B8, #F2C879.
+
+IMAGE 63 - Objects 2 [MAGENTA]
+Low arch; tall pillar with its shadow as a walkable shape; giant swinging lamp; wall chess board with piece; erased tablets; thorn cluster. Every state of an object drawn separately at the same size. Palette: #0C0914, #241B3A, #4B3A73, #8D74B8, #F2C879.
+
+IMAGE 64 - Characters [MAGENTA]
+Tall bent shadow figure, black with violet edge: walk 8 frames, idle 6, turn 4, receiving an object 8, fading away 8; also the traveller as a black shadow with violet edge, run 10 frames. Facing right, one row per action. Palette: #0C0914, #241B3A, #4B3A73, #8D74B8, #F2C879.
+
+IMAGE 65 - Effects and particles [BLACK]
+Lantern igniting 6 frames; lantern going out 5 frames; darkness swallowing 8 frames; shadow appearing 6 frames; violet low fog strip; lantern moths. Palette: #0C0914, #241B3A, #4B3A73, #8D74B8, #F2C879.
+
+===== BOOK 5: THE LAST LIGHT =====
+
+IMAGE 66 - Far background [PAINTING]
+Black sea rocks and a line of abandoned stone lighthouses in near-total darkness. A single orange flame reveals wet stone and faded wall drawings while everything beyond it exists only as faint outlines. Teal darkness, salt mist, one last lighthouse on the horizon. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #070D14, #12303A, #2F6470, #F6A94A, #FFF0C9.
+
+IMAGE 67 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: abandoned stone lighthouse; sea rocks; moored dark boat; wooden pier posts; ropes and fishing nets. Palette: #070D14, #12303A, #2F6470, #F6A94A, #FFF0C9.
+
+IMAGE 68 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: wooden pier tile; wet rock ground tile; lighthouse wall tile with old drawings. Palette: #070D14, #12303A, #2F6470, #F6A94A, #FFF0C9.
+
+IMAGE 69 - Buildings and decoration [MAGENTA]
+Abandoned stone lighthouse; sea rocks; moored dark boat; wooden pier posts; ropes and fishing nets. Also 4 near-black foreground silhouettes of the same things. Palette: #070D14, #12303A, #2F6470, #F6A94A, #FFF0C9.
+
+IMAGE 70 - Objects 1 [MAGENTA]
+Torch stand lit and unlit; hand-held flame; ice staircase in three melting stages; crane with rope whole burning and cut; stone face wind vent. Every state of an object drawn separately at the same size. Palette: #070D14, #12303A, #2F6470, #F6A94A, #FFF0C9.
+
+IMAGE 71 - Objects 2 [MAGENTA]
+Copper dish mirror; stone guardian statue; spiral stair; lighthouse great lamp off and on; fishing net. Every state of an object drawn separately at the same size. Palette: #070D14, #12303A, #2F6470, #F6A94A, #FFF0C9.
+
+IMAGE 72 - Characters [MAGENTA]
+Old lighthouse keeper in a long sea coat with an unlit lamp: idle 8 frames, turn 4, talk 6, looking up at the light 10; stone guardian statue walk 8 frames. Facing right, one row per action. Palette: #070D14, #12303A, #2F6470, #F6A94A, #FFF0C9.
+
+IMAGE 73 - Effects and particles [BLACK]
+Torch flame loop 8 frames; flame going out 5 frames; ice melting drips 6 frames; rope burning 6 frames; lighthouse beam; sea spray; sparks. Palette: #070D14, #12303A, #2F6470, #F6A94A, #FFF0C9.
+
+===== BOOK 6: THE BLACK MIRRORS =====
+
+IMAGE 74 - Far background [PAINTING]
+Endless halls of polished black glass with slim silver columns and ornate mirror frames, a floor like still black water. The hooded traveller's reflection does not match. Cold grey light from above, floating silver splinters, one deep red accent. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #08080C, #1D1F2B, #4A5166, #9FB0C9, #C23B4B.
+
+IMAGE 75 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: tall silver column; giant ornate mirror frame; mirror corridor arch; pile of black glass shards. Palette: #08080C, #1D1F2B, #4A5166, #9FB0C9, #C23B4B.
+
+IMAGE 76 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: black glass floor tile; black glass wall tile with silver posts. Palette: #08080C, #1D1F2B, #4A5166, #9FB0C9, #C23B4B.
+
+IMAGE 77 - Buildings and decoration [MAGENTA]
+Tall silver column; giant ornate mirror frame; mirror corridor arch; pile of black glass shards. Also 4 near-black foreground silhouettes of the same things. Palette: #08080C, #1D1F2B, #4A5166, #9FB0C9, #C23B4B.
+
+IMAGE 78 - Objects 1 [MAGENTA]
+Large ornate mirror still and rippling; wheeled mirror; light source and receiver; adjustable silver mirror; lever. Every state of an object drawn separately at the same size. Palette: #08080C, #1D1F2B, #4A5166, #9FB0C9, #C23B4B.
+
+IMAGE 79 - Objects 2 [MAGENTA]
+Silver gate; seven picture shards; empty picture frame; symbol tablet; whole and broken black stairs. Every state of an object drawn separately at the same size. Palette: #08080C, #1D1F2B, #4A5166, #9FB0C9, #C23B4B.
+
+IMAGE 80 - Characters [MAGENTA]
+Reflected traveller in cold silver colours, idle 8 frames; stranger in a different cloak with hidden face, idle 8; a hand tearing a page 10 frames. Facing right, one row per action. Palette: #08080C, #1D1F2B, #4A5166, #9FB0C9, #C23B4B.
+
+IMAGE 81 - Effects and particles [BLACK]
+Mirror ripple 8 frames; glass shattering 8 frames; silver light beam; shards joining 8 frames; floating silver splinters. Palette: #08080C, #1D1F2B, #4A5166, #9FB0C9, #C23B4B.
+
+===== BOOK 7: THE LOST NAMES =====
+
+IMAGE 82 - Far background [PAINTING]
+A pale stone hill town in soft winter light where every door plate is blank and shelves inside each wall hold hundreds of small name tablets. The edges of the town are fading into blank paper white. Houses whose name has returned glow warm. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #17202B, #3E5468, #8DA6B8, #D9E2E6, #C99A5B.
+
+IMAGE 83 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: pale stone house with blank door plate; records tower; bench; wall of name niches; window with curtain. Palette: #17202B, #3E5468, #8DA6B8, #D9E2E6, #C99A5B.
+
+IMAGE 84 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: pale stone ground tile; stone wall tile with name niches. Palette: #17202B, #3E5468, #8DA6B8, #D9E2E6, #C99A5B.
+
+IMAGE 85 - Buildings and decoration [MAGENTA]
+Pale stone house with blank door plate; records tower; bench; wall of name niches; window with curtain. Also 4 near-black foreground silhouettes of the same things. Palette: #17202B, #3E5468, #8DA6B8, #D9E2E6, #C99A5B.
+
+IMAGE 86 - Objects 1 [MAGENTA]
+Blank and written name tablet; door plate; tailor room set; baker room set; musician room set; two ledgers on a desk. Every state of an object drawn separately at the same size. Palette: #17202B, #3E5468, #8DA6B8, #D9E2E6, #C99A5B.
+
+IMAGE 87 - Objects 2 [MAGENTA]
+Long dining table with eight different chairs; family portrait with an empty space; gatekeeper chair; city gate; linked thread shelf. Every state of an object drawn separately at the same size. Palette: #17202B, #3E5468, #8DA6B8, #D9E2E6, #C99A5B.
+
+IMAGE 88 - Characters [MAGENTA]
+Eight townspeople: gatekeeper, seamstress, baker, fisherman, teacher, musician, courier, elder with cane; each once pale and featureless and once in full colour. Facing right, one row per action. Palette: #17202B, #3E5468, #8DA6B8, #D9E2E6, #C99A5B.
+
+IMAGE 89 - Effects and particles [BLACK]
+Ink writing itself 8 frames; colour returning wave 8 frames; white erasing edge 8 frames; paper snow. Palette: #17202B, #3E5468, #8DA6B8, #D9E2E6, #C99A5B.
+
+===== BOOK 8: THE SLEEPING CITY =====
+
+IMAGE 90 - Far background [PAINTING]
+A whole town asleep in the middle of an ordinary day under deep blue dusk. Roofs soft and swollen like pillows, balconies like bed frames, windows like closed eyelids. Glowing translucent lilac dream bridges arch over the streets; one woken house shines warm yellow. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #121A33, #2F3F73, #7F8FCB, #E6D9F2, #F5C98E.
+
+IMAGE 91 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: house with pillow-soft roof; bed-like balcony; window like a closed eyelid; night lamp; curtains. Palette: #121A33, #2F3F73, #7F8FCB, #E6D9F2, #F5C98E.
+
+IMAGE 92 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: soft street ground tile; house wall tile with curtains. Palette: #121A33, #2F3F73, #7F8FCB, #E6D9F2, #F5C98E.
+
+IMAGE 93 - Buildings and decoration [MAGENTA]
+House with pillow-soft roof; bed-like balcony; window like a closed eyelid; night lamp; curtains. Also 4 near-black foreground silhouettes of the same things. Palette: #121A33, #2F3F73, #7F8FCB, #E6D9F2, #F5C98E.
+
+IMAGE 94 - Objects 1 [MAGENTA]
+Pillow roof platform; dream bridge solid fading and gone; sleeping face door; hanging pots shelf; runaway milk cart. Every state of an object drawn separately at the same size. Palette: #121A33, #2F3F73, #7F8FCB, #E6D9F2, #F5C98E.
+
+IMAGE 95 - Objects 2 [MAGENTA]
+Giant alarm clock; carpet and creaking wood floor pieces; city gate with seal; curtains; windows closed and open with a scene inside. Every state of an object drawn separately at the same size. Palette: #121A33, #2F3F73, #7F8FCB, #E6D9F2, #F5C98E.
+
+IMAGE 96 - Characters [MAGENTA]
+Six sleepers: street seller, mother with child, standing guard, reader, musician, cook; each sleeping breath 8 frames and waking 6 frames. Facing right, one row per action. Palette: #121A33, #2F3F73, #7F8FCB, #E6D9F2, #F5C98E.
+
+IMAGE 97 - Effects and particles [BLACK]
+Dream bubble 6 frames; dream bridge forming 8 frames; sound wave rings 5 frames; drifting feathers; soft breathing glow. Palette: #121A33, #2F3F73, #7F8FCB, #E6D9F2, #F5C98E.
+
+===== BOOK 9: THE LAST LETTER =====
+
+IMAGE 98 - Far background [PAINTING]
+A vast silent post office and a town folded out of thick cream paper, crisp fold lines, wax seals and stamps, walls of tiny pigeonholes stuffed with unsent letters. Warm lamplight glows through the paper; folded paper mountains outside. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #2B2119, #6B5138, #C9A97A, #F1E6CF, #9E2B2B.
+
+IMAGE 99 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: folded paper house; post office front; wall of pigeonholes; mailbox; paper mountain; wax-sealed door. Palette: #2B2119, #6B5138, #C9A97A, #F1E6CF, #9E2B2B.
+
+IMAGE 100 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: pigeonhole wall tile; thick paper ground tile. Palette: #2B2119, #6B5138, #C9A97A, #F1E6CF, #9E2B2B.
+
+IMAGE 101 - Buildings and decoration [MAGENTA]
+Folded paper house; post office front; wall of pigeonholes; mailbox; paper mountain; wax-sealed door. Also 4 near-black foreground silhouettes of the same things. Palette: #2B2119, #6B5138, #C9A97A, #F1E6CF, #9E2B2B.
+
+IMAGE 102 - Objects 1 [MAGENTA]
+Paper floor unfolded folding and folded; glowing fold line with handle; envelope platform; giant wax seal whole and broken; letter pile platform; mail conveyor. Every state of an object drawn separately at the same size. Palette: #2B2119, #6B5138, #C9A97A, #F1E6CF, #9E2B2B.
+
+IMAGE 103 - Objects 2 [MAGENTA]
+Postman cap and empty bag; six stamped little houses; torn letter parts; paper with hole; wet ink stain. Every state of an object drawn separately at the same size. Palette: #2B2119, #6B5138, #C9A97A, #F1E6CF, #9E2B2B.
+
+IMAGE 104 - Effects and particles [BLACK]
+Paper edge folding 6 frames; flying letters 8 frames; ink spreading 8 frames; wax seal breaking 6 frames; paper dust. Palette: #2B2119, #6B5138, #C9A97A, #F1E6CF, #9E2B2B.
+
+===== BOOK 10: THE GLASS KINGDOM =====
+
+IMAGE 105 - Far background [PAINTING]
+An empty kingdom of transparent crystal: pointed glass palaces, hair-thin bridges and mirrored floors reflecting sea and sky until they merge. Pure daylight splits into three coloured beams. An abandoned throne room, dazzling and lonely. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #0F2A33, #2E7C8C, #8FD6DC, #F3FBFF, #F2B36B.
+
+IMAGE 106 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: crystal palace tower; glass column; hanging glass bridge; large crystal cluster; empty glass royal gown on a stand. Palette: #0F2A33, #2E7C8C, #8FD6DC, #F3FBFF, #F2B36B.
+
+IMAGE 107 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: thick glass ground tile; glass wall tile. Palette: #0F2A33, #2E7C8C, #8FD6DC, #F3FBFF, #F2B36B.
+
+IMAGE 108 - Buildings and decoration [MAGENTA]
+Crystal palace tower; glass column; hanging glass bridge; large crystal cluster; empty glass royal gown on a stand. Also 4 near-black foreground silhouettes of the same things. Palette: #0F2A33, #2E7C8C, #8FD6DC, #F3FBFF, #F2B36B.
+
+IMAGE 109 - Objects 1 [MAGENTA]
+Prism on pedestal; light beams in triangle circle and square shapes; glass bridge inactive and solid; bridge that looks whole from one angle and broken from another; handheld glass shard. Every state of an object drawn separately at the same size. Palette: #0F2A33, #2E7C8C, #8FD6DC, #F3FBFF, #F2B36B.
+
+IMAGE 110 - Objects 2 [MAGENTA]
+Three shaped glass panes intact ringing and shattered; empty glass throne; crown; engraved glass tablets. Every state of an object drawn separately at the same size. Palette: #0F2A33, #2E7C8C, #8FD6DC, #F3FBFF, #F2B36B.
+
+IMAGE 111 - Effects and particles [BLACK]
+White light splitting into three colours; glass solidifying glow 6 frames; ringing vibration 5 frames; glass shattering 8 frames; sparkles; faint rainbow. Palette: #0F2A33, #2E7C8C, #8FD6DC, #F3FBFF, #F2B36B.
+
+===== BOOK 11: THE MECHANICAL CITY =====
+
+IMAGE 112 - Far background [PAINTING]
+A city that is one enormous machine: forests of chimneys, interlocking copper gears the size of towers, riveted plates, cage lifts and drive belts. Orange furnace light through smoke; teal lamps mark the only sections with power. An abandoned workshop full of hand-drawn plans. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #17120F, #4A2F22, #9C5B32, #E0A45A, #5FB0A8.
+
+IMAGE 113 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: smoking chimney; riveted iron frame; wall of copper pipes and gauges; furnace; hanging chains; giant gear. Palette: #17120F, #4A2F22, #9C5B32, #E0A45A, #5FB0A8.
+
+IMAGE 114 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: perforated iron ground tile; copper plate wall tile. Palette: #17120F, #4A2F22, #9C5B32, #E0A45A, #5FB0A8.
+
+IMAGE 115 - Buildings and decoration [MAGENTA]
+Smoking chimney; riveted iron frame; wall of copper pipes and gauges; furnace; hanging chains; giant gear. Also 4 near-black foreground silhouettes of the same things. Palette: #17120F, #4A2F22, #9C5B32, #E0A45A, #5FB0A8.
+
+IMAGE 116 - Objects 1 [MAGENTA]
+Power handle; cable off and lit; gears in four sizes; drive belt and pulleys; cage lift; weighing platform. Every state of an object drawn separately at the same size. Palette: #17120F, #4A2F22, #9C5B32, #E0A45A, #5FB0A8.
+
+IMAGE 117 - Objects 2 [MAGENTA]
+Two-way motor; pin drum with mechanical arm; city heart machine with five sections on and off; blueprint board with a missing floor; workshop bench with tools and hanging coat. Every state of an object drawn separately at the same size. Palette: #17120F, #4A2F22, #9C5B32, #E0A45A, #5FB0A8.
+
+IMAGE 118 - Characters [MAGENTA]
+Simple working machines, not enemies: a mechanical arm 8 frames, a crate carrier walk 8 frames. Facing right, one row per action. Palette: #17120F, #4A2F22, #9C5B32, #E0A45A, #5FB0A8.
+
+IMAGE 119 - Effects and particles [BLACK]
+Steam puff 8 frames; sparks 6 frames; smoke loop 8 frames; power running along a cable 6 frames; furnace glow. Palette: #17120F, #4A2F22, #9C5B32, #E0A45A, #5FB0A8.
+
+===== BOOK 12: THE INVERTED SEA =====
+
+IMAGE 120 - Far background [PAINTING]
+An ocean hanging above the sky, its surface rippling at the top of the frame, ships sailing between floating islands and upside-down rocks. Wooden harbours hang from chains, coral grows downward, a lighthouse is built upside down. Caustic light falls from above. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #0A1F3D, #1F5A86, #5DB6C9, #D8F2EC, #F0A860.
+
+IMAGE 121 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: harbour hanging from chains; upside-down floating island; sailing ship; downward coral; mooring post. Palette: #0A1F3D, #1F5A86, #5DB6C9, #D8F2EC, #F0A860.
+
+IMAGE 122 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: coral rock ground tile; harbour wood wall tile. Palette: #0A1F3D, #1F5A86, #5DB6C9, #D8F2EC, #F0A860.
+
+IMAGE 123 - Buildings and decoration [MAGENTA]
+Harbour hanging from chains; upside-down floating island; sailing ship; downward coral; mooring post. Also 4 near-black foreground silhouettes of the same things. Palette: #0A1F3D, #1F5A86, #5DB6C9, #D8F2EC, #F0A860.
+
+IMAGE 124 - Objects 1 [MAGENTA]
+Hanging harbour platform usable from both sides; inverted pool; floating barrel and crate; valve wheel; twin water tanks with pipe; giant air bubble whole and popped. Every state of an object drawn separately at the same size. Palette: #0A1F3D, #1F5A86, #5DB6C9, #D8F2EC, #F0A860.
+
+IMAGE 125 - Objects 2 [MAGENTA]
+Current lines; cutaway ship; anchor and chain; inverted lighthouse in three floors; half-inverted door. Every state of an object drawn separately at the same size. Palette: #0A1F3D, #1F5A86, #5DB6C9, #D8F2EC, #F0A860.
+
+IMAGE 126 - Characters [MAGENTA]
+Distant sailors as silhouettes 6 frames; fish swimming 8 frames; jellyfish 8 frames. Facing right, one row per action. Palette: #0A1F3D, #1F5A86, #5DB6C9, #D8F2EC, #F0A860.
+
+IMAGE 127 - Effects and particles [BLACK]
+Water entry splash 8 frames; rising and sinking bubbles; glowing current streaks 6 frames; ink dash trail 6 frames; caustic light. Palette: #0A1F3D, #1F5A86, #5DB6C9, #D8F2EC, #F0A860.
+
+===== BOOK 13: THE LAST GARDEN =====
+
+IMAGE 128 - Far background [PAINTING]
+A garden growing where nature would not allow it: trees rising out of staircases, roots lifting marble, flower doorways, great broken Victorian glasshouses swallowed by ivy. Green morning light through dusty panes, drifting seeds, faintly glowing blossoms, one empty bench at its heart. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #10231B, #2F5D3F, #7FB069, #E8A5B8, #FFF1C9.
+
+IMAGE 129 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: broken Victorian glasshouse; tree growing out of a staircase; flower arch; ivy wall; big leaves. Palette: #10231B, #2F5D3F, #7FB069, #E8A5B8, #FFF1C9.
+
+IMAGE 130 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: broken stone and grass ground tile; glasshouse wall tile with ivy. Palette: #10231B, #2F5D3F, #7FB069, #E8A5B8, #FFF1C9.
+
+IMAGE 131 - Buildings and decoration [MAGENTA]
+Broken Victorian glasshouse; tree growing out of a staircase; flower arch; ivy wall; big leaves. Also 4 near-black foreground silhouettes of the same things. Palette: #10231B, #2F5D3F, #7FB069, #E8A5B8, #FFF1C9.
+
+IMAGE 132 - Objects 1 [MAGENTA]
+Soil planter; seed; stair plant in four growth stages; bouncing flower; thirsty and watered plant; cuttable branch with buds. Every state of an object drawn separately at the same size. Palette: #10231B, #2F5D3F, #7FB069, #E8A5B8, #FFF1C9.
+
+IMAGE 133 - Objects 2 [MAGENTA]
+Five clearly different flowers closed and open; umbrella tree; giant roots retracted and spread; water channel; iron bench; two cups umbrella book scarf and lantern. Every state of an object drawn separately at the same size. Palette: #10231B, #2F5D3F, #7FB069, #E8A5B8, #FFF1C9.
+
+IMAGE 134 - Characters [MAGENTA]
+Butterflies 6 frames. Facing right, one row per action. Palette: #10231B, #2F5D3F, #7FB069, #E8A5B8, #FFF1C9.
+
+IMAGE 135 - Effects and particles [BLACK]
+Growth burst 8 frames; cutting leaves 5 frames; flower opening 8 frames; drifting seeds; pollen glow; morning mist. Palette: #10231B, #2F5D3F, #7FB069, #E8A5B8, #FFF1C9.
+
+===== BOOK 14: THE CHILD WHO FORGETS TO SLEEP =====
+
+IMAGE 136 - Far background [PAINTING]
+A child's bedroom as large as a city at night: a bed like a mountain, toy blocks like towers, a bookshelf like a cliff, a blanket tent, curtains like sky, stick-on stars glowing on the ceiling. Warm night-lamp against soft violet dark. Tender and slightly uneasy, never scary. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #1A1530, #4B3B7A, #8E79C4, #F4C6A0, #FF8F6B.
+
+IMAGE 137 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: giant bed; giant bookshelf; blanket tent; giant window with moon; toy tower; stick-on stars. Palette: #1A1530, #4B3B7A, #8E79C4, #F4C6A0, #FF8F6B.
+
+IMAGE 138 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: wooden floor tile; children's wallpaper wall tile. Palette: #1A1530, #4B3B7A, #8E79C4, #F4C6A0, #FF8F6B.
+
+IMAGE 139 - Buildings and decoration [MAGENTA]
+Giant bed; giant bookshelf; blanket tent; giant window with moon; toy tower; stick-on stars. Also 4 near-black foreground silhouettes of the same things. Palette: #1A1530, #4B3B7A, #8E79C4, #F4C6A0, #FF8F6B.
+
+IMAGE 140 - Objects 1 [MAGENTA]
+Giant toy blocks platform set; block bridge whole and scattered; teddy bear rabbit on wheels and toy train in three poses; ball in three sizes; hand mirror. Every state of an object drawn separately at the same size. Palette: #1A1530, #4B3B7A, #8E79C4, #F4C6A0, #FF8F6B.
+
+IMAGE 141 - Objects 2 [MAGENTA]
+Milk glass book lamp blanket and window before and after; soft cloth doll that walks; picture book open; five versions of one bedroom. Every state of an object drawn separately at the same size. Palette: #1A1530, #4B3B7A, #8E79C4, #F4C6A0, #FF8F6B.
+
+IMAGE 142 - Characters [MAGENTA]
+Small child in pyjamas holding a blanket corner: sit 8 frames, walk 8, afraid 6, talk 6, receiving a book 8, sleeping 8; soft cloth doll walk 8 frames; a warm faceless adult silhouette. Facing right, one row per action. Palette: #1A1530, #4B3B7A, #8E79C4, #F4C6A0, #FF8F6B.
+
+IMAGE 143 - Effects and particles [BLACK]
+Object changing puff 6 frames; path appearing 8 frames; calming stars twinkle 6 frames; glowing dust. Palette: #1A1530, #4B3B7A, #8E79C4, #F4C6A0, #FF8F6B.
+
+===== BOOK 15: THE SEVEN DOORS =====
+
+IMAGE 144 - Far background [PAINTING]
+A dreamlike hall of staircases running in every direction, doors in walls, floors and ceilings, empty frames waiting for a door. Seven great doors each spill a different coloured light and show the same room told differently. Calm, warm, impossible architecture. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #1C1714, #4F3D33, #A8876A, #EADBC5, #3E7C8A.
+
+IMAGE 145 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: crossing staircases; stairs ending in mid-air; balcony; empty door frames; tall banister. Palette: #1C1714, #4F3D33, #A8876A, #EADBC5, #3E7C8A.
+
+IMAGE 146 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: dark wood ground tile; plaster wall tile. Palette: #1C1714, #4F3D33, #A8876A, #EADBC5, #3E7C8A.
+
+IMAGE 147 - Buildings and decoration [MAGENTA]
+Crossing staircases; stairs ending in mid-air; balcony; empty door frames; tall banister. Also 4 near-black foreground silhouettes of the same things. Palette: #1C1714, #4F3D33, #A8876A, #EADBC5, #3E7C8A.
+
+IMAGE 148 - Objects 1 [MAGENTA]
+Seven distinct ornate doors closed and open; door carried under the arm; empty wall socket for a door; floor door; key and travelling lock; crossing stairs platform set. Every state of an object drawn separately at the same size. Palette: #1C1714, #4F3D33, #A8876A, #EADBC5, #3E7C8A.
+
+IMAGE 149 - Objects 2 [MAGENTA]
+Balcony; manuscript on a pedestal; one room in four versions; arena floor of pages; crack in a white wall in three stages. Every state of an object drawn separately at the same size. Palette: #1C1714, #4F3D33, #A8876A, #EADBC5, #3E7C8A.
+
+IMAGE 150 - Effects and particles [BLACK]
+Door placed glow 6 frames; passing through a doorway 8 frames; wall cracking open 8 frames; light through a door gap; dust. Palette: #1C1714, #4F3D33, #A8876A, #EADBC5, #3E7C8A.
+
+===== BOOK 16: THE UNKNOWN AUTHOR =====
+
+IMAGE 151 - Far background [PAINTING]
+An erased wing shaped like the desk of a giant unseen writer: inkwells like towers, quills like columns, stacks of paper like cliffs, a ruler as a bridge, shelves of pages not written yet. One distant desk lamp, pale paper light, black ink dripping upward. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #0E0E10, #3A3836, #8C857A, #E9E3D6, #1F3A5F.
+
+IMAGE 152 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: inkwell as tall as a tower; quill column; cliff of stacked paper; desk lamp; giant ruler bridge. Palette: #0E0E10, #3A3836, #8C857A, #E9E3D6, #1F3A5F.
+
+IMAGE 153 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: thick paper ground tile; lined margin wall tile. Palette: #0E0E10, #3A3836, #8C857A, #E9E3D6, #1F3A5F.
+
+IMAGE 154 - Buildings and decoration [MAGENTA]
+Inkwell as tall as a tower; quill column; cliff of stacked paper; desk lamp; giant ruler bridge. Also 4 near-black foreground silhouettes of the same things. Palette: #0E0E10, #3A3836, #8C857A, #E9E3D6, #1F3A5F.
+
+IMAGE 155 - Objects 1 [MAGENTA]
+Blank sentence board with slots; blank word card; white wall sealed cracked and open; giant inkwell; quill column; ruler bridge. Every state of an object drawn separately at the same size. Palette: #0E0E10, #3A3836, #8C857A, #E9E3D6, #1F3A5F.
+
+IMAGE 156 - Objects 2 [MAGENTA]
+Book spine platform; drawer room; ladder door and chair each whole and missing a part; empty writer's chair; writing hand; map of separated worlds. Every state of an object drawn separately at the same size. Palette: #0E0E10, #3A3836, #8C857A, #E9E3D6, #1F3A5F.
+
+IMAGE 157 - Characters [MAGENTA]
+Unknown author, never showing a face: writing hand 10 frames, seated back view 8 frames, shadow on a curtain. Facing right, one row per action. Palette: #0E0E10, #3A3836, #8C857A, #E9E3D6, #1F3A5F.
+
+IMAGE 158 - Effects and particles [BLACK]
+Word travelling as an ink line 8 frames; page writing itself 8 frames; ink dripping upward 6 frames; flying pages. Palette: #0E0E10, #3A3836, #8C857A, #E9E3D6, #1F3A5F.
+
+===== BOOK 17: THE WHITE PAGE =====
+
+IMAGE 159 - Far background [PAINTING]
+A world of pure white that is not empty. Things show only through their traces: rain stopping on an invisible roof, papers bending around a hidden statue, a shadow with no owner. Where black ink has splashed, a delicate line drawing of a street is revealed. Minimal, silent, luminous. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #FFFFFF, #EFEDE8, #CFCBC4, #77736D, #15130F.
+
+IMAGE 160 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: line-drawn house, tree, street lamp and stairs in a single black ink line on white; each also as a barely visible trace. Palette: #FFFFFF, #EFEDE8, #CFCBC4, #77736D, #15130F.
+
+IMAGE 161 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: paper ground tile inked and erased. Palette: #FFFFFF, #EFEDE8, #CFCBC4, #77736D, #15130F.
+
+IMAGE 162 - Buildings and decoration [MAGENTA]
+Line-drawn house, tree, street lamp and stairs in a single black ink line on white; each also as a barely visible trace. Also 4 near-black foreground silhouettes of the same things. Palette: #FFFFFF, #EFEDE8, #CFCBC4, #77736D, #15130F.
+
+IMAGE 163 - Objects 1 [MAGENTA]
+Ink splashes in five shapes; hidden and inked versions of platform house tree and stairs; small inkwell in four fill levels; eraser stone; rain hitting an invisible roof. Every state of an object drawn separately at the same size. Palette: #FFFFFF, #EFEDE8, #CFCBC4, #77736D, #15130F.
+
+IMAGE 164 - Objects 2 [MAGENTA]
+Wind-bent papers; wall drawing missing a traveller silhouette; house in hidden half-drawn and complete states; creeping white edge strip. Every state of an object drawn separately at the same size. Palette: #FFFFFF, #EFEDE8, #CFCBC4, #77736D, #15130F.
+
+IMAGE 165 - Characters [MAGENTA]
+Outline-only white figures of six people, idle 4 frames. Facing right, one row per action. Palette: #FFFFFF, #EFEDE8, #CFCBC4, #77736D, #15130F.
+
+IMAGE 166 - Effects and particles [MAGENTA]
+Ink spreading on paper 12 frames; white creeping 12 frames; line drawing itself 8 frames; still rain; wind-blown papers. Palette: #FFFFFF, #EFEDE8, #CFCBC4, #77736D, #15130F.
+
+===== BOOK 18: THE INK SEED =====
+
+IMAGE 167 - Far background [PAINTING]
+The origin of all writing: an endless dark-blue forest of trees made of flowing ink, branches formed from glowing unreadable lines of script, leaves that are pages. Fragments of earlier worlds float between the trunks: a clock tower, a clay dome, a glass spire. A small golden seed lights everything. Only the distant skyline and sky, hazy, low contrast, no ground, no foreground, no characters; edges repeat seamlessly left to right. Palette: #0A0A12, #1E2A4A, #4C5FA0, #D9C48F, #FFF7E0.
+
+IMAGE 168 - Middle layer [MAGENTA]
+Skyline strip of the same world, a little closer and softer than the main objects, made of: giant tree of flowing ink; trunk wrapped in glowing unreadable script; hanging pages; floating fragments of a clock tower, a clay dome and a glass spire. Palette: #0A0A12, #1E2A4A, #4C5FA0, #D9C48F, #FFF7E0.
+
+IMAGE 169 - Blocks and platforms [MAGENTA]
+Ground tops 3 with a bright clean top edge, left and right corner, inner blocks 3, wall blocks 3, underside, one stair step, thin platform start, middle and end. Materials: ink root ground tile; script trunk wall tile. Palette: #0A0A12, #1E2A4A, #4C5FA0, #D9C48F, #FFF7E0.
+
+IMAGE 170 - Buildings and decoration [MAGENTA]
+Giant tree of flowing ink; trunk wrapped in glowing unreadable script; hanging pages; floating fragments of a clock tower, a clay dome and a glass spire. Also 4 near-black foreground silhouettes of the same things. Palette: #0A0A12, #1E2A4A, #4C5FA0, #D9C48F, #FFF7E0.
+
+IMAGE 171 - Objects 1 [MAGENTA]
+Ink seed idle and glowing; planting soil empty and planted; eighteen simple world symbols; ink root platform; solid page platform; trunk wrapped in glowing script. Every state of an object drawn separately at the same size. Palette: #0A0A12, #1E2A4A, #4C5FA0, #D9C48F, #FFF7E0.
+
+IMAGE 172 - Objects 2 [MAGENTA]
+Six hybrid mini rooms; split seed with ink thread; creeping white edge; giant heart tree; three final doors. Every state of an object drawn separately at the same size. Palette: #0A0A12, #1E2A4A, #4C5FA0, #D9C48F, #FFF7E0.
+
+IMAGE 173 - Characters [MAGENTA]
+Traveller holding a golden seed idle 6 frames and planting 10 frames. Facing right, one row per action. Palette: #0A0A12, #1E2A4A, #4C5FA0, #D9C48F, #FFF7E0.
+
+IMAGE 174 - Effects and particles [BLACK]
+Planting colour wave 8 frames; ink tree growing 10 frames; glowing script pulse 6 frames; symbol erased 6 frames; rising ink drops; golden motes. Palette: #0A0A12, #1E2A4A, #4C5FA0, #D9C48F, #FFF7E0.
