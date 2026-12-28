@@ -84,7 +84,7 @@ func _picture(i: int, r: Rect2) -> void:
 
 func _draw() -> void:
 	# the room: a high wall with a tall window letting in the dawn
-	Textures.rect(self, Rect2(-20, -440, 860, 440), Color(0.2, 0.17, 0.22), 0.3)
+	Strata.wall(self, Rect2(-20, -440, 860, 440), Color(0.2, 0.17, 0.22), Strata.Kind.TIMBER)
 	var big := Rect2(330, -420, 140, 200)
 	draw_rect(big, Color(0.98, 0.78, 0.55, 0.5 if ahead() else 0.18))
 	SoftGlow.paint(self, big.get_center(), 220.0, Color(DAWN, 0.18 if ahead() else 0.06))

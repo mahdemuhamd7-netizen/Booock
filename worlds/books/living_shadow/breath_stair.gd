@@ -43,13 +43,13 @@ func _rules() -> void:
 		world._back()
 
 func _paint() -> void:
-	Textures.rect(self, Rect2(200, 40, FROM + 20 * CELL - 200, LOW - 40), Color(0.075, 0.06, 0.12), 0.4)
-	Textures.rect(self, Rect2(200, 0, 280, 40), Color(0.075, 0.06, 0.12), 0.4)
+	Strata.wall(self, Rect2(200, 40, FROM + 20 * CELL - 200, LOW - 40), Color(0.075, 0.06, 0.12), Strata.Kind.MIRROR)
+	Strata.wall(self, Rect2(200, 0, 280, 40), Color(0.075, 0.06, 0.12), Strata.Kind.MIRROR)
 	for c: int in HIS_PITS:
 		draw_rect(Rect2(FROM + c * CELL, 0, CELL * 2, 40), Color(0.02, 0.01, 0.04))
 	for c: int in SHADE_PITS:
 		draw_rect(Rect2(FROM + c * CELL, LOW, CELL * 2, 300), Color(0.015, 0.008, 0.03))
-	Textures.rect(self, Rect2(FROM + 20 * CELL - 18, -900, 64, 730), WALL, 0.5)
+	Strata.wall(self, Rect2(FROM + 20 * CELL - 18, -900, 64, 730), WALL, Strata.Kind.MIRROR)
 	for s: Array in [[his, Color(LivingShadow.LAMP)], [below, Color(LivingShadow.SHADE)]]:
 		var p: ShadowPlate = s[0]
 		SoftGlow.paint(self, p.position, 70.0, Color(s[1], 0.35 if p.pressed() else 0.14))

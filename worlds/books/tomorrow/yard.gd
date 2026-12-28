@@ -152,7 +152,7 @@ func _yard(o: Vector2, s: float, t: bool) -> void:
 
 func _draw() -> void:
 	# the builder's house on the ledge
-	Textures.rect(self, Rect2(800, -420, 400, 220), Color(0.24, 0.2, 0.22), 0.35)
+	Strata.wall(self, Rect2(800, -420, 400, 220), Color(0.24, 0.2, 0.22), Strata.Kind.TIMBER)
 	_yard(Vector2.ZERO, 1.0, ahead() or is_solved())
 	# the workshop's door: fresh plaster, dry only by the day after, and only if the air could come in
 	if not is_solved() and not door_dry():

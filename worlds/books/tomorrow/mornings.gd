@@ -146,7 +146,7 @@ func _sign(p: Vector2, m: int, c: Color) -> void:
 
 func _draw() -> void:
 	var m := _now()
-	Textures.rect(self, Rect2(0, -440, 1460, 440), Color(0.19, 0.17, 0.23), 0.3)
+	Strata.wall(self, Rect2(0, -440, 1460, 440), Color(0.19, 0.17, 0.23), Strata.Kind.TIMBER)
 	# tall windows onto the day: still, wind, or rain
 	for k in 5:
 		var r := Rect2(600 + k * 170, -270, 70, 190)

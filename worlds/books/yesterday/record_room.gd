@@ -150,7 +150,7 @@ static func piece(on: CanvasItem, kind: String, p: Vector2, s: float, col: Color
 
 func _draw() -> void:
 	# shelves of ledgers along the back wall
-	Textures.rect(self, Rect2(0, -360, 900, 360), Color(0.13, 0.1, 0.09), 0.3)
+	Strata.wall(self, Rect2(0, -360, 900, 360), Color(0.13, 0.1, 0.09), Strata.Kind.EARTH)
 	for row in 2:
 		var y := -330.0 + row * 80.0
 		draw_rect(Rect2(76, y + 60, 804, 8), WOOD.darkened(0.2))

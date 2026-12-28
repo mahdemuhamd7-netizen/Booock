@@ -38,7 +38,7 @@ func _solved() -> void:
 
 func _draw() -> void:
 	# the wall of the town with its gateway, and the cliff the gate stands under
-	Textures.rect(self, Rect2(-40, -420, 260, 420), STONE.darkened(0.2), 0.4)
+	Strata.wall(self, Rect2(-40, -420, 260, 420), STONE.darkened(0.2), Strata.Kind.TIMBER)
 	draw_rect(Rect2(40, -170, 80, 170), Color(0.05, 0.05, 0.07))
 	draw_arc(Vector2(80, -170), 40.0, PI, TAU, 14, STONE.lightened(0.1), 8.0)
 	# a dawn window over the seedling: tomorrow's tree, or tomorrow's dry stick

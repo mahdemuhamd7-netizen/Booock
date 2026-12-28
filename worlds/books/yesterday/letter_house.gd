@@ -136,7 +136,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	# the room: a back wall of boards, a window with the low sun, the hearth and its mantel
-	Textures.rect(self, Rect2(0, -360, 990, 360), Color(0.16, 0.11, 0.09), 0.35)
+	Strata.wall(self, Rect2(0, -360, 990, 360), Color(0.16, 0.11, 0.09), Strata.Kind.EARTH)
 	for x in range(30, 990, 64):
 		draw_line(Vector2(x, -360), Vector2(x, 0), Color(0.12, 0.08, 0.07), 2.0)
 	draw_rect(Rect2(0, -360, 990, 16), WOOD.darkened(0.3))

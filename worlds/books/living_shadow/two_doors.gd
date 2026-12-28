@@ -45,9 +45,9 @@ func _rules() -> void:
 
 func _paint() -> void:
 	# the street below, seen through the cut
-	Textures.rect(self, Rect2(200, 40, x_of(END) + 60 - 200, LOW - 40), Color(0.075, 0.06, 0.12), 0.4)
-	Textures.rect(self, Rect2(200, 0, 280, 40), Color(0.075, 0.06, 0.12), 0.4)
+	Strata.wall(self, Rect2(200, 40, x_of(END) + 60 - 200, LOW - 40), Color(0.075, 0.06, 0.12), Strata.Kind.MIRROR)
+	Strata.wall(self, Rect2(200, 0, 280, 40), Color(0.075, 0.06, 0.12), Strata.Kind.MIRROR)
 	for k in 2:
-		Textures.rect(self, Rect2(x_of(HIS_DOORS[k]) - 22, -900, 44, 730), WALL, 0.5)
+		Strata.wall(self, Rect2(x_of(HIS_DOORS[k]) - 22, -900, 44, 730), WALL, Strata.Kind.MIRROR)
 		draw_line(his[k].position + Vector2(0, 4), Vector2(low_doors[k].box.get_center().x, 40), Color(LivingShadow.SHADE, 0.9 if his[k].pressed() else 0.25), 2.5)
 		draw_line(below[k].position + Vector2(0, -6), Vector2(up_doors[k].box.get_center().x, 6), Color(LivingShadow.LAMP, 0.9 if below[k].pressed() else 0.2), 2.5)

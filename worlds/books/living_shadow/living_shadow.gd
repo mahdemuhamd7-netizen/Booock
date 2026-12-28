@@ -147,7 +147,7 @@ func _draw() -> void:
 	var sk := Sketch.new()
 	var lips := Sketch.new()
 	for r in ground:
-		Textures.rect(self, r, ground_colour, 0.6, sk)
+		Strata.lay(self, sk, r, ground_colour, Strata.Kind.MIRROR)
 		if r.size.x < 70.0 and r.size.y > 200.0:
 			continue
 		lips.rect(Rect2(r.position, Vector2(r.size.x, 4)), edge_colour.darkened(0.45))

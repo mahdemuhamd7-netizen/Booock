@@ -82,8 +82,10 @@ func _draw() -> void:
 		if x > CANAL.x - 90.0 and x < CANAL.y:
 			continue
 		var r := Rect2(x, -330, 170, 330)
-		Textures.rect(self, r, Color(0.2, 0.17, 0.22), 0.35)
-		draw_colored_polygon(PackedVector2Array([r.position + Vector2(-10, 0), Vector2(r.end.x + 10, r.position.y), Vector2(r.get_center().x, r.position.y - 60)]), Color(0.16, 0.13, 0.18))
+		Strata.wall(self, r, Color(0.2, 0.17, 0.22), Strata.Kind.TIMBER)
+		for f in 2:                 # the storeys to come, only drawn yet
+			draw_rect(Rect2(x + 4, -374.0 - f * 44.0, 162, 44), Color(0.92, 0.82, 0.76, 0.34 - f * 0.12), false, 1.5)
+			draw_line(Vector2(x + 4, -330.0 - f * 44.0), Vector2(x + 166, -374.0 - f * 44.0), Color(0.92, 0.82, 0.76, 0.12), 1.0)
 		for wy in 3:
 			for wx in 3:
 				var wr := Rect2(x + 24 + wx * 46, -300 + wy * 80, 22, 32)

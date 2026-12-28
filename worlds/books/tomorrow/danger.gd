@@ -60,7 +60,7 @@ func _solved() -> void:
 
 func _draw() -> void:
 	# the corridor's back wall
-	Textures.rect(self, Rect2(100, -200, 1080, 200), Color(0.16, 0.14, 0.18), 0.3)
+	Strata.wall(self, Rect2(100, -200, 1080, 200), Color(0.16, 0.14, 0.18), Strata.Kind.TIMBER)
 	# the beam over the corridor: cracked, hanging today; across the floor tomorrow unless held up
 	if beam_down():
 		draw_colored_polygon(PackedVector2Array([Vector2(BEAM_X - 40, 0), Vector2(BEAM_X + 40, 0), Vector2(BEAM_X + 30, -130), Vector2(BEAM_X - 30, -126)]), WOOD.darkened(0.1))

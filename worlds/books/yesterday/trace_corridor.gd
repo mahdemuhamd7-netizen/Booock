@@ -96,7 +96,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	# the corridor's own walls: dark panels, a rail, a lamp above each wall's ways
-	Textures.rect(self, Rect2(0, -330, LENGTH, 330), Color(0.12, 0.09, 0.08), 0.35)
+	Strata.wall(self, Rect2(0, -330, LENGTH, 330), Color(0.12, 0.09, 0.08), Strata.Kind.EARTH)
 	draw_rect(Rect2(0, -120, LENGTH, 4), Color(0.22, 0.16, 0.12))
 	for x in range(40, int(LENGTH) - 80, 120):
 		draw_rect(Rect2(x, -110, 80, 78), Color(0.15, 0.11, 0.09), false, 1.5)

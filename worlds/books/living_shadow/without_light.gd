@@ -38,6 +38,6 @@ func _rules() -> void:
 func _paint() -> void:
 	# the little house the shadow is walked into, seen through its wall
 	draw_rect(Rect2(DOOR.position.x, -ROOF + 20, RIGHT - DOOR.position.x, ROOF - 20), Color(0.05, 0.035, 0.09, 0.85))
-	Textures.rect(self, Rect2(RIGHT - 34, -900, 32, 900 - ROOF - 160), WALL, 0.5)
+	Strata.wall(self, Rect2(RIGHT - 34, -900, 32, 900 - ROOF - 160), WALL, Strata.Kind.MIRROR)
 	draw_polyline(PackedVector2Array([Vector2(645, 2), Vector2(645, 14), Vector2(RIGHT - 18, 14), Vector2(RIGHT - 18, -ROOF)]), Color(LivingShadow.SHADE, 0.85 if stone.pressed() else 0.22), 2.5)
 	SoftGlow.paint(self, Vector2(520, -120), 130.0, Color(LivingShadow.LAMP, 0.22))

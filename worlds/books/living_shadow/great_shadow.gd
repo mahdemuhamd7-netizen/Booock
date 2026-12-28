@@ -67,7 +67,7 @@ func _rules() -> void:
 
 func _paint() -> void:
 	for g: float in GATES:
-		Textures.rect(self, Rect2(g - 20, -900, 64, 730), WALL, 0.5)
+		Strata.wall(self, Rect2(g - 20, -900, 64, 730), WALL, Strata.Kind.MIRROR)
 	for k in 2:
 		var s: Vector2 = stones[k].position
 		var col := Color(LivingShadow.SHADE, 0.85 if stones[k].pressed() else 0.22)

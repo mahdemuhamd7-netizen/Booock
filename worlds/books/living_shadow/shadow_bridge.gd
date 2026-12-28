@@ -75,14 +75,14 @@ func _paint() -> void:
 	const IRON := Color(0.13, 0.11, 0.17)
 	for k in 2:
 		var g: Vector2 = [A_GAP, B_GAP][k]
-		Textures.rect(self, Rect2(g.x - 48, -900, 64, 700), WALL, 0.5)
+		Strata.wall(self, Rect2(g.x - 48, -900, 64, 700), WALL, Strata.Kind.MIRROR)
 		wire(Vector2(g.y + 50, 2), Vector2(g.y + 6, 2), stones[k].pressed())
 		# the depth under the gap
 		draw_polygon(PackedVector2Array([Vector2(g.x, 0), Vector2(g.y, 0), Vector2(g.y, 400), Vector2(g.x, 400)]), PackedColorArray([Color(0.03, 0.02, 0.06, 0.3), Color(0.03, 0.02, 0.06, 0.3), Color(0.01, 0.005, 0.03), Color(0.01, 0.005, 0.03)]))
 	# the pillars whose shadows are the way
 	for x: float in [A_GAP.x - 40, B_GAP.x - 40, B_GAP.x + PILLAR2 - 8]:
 		var deep := 400.0 if x > B_GAP.x else 0.0
-		Textures.rect(self, Rect2(x - 9, -96, 18, 96 + deep), Color(0.27, 0.23, 0.34), 0.6)
+		Strata.wall(self, Rect2(x - 9, -96, 18, 96 + deep), Color(0.27, 0.23, 0.34), Strata.Kind.MIRROR)
 		draw_rect(Rect2(x - 14, -104, 28, 9), Color(0.33, 0.28, 0.42))
 	# the lamp's rail and the rope that pulls it
 	var l := B_GAP.x - STOPS[0] - 30.0

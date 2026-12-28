@@ -30,7 +30,7 @@ func _rules() -> void:
 
 func _paint() -> void:
 	# the wall over the door, so no leap clears it
-	Textures.rect(self, Rect2(DOOR_X - 20, -900, 64, 730), WALL, 0.5)
+	Strata.wall(self, Rect2(DOOR_X - 20, -900, 64, 730), WALL, Strata.Kind.MIRROR)
 	wire(Vector2(STONES[0], 2), Vector2(DOOR_X + 12, 2), stones[0].pressed())
 	for k in 2:
 		wire(Vector2(STONES[k + 1], 2 + k * 8), Vector2(DARKS[k].get_center().x, 2 + k * 8), dark[k].lit)

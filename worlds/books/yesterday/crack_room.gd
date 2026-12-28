@@ -212,7 +212,7 @@ func _open() -> void:
 
 func _draw() -> void:
 	# the room: a plaster wall gone dim, and the dark under the tiles
-	Textures.rect(self, Rect2(0, -340, 1000, 340), Color(0.17, 0.13, 0.11), 0.3)
+	Strata.wall(self, Rect2(0, -340, 1000, 340), Color(0.17, 0.13, 0.11), Strata.Kind.EARTH)
 	draw_rect(Rect2(0, -340, 1000, 12), Color(0.12, 0.09, 0.08))
 	draw_rect(Rect2(START, 0, FLOOR.end.x - START, 300), Color(0.04, 0.035, 0.035))
 	SoftGlow.paint(self, Vector2(START + 300, 120), 260.0, Color(DUSK, 0.05))

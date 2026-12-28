@@ -37,8 +37,8 @@ scroll_scale = Vector2(0.3, 1)
 
 [node name="Town" type="Node2D" parent="Far"]
 script = ExtResource("8")
-tint = Color(0.19, 0.145, 0.28, 1)
-tallest = 340.0
+tint = Color(0.225, 0.17, 0.34, 1)
+tallest = 330.0
 length = 5000.0
 
 [node name="Near" type="Parallax2D" parent="."]
@@ -47,7 +47,8 @@ scroll_scale = Vector2(0.6, 1)
 
 [node name="Town" type="Node2D" parent="Near"]
 script = ExtResource("8")
-tint = Color(0.12, 0.09, 0.18, 1)
+tint = Color(0.115, 0.085, 0.18, 1)
+shade = 0.28
 tallest = 260.0
 length = 9200.0
 seed = 47
