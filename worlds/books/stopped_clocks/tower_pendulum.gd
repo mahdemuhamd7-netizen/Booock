@@ -69,9 +69,6 @@ func _draw() -> void:
 	draw_line(Vector2.ZERO, b, IRON.lightened(0.15), 5.0, true)
 	draw_line(Vector2.ZERO, b, BRASS.darkened(0.5), 1.5, true)
 	SoftGlow.paint(self, b, 60.0 + _bob._ring * 30.0, Color(1.0, 0.75, 0.42, 0.18 + 0.35 * _bob._ring))
-	draw_circle(b, 26.0, BRASS.darkened(0.35))
-	draw_circle(b, 26.0, BRASS, false, 3.0, true)
-	draw_arc(b, 15.0, 0, TAU, 20, BRASS.lightened(0.2), 1.5, true)
-	draw_circle(b + Vector2(-8, -8), 4.0, Color(1, 0.95, 0.8, 0.5))
+	Painted.mid(self, Painted.of(Painted.UI, "knob"), b, 58.0)
 	if not AbilityManager.time_runs() and not solved():
 		draw_arc(b, 32.0, 0, TAU, 24, Color(0.72, 0.84, 0.95, 0.6), 1.5, true)

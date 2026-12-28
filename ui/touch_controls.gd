@@ -185,18 +185,9 @@ func _draw() -> void:
 	var base := _stick_base if _stick_id >= 0 else stick_home()
 	var active := _stick_id >= 0
 	var stick := STICK_R * size_by
-	draw_circle(base, stick + 10.0, Color(0, 0, 0, 0.4 if active else 0.25))
-	draw_arc(base, stick + 10.0, 0, TAU, 64, Color(1, 1, 1, 0.7 if active else 0.4), 2.0, true)
-	draw_arc(base + Vector2(1.5, -1), stick + 6.0, 0.3, TAU - 0.2, 56, Color(1, 1, 1, 0.18), 1.0, true)
-	var knob := base + _stick_vec * stick
-	draw_circle(knob, 34.0 * size_by, Color(0.04, 0.035, 0.035, 0.55 if active else 0.35))
-	draw_circle(knob + Vector2(0, -6) * size_by, 26.0 * size_by, Color(1, 1, 1, 0.08 if active else 0.04))
-	draw_arc(knob, 34.0 * size_by, 0, TAU, 40, Color(INK_PALE, 0.9 if active else 0.55), 2.0, true)
-	draw_arc(knob, 30.0 * size_by, PI * 1.05, PI * 1.95, 20, Color(AMBER, 0.7 if active else 0.35), 2.0, true)
-	# four small marks show the ways it can be pushed, the lower one a little brighter: down looks below
-	for k in 4:
-		var d := Vector2.from_angle(k * TAU / 4.0)
-		draw_line(base + d * (stick - 6.0), base + d * (stick + 2.0), Color(INK_PALE, (0.55 if k == 1 else 0.3) * (1.0 if active else 0.7)), 2.0, true)
+	var there := Color(1, 1, 1, 0.8 if active else 0.5)
+	Painted.mid(self, Painted.of(Painted.UI, "ring"), base, (stick + 14.0) * 2.0, there)
+	Painted.mid(self, Painted.of(Painted.UI, "knob"), base + _stick_vec * stick, 72.0 * size_by, Color(1, 1, 1, 1.0 if active else 0.7))
 	var all := buttons()
 	all["talk"] = [_talk_at(), R_TALK * size_by, "interact"]
 	for name in all:
@@ -211,105 +202,38 @@ func _draw() -> void:
 		var ink := Color(INK_PALE, (1.0 if down else 0.85) * a)
 		var u := r * 0.42
 		match name:
-			"jump": _icon_jump(c, u, ink)
-			"attack": _icon_attack(c, u, ink)
-			"dash": _icon_dash(c, u, ink)
-			"stop": _icon_watch(c, u, ink)
+			"jump": _sign("jump", c, u, a, down)
+			"attack": _sign("slash", c, u, a, down)
+			"dash": _sign("dash", c, u, a, down)
+			"stop": _sign("watch", c, u, a, down)
 			"talk": _icon_interact(c, u, ink, _talk_label)
+
+const SIGNS := {"تكلّم": "talk", "افتح الكتاب": "book", "تأمّل": "eye", "ادخل": "door", "عودة للمكتبة": "door", "اسمع": "ear",
+	"شغّل الآلة": "gear", "أوقف الآلة": "gear", "أدر": "gear", "اقلب": "gear", "اسحب": "gear", "بدّل": "swap"}
 
 ## the controls' own look: no words, a drawn sign on each, ink discs with a lamplit rim like the Wanderer's
 const INK_PALE := Color(0.95, 0.9, 0.8)
 const AMBER := Color(0.97, 0.74, 0.44)
 
 func _disc(c: Vector2, r: float, down: bool, a: float) -> void:
-	draw_circle(c, r, Color(0.04, 0.035, 0.035, (0.62 if down else 0.42) * a))
-	draw_circle(c + Vector2(0, -r * 0.18), r * 0.78, Color(1, 1, 1, (0.06 if down else 0.03) * a))
-	draw_arc(c, r, 0, TAU, 56, Color(INK_PALE, (0.9 if down else 0.5) * a), 2.0, true)
-	draw_arc(c, r - 4.0, PI * 1.05, PI * 1.95, 24, Color(AMBER, (0.75 if down else 0.38) * a), 2.0, true)
-	draw_arc(c + Vector2(1.5, -1), r - 2.5, 0.3, TAU - 0.2, 44, Color(1, 1, 1, 0.12 * a), 1.0, true)
-	if down:
-		draw_arc(c, r + 3.0, 0, TAU, 56, Color(AMBER, 0.35 * a), 3.0, true)
+	Painted.mid(self, Painted.of(Painted.UI, "button"), c, r * (1.94 if down else 2.06), Color(1.25, 1.15, 1.0, 0.95 * a) if down else Color(1, 1, 1, 0.68 * a))
 
-func _icon_jump(c: Vector2, u: float, col: Color) -> void:
-	# two chevrons rising, the lower one fainter, over a short ground line
-	for k in 2:
-		var y := c.y + u * (0.45 - k * 0.75)
-		var cc := Color(col, col.a * (0.55 if k == 0 else 1.0))
-		draw_polyline(PackedVector2Array([Vector2(c.x - u * 0.8, y + u * 0.45), Vector2(c.x, y - u * 0.35), Vector2(c.x + u * 0.8, y + u * 0.45)]), cc, maxf(2.5, u * 0.22), true)
-	draw_line(Vector2(c.x - u * 0.7, c.y + u * 1.05), Vector2(c.x + u * 0.7, c.y + u * 1.05), Color(col, col.a * 0.5), 2.0, true)
-
-func _icon_attack(c: Vector2, u: float, col: Color) -> void:
-	# a crescent stroke of ink with a few drops thrown off its end
-	var pts := PackedVector2Array()
-	for k in 13:
-		var t := float(k) / 12.0
-		var ang := lerpf(-2.3, 0.5, t)
-		var rr := u * (1.15 - 0.25 * absf(t - 0.5))
-		pts.append(c + Vector2.from_angle(ang) * rr)
-	for k in range(12, -1, -1):
-		var t := float(k) / 12.0
-		var ang := lerpf(-2.3, 0.5, t)
-		var thick := sin(PI * t) * u * 0.6
-		pts.append(c + Vector2.from_angle(ang) * (u * (1.15 - 0.25 * absf(t - 0.5)) - thick))
-	draw_colored_polygon(pts, col)
-	for k in 3:
-		draw_circle(c + Vector2.from_angle(0.75 + k * 0.28) * u * (1.15 + k * 0.12), u * (0.13 - k * 0.03), Color(AMBER, col.a))
-
-func _icon_dash(c: Vector2, u: float, col: Color) -> void:
-	for k in 3:
-		var y := c.y + (k - 1) * u * 0.5
-		draw_line(Vector2(c.x - u * (1.0 - k % 2 * 0.3), y), Vector2(c.x + u * 0.2, y), Color(col, col.a * (0.5 + 0.25 * (k % 2))), 2.5, true)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(u * 0.2, -u * 0.7), c + Vector2(u * 1.05, 0), c + Vector2(u * 0.2, u * 0.7)]), col)
-
-func _icon_watch(c: Vector2, u: float, col: Color) -> void:
-	# the pocket watch: its case, the crown and ring on top, hands stopped
-	var w := c + Vector2(0, u * 0.15)
-	draw_arc(w, u * 0.85, 0, TAU, 32, col, maxf(2.5, u * 0.2), true)
-	draw_rect(Rect2(w + Vector2(-u * 0.14, -u * 1.25), Vector2(u * 0.28, u * 0.3)), col)
-	draw_arc(w + Vector2(0, -u * 1.38), u * 0.18, 0, TAU, 12, col, 1.8, true)
-	draw_line(w, w + Vector2(0, -u * 0.55), Color(AMBER, col.a), 2.5, true)
-	draw_line(w, w + Vector2(u * 0.38, u * 0.12), Color(AMBER, col.a), 2.5, true)
-	draw_circle(w, u * 0.1, col)
+func _sign(name: String, c: Vector2, u: float, a: float, down := false) -> void:
+	Painted.mid(self, Painted.of(Painted.UI, name), c, u * 2.3, Color(1, 1, 1, a if down else 0.9 * a))
 
 ## the interact button shows what the thing at hand will do, as a sign
 func _icon_interact(c: Vector2, u: float, col: Color, label: String) -> void:
 	var t := label
 	var thin := maxf(2.2, u * 0.18)
-	if t == "تكلّم":
-		var b := Rect2(c + Vector2(-u, -u * 0.75), Vector2(u * 2.0, u * 1.3))
-		draw_arc(b.get_center(), u * 0.95, 0, TAU, 28, col, thin, true)
-		draw_colored_polygon(PackedVector2Array([c + Vector2(-u * 0.45, u * 0.55), c + Vector2(-u * 0.75, u * 1.15), c + Vector2(-u * 0.05, u * 0.7)]), col)
-		for k in 3:
-			draw_circle(c + Vector2((k - 1) * u * 0.45, -u * 0.08), u * 0.12, col)
-	elif t.begins_with("اقر") or t == "افتح الكتاب":
-		# an open book
-		for sd in [-1.0, 1.0]:
-			draw_colored_polygon(PackedVector2Array([c + Vector2(0, u * 0.6), c + Vector2(sd * u * 1.05, u * 0.45), c + Vector2(sd * u * 1.05, -u * 0.6), c + Vector2(0, -u * 0.45)]), Color(col, col.a * 0.9))
-			for k in 3:
-				var y := -u * 0.25 + k * u * 0.25
-				draw_line(c + Vector2(sd * u * 0.2, y), c + Vector2(sd * u * 0.85, y - u * 0.05), Color(0.1, 0.08, 0.07, col.a), 1.2)
-		draw_line(c + Vector2(0, -u * 0.45), c + Vector2(0, u * 0.6), Color(AMBER, col.a), 2.0)
-	elif t == "تأمّل":
-		draw_arc(c, u * 0.95, PI * 1.15, PI * 1.85, 16, col, thin, true)
-		draw_arc(c, u * 0.95, PI * 0.15, PI * 0.85, 16, col, thin, true)
-		draw_circle(c, u * 0.38, col)
-		draw_circle(c + Vector2(-u * 0.1, -u * 0.12), u * 0.12, Color(0.1, 0.08, 0.07, col.a))
-	elif t == "ادخل":
-		_arch(c, u, col, thin)
-	elif t == "عودة للمكتبة":
-		_arch(c, u, col, thin)
-		draw_polyline(PackedVector2Array([c + Vector2(u * 0.35, -u * 0.05), c + Vector2(-u * 0.25, -u * 0.05)]), Color(AMBER, col.a), thin, true)
-		draw_polyline(PackedVector2Array([c + Vector2(0, -u * 0.35), c + Vector2(-u * 0.3, -u * 0.05), c + Vector2(0, u * 0.25)]), Color(AMBER, col.a), thin, true)
+	var name: String = SIGNS.get(t, "")
+	if name != "":
+		_sign(name, c, u, col.a)
 	elif t == "رجّعه لأمس":
 		# an arc turning back on itself: yesterday
 		draw_arc(c, u * 0.85, -PI * 0.2, PI * 1.35, 24, col, thin, true)
 		var tip := c + Vector2.from_angle(-PI * 0.2) * u * 0.85
 		draw_colored_polygon(PackedVector2Array([tip + Vector2(-u * 0.35, -u * 0.25), tip + Vector2(u * 0.3, -u * 0.2), tip + Vector2(0, u * 0.35)]), col)
 		draw_circle(c, u * 0.22, Color(AMBER, col.a))
-	elif t == "اسمع":
-		draw_arc(c + Vector2(-u * 0.2, 0), u * 0.45, -PI * 0.6, PI * 0.6, 12, col, thin, true)
-		draw_arc(c + Vector2(-u * 0.2, 0), u * 0.85, -PI * 0.5, PI * 0.5, 14, Color(col, col.a * 0.7), thin, true)
-		draw_circle(c + Vector2(-u * 0.55, 0), u * 0.18, col)
 	elif t == "اصعد" or t == "انزل" or t == "نادِ المصعد":
 		var up := t != "انزل"
 		draw_rect(Rect2(c + Vector2(-u * 0.7, -u * 0.9), Vector2(u * 1.4, u * 1.8)), col, false, thin)
@@ -320,42 +244,11 @@ func _icon_interact(c: Vector2, u: float, col: Color, label: String) -> void:
 		var hour := t == "الساعات"
 		draw_line(c, c + Vector2(0, -u * 0.45), Color(AMBER, col.a) if hour else Color(col, col.a * 0.4), 3.5 if hour else 2.0, true)
 		draw_line(c, c + Vector2(u * 0.72, 0), Color(AMBER, col.a) if not hour else Color(col, col.a * 0.4), 3.5 if not hour else 2.0, true)
-	elif t == "شغّل الآلة" or t == "أوقف الآلة" or t == "أدر" or t == "اقلب" or t == "اسحب":
-		# a gear; running or stopping shows by a mark at its heart
-		var pts := PackedVector2Array()
-		for k in 16:
-			pts.append(c + Vector2.from_angle(k * TAU / 16.0) * u * (0.95 if k % 2 == 0 else 0.72))
-		draw_colored_polygon(pts, col)
-		draw_circle(c, u * 0.32, Color(0.1, 0.08, 0.07, col.a))
-		if t == "أوقف الآلة":
-			draw_rect(Rect2(c - Vector2(u * 0.14, u * 0.14), Vector2(u * 0.28, u * 0.28)), Color(AMBER, col.a))
-		else:
-			draw_circle(c, u * 0.12, Color(AMBER, col.a))
-	elif t == "بدّل":
-		draw_line(c + Vector2(-u * 0.8, -u * 0.3), c + Vector2(u * 0.7, -u * 0.3), col, thin, true)
-		draw_colored_polygon(PackedVector2Array([c + Vector2(u * 0.95, -u * 0.3), c + Vector2(u * 0.5, -u * 0.6), c + Vector2(u * 0.5, 0)]), col)
-		draw_line(c + Vector2(u * 0.8, u * 0.35), c + Vector2(-u * 0.7, u * 0.35), Color(AMBER, col.a), thin, true)
-		draw_colored_polygon(PackedVector2Array([c + Vector2(-u * 0.95, u * 0.35), c + Vector2(-u * 0.5, u * 0.05), c + Vector2(-u * 0.5, u * 0.65)]), Color(AMBER, col.a))
 	else:
-		# a hand: take, put down, use
-		_hand(c, u, col, t == "حط هنا")
-
-func _arch(c: Vector2, u: float, col: Color, thin: float) -> void:
-	draw_arc(c + Vector2(0, -u * 0.2), u * 0.7, PI, TAU, 14, col, thin, true)
-	draw_line(c + Vector2(-u * 0.7, -u * 0.2), c + Vector2(-u * 0.7, u * 0.95), col, thin, true)
-	draw_line(c + Vector2(u * 0.7, -u * 0.2), c + Vector2(u * 0.7, u * 0.95), col, thin, true)
-	draw_line(c + Vector2(-u, u * 0.95), c + Vector2(u, u * 0.95), Color(col, col.a * 0.6), 2.0, true)
-
-func _hand(c: Vector2, u: float, col: Color, down: bool) -> void:
-	var palm := Rect2(c + Vector2(-u * 0.55, -u * 0.1), Vector2(u * 1.1, u * 0.85))
-	draw_rect(palm, col)
-	for k in 4:
-		var x := palm.position.x + u * 0.12 + k * u * 0.29
-		var h := u * (0.65 + (0.15 if k == 1 or k == 2 else 0.0))
-		draw_line(Vector2(x, palm.position.y + 2), Vector2(x, palm.position.y - h), col, u * 0.22, true)
-	draw_line(palm.position + Vector2(0, u * 0.35), palm.position + Vector2(-u * 0.35, -u * 0.05), col, u * 0.22, true)
-	if down:
-		draw_colored_polygon(PackedVector2Array([c + Vector2(0, u * 1.25), c + Vector2(-u * 0.3, u * 0.9), c + Vector2(u * 0.3, u * 0.9)]), Color(AMBER, col.a))
+		# a hand: take, put down, use; and a page or a book, whatever its words
+		_sign("book" if t.begins_with("اقر") else "hand", c, u, col.a)
+		if t == "حط هنا":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, u * 1.45), c + Vector2(-u * 0.3, u * 1.1), c + Vector2(u * 0.3, u * 1.1)]), Color(AMBER, col.a))
 
 func _label(c: Vector2, text: String, size: int, col: Color) -> void:
 	text = tr(text)

@@ -32,8 +32,8 @@ func _ready() -> void:
 
 static func dress(s: AnimatedSprite2D) -> void:
 	s.sprite_frames = load("res://characters/wanderer/wanderer_frames.tres")
-	s.scale = Vector2(0.5, 0.56)
-	s.offset = Vector2(0, -60)
+	s.scale = Vector2(0.333, 0.373)
+	s.offset = Vector2(0, -90)
 	s.self_modulate = Color(0.24, 0.2, 0.34, 0.9)
 	Shade.edge(s, Color(0.86, 0.8, 0.98))
 	s.play("idle")

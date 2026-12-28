@@ -138,7 +138,8 @@ func _midnight() -> void:
 
 ## what a wheel turns: a needle for each hand it moves, long or short, and an arrow round it for every hour
 func _sign(c: Vector2, by: Array, lit: bool) -> void:
-	draw_circle(c, 31.0, Color(0.08, 0.07, 0.08, 0.92))
+	Painted.mid(self, Painted.city("lens"), c, 76.0, Color.WHITE if lit else Color(0.72, 0.72, 0.8))
+	draw_circle(c, 29.0, Color(0.08, 0.07, 0.08))
 	draw_arc(c, 31.0, 0, TAU, 28, Color(BRONZE, 0.9 if lit else 0.45), 2.0)
 	if lit:
 		SoftGlow.paint(self, c, 60.0, Color(MOON, 0.3))
@@ -159,8 +160,7 @@ func _sign(c: Vector2, by: Array, lit: bool) -> void:
 func _draw() -> void:
 	# the face, lit from outside by the moonlight the eye lets in; its numbers read backwards from in here
 	SoftGlow.paint(self, HUB, 320.0, Color(MOON, 0.2))
-	draw_circle(HUB, 214.0, Color(0.2, 0.22, 0.3, 0.5))
-	draw_arc(HUB, 214.0, 0, TAU, 72, BRONZE.darkened(0.3), 6.0)
+	Painted.mid(self, Painted.city("dial_glass"), HUB, 452.0, Color(0.95, 1.0, 1.15))
 	draw_arc(HUB, 122.0, 0, TAU, 48, Color(BRONZE, 0.18), 2.0)
 	var u := under() if still() else -1
 	for m in 12:
@@ -176,15 +176,16 @@ func _draw() -> void:
 	for i in 2:
 		var at := tip(i)
 		var col := STEEL if i == 0 else BRONZE
-		var back := HUB - (at - HUB).normalized() * 26.0
-		var side := (at - HUB).normalized().orthogonal()
-		draw_colored_polygon(PackedVector2Array([back + side * 5.0, HUB + (at - HUB) * 0.72 + side * 7.0, at, HUB + (at - HUB) * 0.72 - side * 7.0, back - side * 5.0]), Color(col.darkened(0.35), 0.85))
+		var t := Painted.city("hand")
+		var grow := HUB.distance_to(at) / (t.get_height() * 0.815)        # from the hole in its foot to its point
+		draw_set_transform(HUB, (at - HUB).angle() + PI * 0.5, Vector2.ONE * grow)
+		draw_texture(t, -Vector2(t.get_width() * 0.5, t.get_height() * 0.815), col.lightened(0.35))
+		draw_set_transform(Vector2.ZERO)
 		if not solved():
-			Textures.rect(self, Rect2(at - Vector2(WIDE * 0.5, 0), Vector2(WIDE, 10)), col.darkened(0.45), 0.4)
+			Painted.plank(self, Rect2(at - Vector2(WIDE * 0.5, 0), Vector2(WIDE, 14)))
 			draw_line(at - Vector2(WIDE * 0.5, 0), at + Vector2(WIDE * 0.5, 0), col.lightened(0.2), 3.0)
-	draw_circle(HUB, 12.0, BRONZE)
-	draw_circle(HUB, 5.0, Color(0.1, 0.08, 0.07))
+	Painted.mid(self, Painted.city("gear"), HUB, 34.0)
 	for k in 2:
 		var p := Vector2(FLOOR_X[k], -34)
-		draw_line(Vector2(p.x, 0), p, Color(0.2, 0.17, 0.16), 6.0)
+		Painted.post(self, p + Vector2(-5, 8), 26.0, 10.0)
 		_sign(p + Vector2(0, -16), FLOOR[k], _floor[k].highlighted)

@@ -111,9 +111,7 @@ func _draw() -> void:
 	var h := size.y * (1.0 - lift)
 	draw_rect(Rect2(-size.x * 0.5 - 6, -size.y - 6, size.x + 12, 6), IRON)
 	if h > 1.0:
-		draw_rect(Rect2(-size.x * 0.5, -size.y, size.x, h), WOOD)
-		for k in 2:
-			draw_line(Vector2(-size.x * 0.5 + 8 + k * 8, -size.y), Vector2(-size.x * 0.5 + 8 + k * 8, -size.y + h), WOOD.darkened(0.35), 1.5)
+		draw_texture_rect_region(Painted.city("house_tall"), Rect2(-size.x * 0.5, -size.y, size.x, h), Rect2(78, 534 + 164.0 * (1.0 - h / size.y), 88, 164.0 * h / size.y))
 		# the knocker: a brass ring on a plate, swinging when it is struck
 		var p := knocker()
 		draw_rect(Rect2(p + Vector2(-5, -10), Vector2(10, 12)), BRASS.darkened(0.3))

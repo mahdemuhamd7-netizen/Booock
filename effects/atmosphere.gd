@@ -272,7 +272,7 @@ class Frame extends Node2D:
 					var p := pts[3 + c * 4]
 					draw_colored_polygon(PackedVector2Array([p, p + Vector2(40, 2), p + Vector2(36, 54), p + Vector2(4, 50)]), Color(0.16, 0.08, 0.08, 0.7))
 			else:
-				# a chain hanging from above with an iron sign shaped like a clock on it
+				# a chain hanging from above with a dead watch on it
 				var ch := 60.0 + (k % 3) * 40.0
 				var links := PackedVector2Array()
 				for i in int((ch + 300.0) / 14.0):
@@ -280,7 +280,5 @@ class Frame extends Node2D:
 					var o := 4.0 if i % 2 == 0 else 1.0   # links seen face on and edge on, in turn
 					links.append_array([Vector2(x - o, y0 - 6), Vector2(x - o, y0 + 6), Vector2(x + o, y0 - 6), Vector2(x + o, y0 + 6)])
 				draw_multiline(links, ink, 2.5)
-				draw_circle(Vector2(x, top + ch + 26.0), 20.0, ink)
-				draw_arc(Vector2(x, top + ch + 26.0), 15.0, 0, TAU, 20, Color(0.2, 0.17, 0.14, 0.8), 2.0)
-				draw_line(Vector2(x, top + ch + 26.0), Vector2(x - 6, top + ch + 12.0), Color(0.2, 0.17, 0.14, 0.8), 2.0)
+				Painted.mid(self, Painted.city("watch"), Vector2(x, top + ch + 18.0), 84.0, Color(0.34, 0.33, 0.4))
 			k += 1

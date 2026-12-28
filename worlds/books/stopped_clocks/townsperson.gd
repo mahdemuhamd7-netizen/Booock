@@ -3,7 +3,8 @@ extends Interactable
 ## One of the town's people, caught in the moment the town stopped: the same short movement, over and over.
 ## Every third time round the movement is not quite the same: they stop and look up towards the tower.
 ## Noticing them then (interact) is how the Wanderer notices the difference; it shows the time it belongs
-## to, and the moment is saved. Drawn in the library people's ink style.
+## to, and the moment is saved. They are the city's own beings, neither people nor beasts: made things in ragged cloaks,
+## with a lantern, a clock's dial and a gear for heads.
 
 signal noticed(id: String)
 signal unchanged   ## looked at while repeating the same movement as ever
@@ -82,42 +83,15 @@ func _draw() -> void:
 	if odd:
 		look = smoothstep(0.15, 0.35, u) * (1.0 - smoothstep(0.75, 0.95, u))
 		swing *= 1.0 - look
-	var f := float(face)
-	var bend := 0.0
-	if kind == 0:
-		bend = maxf(0.0, swing) * 10.0
 	Textures.foot_shadow(self, Vector2.ZERO, 16.0)
-	# legs and a long coat
-	draw_line(Vector2(-5 * f, -24), Vector2(-7 * f, 0), INK, 4.0)
-	draw_line(Vector2(5 * f, -24), Vector2(6 * f, 0), INK, 4.0)
-	var hip := Vector2(0, -24)
-	var neck := Vector2(bend * f, -58 + bend * 0.4 + sin(_b * 2.1 + kind) * 0.9)
-	var hem := swing * 2.0 * f      # the coat's hem swings a beat behind the arm
-	var coat := PackedVector2Array([neck + Vector2(-9, 0), neck + Vector2(9, 0), hip + Vector2(13 + hem, 4), hip + Vector2(-13 + hem, 4)])
-	draw_colored_polygon(coat, INK_BACK)
-	draw_colored_polygon(PackedVector2Array([coat[0] + Vector2(2, 2), coat[1] + Vector2(-2, 2), coat[2] + Vector2(-3, -1), coat[3] + Vector2(3, -1)]), INK)
-	draw_line(coat[1], coat[2], EDGE.darkened(0.45), 1.5)
-	# the arm keeps to its one movement
-	var sh := neck + Vector2(6 * f, 6)
-	var hand: Vector2
-	match kind:
-		0: hand = sh + Vector2((14 + swing * 4) * f, 22 + maxf(0.0, swing) * 10)    # reaching down to the water
-		1: hand = sh + Vector2(10 * f, -10 - swing * 16)                           # waving
-		_: hand = sh + Vector2((16 + cos(u * TAU * 2.0) * 5) * f, sin(u * TAU * 2.0) * 6)   # winding
-	if odd:
-		hand = hand.lerp(sh + Vector2(6 * f, 22), look)
-	draw_line(sh, hand, INK, 3.5)
-	draw_circle(hand, 2.6, EDGE.darkened(0.3))
-	# the head, and two small warm eyes; on the odd beat it turns up to the tower
-	var head := neck + Vector2(2 * f, -10) + Vector2(3 * f, -3) * look
-	draw_circle(head, 9.0, INK)
-	draw_arc(head, 9.0, -PI * 0.5 + 0.3 * f, PI * 0.5 * f, 10, EDGE.darkened(0.4), 1.5)
-	var eye := head + Vector2(4 * f, -1 - 3 * look)
-	if fmod(_b + kind * 1.3, 3.6 + kind * 0.7) > 0.12:      # a blink now and then
-		draw_circle(eye, 1.6, EYE)
-		draw_circle(eye + Vector2(-4 * f, 0), 1.3, EYE.darkened(0.2))
-	else:
-		draw_line(eye + Vector2(-5 * f, 0), eye + Vector2(1.5 * f, 0), EYE.darkened(0.3), 1.0)
+	# three pictures of the one movement, and one of them looking up at the tower
+	var pose := 3 if look > 0.4 else (0 if swing < 0.15 else (1 if swing < 0.75 else 2))
+	var t := Painted.city("%s_%d" % [["lantern", "dial", "cog"][kind], pose])
+	if pose == 3:
+		draw_set_transform(Vector2.ZERO, -0.09 * face)      # leaning back to see that high
+	Painted.stand(self, t, Vector2(0, 2), t.get_height() * 0.5 * (1.0 + 0.008 * sin(_b * 2.1 + kind)), Color.WHITE, face < 0)
+	draw_set_transform(Vector2.ZERO)
+	var head := Vector2(0, -62)
 	if odd and not is_noticed():
 		draw_arc(head, 15.0 + look * 3.0, 0.0, TAU, 24, Color(FROST, 0.35 * look), 1.5)
 	if highlighted:

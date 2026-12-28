@@ -164,33 +164,28 @@ func _draw() -> void:
 	var awake: float = city.awake[StoppedClocks.BELLS]
 	var stone := Color(0.15, 0.115, 0.1)
 	# the tower and its clock
-	draw_rect(Rect2(-110, -520, 220, 520), stone)
+	Painted.tile(self, Painted.city("brick"), Rect2(-110, -520, 220, 520), Color(0.85, 0.85, 0.88))
 	draw_colored_polygon(PackedVector2Array([Vector2(-130, -520), Vector2(130, -520), Vector2(0, -640)]), stone.darkened(0.25))
-	for k in 12:
-		draw_line(Vector2(-110, -500 + k * 42), Vector2(110, -500 + k * 42), stone.lightened(0.05), 1.5)
 	SoftGlow.paint(self, Vector2(0, -430), 150.0, Color(1.0, 0.75, 0.42, 0.1 + 0.3 * awake))
 	var run := _t / 60.0 * awake
 	CityBackdrop.clock(self, Vector2(0, -430), 62.0, 0.993 + run / 12.0, 55.0 / 60.0 + run, StoppedClocks.BRONZE, Color(0.1, 0.075, 0.06))
 	# five lamps on a beam, over the five bells on theirs
 	for y in [-318.0, -150.0]:
-		draw_rect(Rect2(-330, y, 660, 10), Color(0.2, 0.15, 0.12))
-		draw_line(Vector2(-330, y), Vector2(330, y), StoppedClocks.BRONZE.darkened(0.45), 2.0)
+		Painted.plank(self, Rect2(-330, y - 3.0, 660, 16))
 	for x in [-330.0, 320.0]:
-		draw_rect(Rect2(x, -318, 10, 318), Color(0.2, 0.15, 0.12))
+		Painted.post(self, Vector2(x, -318), 318, 12.0)
 	for k in 5:
 		var x: float = BELLS[k]
 		var on: float = _lamp[k]
 		var lamp := Vector2(x, -282)
 		draw_line(Vector2(x, -308), lamp, Color(0.3, 0.23, 0.17), 2.0)
 		SoftGlow.paint(self, lamp, 30.0 + 70.0 * on, Color(COLOURS[k], 0.15 + 0.85 * on))
-		draw_circle(lamp, 15.0, COLOURS[k].darkened(0.62 * (1.0 - on)), true, -1.0, true)
-		draw_circle(lamp, 15.0, StoppedClocks.BRONZE.darkened(0.3), false, 2.5, true)
+		Painted.mid(self, Painted.city("lens"), lamp, 38.0)
+		draw_circle(lamp, 14.0, Color(COLOURS[k].darkened(0.5 * (1.0 - on)), 0.75), true, -1.0, true)
 		var tilt: float = sin(_t * 14.0) * 0.3 * _swing[k]
 		draw_set_transform(Vector2(x, -140), tilt)
 		draw_line(Vector2.ZERO, Vector2(0, 78), Color(0.3, 0.23, 0.17), 3.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(-9, 78), Vector2(9, 78), Vector2(16, 104), Vector2(26, 124), Vector2(-26, 124), Vector2(-16, 104)]), COLOURS[k].darkened(0.35).lerp(StoppedClocks.BRONZE.darkened(0.4), 0.35))
-		draw_line(Vector2(-27, 124), Vector2(27, 124), COLOURS[k], 4.0)
-		draw_circle(Vector2(0, 130), 5.0, Color(0.12, 0.09, 0.07))
+		Painted.stand(self, Painted.city("bell"), Vector2(0, 134), 64.0, COLOURS[k].lerp(Color.WHITE, 0.25) * 1.25)
 		draw_set_transform(Vector2.ZERO)
 	# three bells carry the times of the moments; they shine once the tune is done
 	for k in MOMENT_BELLS:
@@ -198,13 +193,12 @@ func _draw() -> void:
 		var now := turn == Turn.MOMENTS
 		if now:
 			SoftGlow.paint(self, c, 34.0, Color(0.72, 0.84, 0.95, 0.35))
+		Painted.mid(self, Painted.city("lens"), c, 42.0, Color.WHITE if now else Color(0.7, 0.7, 0.75))
 		draw_circle(c, 15.0, Color(0.08, 0.09, 0.12))
-		var ink := StoppedClocks.BRONZE if now else StoppedClocks.BRONZE.darkened(0.3)
-		draw_circle(c, 15.0, ink, false, 2.0, true)
+		var ink := StoppedClocks.BRONZE.lightened(0.2) if now else StoppedClocks.BRONZE.darkened(0.15)
 		_movement(c, MOMENT_SIGNS[k], ink)
 	# where to stand and hear it again: a listening horn
-	draw_rect(Rect2(-423, -34, 6, 34), Color(0.2, 0.15, 0.12))
-	draw_colored_polygon(PackedVector2Array([Vector2(-428, -38), Vector2(-418, -34), Vector2(-396, -44), Vector2(-404, -66)]), StoppedClocks.BRONZE.darkened(0.2))
+	Painted.stand(self, Painted.city("horn"), Vector2(-418, 2), 84.0)
 
 ## the sign of a townsperson's one movement, small, on a bell
 func _movement(c: Vector2, kind: int, col: Color) -> void:

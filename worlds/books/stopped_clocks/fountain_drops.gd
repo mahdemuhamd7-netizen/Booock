@@ -82,15 +82,9 @@ func _drop(p: Vector2, v: Vector2, held: float, step: bool) -> void:
 func _draw() -> void:
 	# a wide stone bowl with still water in it, a column, and a small upper basin the jet rises from
 	SoftGlow.paint(self, Vector2(0, -60), 200.0, Color(WATER, 0.07))
-	draw_colored_polygon(PackedVector2Array([Vector2(-130, -46), Vector2(130, -46), Vector2(104, -8), Vector2(96, 0), Vector2(-96, 0), Vector2(-104, -8)]), STONE)
-	draw_rect(Rect2(-122, -52, 244, 8), Color(WATER, 0.45))
-	draw_line(Vector2(-124, -52), Vector2(124, -52), Color(1, 1, 1, 0.18), 1.5)
-	draw_line(Vector2(-134, -46), Vector2(134, -46), StoppedClocks.BRONZE.darkened(0.4), 5.0)
-	for x in [-90.0, -30.0, 30.0, 90.0]:      # carved panels on the bowl
-		draw_rect(Rect2(x - 20, -38, 40, 26), STONE.lightened(0.06), false, 1.5)
-	draw_rect(Rect2(-11, -96, 22, 50), STONE.lightened(0.05))
-	draw_colored_polygon(PackedVector2Array([Vector2(-34, -104), Vector2(34, -104), Vector2(22, -92), Vector2(-22, -92)]), STONE.lightened(0.08))
-	draw_line(Vector2(-36, -104), Vector2(36, -104), StoppedClocks.BRONZE.darkened(0.3), 3.0)
+	var t := Painted.city("fountain")
+	draw_texture_rect_region(t, Rect2(-134, -62, 268, 66), Rect2(2, 78, 275, 124))
+	draw_texture_rect_region(t, Rect2(-20, -108, 40, 66), Rect2(102, 2, 74, 124))
 	# the water spilling from the upper basin into the bowl, on both sides
 	var a0 := age()
 	for k in 14:

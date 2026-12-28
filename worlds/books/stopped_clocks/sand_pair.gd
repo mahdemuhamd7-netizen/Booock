@@ -23,14 +23,9 @@ class SandWheel extends Interactable:
 		prompt = "اقلب"
 		reach = 46.0
 	func _draw() -> void:
-		var col := StoppedClocks.BRONZE if highlighted else StoppedClocks.BRONZE.darkened(0.35)
 		if highlighted:
 			SoftGlow.paint(self, Vector2(0, -34), 60.0, Color(1.0, 0.75, 0.42, 0.35))
-		Textures.rect(self, Rect2(-4, -16, 8, 16), Color(0.11, 0.085, 0.07))
-		draw_colored_polygon(PackedVector2Array([Vector2(-14, -54), Vector2(14, -54), Vector2(0, -35)]), SAND)
-		draw_colored_polygon(PackedVector2Array([Vector2(-14, -16), Vector2(14, -16), Vector2(0, -35)]), SAND.darkened(0.5))
-		for y in [-55.0, -15.0]:
-			draw_line(Vector2(-17, y), Vector2(17, y), col, 4.0)
+		Painted.stand(self, Painted.city("glass"), Vector2(0, 3), 66.0, Color(1.2, 1.15, 1.05) if highlighted else Color.WHITE)
 
 var _share := 0.0            # 0: all the sand is on the left, 1: on the right
 var _bodies: Array[AnimatableBody2D] = []
@@ -44,6 +39,7 @@ var _wobble := 0.0
 @onready var city: StoppedClocks = get_parent()
 
 func _ready() -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_share = 1.0 if right_full else 0.0
 	for span in [left, right]:
 		var b := AnimatableBody2D.new()
@@ -117,18 +113,19 @@ func _keep_clear(side: int) -> void:
 func _draw() -> void:
 	for i in 2:
 		var span := left if i == 0 else right
-		Textures.rect(self, Rect2(span.x, 60, span.y - span.x, FLOOR - 60.0), Color(0.075, 0.058, 0.055))
-		for k in 5:
-			var x := lerpf(span.x, span.y, (k + 0.5) / 5.0)
-			draw_line(Vector2(x, 60), Vector2(x, FLOOR), Color(0.1, 0.078, 0.07), 3.0)
+		Painted.tile(self, Painted.city("brick"), Rect2(span.x, 60, span.y - span.x, FLOOR - 60.0), Color(0.55, 0.52, 0.55))
 		var y := top(i)
 		if y < FLOOR - 1.0:
-			Textures.rect(self, Rect2(span.x, y, span.y - span.x, FLOOR - y), SAND.darkened(0.45))
-			Textures.rect(self, Rect2(span.x, y, span.y - span.x, minf(12.0, FLOOR - y)), SAND.darkened(0.12))
-			var ly := y + 34.0
-			while ly < FLOOR:
-				draw_line(Vector2(span.x, ly), Vector2(span.y, ly + sin(ly) * 5.0), SAND.darkened(0.55), 2.0)
-				ly += 38.0
+			var fill := Rect2(span.x, y, span.y - span.x, FLOOR - y)
+			draw_rect(fill, SAND.darkened(0.42))
+			var ly := y + 30.0
+			while ly < FLOOR:        # the layers it settled in, wavering
+				var drift := PackedVector2Array()
+				for k in 25:
+					drift.append(Vector2(lerpf(span.x, span.y, k / 24.0), minf(ly + sin(k * 0.6 + ly) * 5.0, FLOOR)))
+				draw_polyline(drift, SAND.darkened(0.54), 2.5)
+				ly += 34.0
+			draw_rect(Rect2(span.x, y, span.y - span.x, minf(10.0, FLOOR - y)), SAND.darkened(0.12))
 		if running() and (i == 1) == right_full:       # it pours in from the hourglass, grain by grain
 			var px := span.y - 20.0 if i == 0 else span.x + 20.0
 			draw_line(Vector2(px, 190), Vector2(px, y), Color(SAND, 0.35), 4.0)
@@ -140,8 +137,7 @@ func _draw() -> void:
 	# the hourglass over the wall between them: upright, it turns over when a wheel is turned, and the
 	# sand runs from its upper bulb to its lower one while the chambers fill and empty
 	var c := Vector2((left.y + right.x) * 0.5, 150)
-	Textures.rect(self, Rect2(c + Vector2(-4, 72), Vector2(8, 20)), StoppedClocks.BRONZE.darkened(0.5))
-	Textures.rect(self, Rect2(c + Vector2(-46, 64), Vector2(92, 8)), StoppedClocks.BRONZE.darkened(0.3))
+	Painted.plank(self, Rect2(c + Vector2(-52, 66), Vector2(104, 14)))
 	var fell: float = _share if right_full else 1.0 - _share      # how much of this run has fallen
 	var turning := absf(_rot_to - _rot) > 0.01
 	if turning:
@@ -167,10 +163,11 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(-34, 56), Vector2(34, 56), Vector2(wy, 56 - h), Vector2(-wy, 56 - h)]), SAND)
 	if running() and not turning:
 		_grains(Vector2(0, 0), Vector2(0, 56.0 - 56.0 * (1.0 - sqrt(1.0 - fell))), 12, 1.5, 160.0)
-	for up in [-1.0, 1.0]:
-		draw_line(Vector2(-40, up * 58), Vector2(40, up * 58), StoppedClocks.BRONZE, 6.0)
 	for side in [-1.0, 1.0]:
-		draw_line(Vector2(side * 38, -58), Vector2(side * 38, 58), StoppedClocks.BRONZE.darkened(0.25), 3.0)
+		draw_line(Vector2(side * 38, -58), Vector2(side * 38, 58), Painted.INK, 7.0)
+		draw_line(Vector2(side * 38, -58), Vector2(side * 38, 58), StoppedClocks.BRONZE.darkened(0.35), 4.0)
+	for up in [-1.0, 1.0]:
+		Painted.plank(self, Rect2(-46, up * 58 - 6, 92, 12))
 	draw_set_transform(Vector2.ZERO)
 
 ## a stream of single grains from a to b, each with its own little sideways drift

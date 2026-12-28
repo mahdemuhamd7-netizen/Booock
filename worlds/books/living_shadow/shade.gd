@@ -27,8 +27,8 @@ func _ready() -> void:
 	add_child(_shape)
 	_fit(1.0)
 	_sprite.sprite_frames = load("res://characters/wanderer/wanderer_frames.tres")
-	_sprite.scale = Vector2(0.5, 0.5)
-	_sprite.offset = Vector2(0, -60)
+	_sprite.scale = Vector2.ONE / 3.0
+	_sprite.offset = Vector2(0, -90)
 	_sprite.self_modulate = Color(0.1, 0.06, 0.2, 0.94)
 	edge(_sprite, LivingShadow.SHADE)
 	add_child(_sprite)
@@ -146,7 +146,7 @@ func _pose(dir: float) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	if alive:
-		_sprite.scale = _sprite.scale.lerp(Vector2.ONE * 0.5 * size, minf(1.0, delta * 12.0))
+		_sprite.scale = _sprite.scale.lerp(Vector2.ONE / 3.0 * size, minf(1.0, delta * 12.0))
 		_sprite.modulate.a = 0.9 + 0.1 * sin(_t * 3.0)
 		queue_redraw()
 

@@ -29,18 +29,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var top := Vector2(0, -118)
 	if not on_board:
-		draw_rect(Rect2(-3, top.y + 10, 6, -top.y - 10), Color(0.13, 0.1, 0.085))
-		draw_rect(Rect2(-8, -6, 16, 6), Color(0.16, 0.12, 0.1))
+		Painted.post(self, Vector2(-5, top.y + 6), -top.y - 6, 10.0)
 	var page := Rect2(top + Vector2(-14, -4), Vector2(28, 36))
 	if not is_read():
 		SoftGlow.paint(self, page.get_center(), 46.0, Color(1.0, 0.85, 0.55, 0.16 + 0.08 * sin(_t * 2.4)))
 	if highlighted:
 		SoftGlow.paint(self, page.get_center(), 56.0, Color(1.0, 0.85, 0.55, 0.25))
-	var paper := Color(0.88, 0.82, 0.7)
-	draw_colored_polygon(PackedVector2Array([page.position, Vector2(page.end.x, page.position.y + 2), page.end + Vector2(-2, 0), Vector2(page.position.x + 1, page.end.y)]), paper)
-	draw_colored_polygon(PackedVector2Array([page.end + Vector2(-9, 0), page.end + Vector2(-2, 0), page.end + Vector2(-2, -7)]), paper.darkened(0.25))
-	var ink := Color(0.22, 0.17, 0.14)
-	for k in 5:
-		var y := page.position.y + 9.0 + k * 5.0
-		draw_line(Vector2(page.position.x + 5, y), Vector2(page.end.x - (6.0 if k % 2 == 0 else 10.0), y), Color(ink, 0.7), 1.2)
-	draw_circle(top + Vector2(0, -2), 2.6, Color(0.6, 0.18, 0.14))
+	Painted.mid(self, Painted.city("note"), page.get_center(), 48.0, Color(0.9, 0.87, 0.82))
+	for k in 4:
+		var y := page.position.y + 9.0 + k * 6.0
+		draw_line(Vector2(page.position.x + 3, y), Vector2(page.end.x - (4.0 if k % 2 == 0 else 9.0), y), Color(Painted.INK, 0.7), 1.4)

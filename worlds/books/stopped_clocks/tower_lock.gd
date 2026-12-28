@@ -70,15 +70,8 @@ func _draw() -> void:
 		var lit := is_open() or d.highlighted
 		if lit:
 			SoftGlow.paint(self, c, 50.0, Color(1.0, 0.75, 0.42, 0.25))
-		sign_at(self, d.sign, c + Vector2(0, -46), 11.0, StoppedClocks.BRONZE)
-		draw_circle(c, 24.0, StoppedClocks.BRONZE.darkened(0.45))
-		draw_circle(c, 21.0, Color(0.08, 0.07, 0.06))
-		for k in 12:
-			var a := k * TAU / 12.0
-			draw_line(c + Vector2(cos(a), sin(a)) * 18.0, c + Vector2(cos(a), sin(a)) * 15.0, StoppedClocks.BRONZE, 1.5)
-		var ha := float(d.hour) / 12.0 * TAU - PI * 0.5
-		draw_line(c, c + Vector2(cos(ha), sin(ha)) * 15.0, StoppedClocks.BRONZE.lightened(0.2), 3.0)
-		draw_circle(c, 3.0, StoppedClocks.BRONZE)
+		sign_at(self, d.sign, c + Vector2(0, -42), 11.0, StoppedClocks.BRONZE)
+		CityBackdrop.clock(self, c, 25.0, float(d.hour) / 12.0, -1.0, StoppedClocks.BRONZE, Painted.INK)
 
 ## The three signs, drawn so they differ by shape alone.
 static func sign_at(on: CanvasItem, sign: String, c: Vector2, r: float, col: Color) -> void:

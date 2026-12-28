@@ -124,7 +124,6 @@ func _slot(s: float) -> Vector2:
 	return Vector2.from_angle(s * TAU / HOLES - PI * 0.5)
 
 func _draw() -> void:
-	var tools_on := beat < 0 and not solved()
 	# the columns: the trace of each one's other height, the column, its sign
 	for i in 4:
 		var x: float = COLS[i]
@@ -134,32 +133,21 @@ func _draw() -> void:
 			draw_line(Vector2(x - WIDE * 0.5 - 8, -h * STEP), Vector2(x - WIDE * 0.5 + 2, -h * STEP), Color(BRASS, 0.8), 2.0)
 			draw_dashed_line(Vector2(x - WIDE * 0.5, -h * STEP), Vector2(x + WIDE * 0.5, -h * STEP), Color(BRASS, 0.35), 1.5, 6.0)
 		if y < -2.0:
-			draw_rect(Rect2(x - 11, y + 12, 22, -y - 12), IRON.lightened(0.06))
-			var g := y + 24.0
-			while g < -6.0:
-				draw_line(Vector2(x - 11, g), Vector2(x + 11, g), IRON.lightened(0.18), 2.0)
-				g += 15.0
-		Textures.rect(self, Rect2(x - WIDE * 0.5, y, WIDE, 12), BRASS.darkened(0.45), 0.4)
+			draw_texture_rect_region(Painted.city("stone"), Rect2(x - 12, y + 12, 24, -y - 12), Rect2(60, y * 2.0, 48, (-y - 12) * 2.0))
+		Painted.plank(self, Rect2(x - WIDE * 0.5, y, WIDE, 15))
 		draw_line(Vector2(x - WIDE * 0.5, y), Vector2(x + WIDE * 0.5, y), BRASS.lightened(0.3) if on else BRASS, 2.5)
 		_beads(Vector2(x, y + 20), i, BRASS.lightened(0.35) if on else BRASS)
-	Textures.rect(self, LEDGE, IRON.lightened(0.15), 0.4)
+	Painted.plank(self, LEDGE)
 	draw_line(LEDGE.position, LEDGE.position + Vector2(LEDGE.size.x, 0), BRASS, 2.5)
 	SoftGlow.paint(self, LEDGE.position + Vector2(18, -26), 50.0, Color(BRASS, 0.3))
 	# the wheel, its holes and pins
 	SoftGlow.paint(self, HUB, 130.0, Color(BRASS, 0.12))
-	draw_circle(HUB, R + 14.0, IRON)
-	var rim := PackedVector2Array()
-	for k in 32:
-		rim.append(HUB + _slot(k / 4.0 - _shown) * (R + (9.0 if k % 4 < 2 else 3.0)))
-	draw_colored_polygon(rim, BRASS.darkened(0.5))
-	draw_circle(HUB, R * 0.56, IRON.lightened(0.04))
-	for k in 4:
-		var v := _slot(k * 2 + 1 - _shown)
-		draw_line(HUB, HUB + v * R * 0.56, BRASS.darkened(0.45), 5.0)
-	draw_circle(HUB, 9.0, BRASS)
+	draw_circle(HUB, R - 2.0, IRON.darkened(0.6))
+	draw_set_transform(HUB, _slot(-_shown).angle() + PI * 0.5)
+	Painted.mid(self, Painted.city("wheel_big"), Vector2.ZERO, (R - 13.0) * 2.0 * 0.74 / 0.53)
+	draw_set_transform(Vector2.ZERO)
 	for h in HOLES:
 		var c := HUB + _slot(h - _shown) * (R - 13.0)
-		draw_circle(c, 8.0, Color(0.05, 0.04, 0.04))
 		if pins[h]:
 			draw_circle(c, 6.5, BRASS.lightened(0.4))
 			draw_circle(c + Vector2(-2, -2), 2.0, Color(1, 1, 0.9))
@@ -177,13 +165,9 @@ func _draw() -> void:
 	var ram_col := BRASS if _tools[0].highlighted else BRASS.darkened(0.3)
 	draw_line(HUB + r * (R + 2.0), HUB + r * (R + 26.0), ram_col, 10.0)
 	draw_polyline(PackedVector2Array([HUB + r * (R + 22.0), Vector2(HUB.x + R + 22.0, -96), Vector2(72, -96), Vector2(72, -26)]), IRON.lightened(0.2), 4.0)
-	draw_rect(Rect2(60, -30, 24, 30), IRON.lightened(0.1))
-	draw_rect(Rect2(58, -36, 28, 8), ram_col if tools_on else IRON)
-	var crank := BRASS if _tools[1].highlighted else BRASS.darkened(0.3)
-	draw_line(Vector2(112, 0), Vector2(112, -40), IRON.lightened(0.2), 5.0)
-	draw_arc(Vector2(112, -46), 11.0, 0, TAU, 20, crank if tools_on else IRON, 4.0)
-	draw_line(Vector2(112, -46), Vector2(112, -46) + _slot(-_shown * 2.0) * 17.0, crank if tools_on else IRON, 4.0)
+	Painted.stand(self, Painted.city("crate"), Vector2(72, 3), 36.0, Color(1.25, 1.2, 1.1) if _tools[0].highlighted else Color.WHITE)
+	Painted.stand(self, Painted.city("crank"), Vector2(116, 2), 58.0, Color(1.25, 1.2, 1.1) if _tools[1].highlighted else Color.WHITE)
 	draw_line(Vector2(158, HUB.y), Vector2(158, -58), IRON.lightened(0.25), 2.0)
-	draw_arc(Vector2(158, -50), 9.0, 0, TAU, 16, (BRASS if _tools[2].highlighted else BRASS.darkened(0.3)) if tools_on else IRON, 4.0)
+	Painted.mid(self, Painted.city("wheel"), Vector2(158, -48), 28.0, Color(1.25, 1.2, 1.1) if _tools[2].highlighted else Color.WHITE)
 	if beat >= 0:                     # how much of the turn is left
 		draw_arc(HUB, R * 0.42, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - (beat + _clock / BEAT) / HOLES), 32, BRASS.lightened(0.3), 4.0)

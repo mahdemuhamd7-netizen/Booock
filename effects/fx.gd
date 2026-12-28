@@ -13,7 +13,7 @@ const MAX := 320
 ## what comes down lands: how much each keeps of its fall and of its slide when it meets a floor
 const LANDS := {SCRAP: [0.0, 0.0], SPARK: [0.35, 0.6], SHARD: [0.32, 0.5], DROP: [0.0, 0.0]}
 const STAIN := 0.9          # seconds a drop of ink stays on the floor
-enum { PUFF, SCRAP, SPARK, SHARD, LETTER, MOTE, RING, FLASH, DROP }
+enum { PUFF, SCRAP, SPARK, SHARD, LETTER, MOTE, RING, FLASH, DROP, WAVE }
 
 var _p: Array = []   # [pos, vel, life, max_life, size, grow, kind, spin, colour, floor y, lying]
 var _shake := 0.0
@@ -64,17 +64,18 @@ func _land_piece(p: Array) -> void:
 			p[3] = STAIN
 
 func step(pos: Vector2, dir: float) -> void:
-	for i in 2:
+	for i in 1:
 		_add(pos + Vector2(_rng.randf_range(-2, 2), -1), Vector2(-dir * _rng.randf_range(15, 40), -_rng.randf_range(6, 18)), _rng.randf_range(0.35, 0.55), 2.0, 5.0)
 
 func jump(pos: Vector2) -> void:
-	for i in 6:
+	for i in 3:
 		var a := _rng.randf_range(-1, 1)
 		_add(pos, Vector2(a * 70.0, -_rng.randf_range(5, 25)), _rng.randf_range(0.3, 0.5), 2.5, 6.0)
 
 func land(pos: Vector2, impact: float) -> void:
 	var k := clampf(impact / 900.0, 0.3, 1.0)
-	for i in int(6 + 10 * k):
+	_add(pos + Vector2(0, 2), Vector2.ZERO, 0.38, 46.0 + 70.0 * k, 0.0, WAVE)
+	for i in int(2 + 4 * k):
 		var side := -1.0 if i % 2 == 0 else 1.0
 		_add(pos + Vector2(side * 3, -1), Vector2(side * _rng.randf_range(40, 140) * k, -_rng.randf_range(8, 35) * k), _rng.randf_range(0.35, 0.7), 2.5, 7.0 * k)
 	if k > 0.7:
@@ -82,7 +83,7 @@ func land(pos: Vector2, impact: float) -> void:
 			_add(pos + Vector2(_rng.randf_range(-8, 8), -4), Vector2(_rng.randf_range(-50, 50), -_rng.randf_range(80, 130)), 2.2, 3.0, 0.0, 1)
 
 func skid(pos: Vector2, dir: float) -> void:
-	for i in 6:
+	for i in 3:
 		_add(pos + Vector2(dir * 4, -1), Vector2(dir * _rng.randf_range(40, 110), -_rng.randf_range(5, 30)), _rng.randf_range(0.3, 0.5), 2.0, 6.0)
 
 ## a fading copy of a sprite frame, for the dash trail
@@ -221,11 +222,13 @@ func _draw() -> void:
 		elif p[6] == SCRAP:
 			var ang: float = p[7] + p[2] * 4.0 if not p[10] else 0.12 * signf(p[7])
 			var c := PAPER * Color(1, 1, 1, minf(1.0, t * 3.0) * 0.8)
-			var x := Vector2(cos(ang), sin(ang)) * 3.5
-			var y := Vector2(-x.y, x.x) * (0.08 + 0.52 * absf(sin(p[2] * 6.0)) if not p[10] else 0.16)   # never flat: a zero-area quad fails to draw
-			draw_colored_polygon(PackedVector2Array([p[0] - x - y, p[0] + x - y, p[0] + x + y, p[0] - x + y]), c)
+			var flat := 0.25 + 0.75 * absf(sin(p[2] * 6.0)) if not p[10] else 0.35
+			draw_set_transform(p[0], ang, Vector2(1.0, flat))
+			Painted.mid(self, Painted.of(Painted.FX, "scrap"), Vector2.ZERO, 15.0, c)
+			draw_set_transform(Vector2.ZERO)
 		else:
-			draw_circle(p[0], p[4] + p[5] * (1.0 - t), DUST * Color(1, 1, 1, 0.45 * t))
+			var tall: float = (p[4] + p[5] * (1.0 - t)) * 3.4
+			Painted.frame(self, Painted.of(Painted.FX, "dust"), int((1.0 - t) * 6.0), 6, p[0] - Vector2(0, tall * 0.3), tall, Color(1, 1, 1, 0.75))
 
 func _draw_bright(p: Array, t: float) -> void:
 	var at: Vector2 = p[0]
@@ -234,6 +237,7 @@ func _draw_bright(p: Array, t: float) -> void:
 		SPARK:
 			var tail: Vector2 = p[1] * 0.05
 			draw_line(at - tail, at, Color(col, t), p[4] * t + 0.4)
+			Painted.mid(self, Painted.of(Painted.FX, "spark"), at, p[4] * 5.0 * t, Color(col.lightened(0.3), t))
 		SHARD:
 			var a: float = p[7] * (p[3] - p[2]) * 1.5 if not p[10] else 0.0
 			var x := Vector2(cos(a), sin(a)) * float(p[4])
@@ -247,7 +251,7 @@ func _draw_bright(p: Array, t: float) -> void:
 			draw_colored_polygon(PackedVector2Array([at - x - y, at + x - y, at + x + y, at - x + y]), Color(col.lightened(0.3), sin(t * PI) * 0.9))
 		MOTE:
 			SoftGlow.paint(self, at, p[4] * 2.2, Color(col, sin(t * PI) * 0.8))
-			draw_circle(at, p[4] * 0.22, Color(col.lightened(0.5), sin(t * PI)))
+			Painted.mid(self, Painted.of(Painted.FX, "star"), at, p[4] * 1.9, Color(col.lightened(0.5), sin(t * PI)))
 		DROP when p[10]:   # a small stain, spread flat
 			draw_set_transform(at, 0.0, Vector2(1.0, 0.28))
 			draw_circle(Vector2.ZERO, p[4] * (2.4 - 0.8 * t), Color(col, t * 0.85))
@@ -260,5 +264,10 @@ func _draw_bright(p: Array, t: float) -> void:
 			draw_set_transform(at, 0.0, Vector2(1.0, p[7]))
 			draw_arc(Vector2.ZERO, r, 0, TAU, 36, Color(col, t * 0.8), 1.5 + 4.0 * t)
 			draw_set_transform(Vector2.ZERO)
+			if p[7] == 1.0 and p[5] >= 60.0:      # something was put right: the painted burst
+				Painted.frame(self, Painted.of(Painted.FX, "burst"), int((1.0 - t) * 6.0), 6, at, p[5] * 1.3, Color(col.lightened(0.4), 1.0))
+		WAVE:
+			var tall: float = p[4] * 0.42
+			Painted.frame(self, Painted.of(Painted.FX, "land"), int((1.0 - t) * 6.0), 6, at - Vector2(0, tall * 0.38), tall, Color(1, 1, 1, 0.8 * minf(1.0, t * 3.0)))
 		FLASH:
 			SoftGlow.paint(self, at, p[4] * (1.15 - 0.15 * t), Color(col, t * t * 0.9))

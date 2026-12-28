@@ -1,7 +1,7 @@
 class_name CityBackdrop
 extends Node2D
-## One still layer of the city: roofs, towers and lit windows, every clock on them at five to midnight.
-## Drawn once; Parallax2D parents move the layers.
+## One still layer of the city: the painted sky with its towers, or a row of houses with lit windows.
+## Drawn once; the sky moves on its Parallax2D, the houses stand on the street.
 
 @export var tint := Color(0.13, 0.1, 0.1)
 @export var base := 640.0
@@ -12,44 +12,45 @@ extends Node2D
 
 func _draw() -> void:
 	if sky:
-		var r := Rect2(-600, -500, length + 1200, 1600)
-		draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
-			PackedColorArray([Color(0.05, 0.05, 0.1), Color(0.05, 0.05, 0.1), Color(0.34, 0.2, 0.13), Color(0.34, 0.2, 0.13)]))
-		SoftGlow.paint(self, Vector2(760, 330), 330.0, Color(1.0, 0.7, 0.4, 0.35))
-		draw_circle(Vector2(760, 330), 62.0, Color(0.98, 0.8, 0.55), true, -1.0, true)
+		# the painting, and its own night above it for the high places
+		var t := Painted.of("res://worlds/books/stopped_clocks/art/%s.webp", "sky")
+		draw_rect(Rect2(-600, -1200, length, 900), Color(0.066, 0.098, 0.129))
+		draw_texture_rect(t, Rect2(-120, -330, 2700, 2700 * t.get_height() / t.get_width()), false)
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	var art := RandomNumberGenerator.new()      # the finer build, kept apart so the skyline stays as it was
-	art.seed = seed + 7919
-	var sk := Sketch.new()
-	var clocks := []
-	var x := -300.0
+	var kinds := [Painted.city("house_wide"), Painted.city("house_tall"), Painted.city("shop")]
+	var x := 10.0
+	var last := -1
 	while x < length:
-		var w := rng.randf_range(90.0, 190.0)
-		var h := rng.randf_range(0.35, 1.0) * tallest
-		var top := base - h
-		Textures.rect(self, Rect2(x, top, w, h + 400.0), tint, 0.3, sk)
-		Facade.wall(sk, Rect2(x, top, w, h), base, tint, art)
-		if rng.randf() < 0.5:
-			Facade.roof(sk, x - 8, x + w + 8, top, top - w * 0.55, tint)
-		else:
-			Textures.rect(self, Rect2(x - 6, top - 10, w + 12, 12), tint.lightened(0.05), 0.6, sk)
-		if h > tallest * 0.65:
-			clocks.append([Vector2(x + w * 0.5, top + w * 0.38), w * 0.22])
-		for wy in range(int(top + w * 0.75), int(base), 46):
-			for wx in range(int(x + 16), int(x + w - 16), 30):
-				if rng.randf() < 0.22:
-					Facade.window(sk, Rect2(wx, wy, 9, 16), Color(0.95, 0.68, 0.36, 0.5), tint, true)
-				elif art.randf() < 0.3:
-					Facade.window(sk, Rect2(wx, wy, 9, 16), tint.darkened(0.4), tint, false)
-		x += w + rng.randf_range(4.0, 46.0)
-	sk.flush(self)
-	for k in clocks:
-		clock(self, k[0], k[1], 11.0 / 12.0 + 55.0 / 720.0, 55.0 / 60.0, tint.lightened(0.22), tint.darkened(0.3))
+		var k := rng.randi_range(0, 2)
+		if k == last:
+			k = (k + 1) % 3
+		last = k
+		var t: Texture2D = kinds[k]
+		var h: float = t.get_height() / 736.0 * tallest * rng.randf_range(0.88, 1.08)
+		var w := t.get_width() * h / t.get_height()
+		if has_street(self, x, x + w):       # nothing stands over a pit or the canal
+			Painted.stand(self, t, Vector2(x + w * 0.5, base), h, tint, rng.randf() < 0.5)
+		x += w + rng.randf_range(-6.0, 170.0)
+
+## Whether the street runs unbroken from `a` to `b`.
+static func has_street(of: Node, a: float, b: float) -> bool:
+	for r: Rect2 in of.owner.ground:
+		if r.position.y == 600.0 and r.size.y > 300.0 and r.position.x <= a and r.end.x >= b:
+			return true
+	return false
 
 ## A round clock; `hour` and `minute` are turns of each hand (0 to 1). A negative one leaves its hand out.
 static func clock(on: CanvasItem, c: Vector2, r: float, hour: float, minute: float, rim: Color, face: Color) -> void:
+	if r > 20.0:
+		Painted.mid(on, Painted.city("face"), c, r * 2.0)
+		if hour >= 0.0:
+			on.draw_line(c, c + Vector2.from_angle(hour * TAU - PI * 0.5) * r * 0.45, Painted.INK, maxf(2.0, r * 0.085), true)
+		if minute >= 0.0:
+			on.draw_line(c, c + Vector2.from_angle(minute * TAU - PI * 0.5) * r * 0.66, Painted.INK, maxf(1.0, r * 0.04), true)
+		on.draw_circle(c, r * 0.07, Painted.INK)
+		return
 	on.draw_circle(c, r, face)
 	on.draw_circle(c, r, rim, false, maxf(2.0, r * 0.07), true)
 	for k in 12:

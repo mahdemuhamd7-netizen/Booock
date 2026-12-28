@@ -84,6 +84,14 @@ func _input(event: InputEvent) -> void:
 		advance()
 		get_viewport().set_input_as_handled()
 
+static var _frame := _painted_frame()
+
+static func _painted_frame() -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = load("res://ui/art/panel.png")
+	s.set_texture_margin_all(46.0)
+	return s
+
 func _process(delta: float) -> void:
 	_t += delta
 	_alpha = move_toward(_alpha, 1.0 if _open else 0.0, delta * 6.0)
@@ -102,7 +110,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	Ink.frame(self, r, 1.0, _t)
+	draw_style_box(_frame, r)
 	# "more" mark at the end of the line (left side, since Arabic reads right to left)
 	if line_done():
 		var y := size.y - 22.0 + sin(_t * 4.0) * 2.0

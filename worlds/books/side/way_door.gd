@@ -60,9 +60,7 @@ func _draw() -> void:
 	else:
 		draw_rect(Rect2(-20, -74, 40, 74), STONE.darkened(0.35))
 		draw_line(Vector2(0, -96), Vector2(0, 0), STONE.darkened(0.6), 2.0)
-	for side: float in [-28.0, 22.0]:
-		draw_rect(Rect2(side, -78, 6, 78), STONE)
-	draw_arc(Vector2(0, -76), 25.0, PI, TAU, 16, STONE, 7.0)
+	Painted.stand(self, Painted.city("arch"), Vector2(0, 2), 128.0)
 	# one slot for each hidden page, filled as it is found
 	for i in items.size():
 		var a := PI + (i + 0.5) * PI / items.size()

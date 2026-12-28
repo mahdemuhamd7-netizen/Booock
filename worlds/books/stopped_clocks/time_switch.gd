@@ -34,15 +34,12 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	# a stone post with a wheel on its face and a crank
-	draw_rect(Rect2(-12, -64, 24, 64), Color(0.12, 0.13, 0.17))
+	draw_texture_rect_region(Painted.city("stone"), Rect2(-12, -64, 24, 64), Rect2(60, 60, 48, 128))
 	draw_rect(Rect2(-14, -68, 28, 6), Color(0.2, 0.22, 0.28))
 	var c := Vector2(0, -40)
-	var teeth := 8
-	var pts := PackedVector2Array()
-	for k in teeth * 4:
-		var a := _turn + k * TAU / (teeth * 4)
-		pts.append(c + Vector2(cos(a), sin(a)) * (15.0 if (k % 4) < 2 else 12.0))
-	draw_colored_polygon(pts, BRASS.darkened(0.25) if highlighted else BRASS.darkened(0.45))
+	draw_set_transform(c, _turn)
+	Painted.mid(self, Painted.city("gear"), Vector2.ZERO, 34.0, Color(1.2, 1.15, 1.05) if highlighted else Color(0.85, 0.85, 0.85))
+	draw_set_transform(Vector2.ZERO)
 	draw_circle(c, 5.0, BRASS)
 	var h := c + Vector2(cos(_turn), sin(_turn)) * 13.0
 	draw_line(c, h, BRASS.lightened(0.2), 3.0)

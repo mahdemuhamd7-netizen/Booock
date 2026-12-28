@@ -24,6 +24,7 @@ var _talking := false
 func _ready() -> void:
 	super()
 	wanderer.get_node("Camera").zoom = Vector2.ONE      # a city needs more room than a test page
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	awake.resize(QUARTERS.size())
 	for i in QUARTERS.size():
 		awake[i] = 1.0 if solved(i) else 0.0
@@ -117,14 +118,5 @@ func _process(delta: float) -> void:
 			_say(DialogueLines.STOPPED_CLOCKS_ARRIVE)
 
 func _draw() -> void:
-	# the courses of the paving are in the stone itself (Textures); here only its bright worn lip
-	var sk := Sketch.new()
-	var lips := Sketch.new()
 	for r in ground:
-		Textures.rect(self, r, ground_colour, 0.6, sk)
-		if r.size.y > 300.0 and r.size.x < 100.0:
-			continue                                     # the walls at the ends stay plain
-		lips.rect(Rect2(r.position, Vector2(r.size.x, 5)), edge_colour.darkened(0.35))
-		lips.line(r.position, Vector2(r.end.x, r.position.y), edge_colour, 2.0)
-	sk.flush(self, "ground")
-	lips.flush(self, "lips")
+		Painted.ground(self, r)

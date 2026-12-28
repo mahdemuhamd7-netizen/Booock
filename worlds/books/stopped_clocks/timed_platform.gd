@@ -94,22 +94,11 @@ func _draw() -> void:
 			# hung on two chains from the dark above
 			for x in [10.0, size.x - 10.0]:
 				draw_line(Vector2(x, 0), Vector2(x, -420), IRON.lightened(0.15), 2.0)
-			draw_rect(r, BRASS.darkened(0.35))
-			draw_rect(Rect2(r.position, Vector2(r.size.x, 3)), BRASS.lightened(0.1))
-			for k in int(r.size.x / 22.0):
-				draw_circle(r.position + Vector2(11 + k * 22.0, 10), 2.0, BRASS.darkened(0.1))
+			Painted.plank(self, r)
 		Look.PLATE:
 			# an iron plate on a ram that comes up out of the ice
 			draw_rect(Rect2(size.x * 0.5 - 10, size.y, 20, 240), IRON.darkened(0.2))
 			draw_rect(Rect2(size.x * 0.5 - 4, size.y, 3, 240), IRON.lightened(0.1))
-			draw_rect(r, IRON)
-			draw_rect(Rect2(r.position, Vector2(r.size.x, 3)), FROST.darkened(0.35))
-			for k in int(r.size.x / 18.0):
-				var x := 9.0 + k * 18.0
-				draw_colored_polygon(PackedVector2Array([Vector2(x - 6, size.y), Vector2(x + 6, size.y), Vector2(x, size.y + 8)]), IRON.darkened(0.3))
-			draw_circle(Vector2(12, 9), 2.2, BRASS)
-			draw_circle(Vector2(size.x - 12, 9), 2.2, BRASS)
+			Painted.plank(self, r, Color(0.7, 0.85, 1.1))
 		Look.BEAM:
-			draw_rect(r, WOOD)
-			draw_rect(Rect2(r.position, Vector2(r.size.x, 3)), WOOD.lightened(0.35))
-			draw_rect(Rect2(Vector2(size.x - 10, 0), Vector2(10, size.y)), BRASS.darkened(0.25))
+			Painted.plank(self, r)

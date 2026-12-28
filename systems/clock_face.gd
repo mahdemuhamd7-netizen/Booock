@@ -2,6 +2,10 @@ class_name ClockFace
 ## Draws a clock face: rim, twelve marks, two hands. Shared by the still paintings and the moving clocks.
 
 static func draw_on(on: CanvasItem, c: Vector2, r: float, rim: Color, face: Color, hour: float, minute: float) -> void:
+	if r > 20.0:
+		Painted.mid(on, Painted.city("face"), c, r * 2.0, Color(1, 1, 1, face.a))
+		hands(on, c, r, Color(Painted.INK, face.a), hour, minute)
+		return
 	on.draw_circle(c, r, rim.darkened(0.45))
 	on.draw_circle(c, r * 0.9, face)
 	on.draw_arc(c, r * 0.9, 0.0, TAU, maxi(16, int(r)), rim, maxf(1.5, r * 0.06))

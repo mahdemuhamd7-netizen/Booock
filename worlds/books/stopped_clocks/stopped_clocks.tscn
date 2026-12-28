@@ -60,31 +60,21 @@ scroll_scale = Vector2(0.05, 1)
 script = ExtResource("9")
 sky = true
 
-[node name="Far" type="Parallax2D" parent="."]
-z_index = -29
-scroll_scale = Vector2(0.3, 1)
-
-[node name="City" type="Node2D" parent="Far"]
-script = ExtResource("9")
-tint = Color(0.19, 0.13, 0.13, 1)
-tallest = 430.0
-length = 9000.0
-seed = 3
-
 [node name="Near" type="Parallax2D" parent="."]
 z_index = -28
-scroll_scale = Vector2(0.6, 1)
+scroll_scale = Vector2(1, 1)
 
 [node name="City" type="Node2D" parent="Near"]
 script = ExtResource("9")
-tint = Color(0.12, 0.085, 0.085, 1)
-tallest = 300.0
-length = 9500.0
+tint = Color(0.52, 0.55, 0.66, 1)
+base = 602.0
+tallest = 350.0
+length = 12100.0
 seed = 8
 
 [node name="Front" type="Parallax2D" parent="."]
 z_index = 5
-scroll_scale = Vector2(1.25, 1)
+scroll_scale = Vector2(1, 1)
 
 [node name="City" type="Node2D" parent="Front"]
 script = ExtResource("35")

@@ -97,13 +97,11 @@ func _draw() -> void:
 	# posts and mirrors
 	for i in CELLS.size():
 		var c := at(i)
-		draw_line(c + Vector2(0, 10), Vector2(c.x, 0), Color(0.12, 0.1, 0.09), 4.0)
-		draw_circle(c, 13.0, Color(0.1, 0.09, 0.1))
+		Painted.post(self, c + Vector2(0, 8), -c.y - 8.0, 8.0, Color(0.7, 0.7, 0.78))
+		Painted.mid(self, Painted.city("lens"), c, 42.0, Color(0.42, 0.44, 0.56))
 		var v := Vector2.from_angle(_turn[i]) * 16.0
 		draw_line(c - v, c + v, SILVER, 5.0, true)
 		draw_line(c - v * 0.8, c + v * 0.8, Color(1, 1, 1, 0.8), 1.5, true)
-	draw_circle(EYE, 18.0, Color(0.1, 0.1, 0.14))
-	draw_circle(EYE, 18.0, Color(MOON, 0.5 + 0.5 * _lit), false, 3.0, true)
-	draw_circle(EYE, 10.0, Color(MOON, 0.15 + 0.8 * _lit))
+	Painted.mid(self, Painted.city("lens"), EYE, 52.0, Color(0.5, 0.55, 0.7).lerp(Color(1.1, 1.15, 1.25), _lit))
 	if _lit > 0.0:
 		SoftGlow.paint(self, EYE, 120.0, Color(MOON, 0.4 * _lit))
