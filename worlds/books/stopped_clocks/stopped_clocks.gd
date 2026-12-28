@@ -109,6 +109,8 @@ func _process(delta: float) -> void:
 		return
 	if quarter() != _quarter:
 		_quarter = quarter()
+		# in the clockwork and on the great hands what lifts him must not throw him when he jumps
+		wanderer.platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING if _quarter in [9, 11] else CharacterBody2D.PLATFORM_ON_LEAVE_ADD_VELOCITY
 		$UI/HUD.show_title(QUARTERS[_quarter][1])
 		if _quarter == 3 and not _event("arrived") and not _talking:   # the townsfolk are here: the story's opening
 			ProgressManager.set_event(book_id, "arrived", true)
