@@ -222,7 +222,7 @@ func _run() -> void:
 	await walk(7990)
 	await frames(40)
 	# book 2: the life of yesterday's street, the floor of cracks, the sunset shadows
-	for k in ["door", "dust", "letter", "sounds", "traces"]:
+	for k in ["door", "dust", "letter", "market", "traces"]:
 		PM.mark(&"wing1_book2", "puzzles", k)
 	for e in ["door", "leak", "letter", "order"]:
 		PM.set_event(&"wing1_book2", e, true)

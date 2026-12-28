@@ -212,25 +212,51 @@ func _run() -> void:
 	await walk(3360)
 	check(w.global_position.x > 3320.0, "the back door lets him through")
 
-	# 4. the market of late sounds: struck A, C, B, D, the notes arrive C, A, D, B
+	# 4. yesterday's market: his trace holds the light plate, ink holds over the pit, the crate is rewound
+	if not "time_stop" in PM.abilities:
+		PM.abilities.append("time_stop")
 	var m: Node = W.get_node("Market")
-	await walk(4320)
+	var o: Vector2 = m.global_position
+	await walk(o.x + m.PLATE_A.x)
+	await frames(70)
+	check(not m.take.is_empty() and m.prints.size() > 2, "his footprints keep the walk from the dust to the plate")
+	await walk(o.x + 170.0)
 	await press("interact")
-	await frames(240)
-	var pot := func(i: int) -> Vector2: return m.global_position + m.pot_at(i)
-	await strike_point(pot.call(0))
-	var t0: float = m.clock
-	check(m.ripples.size() == 1, "striking the far pot sends its sound walking")
-	await strike_point(pot.call(2))
-	await until(func(): return m.clock >= t0 + 2.9)
-	await strike_point(pot.call(1))
-	await until(func(): return m.clock >= t0 + 4.4)
-	await strike_point(pot.call(3))
-	await until(func(): return m.is_solved() or m.ripples.is_empty(), 900)
-	await frames(60)
-	check(m.is_solved(), "the tune arrives at the horn in order: %s" % [m.heard])
+	await until(func(): return m.echo_t > 0.5 and m.plate_a_pressed(), 600)
+	await walk(o.x + 300.0)
+	check(m.echo_t >= 0.0 and m.plate_a_pressed(), "his trace from yesterday walks to the light plate and stays on it")
+	check(m.lift == 0.0, "one plate is not enough")
+	await walk(o.x + m.PIT_X.x - 14.0)
+	await press("time_stop")
+	check(not root.get_node("AbilityManager").time_runs(), "time held at the pit's edge")
+	for step in 4:
+		if w.global_position.x > o.x + m.PIT_X.y + 4.0:
+			break
+		Input.action_press("move_right")
+		Input.action_press("jump")
+		await until(func(): return not w.is_on_floor(), 30)
+		await until(func(): return w.velocity.y > 60.0, 90)
+		Input.action_release("jump")
+		if w.global_position.x < o.x + m.PIT_X.y + 4.0:
+			Input.action_press("move_down")
+			await press("attack")
+			Input.action_release("move_down")
+		await until(func(): return w.is_on_floor(), 90)
+		Input.action_release("move_right")
+		await frames(2)
+	check(w.global_position.x > o.x + m.PIT_X.y and w.global_position.y < o.y + 10.0, "a way of ink over the pit, kept wet while time stands")
+	await walk(o.x + m.PLATE_B.x)
+	await frames(20)
+	check(not m.plate_b_pressed() and m.lift < 0.1, "the heavy plate does not go down for a person")
+	await walk(o.x + 915.0)
+	await press("interact")
+	await until(func(): return m.crate_u >= 1.0, 400)
+	check(m.plate_b_pressed(), "the crate goes back up the way it fell, onto the heavy plate")
+	await until(func(): return m.lift > 0.6, 300)
+	await walk(o.x + 930.0)
+	await hop(o.x + 1070.0)
 	await walk(4560)
-	check(w.global_position.x > 4500.0, "the market gate lets him on")
+	check(w.global_position.x > 4500.0 and m.is_solved(), "both plates down: the gate lets him on")
 
 	# 5. the corridor of traces
 	var c: Node = W.get_node("Corridor")

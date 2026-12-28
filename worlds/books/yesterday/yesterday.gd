@@ -9,7 +9,7 @@ const DUSK := Color(0.96, 0.62, 0.42)       # the low sun of yesterday
 const TRACE := Color(0.72, 0.8, 0.94)       # what a trace of the past looks like
 ## where each place begins, its name, and the puzzle that settles it
 const PLACES := [[0.0, "باب الوصول", "door"], [920.0, "ساحة الغبار", "dust"],
-	[2320.0, "بيت الرسالة", "letter"], [3320.0, "سوق الأصوات المتأخرة", "sounds"],
+	[2320.0, "بيت الرسالة", "letter"], [3320.0, "سوق الأمس", "market"],
 	[4520.0, "ممر الآثار", "traces"], [5600.0, "غرفة الكسور", "cracks"],
 	[7000.0, "غرفة السجل", "record"]]
 const HINT_AFTER := 75.0     # seconds in a place before help begins: a stir, then a trail, then the answer drawn
@@ -73,6 +73,8 @@ const HINT_AT := [["Door", Vector2.ZERO], ["Cart", Vector2.ZERO], ["House", Vect
 
 func hint_target(i: int) -> Vector2:
 	var n := get_node_or_null(String(HINT_AT[i][0])) as Node2D
+	if n and n.has_method("hint_spot"):
+		return n.hint_spot()
 	return (n.global_position if n else Vector2(PLACES[i][0] + 300.0, 600.0)) + HINT_AT[i][1]
 
 ## The touch: this goes back to yesterday, and whatever went back before it comes home to today.
