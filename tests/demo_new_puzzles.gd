@@ -238,12 +238,6 @@ func _run() -> void:
 	await walk(r.global_position.x + 180.0)
 	await leap_to(tx.call(1))
 	await frames(40)
-	await walk(r.global_position.x + 150.0)
-	await walk(tx.call(0))
-	for i in [2, 4, 5, 7, 9]:
-		await leap_to(tx.call(i))
-	await walk(r.global_position.x + 900.0)
-	await frames(90)
 	await open_book("res://worlds/books/yesterday/yesterday.tscn", Vector2(8150, 590))
 	await touch_at(8430)
 	await frames(60)

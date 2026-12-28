@@ -144,8 +144,12 @@ func _process(delta: float) -> void:
 	if place() != _place:
 		_place = place()
 		$UI/HUD.show_title(PLACES[_place][1])
-		# the corridor is read print by print, so the view comes closer there
-		create_tween().tween_property(wanderer.get_node("Camera"), "zoom", Vector2.ONE * (1.4 if PLACES[_place][2] == "traces" else 1.0), 0.8).set_trans(Tween.TRANS_SINE)
+		# the corridor is read print by print, so the view comes closer there; the room of cracks is planned
+		# as a whole, so its floor is lifted clear of the touch buttons
+		var key: String = PLACES[_place][2]
+		var tw := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+		tw.tween_property(wanderer.get_node("Camera"), "zoom", Vector2.ONE * (1.4 if key == "traces" else 1.0), 0.8)
+		tw.tween_property(wanderer.get_node("Camera"), "offset:y", 75.0 if key == "cracks" else 0.0, 0.8)
 		if _place == 0 and not event("arrived") and not _talking:
 			set_event("arrived")
 			say(DialogueLines.YESTERDAY_ARRIVE)

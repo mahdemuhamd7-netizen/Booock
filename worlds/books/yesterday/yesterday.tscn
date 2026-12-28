@@ -141,6 +141,11 @@ topic = "steps"
 script = ExtResource("14")
 position = Vector2(6550, 600)
 
+[node name="CracksNote" type="Node2D" parent="Cracks"]
+script = ExtResource("19")
+position = Vector2(50, 0)
+topic = "cracks"
+
 [node name="Candle" type="Node2D" parent="."]
 script = ExtResource("10")
 position = Vector2(8250, 600)
