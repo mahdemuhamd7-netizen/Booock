@@ -91,10 +91,13 @@ func _on_talk_finished() -> void:
 	wanderer.frozen = false
 	$Interactor.blocked = false
 	$UI/TouchControls.visible = true
-	if ProgressManager.book(book_id).completed and place() == PLACES.size() - 1:
+	if ProgressManager.book(book_id).completed and place() == PLACES.size() - 1 and wanderer.global_position.x < width:
 		$UI/HUD.show_title("اكتمل الكتاب")
 
 func _process(delta: float) -> void:
+	if wanderer.global_position.x > width:          # in a room off the way: it names itself (SideRoom)
+		_place = -1
+		return
 	if place() != _place:
 		_place = place()
 		$UI/HUD.show_title(PLACES[_place][1])

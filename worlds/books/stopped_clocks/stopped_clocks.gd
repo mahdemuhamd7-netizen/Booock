@@ -82,7 +82,7 @@ func _on_talk_finished() -> void:
 	wanderer.frozen = false
 	$Interactor.blocked = false
 	$UI/TouchControls.visible = true
-	if ProgressManager.book(book_id).completed and wanderer.global_position.x > QUARTERS[BELLS][0]:
+	if ProgressManager.book(book_id).completed and wanderer.global_position.x > QUARTERS[BELLS][0] and wanderer.global_position.x < width:
 		$UI/HUD.show_title("اكتمل الكتاب")
 
 func solved(i: int) -> bool:
@@ -104,6 +104,9 @@ func _process(delta: float) -> void:
 		ProgressManager.mark(book_id, "puzzles", "wall_beams")
 	for i in QUARTERS.size():
 		awake[i] = move_toward(awake[i], 1.0 if solved(i) else 0.0, delta * 0.6)
+	if wanderer.global_position.x > width:          # in a room off the way: it names itself (SideRoom)
+		_quarter = -1
+		return
 	if quarter() != _quarter:
 		_quarter = quarter()
 		$UI/HUD.show_title(QUARTERS[_quarter][1])

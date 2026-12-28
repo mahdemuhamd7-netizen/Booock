@@ -81,7 +81,7 @@ func _on_talk_finished() -> void:
 	wanderer.frozen = false
 	$Interactor.blocked = false
 	$UI/TouchControls.visible = true
-	if ProgressManager.book(book_id).completed and place() == PLACES.size() - 1:
+	if ProgressManager.book(book_id).completed and place() == PLACES.size() - 1 and wanderer.global_position.x < width:
 		$UI/HUD.show_title("اكتمل الكتاب")
 
 func talking() -> bool:
@@ -106,6 +106,9 @@ func _door_heard() -> void:
 	say(DialogueLines.YESTERDAY_DOOR)
 
 func _process(delta: float) -> void:
+	if wanderer.global_position.x > width:          # in a room off the way: it names itself (SideRoom)
+		_place = -1
+		return
 	var at := wanderer.global_position
 	if not solved(0) and at.x > DOOR_PAST and wanderer.is_on_floor():
 		mark(0)

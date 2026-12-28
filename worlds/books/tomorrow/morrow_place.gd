@@ -31,7 +31,7 @@ func is_solved() -> bool:
 	return world.solved(place)
 
 func solve() -> void:
-	if is_solved():
+	if is_solved() or world.wanderer.global_position.x > world.width:      # nor from a room off the way
 		return
 	world.mark(place)
 	Sound.play(&"reveal", world.wanderer.global_position + Vector2(0, -60))

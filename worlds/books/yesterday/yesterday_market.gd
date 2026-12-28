@@ -255,7 +255,7 @@ func _physics_process(delta: float) -> void:
 	if runs:
 		bars = move_toward(bars, 1.0 if is_solved() or plate_c_pressed() else 0.0, delta * 3.0)
 	_shutter.disabled = bars > 0.6
-	if not is_solved() and l.x > GATE_X + 30.0:
+	if not is_solved() and l.x > GATE_X + 30.0 and l.x < 1200.0:
 		ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
 		Sound.play(&"reveal", global_position + Vector2(GATE_X, -80))
 		solved.emit()
