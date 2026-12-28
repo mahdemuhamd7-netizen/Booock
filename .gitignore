@@ -3,3 +3,4 @@ build/
 *.apk
 /android/
 .godot/export_credentials.cfg
+docs/art_brief/brief.html
