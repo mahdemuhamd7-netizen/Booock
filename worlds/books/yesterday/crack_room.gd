@@ -5,7 +5,9 @@ extends Node2D
 ## stands on it. But some cracks are not this floor's at all. They are memories leaked in from elsewhere,
 ## tinted with sand, with grains still running out of them, and those tiles hold. Cross on the whole tiles
 ## and the sand-cracked ones. Fall, and the room goes back to yesterday, every tile whole again, and he is
-## standing at its door. At the far end the floor's own crack waits: it gives way to the passage below.
+## standing at its door. Every time it goes back, the whole pattern has slid one tile along, so the crossing
+## that worked is no longer the one; the new pattern is always drawn, and every pattern can be crossed.
+## At the far end the floor's own crack waits: it gives way to the passage below.
 
 signal solved
 
@@ -22,6 +24,7 @@ const DUSK := Yesterday.DUSK
 const SAND := Color(0.92, 0.72, 0.4)
 
 var fallen: Array[bool] = []
+var turns := 0                # how many times the room has gone back; the pattern is shifted by this
 var _shapes: Array[CollisionShape2D] = []
 var _floor: CollisionShape2D
 var _give := -1.0             # time standing on the floor's own crack
@@ -29,6 +32,7 @@ var _t := 0.0
 @onready var world: Yesterday = get_parent()
 
 func _ready() -> void:
+	turns = int(ProgressManager.book(WorldManager.current_id()).events.get("crack_turns", 0))
 	var body := StaticBody2D.new()
 	add_child(body)
 	for i in TILES.size():
@@ -52,6 +56,10 @@ func _ready() -> void:
 func is_solved() -> bool:
 	return ProgressManager.has(WorldManager.current_id(), "puzzles", KEY)
 
+## the kind of tile i is now: "", "t" or "s"
+func kind(i: int) -> String:
+	return TILES[(i + turns) % TILES.size()]
+
 func tile_rect(i: int) -> Rect2:
 	return Rect2(START + i * TILE + 1.0, 0, TILE - 2.0, 14)
 
@@ -71,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	var l := w.global_position - global_position
 	if not is_solved():
 		var i := under(w)
-		if i >= 0 and TILES[i] == "t" and not fallen[i]:
+		if i >= 0 and kind(i) == "t" and not fallen[i]:
 			_fall(i)
 		# down into the dark: the room goes back to how it stood yesterday, and he to its door
 		if l.x > START and l.x < FLOOR.position.x and l.y > 60.0:
@@ -97,6 +105,8 @@ func _fall(i: int) -> void:
 		fx.shards(Rect2(global_position + tile_rect(i).position, Vector2(TILE, 14)), 10, Color(0.3, 0.22, 0.16), Vector2(0, 80))
 
 func _mend() -> void:
+	turns += 1
+	ProgressManager.set_event(WorldManager.current_id(), "crack_turns", turns)
 	Sound.play(&"reveal", global_position + Vector2(START + 300, -60), 0.05, -4.0)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	for i in TILES.size():
@@ -142,7 +152,7 @@ func _draw() -> void:
 		draw_rect(Rect2(r.position, Vector2(r.size.x, 2)), Color(0.6, 0.48, 0.36))
 		draw_rect(Rect2(r.position + Vector2(0, 12), Vector2(r.size.x, 2)), Color(0.14, 0.1, 0.08))
 		var c := r.get_center() + Vector2(0, -2)
-		match TILES[i]:
+		match kind(i):
 			"t":
 				_crack(c, Color(TRACE, 0.75 + 0.15 * sin(_t * 2.5 + i)), i)
 			"s":

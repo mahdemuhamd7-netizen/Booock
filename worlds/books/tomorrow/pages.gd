@@ -2,7 +2,7 @@ extends MorrowPlace
 ## 7. The last room. Three lecterns, and on them three pages with pictures of the library that do not agree.
 ## The first lies there on any day: a library shut, where nothing changes. The second is only there
 ## tomorrow: a library open, and in danger. The third is there tomorrow only if the loose leaves scattered on
-## the floor are gathered today: a library being built again, by new rules. Read, each gives the story's own
+## the floor are gathered today, and only after the first two are read: a library being built again, by new rules. Read, each gives the story's own
 ## words; nothing is decided here.
 
 const STANDS := [200.0, 420.0, 640.0]
@@ -37,7 +37,7 @@ func there(i: int) -> bool:
 	match i:
 		0: return true
 		1: return ahead() or _read[1]
-		_: return (ahead() and gathered) or _read[2]
+		_: return (ahead() and gathered and _read[0] and _read[1]) or _read[2]
 
 func _read_page(i: int) -> void:
 	var lines: Array = []

@@ -294,9 +294,10 @@ func _run() -> void:
 	await leap_to(tx.call(1))
 	check(w.global_position.x < r.global_position.x + 120.0, "a pale crack gives way, and the room puts him back at its door %s" % w.global_position)
 	check(not r.fallen.has(true), "and every tile is whole again")
-	await walk(r.global_position.x + 150.0)
-	await walk(tx.call(0))
-	for i in [2, 4, 5, 7, 9]:
+	# the room has gone back once, so the pattern has slid one tile: the crossing is now 1, 3, 4, 6, 8
+	check(r.turns == 1 and r.kind(0) == "t" and r.kind(1) == "s", "the pattern has slid once: tile 0 breaks, tile 1 holds")
+	await walk(r.global_position.x + 180.0)
+	for i in [1, 3, 4, 6, 8]:
 		await leap_to(tx.call(i))
 		check(r.under(w) == i, "onto tile %d %s" % [i, w.global_position])
 	await walk(r.global_position.x + 900.0)
@@ -340,5 +341,6 @@ func _run() -> void:
 	await enter()
 	check(W.get_node("Door").back and W.get_node("Plank").back and W.get_node("Ladder").back, "the door, the ladder and the plank stay as yesterday")
 	check(W.get_node("House").lift == 1.0 and W.get_node("Market").lift == 1.0 and W.get_node("Record").open, "the doors and the case stay open")
+	print("GAMETIME %.1f s" % (Engine.get_physics_frames() / 60.0))
 	print("RESULT passed=%d failed=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

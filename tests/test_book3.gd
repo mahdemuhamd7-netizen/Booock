@@ -322,5 +322,6 @@ func _run() -> void:
 	check(all_ok, "all seven places settled")
 	check(W.get_node("Gate")._branches[0].disabled == false, "the tree stands today too, once climbed")
 	check(W.get_node("Fork")._gate[0].disabled and not W.get_node("Fork")._bridge[0].disabled, "the bridge and the open gate stay")
+	print("GAMETIME %.1f s" % (Engine.get_physics_frames() / 60.0))
 	print("RESULT passed=%d failed=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)
