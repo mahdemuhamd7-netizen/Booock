@@ -1,15 +1,19 @@
 class_name LetterHouse
 extends Node2D
 ## The house of the letter. On the desk lies a letter already written, though its writer has not yet sat
-## down to it: it is drawn, a little picture for each thing done, in the order it was done. The last
-## picture but one is still wet and shows nothing. Over the hearth four marks in the dust show where four
-## things stood yesterday; set them back in the letter's order and the back door opens.
+## down to it: it is drawn, a little picture for each thing done, in the order it was done. One
+## of them is still wet and shows nothing. Over the hearth four marks in the dust show where four things
+## stood yesterday; set them back in the letter's order and the back door opens. But the letter tells of six,
+## and six lie about the room: two leaked in from another letter. Each thing that fell from this mantel left
+## its trail in the dust; those two lie on clean boards, for they were never here.
 
 signal read_letter
 signal solved
 
 const KEY := "letter"
 const ORDER := ["jug", "cup", "candle", "vase"]        # left to right on the mantel, as the letter tells it
+const LETTER := ["jug", "bell", "cup", "candle", "book", "vase"]   # with the two that leaked in
+const WET := 3
 const SLOTS := [600.0, 680.0, 760.0, 840.0]
 const SHELF := -150.0
 const DESK := Vector2(130, 0)
@@ -19,7 +23,8 @@ const DUSK := Yesterday.DUSK
 const WOOD := Color(0.3, 0.2, 0.14)
 const PAPER := Color(0.9, 0.85, 0.74)
 
-var at_floor := {"jug": 250.0, "cup": 360.0, "candle": 470.0, "vase": 905.0}
+const LAY := {"book": 235.0, "cup": 305.0, "vase": 375.0, "bell": 445.0, "jug": 515.0, "candle": 905.0}   # where each lies today
+var at_floor := LAY.duplicate()
 var slot := [null, null, null, null]      # what stands on each mark
 var carried := ""
 var lift := 0.0                           # the back door, 1 open
@@ -34,7 +39,7 @@ var _t := 0.0
 func _ready() -> void:
 	_desk = _spot(DESK, "اقرا الرسالة")
 	_desk.used.connect(_on_desk)
-	for k in ORDER:
+	for k in LETTER:
 		var it := _spot(Vector2(at_floor[k], 0), "شيل")
 		it.used.connect(_pick.bind(k))
 		_things[k] = it
@@ -54,6 +59,7 @@ func _ready() -> void:
 	if is_solved():
 		for i in ORDER.size():
 			slot[i] = ORDER[i]
+			at_floor.erase(ORDER[i])
 		lift = 1.0
 		_door.disabled = true
 		_letter_read = true
@@ -108,7 +114,7 @@ func _check() -> void:
 	solved.emit()
 
 func _refresh() -> void:
-	for k in ORDER:
+	for k in LETTER:
 		var it: Interactable = _things[k]
 		it.enabled = at_floor.has(k) and not is_solved()
 		if at_floor.has(k):
@@ -170,7 +176,14 @@ func _draw() -> void:
 	if _desk.highlighted:
 		SoftGlow.paint(self, DESK + Vector2(0, -70), 50.0, Color(DUSK, 0.25))
 	if _letter_read and absf(world.wanderer.global_position.x - (global_position.x + DESK.x)) < 300.0:
-		_letter(DESK + Vector2(10, -250))
+		_letter(DESK + Vector2(100, -250))
+	# what fell from the mantel left its trail in the dust; what leaked in from elsewhere left none
+	for k in ORDER:
+		var x: float = LAY[k]
+		var way := signf(720.0 - x)
+		draw_arc(Vector2(x, -1), 17.0, PI, TAU, 12, Color(TRACE, 0.55), 1.6)
+		for j in 3:
+			draw_line(Vector2(x + way * (20 + j * 7), -2), Vector2(x + way * (24 + j * 7), -2), Color(TRACE, 0.6 - j * 0.15), 2.5)
 	# the things on the floor, and the one he carries
 	for k in at_floor:
 		item(self, k, Vector2(at_floor[k], 0), 1.0)
@@ -186,25 +199,27 @@ func _draw() -> void:
 		for k in 2:
 			draw_line(Vector2(DOOR_X + 10 + k * 10, -200), Vector2(DOOR_X + 10 + k * 10, -200 + h), WOOD.darkened(0.35), 1.5)
 
-## the letter, held up large enough to read: four pictures, one still wet
+## the letter, held up large enough to read: six pictures, one still wet
 func _letter(c: Vector2) -> void:
-	var r := Rect2(c - Vector2(150, 70), Vector2(300, 140))
+	var r := Rect2(c - Vector2(215, 70), Vector2(430, 140))
 	draw_rect(r.grow(4), Color(0, 0, 0, 0.35))
-	Textures.rect(self, r, PAPER, 0.4)
-	for i in ORDER.size():
-		var p := r.position + Vector2(38 + i * 75, 92)
-		if i == 2:
+	draw_rect(r, PAPER)
+	draw_line(Vector2(r.get_center().x, r.position.y), Vector2(r.get_center().x, r.end.y), PAPER.darkened(0.12), 2.0)      # its fold
+	draw_rect(r.grow(-6), Color(0.45, 0.32, 0.2, 0.25), false, 1.0)
+	for i in LETTER.size():
+		var p := r.position + Vector2(36 + i * 71, 92)
+		if i == WET:
 			# still wet: only a dark sheen where the picture will be
 			draw_circle(p + Vector2(0, -26), 20.0, Color(0.1, 0.1, 0.16, 0.55 + 0.1 * sin(_t * 2.0)))
 			draw_circle(p + Vector2(6, -34), 4.0, Color(1, 1, 1, 0.25))
 		else:
-			item(self, ORDER[i], p, 1.0, Color(0.18, 0.14, 0.12))
-		if i < 3:
+			item(self, LETTER[i], p, 1.0, Color(0.18, 0.14, 0.12))
+		if i < LETTER.size() - 1:
 			draw_line(p + Vector2(26, -26), p + Vector2(44, -26), Color(0.3, 0.25, 0.22), 1.5)
 			draw_line(p + Vector2(44, -26), p + Vector2(38, -31), Color(0.3, 0.25, 0.22), 1.5)
 			draw_line(p + Vector2(44, -26), p + Vector2(38, -21), Color(0.3, 0.25, 0.22), 1.5)
 
-## a jug, a cup, a candle or a vase standing at p (its foot); ink draws it in one colour
+## a jug, a cup, a candle, a vase, a bell or a book standing at p (its foot); ink draws it in one colour
 static func item(on: CanvasItem, k: String, p: Vector2, a: float, ink := Color(0, 0, 0, 0)) -> void:
 	var inked := ink.a > 0.0
 	var clay := ink if inked else Color(0.62, 0.36, 0.24, a)
@@ -222,6 +237,16 @@ static func item(on: CanvasItem, k: String, p: Vector2, a: float, ink := Color(0
 			on.draw_rect(Rect2(p + Vector2(-5, -30), Vector2(10, 26)), c)
 			on.draw_rect(Rect2(p + Vector2(-12, -4), Vector2(24, 4)), ink if inked else Color(0.3, 0.28, 0.3, a))
 			on.draw_line(p + Vector2(0, -30), p + Vector2(0, -36), ink if inked else Color(0.1, 0.1, 0.1, a), 1.5)
+		"bell":
+			var c := ink if inked else Color(0.78, 0.6, 0.32, a)
+			on.draw_colored_polygon(PackedVector2Array([p + Vector2(-14, -4), p + Vector2(14, -4), p + Vector2(8, -16), p + Vector2(6, -28), p + Vector2(-6, -28), p + Vector2(-8, -16)]), c)
+			on.draw_circle(p + Vector2(0, -2), 3.0, c)
+			on.draw_arc(p + Vector2(0, -31), 4.0, 0, TAU, 10, c, 2.0)
+		"book":
+			var c := ink if inked else Color(0.5, 0.24, 0.22, a)
+			on.draw_rect(Rect2(p + Vector2(-17, -12), Vector2(34, 12)), c)
+			on.draw_rect(Rect2(p + Vector2(-15, -9), Vector2(32, 6)), Color(0.88, 0.83, 0.72, a))
+			on.draw_rect(Rect2(p + Vector2(-17, -12), Vector2(5, 12)), c.darkened(0.2))
 		"vase":
 			var c := ink if inked else Color(0.34, 0.44, 0.56, a)
 			on.draw_colored_polygon(PackedVector2Array([p + Vector2(-7, 0), p + Vector2(7, 0), p + Vector2(13, -18), p + Vector2(5, -36), p + Vector2(8, -44), p + Vector2(-8, -44), p + Vector2(-5, -36), p + Vector2(-13, -18)]), c)

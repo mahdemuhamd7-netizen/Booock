@@ -16,12 +16,19 @@ const IRON := Color(0.22, 0.21, 0.24)
 @export var ramp_from := Vector2.ZERO             ## a plank leaned yesterday from here...
 @export var ramp_to := Vector2.ZERO               ## ...to here (both local); none if equal
 
+@export var ride := Rect2()                       ## it rolls between its two places, bearing whoever stands on this
+@export var footing := false                      ## within reach only of someone standing, not in passing
+
+const RIDE_SPEED := 230.0
+
 var back := false        ## stands as it did yesterday
 var fixed := false       ## its place is settled: it stays so
 var glow := 0.0          ## how fresh the change is
 var _today: Array[CollisionShape2D] = []
 var _yday: Array[CollisionShape2D] = []
 var _t := 0.0
+var _roll := 0.0         ## 0 where it is today, 1 where it stood yesterday
+var _cart: AnimatableBody2D
 
 func _ready() -> void:
 	prompt = "رجّعه لأمس"
@@ -41,9 +48,19 @@ func _ready() -> void:
 		c.rotation = (ramp_to - ramp_from).angle()
 		body.add_child(c)
 		_yday.append(c)
+	if ride.has_area():
+		reach_up = 20.0 - ride.position.y
+		_cart = AnimatableBody2D.new()
+		_cart.sync_to_physics = false
+		add_child(_cart)
+		_box(_cart, ride).one_way_collision = true     # it bears him, and never shoves him
 	_apply()
 
-func _box(body: StaticBody2D, r: Rect2) -> CollisionShape2D:
+func in_reach(pos: Vector2) -> bool:
+	var w := get_tree().get_first_node_in_group("wanderer") as Wanderer
+	return super(pos) and (not footing or (w and w.is_on_floor()))
+
+func _box(body: PhysicsBody2D, r: Rect2) -> CollisionShape2D:
 	var c := CollisionShape2D.new()
 	var s := RectangleShape2D.new()
 	s.size = r.size
@@ -92,6 +109,9 @@ func _apply() -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	glow = move_toward(glow, 0.0, delta * 0.8)
+	if _cart and AbilityManager.time_runs():
+		_roll = move_toward(_roll, 1.0 if back else 0.0, delta * RIDE_SPEED / yday_at.length())
+		_cart.position = yday_at * _roll
 	if back:
 		var w := get_tree().get_first_node_in_group("wanderer") as Node2D
 		for c in _yday:
@@ -117,6 +137,14 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
+	if _cart:
+		if _roll < 1.0:
+			_shape(yday_at, true, 0.0)
+		_shape(_cart.position, _roll > 0.0, 1.0)
+		if highlighted:
+			SoftGlow.paint(self, _cart.position + Vector2(0, -40), 60.0, Color(DUSK, 0.18))
+		Textures.foot_shadow(self, _cart.position, 50.0)
+		return
 	if back:
 		if glow > 0.0:
 			SoftGlow.paint(self, yday_at + Vector2(0, -50), 120.0, Color(DUSK, 0.35 * glow))
@@ -199,9 +227,13 @@ func _shape(at: Vector2, whole: bool, real: float) -> void:
 					draw_circle(at + Vector2(s, -14), 14.0, iron if not trace else tc, not trace, lw if trace else -1.0)
 					draw_circle(at + Vector2(s, -14), 4.0, wood)
 			else:
-				draw_circle(at + Vector2(-30, -10), 14.0, iron, false, lw)
-				draw_arc(at + Vector2(20, -6), 14.0, 0.4, 2.6, 8, iron, lw)
-				_poly(PackedVector2Array([at + Vector2(-20, 0), at + Vector2(40, 0), at + Vector2(34, -22), at + Vector2(-10, -30)]), wood, trace)
+				# a wheel off and its side stove in, but its boards still bear
+				_box_draw(Rect2(at + Vector2(-45, -80), Vector2(90, 50)), wood.darkened(0.15), trace)
+				for k in 3:
+					draw_line(at + Vector2(-45 + k * 24, -78), at + Vector2(-30 + k * 26, -32), WOOD.darkened(0.45), 2.0)
+				draw_circle(at + Vector2(26, -14), 14.0, iron)
+				draw_line(at + Vector2(-30, -30), at + Vector2(-38, 0), WOOD.darkened(0.3), 6.0)
+				draw_arc(at + Vector2(-62, -4), 13.0, PI, TAU, 10, iron, lw)
 		"wallgate":
 			if whole:
 				# a doorway stood here yesterday

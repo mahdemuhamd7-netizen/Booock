@@ -81,10 +81,10 @@ today_solid = Array[Rect2]([Rect2(-20, -200, 40, 200)])
 
 [node name="Cart" type="Node2D" parent="."]
 script = ExtResource("10")
-position = Vector2(990, 600)
+position = Vector2(1600, 600)
 kind = "cart"
-yday_at = Vector2(245, 0)
-yday_solid = Array[Rect2]([Rect2(200, -80, 90, 80)])
+yday_at = Vector2(-365, 0)
+ride = Rect2(-45, -80, 90, 20)
 
 [node name="Ladder" type="Node2D" parent="."]
 script = ExtResource("10")
@@ -95,10 +95,13 @@ yday_solid = Array[Rect2]([Rect2(180, 0, 280, 12)])
 
 [node name="Plank" type="Node2D" parent="."]
 script = ExtResource("10")
-position = Vector2(1610, 600)
+position = Vector2(1215, 520)
 kind = "plank"
-ramp_from = Vector2(30, 0)
-ramp_to = Vector2(290, -250)
+footing = true
+reach_up = 30.0
+yday_at = Vector2(425, 80)
+ramp_from = Vector2(425, 80)
+ramp_to = Vector2(685, -170)
 
 [node name="WindowPage" type="Area2D" parent="."]
 script = ExtResource("7")

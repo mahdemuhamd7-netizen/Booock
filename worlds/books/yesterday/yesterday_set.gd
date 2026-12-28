@@ -32,6 +32,10 @@ func _draw() -> void:
 	draw_rect(win, WOOD, false, 4.0)
 	draw_line(Vector2(win.get_center().x, win.position.y), Vector2(win.get_center().x, win.end.y), WOOD, 3.0)
 	draw_rect(Rect2(1128, 480, 52, 90), Color(0.06, 0.05, 0.05))          # the house's own door, shut, clear of where the cart stood
+	# the bracket the boards were put up on, too high to reach from the street
+	draw_rect(Rect2(1155, 520, 112, 6), WOOD.lightened(0.05))
+	for x in [1166.0, 1254.0]:
+		draw_line(Vector2(x, 526), Vector2(x - 8, 548), WOOD.darkened(0.2), 4.0)
 	# the pit: its rim crumbles, its bottom is dark
 	draw_rect(Rect2(1300, 600, 260, 240), Color(0.035, 0.03, 0.035))
 	for k in 9:

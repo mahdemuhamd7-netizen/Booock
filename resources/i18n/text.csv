@@ -173,6 +173,7 @@ keys,en,ar
 الفصل الأول,ACT 1,الفصل الأول
 الغبار هنا ناعم يحفظ آثار قدميك. امشِ منه إلى حيث تريد، وقف هناك لحظة.,"The dust here is soft and keeps your footprints. Walk out of it to where you want, and stand there a moment.",الغبار هنا ناعم يحفظ آثار قدميك. امشِ منه إلى حيث تريد، وقف هناك لحظة.
 ثم ارجع والمس الغبار، فيمشي أثرك من أمس الطريق نفسه، ويقف حيث وقفت.,"Then come back and touch the dust: your trace from yesterday walks the same way, and stands where you stood.",ثم ارجع والمس الغبار، فيمشي أثرك من أمس الطريق نفسه، ويقف حيث وقفت.
+يقف أثرك في كل مكان وقفت فيه، وبقدر ما وقفت، ويبقى في آخر مكان. وكلما لمست الغبار ابتدأ أمس من أوله، فيرجع كل ما في السوق إلى ما كان عليه.,"Your trace stands in every place you stood, for as long as you stood there, and stays in the last. Each touch of the dust begins yesterday from its start, and all in the market goes back to how it was.",يقف أثرك في كل مكان وقفت فيه، وبقدر ما وقفت، ويبقى في آخر مكان. وكلما لمست الغبار ابتدأ أمس من أوله، فيرجع كل ما في السوق إلى ما كان عليه.
 في هذا السوق يجفّ حبر ضربتك في الهواء لحظة، فتقف عليه. اضرب جانباً فيبقى أمام صدرك، أو اضرب والعصا إلى الأسفل وأنت في الهواء فيبقى تحت قدميك.,"In this market the ink of your slash sets in the air for a moment, and you can stand on it. Slash sideways and it stays before your chest; slash with the stick held down in the air and it stays under your feet.",في هذا السوق يجفّ حبر ضربتك في الهواء لحظة، فتقف عليه. اضرب جانباً فيبقى أمام صدرك، أو اضرب والعصا إلى الأسفل وأنت في الهواء فيبقى تحت قدميك.
 تحمل الفرشاة ثلاث ضربات حتى تلمس الأرض. وإن أوقفت الزمن بقي الحبر رطباً حتى يعود.,"The brush holds three strokes until you touch the ground. If you stop time, the ink stays wet until it runs again.",تحمل الفرشاة ثلاث ضربات حتى تلمس الأرض. وإن أوقفت الزمن بقي الحبر رطباً حتى يعود.
 ما تحرّك بالأمس يبقى أثر طريقه في الغبار. المسه، فيرجع على طريقه حتى يقف حيث كان.,"What moved yesterday leaves the trace of its way in the dust. Touch it, and it goes back along its way until it stands where it was.",ما تحرّك بالأمس يبقى أثر طريقه في الغبار. المسه، فيرجع على طريقه حتى يقف حيث كان.
@@ -215,3 +216,45 @@ keys,en,ar
 علّقها,Hang it,علّقها
 ضعها,Put it down,ضعها
 بدّلها,Swap,بدّلها
+في هذا العالم، تظهر آثار الماضي قبل وقوع الأحداث التي تركتها.,In this world the traces of the past appear before the events that left them.,في هذا العالم، تظهر آثار الماضي قبل وقوع الأحداث التي تركتها.
+يجد الرحّال باباً مكسوراً قبل أن يسمع صوت تحطمه،,"The Wanderer finds a broken door before he hears the sound of its breaking,",يجد الرحّال باباً مكسوراً قبل أن يسمع صوت تحطمه،
+ورسالة قديمة قبل أن يكتبها صاحبها.,and an old letter before its owner has written it.,ورسالة قديمة قبل أن يكتبها صاحبها.
+يتعلم أن ترتيب الأشياء هو مفتاح اللغز،,"He learns that the order of things is the key to the puzzle,",يتعلم أن ترتيب الأشياء هو مفتاح اللغز،
+وأن بعض الآثار ليست تنبؤات، بل ذكريات تسربت من مكانها.,"and that some traces are not prophecies, but memories that leaked out of their place.",وأن بعض الآثار ليست تنبؤات، بل ذكريات تسربت من مكانها.
+في نهاية الرحلة، يعثر على سجلّ يذكر أن المكتبة شهدت محاولة قديمة لفصل العوالم عن قوة تمحوها.,At the journey's end he finds a record telling that the library once saw an old attempt to part the worlds from a force that erases them.,في نهاية الرحلة، يعثر على سجلّ يذكر أن المكتبة شهدت محاولة قديمة لفصل العوالم عن قوة تمحوها.
+ويبدو أن القرار نجح في البداية، لكنه ترك أثراً لا يزال يتسع.,"It seems the decision worked at first, but it left a trace that is still widening.",ويبدو أن القرار نجح في البداية، لكنه ترك أثراً لا يزال يتسع.
+ادخل,Enter,ادخل
+رجّعه لأمس,Back to yesterday,رجّعه لأمس
+بدّل,Swap,بدّل
+حط هنا,Put here,حط هنا
+القناة الساكنة,The Still Canal,القناة الساكنة
+ساحة البرج,The Tower Square,ساحة البرج
+قاعة الرقّاص,The Pendulum Hall,قاعة الرقّاص
+غرفة التروس,The Gear Room,غرفة التروس
+غرفة ضوء القمر,The Moonlight Room,غرفة ضوء القمر
+وجه الساعة,The Clock Face,وجه الساعة
+اسكب الجرة,Pour the jar,اسكب الجرة
+رجّع الماي,Take the water back,رجّع الماي
+اقفل الصمام,Shut the valve,اقفل الصمام
+افتح الصمام,Open the valve,افتح الصمام
+أشعل الفانوس,Light the lantern,أشعل الفانوس
+أطفئ الفانوس,Put out the lantern,أطفئ الفانوس
+اسقِ النبتة,Water the plant,اسقِ النبتة
+اجمع الأوراق,Gather the pages,اجمع الأوراق
+اقرع جرس السوق,Ring the market bell,اقرع جرس السوق
+سكّت الجرس,Hush the bell,سكّت الجرس
+كدّس الطابوق,Stack the bricks,كدّس الطابوق
+اسند السلّم,Lean the ladder,اسند السلّم
+سد الشباك,Block the window,سد الشباك
+فرّق الطابوق,Scatter the bricks,فرّق الطابوق
+نزّل السلّم,Take down the ladder,نزّل السلّم
+افتح الشباك,Open the window,افتح الشباك
+اقرا الرسالة,Read the letter,اقرا الرسالة
+شيل,Pick up,شيل
+اقرا السجل,Read the record,اقرا السجل
+باب الوصول,The Door of Arrival,باب الوصول
+ساحة الغبار,The Square of Dust,ساحة الغبار
+بيت الرسالة,The House of the Letter,بيت الرسالة
+ممر الآثار,The Corridor of Traces,ممر الآثار
+غرفة الكسور,The Room of Cracks,غرفة الكسور
+غرفة السجل,The Record Room,غرفة السجل
