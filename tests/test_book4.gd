@@ -1,6 +1,7 @@
 extends SceneTree
 ## Book 4, the living shadow: its places played with the real controls, and the ways round each that must not
-## work. The layout of the two doors is counted in tests/doors_solver.py.
+## work. The layout of the two doors is counted in tests/doors_solver.py, of the
+## stair in tests/stair_solver.py.
 
 var passed := 0
 var failed := 0
@@ -140,6 +141,12 @@ func _run() -> void:
 		await _bridge()
 	if only in ["", "doors"]:
 		await _doors()
+	if only in ["", "great"]:
+		await _great()
+	if only in ["", "unlit"]:
+		await _unlit()
+	if only in ["", "stair"]:
+		await _stair()
 	await release_all()
 	print("%d passed, %d failed" % [passed, failed])
 	quit(1 if failed else 0)
@@ -256,3 +263,126 @@ func _doors() -> void:
 		await until(func(): return sx() > o + n.x_of(30) + 14.0, 300)
 		await walk(o + n.x_of(46) + 10.0, 400)
 	check(W.solved(2), "through the second door: %.0f, shadow %.0f" % [w.global_position.x - o, sx() - o])
+
+## runs right to `to`, leaping at `at`
+func run_leap(at: float, to: float) -> void:
+	Input.action_press("move_right")
+	await until(func(): return w.global_position.x >= at, 600)
+	Input.action_press("jump")
+	await frames(30)
+	Input.action_release("jump")
+	await until(func(): return w.global_position.x >= to, 600)
+	Input.action_release("move_right")
+	await frames(6)
+
+## through the second street of the great shadow, the lamp drawn along when the shadow is at `pull`
+func _second(o: float, n: Node, pull: float) -> bool:
+	while n.stop != 0:
+		await use(o + 1970.0)
+	await use(o + 700.0)
+	await run_leap(o + 1645.0, o + 1955.0)
+	if await until(func(): return W.shade.alive and sx() > o + pull, 200):
+		await press("interact")
+	var on := await until(func(): return n.stones[1].pressed(), 300)
+	await walk(o + 2130.0, 150)
+	return on
+
+func _great() -> void:
+	var o := 7000.0
+	var n: Node = W.get_node("Great")
+	await put(o + 60.0)
+	await use(o + 120.0)
+	check(W.shade.size == 2.0, "close to the lamp the shadow is a giant")
+	await run_leap(o + 165.0, o + 480.0)
+	check(await until(func(): return n.stones[0].pressed(), 300), "it leaps to the high shelf and its stone gives")
+	await walk(o + 600.0, 200)
+	check(n.done_first() and w.global_position.x > o + 560.0, "through the first gate")
+	check(not await _second(o, n, 5000.0) and sx() > o + 1340.0, "the lamp left behind: it passes the arch, too small for the shelf")
+	check(not await _second(o, n, 800.0) and sx() < o + 1300.0, "drawn along too soon: too great for the arch")
+	check(await _second(o, n, 1345.0), "drawn along between the two: small, then great")
+	check(W.solved(3), "through the second gate: %.0f" % (w.global_position.x - o))
+
+func _unlit() -> void:
+	var o := 9200.0
+	var n: Node = W.get_node("Unlit")
+	await put(o + 100.0)
+	await walk(o + 400.0, 150)
+	await frames(40)
+	check(w.global_position.x < o + 240.0, "without the lamp the dark takes him back")
+	await use(o + 150.0)
+	await walk(o + 560.0)
+	await walk(o + 700.0, 60)
+	check(w.global_position.x < o + 595.0, "by the light the door is shut")
+	await press("interact")
+	await frames(30)
+	check(not W.shade.alive and n.shy.gone(), "the lamp out: no shadow, and the door opens")
+	await walk(o + 600.0)
+	await press("interact")
+	await frames(34)
+	check(W.shade.alive and n.shy.gone(), "lit in the doorway: it cannot close on him")
+	await walk(o + 550.0)
+	await frames(260)
+	check(not n.stone.pressed(), "walked straight out, the shadow walks out after him")
+	# again, a few steps in and back
+	await walk(o + 578.0)
+	await press("interact")
+	await frames(34)
+	await walk(o + 600.0)
+	await press("interact")
+	await frames(34)
+	await walk(o + 665.0)
+	await walk(o + 540.0)
+	check(await until(func(): return n.stone.pressed() and not n.shy.gone(), 400), "a few steps in and back: the door shuts it in on the stone")
+	await walk(o + 480.0)
+	await press("jump", 30)
+	await frames(30)
+	check(w.global_position.y < 510.0, "up the step")
+	await frames(200)
+	await run_leap(o + 500.0, o + 850.0)
+	await frames(20)
+	check(W.solved(4), "over the roof before the shadow leaves: %.0f" % (w.global_position.x - o))
+
+## the steps of tests/stair_solver.py, by time alone, the same for both
+func steps(way: String) -> void:
+	for c in way:
+		var n: int = {"r": 15, "l": 15, "h": 30, "g": 30, "R": 45, "L": 45}[c.to_lower() if c in "rlhg" else c]
+		var act := "move_right" if c in "rhR" else "move_left"
+		Input.action_press(act)
+		if c in "hgRL":
+			await frames(3)
+			Input.action_press("jump")
+			n -= 3
+		await frames(n)
+		Input.action_release(act)
+		Input.action_release("jump")
+		await frames(34)
+
+func _stair() -> void:
+	var o := 10200.0
+	var n: Node = W.get_node("Stair")
+	await put(o + 60.0)
+	await use(o + 130.0)
+	await walk(o + n.x_of(2))
+	await walk(o + n.x_of(5), 60)
+	await frames(60)
+	check(absf(w.global_position.x - o - 130.0) < 130.0 and not W.shade.alive, "a fall ends the walk for both: %.0f" % (w.global_position.x - o))
+	await use(o + 130.0)
+	await walk(o + n.x_of(0))
+	await frames(150)
+	check(W.shade.global_position.y > 750.0, "the shadow is in the street below")
+	await steps("RRhRRR")
+	await frames(130)
+	check(not W.solved(5), "running straight on does not do: %.0f %.0f" % [(w.global_position.x - o - n.FROM) / 60.0, (sx() - o - n.FROM) / 60.0])
+	await put(o + 60.0)
+	await use(o + 130.0)
+	await walk(o + n.x_of(0))
+	await frames(150)
+	for c in "RRhRrRhllLlrRh":
+		await steps(c)
+		if demo or OS.get_environment("TRACE") != "":
+			await frames(130)
+			print("  ", c, " %.2f %.2f" % [(w.global_position.x - o - n.FROM) / 60.0, (sx() - o - n.FROM) / 60.0])
+	await frames(150)
+	check(W.solved(5), "one way walked, right for both: %.2f %.2f" % [(w.global_position.x - o - n.FROM) / 60.0, (sx() - o - n.FROM) / 60.0])
+	await walk(o + 1800.0)
+	check(w.global_position.x > o + 1760.0, "and the gate is open")

@@ -11,18 +11,20 @@ var _did: Array = []              # [way, leapt, let go, dashed] for each tick h
 var _leapt := false
 var _coyote := 0.0
 var _sprite := AnimatedSprite2D.new()
+var size := 1.0                   ## 2 a giant, 0.5 small, by the lamp it lives by
+var _box := RectangleShape2D.new()
+var _shape := CollisionShape2D.new()
 var _t := 0.0
+
+const LEAP := {0.5: 430.0, 1.0: Wanderer.JUMP_SPEED, 2.0: 804.0}
 
 func _ready() -> void:
 	collision_layer = 0
 	collision_mask = LivingShadow.BOTH | LivingShadow.SHADES
 	floor_snap_length = 6.0
-	var c := CollisionShape2D.new()
-	var s := RectangleShape2D.new()
-	s.size = Vector2(18, 44)
-	c.shape = s
-	c.position = Vector2(0, -22)
-	add_child(c)
+	_shape.shape = _box
+	add_child(_shape)
+	_fit(1.0)
 	_sprite.sprite_frames = load("res://characters/wanderer/wanderer_frames.tres")
 	_sprite.scale = Vector2(0.5, 0.5)
 	_sprite.offset = Vector2(0, -60)
@@ -46,6 +48,7 @@ func rise(delay: float) -> void:
 	_did.clear()
 	velocity = Vector2.ZERO
 	global_position = world.wanderer.global_position
+	_fit(world.lamp.size_at(global_position))
 	reset_physics_interpolation()
 	Sound.play(&"ink", global_position, 0.05, -4.0)
 	_puff()
@@ -77,9 +80,10 @@ func _physics_process(delta: float) -> void:
 	if _did.size() > _late:
 		now = _did.pop_front()
 	_coyote = Wanderer.COYOTE_TIME if is_on_floor() else _coyote - delta
+	_grow()
 	velocity.y = minf(velocity.y + (Wanderer.GRAVITY_UP if velocity.y < 0.0 else Wanderer.GRAVITY_DOWN) * delta, Wanderer.MAX_FALL)
 	if now[1] and _coyote > 0.0:
-		velocity.y = -Wanderer.JUMP_SPEED
+		velocity.y = -LEAP[size]
 		_coyote = 0.0
 	elif now[2] and velocity.y < 0.0:
 		velocity.y *= Wanderer.JUMP_CUT
@@ -100,6 +104,31 @@ func _physics_process(delta: float) -> void:
 	if global_position.y > 960.0 or world.lamp == null or not world.lamp.reaches(global_position):
 		fade()
 
+func _fit(s: float) -> void:
+	size = s
+	_box.size = Vector2(18, 44) * s
+	_shape.position = Vector2(0, -22 * s)
+
+## takes the size the light gives it here; under something too low for that, it waits until it is clear
+func _grow() -> void:
+	var want := world.lamp.size_at(global_position)
+	if want == size:
+		return
+	if want > size:
+		var q := PhysicsShapeQueryParameters2D.new()
+		var room := RectangleShape2D.new()
+		room.size = Vector2(18 * want, 44 * want - 6.0)
+		q.shape = room
+		q.transform = Transform2D(0.0, global_position + Vector2(0, -22 * want - 3.0))
+		q.collision_mask = collision_mask
+		q.exclude = [get_rid(), world.wanderer.get_rid()]
+		for hit in get_world_2d().direct_space_state.intersect_shape(q):
+			var owner_shape: CollisionShape2D = hit.collider.shape_owner_get_owner(hit.collider.shape_find_owner(hit.shape))
+			if not owner_shape.one_way_collision:
+				return
+	_fit(want)
+	_puff()
+
 func _pose(dir: float) -> void:
 	var want := "idle"
 	if not is_on_floor():
@@ -112,9 +141,10 @@ func _pose(dir: float) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	if alive:
+		_sprite.scale = _sprite.scale.lerp(Vector2.ONE * 0.5 * size, minf(1.0, delta * 12.0))
 		_sprite.modulate.a = 0.9 + 0.1 * sin(_t * 3.0)
 		queue_redraw()
 
 ## a breath of violet behind it, so it reads against the night
 func _draw() -> void:
-	SoftGlow.paint(self, Vector2(0, -26), 58.0 + 4.0 * sin(_t * 2.0), Color(LivingShadow.SHADE, 0.34))
+	SoftGlow.paint(self, Vector2(0, -26 * size), 58.0 * size + 4.0 * sin(_t * 2.0), Color(LivingShadow.SHADE, 0.34))

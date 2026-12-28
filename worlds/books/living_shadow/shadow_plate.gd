@@ -3,6 +3,7 @@ extends Node2D
 ## A stone that gives under a foot, his or his shadow's, and holds something open only while it is stood on.
 
 const HALF := 30.0
+var heavy := false            ## gives only under a great shadow
 var _down := 0.0
 var _was := false
 
@@ -14,7 +15,7 @@ func world() -> LivingShadow:
 
 func under(b: CharacterBody2D) -> bool:
 	var d := b.global_position - global_position
-	return absf(d.x) <= HALF and absf(d.y) < 5.0
+	return absf(d.x) <= HALF and (not heavy or (b is Shade and b.size > 1.5)) and absf(d.y) < 5.0
 
 func pressed() -> bool:
 	var w := world()
@@ -38,3 +39,6 @@ func _draw() -> void:
 	draw_rect(Rect2(-HALF - 4, -2, HALF * 2 + 8, 5), Color(0.08, 0.07, 0.12))
 	draw_rect(Rect2(-HALF, y, HALF * 2, 6), Color(0.36, 0.31, 0.46))
 	draw_line(Vector2(-HALF, y), Vector2(HALF, y), LivingShadow.SHADE.lightened(0.2), 2.0)
+	if heavy:
+		for k in 3:
+			draw_rect(Rect2(-20 + k * 15, y + 1, 10, 4), Color(0.1, 0.08, 0.15))

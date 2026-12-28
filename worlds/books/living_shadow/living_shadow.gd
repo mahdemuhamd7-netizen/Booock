@@ -13,7 +13,8 @@ const HIS := 16
 const SHADES := 32
 const SWALLOW := 0.3                        # how long the dark takes to close over him
 ## where each place begins, its name, and the puzzle that settles it
-const PLACES := [[0.0, "باب المدينة", "wait"], [2640.0, "جسر من ظل", "bridge"], [5060.0, "البابان", "doors"]]
+const PLACES := [[0.0, "باب المدينة", "wait"], [2640.0, "جسر من ظل", "bridge"], [5060.0, "البابان", "doors"],
+	[7000.0, "الظل الكبير", "great"], [9200.0, "بلا ضوء", "unlit"], [10200.0, "درج النفس", "stair"]]
 
 var shade: Shade
 var lamp: ShadowLamp                        ## the one lamp his shadow lives by just now
@@ -130,8 +131,8 @@ func _process(_delta: float) -> void:
 	if place() != _place:
 		_place = place()
 		$UI/HUD.show_title(PLACES[_place][1])
-		# the last street runs over another: the view goes down to hold both
-		create_tween().set_trans(Tween.TRANS_SINE).tween_property(wanderer.get_node("Camera"), "offset:y", 95.0 if _place == 2 else 0.0, 0.8)
+		# two of the streets run over another: the view goes down to hold both
+		create_tween().set_trans(Tween.TRANS_SINE).tween_property(wanderer.get_node("Camera"), "offset:y", {2: 95.0, 5: 150.0}.get(_place, 0.0), 0.8)
 		if _place == 0 and not event("arrived") and not _talking:
 			set_event("arrived")
 			say(DialogueLines.SHADOW_ARRIVE)

@@ -88,6 +88,19 @@ const SHADOW_NOT_BEASTS := [
 ## how to play, on the pages pinned up in the first book where each thing is first needed (GuideNote)
 const GUIDE_TITLE := "طريقة اللعب"
 const GUIDE := {
+	"great": [
+		{"who": GUIDE_TITLE, "text": "عند هذه الفوانيس يتغير حجم ظلك: قريباً من الضوء عملاق، وبعيداً عنه صغير."},
+		{"who": GUIDE_TITLE, "text": "الظل العملاق يقفز أعلى ويثقل على الأحجار المحززة، والصغير يمر من تحت الأشياء الواطئة."},
+		{"who": GUIDE_TITLE, "text": "العلامات في أرض الشارع تبين أين يتغير حجمه."},
+	],
+	"unlit": [
+		{"who": GUIDE_TITLE, "text": "الحبل يشعل الفانوس المعلق ويطفئه. ينهض ظلك من مكانك أنت لا من تحت الفانوس، ويختفي حين ينطفئ."},
+		{"who": GUIDE_TITLE, "text": "الباب ذو العين يخاف الضوء: ينغلق ما دام الفانوس مشتعلاً."},
+	],
+	"stair": [
+		{"who": GUIDE_TITLE, "text": "خطواتك خطواته، لكن شارعه غير شارعك."},
+		{"who": GUIDE_TITLE, "text": "قف على حجرك وهو على حجره معاً. إذا سقطت في حفرة تعود إلى الفانوس."},
+	],
 	"shade": [
 		{"who": GUIDE_TITLE, "text": "أشعل الفانوس فينهض ظلك. إنه يعيد كل ما تفعله، لكن متأخراً عنك."},
 		{"who": GUIDE_TITLE, "text": "كل خرزة تحت الفانوس ثانية من التأخير. إشعال فانوس آخر يعيد الظل إلى مكانك."},

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://worlds/books/living_shadow/living_shadow.gd" id="1"]
 [ext_resource type="Script" path="res://effects/fx.gd" id="3"]
@@ -8,17 +8,20 @@
 [ext_resource type="Script" path="res://worlds/books/living_shadow/waiting_street.gd" id="9"]
 [ext_resource type="Script" path="res://worlds/books/living_shadow/shadow_bridge.gd" id="10"]
 [ext_resource type="Script" path="res://worlds/books/living_shadow/two_doors.gd" id="11"]
+[ext_resource type="Script" path="res://worlds/books/living_shadow/great_shadow.gd" id="12"]
+[ext_resource type="Script" path="res://worlds/books/living_shadow/without_light.gd" id="13"]
+[ext_resource type="Script" path="res://worlds/books/living_shadow/breath_stair.gd" id="14"]
 [ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
 
 [node name="LivingShadow" type="Node2D"]
 script = ExtResource("1")
 book_id = &"wing2_book1"
-ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 3300, 400), Rect2(1040, -400, 64, 830), Rect2(3460, 600, 880, 400), Rect2(4900, 600, 360, 400), Rect2(3052, -400, 64, 800), Rect2(4292, -400, 64, 800), Rect2(5260, 780, 1615, 220), Rect2(5540, 600, 1335, 40), Rect2(6875, 600, 300, 400), Rect2(5938, -400, 44, 830), Rect2(6418, -400, 44, 830), Rect2(7115, -400, 60, 1400)])
+ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 3300, 400), Rect2(1040, -400, 64, 830), Rect2(3460, 600, 880, 400), Rect2(4900, 600, 360, 400), Rect2(3052, -400, 64, 800), Rect2(4292, -400, 64, 800), Rect2(5260, 780, 1615, 220), Rect2(5540, 600, 1335, 40), Rect2(5938, -400, 44, 830), Rect2(6418, -400, 44, 830), Rect2(6875, 600, 3525, 500), Rect2(7500, -400, 64, 830), Rect2(9040, -400, 64, 830), Rect2(9790, 410, 210, 20), Rect2(9790, 430, 20, 20), Rect2(9990, 430, 10, 170), Rect2(9966, -400, 32, 650), Rect2(10680, 600, 270, 40), Rect2(11070, 600, 180, 40), Rect2(11370, 600, 540, 40), Rect2(10400, 800, 550, 300), Rect2(11070, 800, 420, 300), Rect2(11610, 800, 300, 300), Rect2(11910, 600, 340, 500), Rect2(11892, -400, 64, 830), Rect2(12210, -400, 60, 1400)])
 ground_colour = Color(0.115, 0.095, 0.155, 1)
 edge_colour = Color(0.56, 0.46, 0.76, 1)
 sky_colour = Color(0.05, 0.035, 0.1, 1)
-width = 7115
+width = 12210
 
 [node name="Sky" type="Parallax2D" parent="."]
 z_index = -30
@@ -46,7 +49,7 @@ scroll_scale = Vector2(0.6, 1)
 script = ExtResource("8")
 tint = Color(0.12, 0.09, 0.18, 1)
 tallest = 260.0
-length = 7000.0
+length = 9200.0
 seed = 47
 
 [node name="Entry" type="Marker2D" parent="."]
@@ -70,6 +73,21 @@ place = 1
 script = ExtResource("11")
 position = Vector2(5060, 600)
 place = 2
+
+[node name="Great" type="Node2D" parent="."]
+script = ExtResource("12")
+position = Vector2(7000, 600)
+place = 3
+
+[node name="Unlit" type="Node2D" parent="."]
+script = ExtResource("13")
+position = Vector2(9200, 600)
+place = 4
+
+[node name="Stair" type="Node2D" parent="."]
+script = ExtResource("14")
+position = Vector2(10200, 600)
+place = 5
 
 [node name="Wanderer" parent="." instance=ExtResource("2")]
 position = Vector2(200, 598)
