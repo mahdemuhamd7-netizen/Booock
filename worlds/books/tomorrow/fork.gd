@@ -1,15 +1,23 @@
 extends MorrowPlace
-## 2. The fork. One lamp hangs over the canal, with a handle on each bank. Lit today, tomorrow's city is
-## full of life: a bridge has been built over the canal, but the crowd at the gate stands too thick to pass.
-## Left dark, tomorrow's city is empty: the gate stands open, but the bridge has fallen. He needs both, so
-## he changes his choice half way: lit to cross, dark to go through.
+## 2. The fork. A lamp hangs over the canal, its handle on the near bank. Lit today, tomorrow's city is full
+## of life: a bridge has been built, but the crowd at the gate stands too thick to pass. Left dark, tomorrow's
+## city is empty: the gate stands open, but the bridge has fallen. On the far bank is a second choice, the
+## sluice, and it changes what the first one means: with the canal full, the living city's bridge is drawn up
+## and a boat lies under it, and the empty city's fallen timbers float. So he crosses the living city to open
+## the water, comes back by its boat, and goes through the empty one over what is left of its bridge.
 
 const CANAL := Vector2(300, 620)
 const GATE_X := 1380.0
+const BOAT := Rect2(405, -4, 110, 14)
+const TIMBERS := [Rect2(362, 8, 66, 12), Rect2(492, 8, 66, 12)]
 var lamp := false
+var full_canal := false
 var _seen_full := false
 var _seen_empty := false
 var _bridge: Array[CollisionShape2D] = []
+var _boat: Array[CollisionShape2D] = []
+var _timbers: Array[CollisionShape2D] = []
+var _level := 0.0            # the canal as it is drawn, 1 full
 var _crowd: Array[CollisionShape2D] = []
 var _gate: Array[CollisionShape2D] = []
 var _near: Interactable
@@ -17,28 +25,37 @@ var _far: Interactable
 
 func _build() -> void:
 	_bridge = solids([Rect2(CANAL.x, 0, CANAL.y - CANAL.x, 14)])
+	_boat = solids([BOAT], true)
+	_timbers = solids(TIMBERS, true)
 	_crowd = solids([Rect2(GATE_X - 100, -160, 80, 160)])
 	_gate = solids([Rect2(GATE_X, -200, 40, 200)])
 	_near = choice(Vector2(240, 0), "أشعل الفانوس", func(): _toggle())
-	_far = choice(Vector2(690, 0), "أشعل الفانوس", func(): _toggle())
+	_far = choice(Vector2(690, 0), "افتح السد", func(): _sluice())
 	arch(Vector2(150, 0))
 	arch(Vector2(800, 0))
 
 func _toggle() -> void:
 	lamp = not lamp
-	for t in [_near, _far]:
-		t.prompt = "أطفئ الفانوس" if lamp else "أشعل الفانوس"
+	_near.prompt = "أطفئ الفانوس" if lamp else "أشعل الفانوس"
 	Sound.play(&"lift_stop" if lamp else &"shuffle", global_position + Vector2(460, -180), 0.05, -4.0)
+
+func _sluice() -> void:
+	full_canal = not full_canal
+	_far.prompt = "سد الماء" if full_canal else "افتح السد"
+	Sound.play(&"gate", global_position + Vector2(690, -40), 0.05, -4.0)
 
 func full() -> bool:
 	return ahead() and lamp
 
 func _turned(_ahead: bool) -> void:
-	stand(_bridge, is_solved() or full())
+	stand(_bridge, is_solved() or (full() and not full_canal))
+	stand(_boat, full() and full_canal and not is_solved())
+	stand(_timbers, ahead() and not lamp and full_canal and not is_solved())
 	stand(_crowd, full() and not is_solved())
 	stand(_gate, not ahead() and not is_solved())
 
-func _tick(_delta: float) -> void:
+func _tick(delta: float) -> void:
+	_level = move_toward(_level, 1.0 if full_canal or is_solved() else 0.0, delta * 1.2)
 	var l := at()
 	if not is_solved() and l.x > CANAL.x and l.x < CANAL.y and l.y > 60.0:
 		back_to(Vector2(200, 0) if l.x < (CANAL.x + CANAL.y) * 0.5 else Vector2(720, 0))
@@ -82,19 +99,37 @@ func _draw() -> void:
 				draw_colored_polygon(PackedVector2Array([Vector2(x + c * 34, -340), Vector2(x + c * 34 + 30, -340), Vector2(x + c * 34 + 15, -318)]), [Color(0.8, 0.32, 0.26), Color(0.9, 0.78, 0.5), Color(0.36, 0.5, 0.7)][c % 3])
 	# the canal: dark water, and a bridge tomorrow if the city lives
 	draw_rect(Rect2(CANAL.x, 0, CANAL.y - CANAL.x, 300), Color(0.04, 0.05, 0.08))
+	var wy := lerpf(236.0, 24.0, _level)
+	draw_rect(Rect2(CANAL.x, wy, CANAL.y - CANAL.x, 300.0 - wy), Color(0.16, 0.26, 0.42, 0.75))
 	for k in 8:
-		var y := 30.0 + k * 34.0
+		var y := wy + 4.0 + k * 34.0
+		if y > 292.0:
+			break
 		draw_line(Vector2(CANAL.x + 10, y + sin(_t + k) * 3.0), Vector2(CANAL.y - 10, y + sin(_t * 1.3 + k) * 3.0), Color(0.3, 0.38, 0.55, 0.25), 1.5)
-	if is_solved() or full():
+	if is_solved() or (full() and not full_canal):
 		draw_rect(Rect2(CANAL.x - 4, -4, CANAL.y - CANAL.x + 8, 18), WOOD)
 		for k in 9:
 			draw_line(Vector2(CANAL.x + k * 40, -4), Vector2(CANAL.x + k * 40, 14), WOOD.darkened(0.3), 2.0)
 			draw_line(Vector2(CANAL.x + k * 40, -4), Vector2(CANAL.x + k * 40, -40), WOOD.darkened(0.2), 2.0)
 		draw_line(Vector2(CANAL.x, -40), Vector2(CANAL.y, -40), WOOD.darkened(0.2), 2.5)
+	elif busy:
+		# its two halves drawn up for the boat that lies below
+		for side: float in [1.0, -1.0]:
+			var foot := Vector2(CANAL.x if side > 0.0 else CANAL.y, 0)
+			draw_line(foot, foot + Vector2(side * 44.0, -150), WOOD, 14.0)
+			draw_line(foot + Vector2(side * 44.0, -150), foot + Vector2(-side * 34.0, -190), Color(0.5, 0.45, 0.4), 1.5)
+		var by := sin(_t * 1.3) * 1.5
+		draw_colored_polygon(PackedVector2Array([BOAT.position + Vector2(-14, by), Vector2(BOAT.end.x + 14, BOAT.position.y + by), Vector2(BOAT.end.x - 6, 40 + by), Vector2(BOAT.position.x + 6, 40 + by)]), WOOD.lightened(0.08))
+		draw_line(BOAT.position + Vector2(-14, by), Vector2(BOAT.end.x + 14, BOAT.position.y + by), DAWN.darkened(0.2), 3.0)
 	elif empty:
+		if full_canal:
+			for r: Rect2 in TIMBERS:
+				Textures.rect(self, r, WOOD.lightened(0.05), 0.4)
+				draw_line(r.position, Vector2(r.end.x, r.position.y), DAWN.darkened(0.3), 2.0)
 		draw_rect(Rect2(CANAL.x - 4, -4, 40, 18), WOOD.darkened(0.2))
 		draw_rect(Rect2(CANAL.y - 36, -4, 40, 18), WOOD.darkened(0.2))
-		draw_colored_polygon(PackedVector2Array([Vector2(CANAL.x + 36, 14), Vector2(CANAL.x + 60, 200), Vector2(CANAL.x + 46, 204), Vector2(CANAL.x + 30, 16)]), WOOD.darkened(0.3))
+		if not full_canal:
+			draw_colored_polygon(PackedVector2Array([Vector2(CANAL.x + 36, 14), Vector2(CANAL.x + 60, 200), Vector2(CANAL.x + 46, 204), Vector2(CANAL.x + 30, 16)]), WOOD.darkened(0.3))
 	# the lamp, hung over the canal on a rope between two posts, a handle on each bank
 	for px in [CANAL.x - 40.0, CANAL.y + 40.0]:
 		draw_rect(Rect2(px - 4, -240, 8, 240), WOOD.darkened(0.25))
@@ -104,9 +139,15 @@ func _draw() -> void:
 	draw_rect(Rect2(452, -196, 16, 22), Color(1.0, 0.8, 0.45, 0.9) if lamp else Color(0.2, 0.2, 0.24))
 	if lamp:
 		SoftGlow.paint(self, Vector2(460, -186), 120.0, Color(1.0, 0.76, 0.42, 0.35 + 0.05 * sin(_t * 3.0)))
-	for hx in [240.0, 690.0]:
-		draw_rect(Rect2(hx - 3, -60, 6, 60), WOOD.darkened(0.3))
-		draw_circle(Vector2(hx, -62), 7.0, Color(0.6, 0.5, 0.3))
+	draw_rect(Rect2(237, -60, 6, 60), WOOD.darkened(0.3))
+	draw_circle(Vector2(240, -62), 7.0, Color(0.6, 0.5, 0.3))
+	# the sluice: a wheel on the far bank, and its board in the canal's mouth
+	draw_rect(Rect2(686, -50, 8, 50), WOOD.darkened(0.3))
+	draw_arc(Vector2(690, -56), 16.0, 0, TAU, 18, Color(0.6, 0.5, 0.3), 4.0)
+	for k in 3:
+		var sp := Vector2.from_angle(k * PI / 3.0 + _level * 3.0) * 16.0
+		draw_line(Vector2(690, -56) - sp, Vector2(690, -56) + sp, Color(0.6, 0.5, 0.3), 2.0)
+	draw_rect(Rect2(CANAL.y - 12, 30.0 - 90.0 * _level, 12, 90), WOOD.darkened(0.1))
 	# tomorrow's people: many in the living city, and a thick crowd at the gate; nobody in the empty one
 	if busy:
 		for k in 9:
@@ -133,7 +174,7 @@ func _draw() -> void:
 	# dawn windows: tomorrow's canal, from the near bank; tomorrow's gate, from the far one
 	var w1 := window(Rect2(60, -300, 96, 72))
 	draw_rect(Rect2(w1.position.x + 8, w1.end.y - 18, w1.size.x - 16, 14), Color(0.1, 0.12, 0.2))
-	if lamp:
+	if lamp and not full_canal:
 		draw_rect(Rect2(w1.position.x + 6, w1.end.y - 22, w1.size.x - 12, 4), WOOD)
 		for k in 4:
 			figure(Vector2(w1.position.x + 18 + k * 18, w1.end.y - 22), 14.0, Color(0.4, 0.26, 0.18, 0.8))

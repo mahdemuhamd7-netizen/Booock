@@ -7,6 +7,8 @@ extends Interactable
 const DAWN := Tomorrow.DAWN
 const NIGHT := Tomorrow.NIGHT
 const STONE := Color(0.32, 0.3, 0.36)
+var to := Callable()      ## leads here instead of between today and tomorrow
+var words := ""
 var _t := 0.0
 
 func _ready() -> void:
@@ -16,11 +18,16 @@ func _ready() -> void:
 
 func _name() -> void:
 	var w := get_tree().get_first_node_in_group("tomorrow") as Tomorrow
+	if to.is_valid():
+		prompt = words
+		return
 	prompt = "ارجع لليوم" if w and w.ahead else "اعبر للغد"
 
 func use(by: Node) -> void:
 	var w := get_tree().get_first_node_in_group("tomorrow") as Tomorrow
-	if w:
+	if to.is_valid():
+		to.call()
+	elif w:
 		w.cross()
 	used.emit(by)
 

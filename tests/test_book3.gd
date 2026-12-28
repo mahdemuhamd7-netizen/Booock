@@ -237,26 +237,73 @@ func _run() -> void:
 	check(PM.book(B).events.get("city", false), "he has seen the city empty and thriving")
 	await walk(1900.0)
 	check(w.global_position.x > 1850.0, "over the bridge built by tomorrow")
+	await walk(2400.0)
+	check(w.global_position.x < 2400.0 and not W.solved(1), "the living city's crowd holds the gate")
 	await use(1900.0)
 	await use(1790.0)
-	check(not f.lamp, "the lamp put out from the far bank")
+	check(f.full_canal, "the sluice opened from the far bank")
 	await use(1900.0)
+	await walk(1745.0)
+	await hop(1560.0)
+	await hop(1370.0)
+	check(w.global_position.x < 1400.0 and w.global_position.y < 610.0, "back over the boat, the bridge drawn up %s" % w.global_position)
+	await use(1250.0)
+	await use(1340.0)
+	check(not f.lamp, "the lamp put out")
+	await use(1250.0)
+	await walk(1375.0)
+	await hop(1495.0)
+	await hop(1625.0)
+	await hop(1745.0)
+	check(w.global_position.x > 1715.0 and w.global_position.y < 610.0, "over the empty city's floating timbers %s" % w.global_position)
 	await walk(2560.0)
 	check(W.solved(1), "through the empty city's open gate")
 
-	# 3. the builder's yard: bricks stacked, ladder leant, shutter shut
+	# 3. the builder's yard: first what helps tomorrow and spoils the day after, then what serves both
 	var y: Node = W.get_node("Yard")
+	var good: Array = []
+	for br in 3:
+		for la in [false, true]:
+			for sh in [false, true]:
+				y.bricks = br; y.ladder = la; y.shutter = sh; y.second = true
+				if br != 0 and y.built_boards() and y.door_dry():
+					good.append([br, la, sh])
+	check(good == [[2, true, true]], "one way of twelve serves both days: %s" % [good])
+	y.bricks = 0; y.ladder = false; y.shutter = true; y.second = false
 	await use(2800.0)
 	await use(3000.0)
 	await use(3290.0)
 	await use(3380.0)
-	check(y.built_wall() and y.built_boards(), "the dawn window shows a wall and boards: %s %s %s" % [y.bricks, y.ladder, y.shutter])
+	check(y.built_wall() and y.built_boards(), "wall and boards by tomorrow: %s %s %s" % [y.bricks, y.ladder, y.shutter])
 	await use(2800.0)
 	await walk(3120.0)
 	await hop(3185.0)
 	await hop(3300.0)
 	await hop(3460.0)
-	check(W.solved(2), "up the wall and the scaffold to the ledge: %s" % [w.global_position])
+	check(w.global_position.y < 410.0, "up on the ledge %s" % w.global_position)
+	await use(3480.0)
+	check(y.second, "one day further")
+	await walk(3700.0, 90)
+	check(w.global_position.x < 3570.0 and not W.solved(2), "the plaster never dried behind the shut window")
+	await walk(3420.0)
+	await walk(3340.0)
+	await walk(3260.0)
+	await frames(40)
+	await walk(3200.0)
+	await walk(3100.0)
+	await use(2800.0)
+	check(not ahead() and not y.second, "back to today")
+	await use(3380.0)
+	await use(3000.0)
+	check(y.shutter and y.bricks == 2 and y.built_boards(), "the window open, and the bricks hold the ladder's foot")
+	await use(2800.0)
+	await walk(3140.0)
+	await hop(3210.0)
+	await hop(3300.0)
+	await hop(3460.0)
+	await use(3480.0)
+	await walk(3640.0)
+	check(W.solved(2), "through the dry door the day after: %s" % [w.global_position])
 
 	# 4. the corridor of danger: the post knocked upright, the valve shut, then through tomorrow
 	var d: Node = W.get_node("Danger")
@@ -301,9 +348,21 @@ func _run() -> void:
 	var c: Node = W.get_node("Clock")
 	await use(6350.0)
 	check(not ahead(), "today at the clock")
+	var ways := 0
+	for i in 27:
+		c.poured = [i % 3, i / 3 % 3, i / 9]
+		if c.water() == 3 and c.small() == 2:
+			ways += 1
+	c.poured = [0, 0, 0]
+	check(ways == 2, "two ways of 27 lift the float and clear the doorway: %d" % ways)
 	await use(6500.0)
 	await use(6580.0)
-	check(c.water() == 3, "three drops poured: %s" % c.water())
+	check(c.water() == 3 and c.small() != 2, "one and two drops lift the float, and leave the bar down")
+	await use(6500.0)
+	await use(6500.0)
+	await use(6580.0)
+	await use(6660.0)
+	check(c.water() == 3 and c.small() == 2, "four in the tower and two in the small basin: %d %d" % [c.water(), c.small()])
 	await walk(6750.0)
 	await hop(6830.0)
 	await frames(10)
