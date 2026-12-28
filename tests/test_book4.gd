@@ -1,0 +1,258 @@
+extends SceneTree
+## Book 4, the living shadow: its places played with the real controls, and the ways round each that must not
+## work. The layout of the two doors is counted in tests/doors_solver.py.
+
+var passed := 0
+var failed := 0
+var PM: Node
+var W: Node
+var w: CharacterBody2D
+const B := &"wing2_book1"
+
+func check(ok: bool, what: String) -> void:
+	if ok:
+		passed += 1
+	else:
+		failed += 1
+	print("PASS " if ok else "FAIL ", what)
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+func press(action: String, hold := 2) -> void:
+	Input.action_press(action)
+	await frames(hold)
+	Input.action_release(action)
+	await frames(2)
+
+## walks until past x, or gives up; true if he got there
+func walk(x: float, limit := 600) -> bool:
+	var act := "move_right" if x > w.global_position.x else "move_left"
+	var dir := signf(x - w.global_position.x)
+	Input.action_press(act)
+	for i in limit:
+		await physics_frame
+		if (x - w.global_position.x) * dir <= 0.0:
+			break
+	Input.action_release(act)
+	await frames(12)
+	return absf(x - w.global_position.x) < 40.0
+
+func leap(act: String, hold := 34) -> void:
+	Input.action_press(act)
+	Input.action_press("jump")
+	await frames(hold)
+	Input.action_release("jump")
+	Input.action_release(act)
+	await frames(30)
+
+func release_all() -> void:
+	for a in ["move_left", "move_right", "move_down", "jump", "attack"]:
+		Input.action_release(a)
+	await frames(2)
+
+var demo := OS.get_environment("DEMO") != ""
+
+func talk_through() -> void:
+	var box: Node = W.get_node("UI/DialogueBox")
+	for i in 40:
+		if not box.is_open():
+			break
+		if demo:
+			await frames(90)
+		box.advance()
+		await frames(4)
+	await frames(30)
+
+func enter() -> void:
+	if W:
+		W.queue_free()
+		await frames(3)
+	W = load("res://worlds/books/living_shadow/living_shadow.tscn").instantiate()
+	root.add_child(W)
+	w = W.get_node("Wanderer")
+	await frames(20)
+
+
+func solved(k: String) -> bool:
+	return PM.has(B, "puzzles", k)
+
+
+func until(cond: Callable, limit := 900) -> bool:
+	for i in limit:
+		if cond.call():
+			return true
+		await physics_frame
+	return false
+
+func use(x: float) -> void:
+	await walk(x)
+	await frames(4)
+	await press("interact")
+	await frames(16)
+
+func hold(act: String, n: int) -> void:
+	Input.action_press(act)
+	await frames(n)
+	Input.action_release(act)
+
+func put(x: float) -> void:
+	w.global_position = Vector2(x, 598)
+	w.velocity = Vector2.ZERO
+	w.reset_physics_interpolation()
+	await frames(10)
+
+func sx() -> float:
+	return W.shade.global_position.x
+
+## the two dark stretches, with the lamp at `lamp`
+func darks(lamp: float) -> void:
+	await use(lamp)
+	await walk(1420.0)
+	await frames(80)
+	await walk(1800.0)
+	await frames(80)
+	await walk(1880.0)
+	await until(func(): return W.get_node("Waiting").dark[0].lit, 300)
+	await walk(2240.0)
+	await until(func(): return W.get_node("Waiting").dark[1].lit, 300)
+	await walk(2620.0)
+
+func _run() -> void:
+	PM = root.get_node("ProgressManager")
+	PM.save_path = "user://test_book4.json"
+	if demo:
+		root.get_node("Settings").change("language", "ar")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PM.save_path))
+	PM.reset()
+	PM.abilities.append("time_stop")
+	await enter()
+	await talk_through()
+	check(not W.shade.alive, "no shadow of his own before a lamp is lit")
+	var only := OS.get_environment("ONLY")
+	if only in ["", "wait"]:
+		await _wait()
+	if only in ["", "bridge"]:
+		await _bridge()
+	if only in ["", "doors"]:
+		await _doors()
+	await release_all()
+	print("%d passed, %d failed" % [passed, failed])
+	quit(1 if failed else 0)
+
+func _wait() -> void:
+	await walk(640.0)
+	await walk(1040.0)
+	await frames(200)
+	await walk(1200.0, 60)
+	check(w.global_position.x < 1062.0, "the far door is shut without a shadow")
+	await use(430.0)
+	check(W.shade.alive, "a lamp lit, his shadow rises")
+	await walk(640.0)
+	await frames(70)
+	await walk(1040.0)
+	check(await until(func(): return absf(sx() - 640.0) < 30.0, 200), "the shadow comes to the stone after him")
+	await walk(1130.0)
+	check(w.global_position.x > 1090.0, "through the door it holds open")
+	await walk(1000.0)
+	check(w.global_position.x < 1050.0, "and he can always go back through it")
+	await put(1880.0)
+	await walk(2100.0, 120)
+	await frames(60)
+	check(w.global_position.x < 1900.0, "the dark takes him back: %.0f" % w.global_position.x)
+	await darks(1190.0)
+	check(not W.solved(0), "the two-second lamp leaves no time")
+	await darks(1300.0)
+	check(W.solved(0), "with the six-second lamp, across both: %.0f" % w.global_position.x)
+
+func _bridge() -> void:
+	var o := 2640.0
+	var n: Node = W.get_node("Bridge")
+	await put(o + 60.0)
+	await talk_through()
+	await walk(o + 700.0, 200)
+	check(w.global_position.x < o + 440.0, "the bars stop him")
+	await use(o + 110.0)
+	await walk(o + 425.0)
+	await hold("move_right", 170)
+	check(await until(func(): return n.stones[0].pressed(), 300), "the shadow walks on past the bars, over a shadow, to the stone")
+	await walk(o + 960.0, 300)
+	check(w.global_position.x > o + 920.0, "the bridge holds while he crosses: %.0f" % (w.global_position.x - o))
+	await frames(30)
+	check(n.done_first(), "the first gap is behind him")
+	# the second gap, with the lamp at each stop
+	for s in [2, 0]:
+		await until(func(): return n.stop == s, 1)
+		while n.stop != s:
+			await use(o + 1620.0)
+		await use(o + 1700.0 - n.STOPS[s])
+		await walk(o + 1660.0)
+		await hold("move_right", 260)
+		await frames(200)
+		check(not n.stones[1].pressed() and not W.shade.alive, "the lamp at %d: the shadow does not get across" % int(n.STOPS[s]))
+	while n.stop != 1:
+		await use(o + 1620.0)
+	await use(o + 1300.0)
+	await walk(o + 1665.0)
+	await frames(200)
+	# up to the end of the first shadow a little at a time, then the leap
+	for k in 12:
+		if sx() > o + 1700.0 + 165.0:
+			break
+		await hold("move_right", 9)
+		await frames(200)
+	check(sx() > o + 1840.0 and sx() < o + 1905.0, "the shadow stands at the end of the pillar's shadow: %.0f" % (sx() - o - 1700.0))
+	Input.action_press("move_right")
+	await frames(3)
+	Input.action_press("jump")
+	await frames(30)
+	Input.action_release("jump")
+	await frames(130)
+	Input.action_release("move_right")
+	check(await until(func(): return n.stones[1].pressed(), 300), "it leaps the break and reaches the stone")
+	await walk(o + 2390.0, 300)
+	check(W.solved(1), "over the second gap: %.0f" % (w.global_position.x - o))
+
+func plan(steps: Array, r: RandomNumberGenerator = null) -> void:
+	for s: Array in steps:
+		var n: int = s[1]
+		if r:
+			n += r.randi_range(-8, 8)
+		if s[0] == 0:
+			await frames(n)
+		else:
+			await hold("move_right" if s[0] > 0 else "move_left", n)
+
+func _doors() -> void:
+	var o := 5060.0
+	var n: Node = W.get_node("Doors")
+	await put(o + 60.0)
+	await talk_through()
+	# up against his first door, back to the stone, wait there until the shadow is through, then on
+	var way := func() -> void:
+		await walk(o + n.x_of(17), 400)
+		await hold("move_right", 75)
+		await walk(n.his[0].global_position.x)
+		await until(func(): return sx() > o + n.x_of(18) + 14.0, 400)
+	await use(o + 110.0)
+	await way.call()
+	check(not (sx() > o + n.x_of(18)), "the one-second lamp: the shadow is not through")
+	await use(o + 170.0)
+	await walk(o + 330.0)
+	await frames(200)
+	check(W.shade.global_position.y > 700.0, "the bars in the floor drop the shadow to the street below")
+	await way.call()
+	check(sx() > o + n.x_of(18), "he goes back to the stone in time and the shadow is through its door")
+	await walk(o + n.x_of(21), 500)
+	check(w.global_position.x > o + n.x_of(18), "his door, held by the shadow kept behind its own: %.0f, shadow %.0f" % [w.global_position.x - o, sx() - o])
+	for i in 6:
+		if W.solved(2):
+			break
+		await walk(n.his[1].global_position.x)
+		await until(func(): return sx() > o + n.x_of(30) + 14.0, 300)
+		await walk(o + n.x_of(46) + 10.0, 400)
+	check(W.solved(2), "through the second door: %.0f, shadow %.0f" % [w.global_position.x - o, sx() - o])

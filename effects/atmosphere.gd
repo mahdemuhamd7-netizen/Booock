@@ -18,6 +18,10 @@ const MOODS := {
 	&"wing1_book3": {"fog": Color(0.66, 0.62, 0.86), "fog_a": 0.14, "mist": Color(0.86, 0.8, 0.96),
 		"shaft": Color(1.0, 0.84, 0.6), "slant": -1.2, "rim": Color(1.0, 0.82, 0.58), "from": Vector2(1.0, -0.35),
 		"open": [Vector2(-200, 3800), Vector2(5000, 6880)]},
+	# the town that does not trust the light: a violet night, the lamps' own gold at his edge
+	&"wing2_book1": {"fog": Color(0.42, 0.34, 0.6), "fog_a": 0.14, "mist": Color(0.5, 0.42, 0.7),
+		"shaft": Color(0.6, 0.5, 0.86), "slant": 0.8, "rim": Color(1.0, 0.8, 0.5), "from": Vector2(-0.5, -1.0),
+		"open": [Vector2(-200, 1000)]},
 	# the library: lamp and window light, amber from above
 	&"library": {"rim": Color(1.0, 0.76, 0.44), "from": Vector2(-0.3, -1.0)},
 }

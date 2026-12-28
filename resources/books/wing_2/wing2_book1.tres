@@ -7,4 +7,6 @@ script = ExtResource("1_1wb8f")
 id = &"wing2_book1"
 title = "الظل الحي"
 wing_id = 2
+world_scene = "res://worlds/books/living_shadow/living_shadow.tscn"
+description = "مدينة لا تثق بالضوء، ظلالها أطول من مبانيها."
 cover_colour = Color(0.252, 0.20249999, 0.35099998, 1)

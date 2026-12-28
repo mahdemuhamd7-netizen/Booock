@@ -1,0 +1,72 @@
+class_name ShadowLamp
+extends Interactable
+## A street lamp that wakes the Wanderer's shadow. The beads hanging under it say how many seconds the shadow
+## stays behind; past the end of its light there is no shadow at all.
+
+@export var delay := 3.0
+@export var light_reach := 1400.0
+var _t := 0.0
+var _glow := 0.0
+
+func _init(at := Vector2.ZERO, late := 3.0, far := 1400.0) -> void:
+	position = at
+	delay = late
+	light_reach = far
+
+func _ready() -> void:
+	prompt = "أشعل الفانوس"
+	reach = 34.0
+	reach_up = 80.0
+	z_index = -1
+
+func world() -> LivingShadow:
+	return get_tree().get_first_node_in_group("living_shadow") as LivingShadow
+
+func is_lit() -> bool:
+	return world().lamp == self
+
+func reaches(p: Vector2) -> bool:
+	return absf(p.x - global_position.x) <= light_reach
+
+func use(by: Node) -> void:
+	world().light(self)
+	Sound.play(&"lantern", global_position + Vector2(0, -120))
+	used.emit(by)
+
+func _process(delta: float) -> void:
+	_t += delta
+	_glow = move_toward(_glow, 1.0 if is_lit() else 0.0, delta * 3.0)
+	if OnScreen.near(self, 500.0):
+		queue_redraw()
+
+func _draw() -> void:
+	const IRON := Color(0.13, 0.11, 0.17)
+	var head := Vector2(0, -150)
+	var flick := 1.0 + 0.05 * sin(_t * 9.0) + 0.04 * sin(_t * 23.0)
+	if _glow > 0.0:
+		SoftGlow.paint(self, head, 330.0 * flick, Color(LivingShadow.LAMP, 0.26 * _glow))
+		SoftGlow.paint(self, head, 90.0 * flick, Color(LivingShadow.LAMP, 0.5 * _glow))
+		draw_colored_polygon(PackedVector2Array([head + Vector2(-10, 14), head + Vector2(10, 14), Vector2(120, 0), Vector2(-120, 0)]), Color(LivingShadow.LAMP, 0.07 * _glow))
+	if highlighted:
+		SoftGlow.paint(self, head, 70.0, Color(LivingShadow.LAMP, 0.25))
+	draw_rect(Rect2(-3, -128, 6, 128), IRON)
+	draw_rect(Rect2(-2, -128, 1.5, 128), IRON.lightened(0.18))
+	draw_rect(Rect2(-12, -8, 24, 8), IRON.lightened(0.05))
+	draw_rect(Rect2(-7, -14, 14, 6), IRON)
+	# the lantern's cage
+	draw_colored_polygon(PackedVector2Array([head + Vector2(-15, -14), head + Vector2(15, -14), head + Vector2(0, -32)]), IRON)
+	var glass := Color(0.17, 0.15, 0.22).lerp(LivingShadow.LAMP, _glow)
+	draw_colored_polygon(PackedVector2Array([head + Vector2(-12, -14), head + Vector2(12, -14), head + Vector2(8, 14), head + Vector2(-8, 14)]), glass)
+	draw_line(head + Vector2(0, -14), head + Vector2(0, 14), IRON, 1.5)
+	draw_rect(Rect2(head + Vector2(-11, 14), Vector2(22, 8)), IRON)
+	draw_arc(head + Vector2(0, -36), 5.0, 0, TAU, 12, IRON, 2.0)
+	# the beads: a second each, on an arm of their own
+	var n := int(delay)
+	var x0 := -(n - 1) * 9.0
+	draw_line(Vector2(x0 - 8, -104), Vector2(-x0 + 8, -104), IRON.lightened(0.1), 3.0)
+	for k in n:
+		var b := Vector2(x0 + k * 18.0, -88)
+		draw_line(b + Vector2(0, -16), b, IRON.lightened(0.15), 1.0)
+		if _glow > 0.0:
+			SoftGlow.paint(self, b, 15.0, Color(LivingShadow.SHADE, 0.6 * _glow))
+		draw_circle(b, 5.5, Color(0.3, 0.26, 0.4).lerp(LivingShadow.SHADE.lightened(0.25), _glow), true, -1.0, true)
