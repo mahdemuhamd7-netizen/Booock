@@ -45,11 +45,13 @@ const CLIMB := [
 	[-10.0, 0], [-80.0, 1], [-150.0, 0], [-220.0, 1], [-290.0, 0], [-360.0, 1], [-430.0, 0],
 ]
 
-const STONE := Color(0.19, 0.165, 0.14)
-const STONE_DARK := Color(0.11, 0.095, 0.08)
-const WOOD := Color(0.13, 0.095, 0.07)
+const STONE := Color(0.29, 0.225, 0.185)
+const STONE_DARK := Color(0.2, 0.15, 0.125)
+const WOOD := Color(0.2, 0.135, 0.095)
 const GOLD := Color(0.95, 0.72, 0.42)
-const EDGE := Color(0.66, 0.5, 0.31)     # the lit lip on everything that can be stood on, and only on that
+const LIT := Color(0.3, 0.2, 0.14)       # wood that is stood on or used
+const ART := "res://worlds/library_heart/art/%s.png"
+const EDGE := Painted.GOLD     # the lit lip on everything that can be stood on, and only on that
 const ARCHIVE_LAMPS := [3480.0, 3880.0, 4280.0, 4680.0]
 const LAMP_Y := 800.0
 const WINDOWS := [CENTER_X - 560.0, CENTER_X, CENTER_X + 560.0]   # the great windows of the far wall
@@ -343,7 +345,7 @@ func _paint() -> void:
 			continue
 		_line(Vector2(x, FLOOR_Y + 6), Vector2(x - 8, FLOOR_Y + 34), Color(0, 0, 0, 0.35), 1.5)
 	# the landing over the well: planks, with a mark pointing down
-	_rect(Rect2(WELL.position.x, FLOOR_Y, WELL.size.x, 14), WOOD)
+	_beam(Rect2(WELL.position.x, FLOOR_Y, WELL.size.x, 16), LIT)
 	_edge(WELL)
 	for k in 9:
 		_line(Vector2(WELL.position.x + 8 + k * 30.0, FLOOR_Y + 2), Vector2(WELL.position.x + 8 + k * 30.0, FLOOR_Y + 12), WOOD.darkened(0.4), 2.0)
@@ -353,27 +355,19 @@ func _paint() -> void:
 	for i in SHELVES.size():
 		var s: Array = SHELVES[i]
 		_rect(Rect2(s[0], s[2], s[1] - s[0], FLOOR_Y - s[2]), WOOD.darkened(0.35))
-		_rect(Rect2(s[0] - 6, s[2], s[1] - s[0] + 12, 14), WOOD)
+		_beam(Rect2(s[0] - 6, s[2], s[1] - s[0] + 12, 16), LIT)
 		_edge(Rect2(s[0] - 6, s[2], s[1] - s[0] + 12, 0))
-		_rect(Rect2(s[0], s[2], 8, FLOOR_Y - s[2]), WOOD)
-		_rect(Rect2(s[1] - 8, s[2], 8, FLOOR_Y - s[2]), WOOD)
+		_beam(Rect2(s[0], s[2] + 14, 10, FLOOR_Y - s[2] - 14), LIT)
+		_beam(Rect2(s[1] - 10, s[2] + 14, 10, FLOOR_Y - s[2] - 14), LIT)
 		for sp in _spines[i]:
 			var r: Rect2 = sp[0]
 			if sp[2]:
 				# a spine the Blankness has touched: pale, unreadable
-				_rect(r, Color(0.86, 0.84, 0.8, 0.8))
+				_book(r, Color(0.62, 0.6, 0.56))
 			else:
-				_rect(r, sp[1])
-				_line(r.position + Vector2(1, 5), r.position + Vector2(r.size.x - 1, 5), GOLD.darkened(0.55), 1.0)
+				_book(r, sp[1])
 	# the stone index on its plinth (its carved names glow in IndexGlow)
-	_rect(Rect2(INDEX_X - 170, FLOOR_Y - 40, 340, 40), STONE)
-	_rect(Rect2(INDEX_X - 150, FLOOR_Y - 52, 300, 14), STONE.lightened(0.05))
-	var slab := PackedVector2Array([
-		Vector2(INDEX_X - 130, FLOOR_Y - 52), Vector2(INDEX_X - 122, 270), Vector2(INDEX_X - 60, 236),
-		Vector2(INDEX_X + 60, 236), Vector2(INDEX_X + 122, 270), Vector2(INDEX_X + 130, FLOOR_Y - 52),
-	])
-	_poly(slab, STONE)
-	_pline(slab, Color(0, 0, 0, 0.6), 3.0)
+	_pic("index", Rect2(INDEX_X - 177, FLOOR_Y - 391, 354, 394))
 	_draw_stairs()
 	_draw_galleries()
 	_draw_bridge()
@@ -384,7 +378,7 @@ func _paint() -> void:
 ## Far wall, curved bands of books, the dome and the great door frames of the six wings.
 func _draw_hall_shell() -> void:
 	# far wall of the round hall, darkest at the top
-	_rect(Rect2(HALL_X0, TOP_Y, HALL_W, LEVELS[2] - TOP_Y), Color(0.05, 0.043, 0.037))
+	_rect(Rect2(HALL_X0, TOP_Y, HALL_W, LEVELS[2] - TOP_Y), Color(0.13, 0.094, 0.072))
 	for wx in WINDOWS:
 		_window(wx, 190.0 if wx == CENTER_X else 150.0)
 	for l in 3:
@@ -401,7 +395,7 @@ func _draw_hall_shell() -> void:
 			_line(Vector2(x, ry), Vector2(x, ry - 26.0), STONE.darkened(0.4), 2.0)
 		_pline(rim + PackedVector2Array(), STONE.darkened(0.25), 2.0)
 	for sp in _rings:
-		_rect(sp[0], sp[1])
+		_book(sp[0], sp[1])
 	# the dome: ribs rising from the top storey's walls to a round opening of light
 	var crown := Vector2(CENTER_X, TOP_Y + 40.0)
 	var spring := LEVELS[2] - 300.0
@@ -445,7 +439,7 @@ func _draw_hall_shell() -> void:
 
 ## Solid stone, the archive hall and the deep archive's passage.
 func _draw_below() -> void:
-	var rock := Color(0.07, 0.06, 0.055)
+	var rock := Color(0.12, 0.09, 0.08)
 	var room: Rect2 = L.HIDDEN.top_reading_room[0]
 	var rocks := [
 		Rect2(-200, TOP_Y - 300, HALL_X0 + 200, LEVELS[2] - TOP_Y + 300),
@@ -470,7 +464,7 @@ func _draw_below() -> void:
 	_rect(room, Color(0.1, 0.085, 0.07))
 	# the archive hall: cold, orderly, long low shelves and reading tables
 	var arch := Rect2(HALL_X0, FLOOR_Y + SLAB, HALL_W, LOWER_Y - FLOOR_Y - SLAB)
-	_rect(arch, Color(0.06, 0.07, 0.085))
+	_rect(arch, Color(0.1, 0.1, 0.115))
 	for row in 3:
 		var y := FLOOR_Y + SLAB + 90.0 + row * 130.0
 		_rect(Rect2(HALL_X0 + 340, y, HALL_W - 700, 8), Color(0.16, 0.17, 0.2))
@@ -479,7 +473,7 @@ func _draw_below() -> void:
 		while x < HALL_X1 - 370.0:
 			var bw := 7.0 + fmod(x * 0.31 + row, 7.0)
 			var c := Color(0.2, 0.24, 0.32).lerp(Color(0.5, 0.55, 0.62), fmod(i * 0.37, 1.0) * 0.5)
-			_rect(Rect2(x, y - 36.0, bw, 36.0), c)
+			_book(Rect2(x, y - 36.0, bw, 36.0), c)
 			x += bw + 2.0
 			i += 1
 	_draw_archive_furniture()
@@ -601,8 +595,8 @@ func _draw_stairs() -> void:
 		_rect(Rect2(r.position + Vector2(10, 14), Vector2(r.size.x - 20, 22)), WOOD.darkened(0.45))
 		for k in 7:
 			var bx := r.position.x + 14.0 + k * 13.0
-			_rect(Rect2(bx, r.position.y + 15, 10, 18), Color.from_hsv(0.03 + 0.01 * k, 0.4, 0.22))
-		_rect(Rect2(r.position - Vector2(4, 0), Vector2(r.size.x + 8, 14)), STONE)
+			_book(Rect2(bx, r.position.y + 14, 12, 20), Color.from_hsv(0.03 + 0.01 * k, 0.45, 0.3))
+		_beam(Rect2(r.position - Vector2(4, 0), Vector2(r.size.x + 8, 16)), LIT)
 		_edge(r.grow_individual(4, 0, 4, 0))
 		_line(r.position + Vector2(r.size.x * 0.5, 36), r.position + Vector2(r.size.x * 0.5, 64), Color(0, 0, 0, 0.5), 3.0)
 
@@ -616,7 +610,7 @@ func _draw_bridge() -> void:
 	while hx < x1:
 		_line(Vector2(hx, y), Vector2(hx, y - 560.0), iron, 3.0)
 		hx += 300.0
-	_rect(Rect2(x0, y, x1 - x0, 14), WOOD)
+	_beam(Rect2(x0, y, x1 - x0, 16), LIT)
 	_rect(Rect2(x0, y + 14, x1 - x0, 6), WOOD.darkened(0.4))
 	_edge(Rect2(x0, y, x1 - x0, 0))
 	var px := x0
@@ -692,13 +686,7 @@ func _draw_details() -> void:
 		_open_book(Vector2(tx + 86, LOWER_Y - 46))
 	# the index cabinet of little drawers, by the memory scribe
 	var cab := Rect2(HALL_X0 + 330, LOWER_Y - 120, 110, 120)
-	_rect(cab, Color(0.2, 0.15, 0.1))
-	for r in 5:
-		for c in 3:
-			var d := Rect2(cab.position.x + 8 + c * 33.0, cab.position.y + 8 + r * 22.0, 28, 17)
-			_rect(d, Color(0.27, 0.2, 0.13))
-			_rect(Rect2(d.get_center() - Vector2(3, 1), Vector2(6, 3)), GOLD.darkened(0.4))
-	_rect(Rect2(cab.position.x - 6, cab.position.y - 8, cab.size.x + 12, 8), Color(0.25, 0.18, 0.11))
+	_pic("drawers", Rect2(cab.position + Vector2(-10, -16), Vector2(130, 140)))
 	# flagstones of the archive floor
 	for k in int(HALL_W / 90.0):
 		var x := HALL_X0 + k * 90.0 + (k % 2) * 20.0
@@ -724,50 +712,17 @@ func _draw_details() -> void:
 func _window(cx: float, w: float) -> void:
 	var foot := WINDOW_FOOT
 	var top := foot - 430.0 - (40.0 if cx == CENTER_X else 0.0)
-	var frame := _lancet(cx, w + 30.0, top - 18.0, foot + 16.0)
-	_poly(frame, STONE.darkened(0.15))
-	_poly(_lancet(cx, w, top, foot), Color(0.42, 0.24, 0.1))
-	_poly(_lancet(cx, w - 26.0, top + 22.0, foot - 10.0), Color(0.62, 0.38, 0.16))
-	var lead := Color(0.12, 0.09, 0.07)
-	for k in [-1, 0, 1]:
-		var x: float = cx + k * w / 3.0
-		_line(Vector2(x, foot), Vector2(x, top + w * 0.55 + absf(k) * 20.0), lead, 4.0)
-	var y := foot - 60.0
-	while y > top + w * 0.6:
-		_line(Vector2(cx - w * 0.5, y), Vector2(cx + w * 0.5, y), lead, 3.0)
-		y -= 70.0
-	var rose := Vector2(cx, top + w * 0.42)
-	_circle(rose, w * 0.2, lead)
-	_circle(rose, w * 0.2 - 4.0, Color(0.72, 0.46, 0.2))
-	for k in 6:
-		var a := k * TAU / 6.0
-		_line(rose, rose + Vector2(cos(a), sin(a)) * w * 0.2, lead, 2.5)
-	_rect(Rect2(cx - w * 0.5 - 24.0, foot + 10.0, w + 48.0, 12.0), STONE)
-	_rect(Rect2(cx - w * 0.5 - 24.0, foot + 10.0, w + 48.0, 2.0), GOLD.darkened(0.5))
-
-func _lancet(cx: float, w: float, top: float, foot: float) -> PackedVector2Array:
-	var pts := PackedVector2Array([Vector2(cx - w * 0.5, foot)])
-	var spring := top + w * 0.9
-	for k in 9:
-		var t := k / 8.0
-		pts.append(Vector2(cx - w * 0.5 + t * w * 0.5, lerpf(spring, top, sin(t * PI * 0.5))))
-	for k in range(1, 9):
-		var t := k / 8.0
-		pts.append(Vector2(cx + t * w * 0.5, lerpf(top, spring, 1.0 - cos(t * PI * 0.5))))
-	pts.append(Vector2(cx + w * 0.5, foot))
-	return pts
+	_pic("window", Rect2(cx - w * 0.5 - 28.0, top - 26.0, w + 56.0, foot + 28.0 - top + 26.0))
 
 ## Old gold on the stone between hall and wings: bands down the shaft, a capital over each door,
 ## a base under each floor.
 func _column_trim(x: float, y0: float, y1: float) -> void:
 	if y1 - y0 < 60.0:
 		return
-	var y := y0 + 70.0
-	while y < y1 - 70.0:
-		_rect(Rect2(x - 2, y, 64, 4), GOLD.darkened(0.5))
-		_rect(Rect2(x + 22, y - 8, 16, 20), STONE.lightened(0.04))
-		_rect(Rect2(x + 27, y - 3, 6, 10), GOLD.darkened(0.4))
-		y += 150.0
+	# the painted shaft, cut to each tile it crosses
+	var part := Rect2(x, y0, 60, y1 - y0).intersection(_clip)
+	if part.has_area():
+		_canvas.draw_texture_rect_region(Painted.of(ART, "shaft"), part, Rect2((part.position - Vector2(x, y0)) * 2.0, part.size * 2.0), Color(0.86, 0.82, 0.8))
 	_rect(Rect2(x - 14, y1 - 26, 88, 26), STONE.lightened(0.06))
 	_rect(Rect2(x - 14, y1 - 26, 88, 3), GOLD.darkened(0.4))
 	_rect(Rect2(x - 8, y1 - 14, 76, 3), GOLD.darkened(0.55))
@@ -776,11 +731,11 @@ func _column_trim(x: float, y0: float, y1: float) -> void:
 
 func _table(base: Vector2, w: float) -> void:
 	var top := base.y - 46.0
-	_rect(Rect2(base.x, top, w, 8), Color(0.24, 0.17, 0.11))
-	_rect(Rect2(base.x, top + 8, w, 3), Color(0.15, 0.1, 0.07))
-	_rect(Rect2(base.x + 10, top + 8, 8, 38), Color(0.17, 0.12, 0.08))
-	_rect(Rect2(base.x + w - 18, top + 8, 8, 38), Color(0.17, 0.12, 0.08))
-	_rect(Rect2(base.x + 18, top + 28, w - 36, 4), Color(0.14, 0.1, 0.07))
+	_beam(Rect2(base.x, top, w, 8), Color(0.24, 0.17, 0.11))
+	_beam(Rect2(base.x, top + 8, w, 3), Color(0.15, 0.1, 0.07))
+	_beam(Rect2(base.x + 10, top + 8, 8, 38), Color(0.17, 0.12, 0.08))
+	_beam(Rect2(base.x + w - 18, top + 8, 8, 38), Color(0.17, 0.12, 0.08))
+	_beam(Rect2(base.x + 18, top + 28, w - 36, 4), Color(0.14, 0.1, 0.07))
 
 func _candle(base: Vector2, h: float) -> void:
 	_glow(base - Vector2(0, h + 5), 42.0, Color(1.0, 0.75, 0.4, 0.4))
@@ -806,19 +761,7 @@ func _page(p: Vector2, tilt: float) -> void:
 	_poly(PackedVector2Array([p, p + d * 16.0, p + d * 16.0 + Vector2(-2, -3), p + Vector2(-2, -3)]), Color(0.86, 0.83, 0.76, 0.75))
 
 func _banner(top: Vector2, h: float) -> void:
-	var w := 70.0
-	_line(top + Vector2(-w * 0.5 - 8, 0), top + Vector2(w * 0.5 + 8, 0), Color(0.24, 0.18, 0.1), 5.0)
-	var pts := PackedVector2Array([top + Vector2(-w * 0.5, 0), top + Vector2(w * 0.5, 0), top + Vector2(w * 0.5, h)])
-	for k in 5:
-		var t := 1.0 - (k + 0.5) / 5.0
-		pts.append(top + Vector2(-w * 0.5 + w * t, h - (22.0 if k % 2 == 0 else 4.0)))
-	pts.append(top + Vector2(-w * 0.5, h - 10))
-	_poly(pts, Color(0.26, 0.07, 0.06))
-	_rect(Rect2(top.x - w * 0.5 + 6, top.y + 4, 4, h - 30), GOLD.darkened(0.45))
-	_rect(Rect2(top.x + w * 0.5 - 10, top.y + 4, 4, h - 30), GOLD.darkened(0.45))
-	# the library's ring, sewn in gold
-	_arcd(top + Vector2(0, h * 0.4), 16.0, 0.0, TAU, 24, GOLD.darkened(0.3), 3.0)
-	_circle(top + Vector2(0, h * 0.4), 4.0, GOLD.darkened(0.3))
+	_pic("banner", Rect2(top + Vector2(-48, -10), Vector2(96, h + 25.0)))
 
 func _web(corner: Vector2, dir: int, r: float) -> void:
 	var col := Color(0.8, 0.78, 0.74, 0.18)
@@ -887,6 +830,19 @@ func _rect(r: Rect2, col: Color) -> void:
 		# solid surfaces (walls, slabs, shelf backs) get their grain: stone, or wood for warm fills
 		if col.a > 0.95 and r.size.x * r.size.y > 2400.0 and minf(r.size.x, r.size.y) > 10.0:
 			Textures.paint(_canvas, k, Textures.for_colour(col), 0.6)
+
+## one of the painted pieces of furniture, or a beam: each belongs to the tile holding its middle
+func _pic(name: String, r: Rect2) -> void:
+	if _owns(r.get_center()):
+		_canvas.draw_texture_rect(Painted.of(ART, name), r, false)
+
+func _beam(r: Rect2, col: Color) -> void:
+	if _owns(r.get_center()):
+		Painted.beam(_canvas, r, col)
+
+func _book(r: Rect2, col: Color) -> void:
+	if _owns(r.get_center()):
+		Painted.book(_canvas, r, col)
 
 func _line(a: Vector2, b: Vector2, col: Color, w := -1.0) -> void:
 	if _owns((a + b) * 0.5):

@@ -62,7 +62,7 @@ func _draw() -> void:
 	match look:
 		Look.DOOR:
 			var r := Rect2(box.position, Vector2(box.size.x, maxf(6.0, box.size.y - up)))
-			draw_rect(r, Color(0.26, 0.2, 0.2))
+			Painted.slab(self, r, Color(0.26, 0.2, 0.2))
 			draw_rect(r, Color(0.45, 0.36, 0.32), false, 2.0)
 			var y := r.position.y + 14.0
 			while y < r.end.y - 8.0:
@@ -72,12 +72,12 @@ func _draw() -> void:
 			var n := maxi(2, int(maxf(box.size.x, box.size.y) / 14.0))
 			var col := Color(0.62, 0.52, 0.4, 1.0)
 			if box.size.x > box.size.y:
-				draw_rect(Rect2(box.position, Vector2(box.size.x, 3)), col)
+				Painted.slab(self, Rect2(box.position, Vector2(box.size.x, 3)), col)
 				for k in n + 1:
-					draw_rect(Rect2(box.position.x + k * (box.size.x - 3.0) / n, box.position.y, 3, box.size.y), col.darkened(0.2))
+					Painted.slab(self, Rect2(box.position.x + k * (box.size.x - 3.0) / n, box.position.y, 3, box.size.y), col.darkened(0.2))
 			else:
 				for k in 3:
-					draw_rect(Rect2(box.position.x + k * (box.size.x - 3.0) / 2.0, box.position.y, 3, maxf(6.0, box.size.y - up)), col)
+					Painted.slab(self, Rect2(box.position.x + k * (box.size.x - 3.0) / 2.0, box.position.y, 3, maxf(6.0, box.size.y - up)), col)
 				var y := box.position.y + 10.0
 				while y < box.end.y - up:
 					draw_line(Vector2(box.position.x, y), Vector2(box.end.x, y), col.darkened(0.25), 2.0)
@@ -89,7 +89,7 @@ func _draw() -> void:
 		Look.SHY:
 			# a door with one eye, which it opens only in the dark
 			var r := Rect2(box.position, Vector2(box.size.x, maxf(6.0, box.size.y - up)))
-			draw_rect(r, Color(0.2, 0.14, 0.27))
+			Painted.slab(self, r, Color(0.2, 0.14, 0.27))
 			draw_rect(r, LivingShadow.SHADE.darkened(0.3), false, 2.0)
 			var e := Vector2(box.get_center().x, box.position.y - 14.0)
 			draw_circle(e, 13.0, Color(0.09, 0.07, 0.13))
@@ -101,7 +101,7 @@ func _draw() -> void:
 		Look.BRIDGE:
 			var a := 1.0 - moved
 			var r := Rect2(box.position + Vector2(0, 60.0 * moved), box.size)
-			draw_rect(r, Color(0.4, 0.3, 0.24, a))
+			Painted.slab(self, r, Color(0.4, 0.3, 0.24, a))
 			draw_line(r.position, Vector2(r.end.x, r.position.y), Color(LivingShadow.LAMP, a), 2.0)
 			var x := r.position.x + 22.0
 			while x < r.end.x:
@@ -110,5 +110,5 @@ func _draw() -> void:
 
 ## a solid shadow: black, with an edge that breathes
 func _dark(r: Rect2, a: float) -> void:
-	draw_rect(r, Color(0.05, 0.03, 0.1, 0.95 * a))
+	Painted.slab(self, r, Color(0.05, 0.03, 0.1, 0.95 * a))
 	draw_rect(r, Color(LivingShadow.SHADE, a * (0.6 + 0.2 * sin(_t * 2.0))), false, 2.0)

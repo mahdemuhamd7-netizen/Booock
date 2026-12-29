@@ -144,15 +144,12 @@ func i_of(key: String) -> int:
 	return -1
 
 func _draw() -> void:
-	# the earth in its beds (Strata), the sunlit lip and the dust
-	var sk := Sketch.new()
+	# the earth in its beds (Strata), and the dust
 	var lips := Sketch.new()
 	for r in ground:
-		Strata.lay(self, sk, r, ground_colour, region())
+		Strata.lay(self, r, region())
 		if r.size.x < 70.0 and r.size.y > 200.0:
 			continue                                   # walls stay plain
-		lips.rect(Rect2(r.position, Vector2(r.size.x, 4)), edge_colour.darkened(0.3))
-		lips.line(r.position, Vector2(r.end.x, r.position.y), edge_colour, 2.0)
 		# dust gathers along each edge: the town has stood still since yesterday
 		var x := r.position.x + 6.0
 		var k := 0
@@ -161,5 +158,4 @@ func _draw() -> void:
 			lips.line(Vector2(x, r.position.y + 2), Vector2(x + 7, r.position.y + 2), Color(TRACE, 0.08 + 0.04 * (k % 3)), absf(h))
 			x += 11.0
 			k += 1
-	sk.flush(self, "ground")
 	lips.flush(self, "lips")

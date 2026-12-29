@@ -102,7 +102,7 @@ func _time_back(col: Color) -> void:
 		arch.append(hc + Vector2(cos(a) * 80.0, -60.0 + sin(a) * 80.0))
 	arch.append(hc + Vector2(80, 150))
 	arch.append(hc + Vector2(-80, 150))
-	draw_colored_polygon(arch, Color(0.06, 0.045, 0.035))
+	Painted.cut(self, arch, Color(0.06, 0.045, 0.035))
 	draw_polyline(arch + PackedVector2Array([arch[0]]), col.darkened(0.35), 3.0)
 	_hourglass(hc + Vector2(0, 40), 1.6, col)
 
@@ -121,9 +121,9 @@ func _hourglass(base: Vector2, s: float, col: Color) -> void:
 	Textures.rect(self, Rect2(base + Vector2(-w - 4, -1), Vector2(w * 2 + 8, 5 * s)), col.darkened(0.3))
 	var glass := PackedVector2Array([base + Vector2(-w, -h * 2), base + Vector2(w, -h * 2), base + Vector2(3 * s, -h),
 		base + Vector2(w, 0), base + Vector2(-w, 0), base + Vector2(-3 * s, -h)])
-	draw_colored_polygon(glass, Color(0.7, 0.75, 0.8, 0.18))
+	Painted.cut(self, glass, Color(0.7, 0.75, 0.8, 0.18))
 	draw_polyline(glass + PackedVector2Array([glass[0]]), Color(0.8, 0.8, 0.8, 0.35), 1.5)
-	draw_colored_polygon(PackedVector2Array([base + Vector2(-w * 0.8, 0), base + Vector2(w * 0.8, 0), base + Vector2(0, -h * 0.55)]), Color(0.85, 0.66, 0.36, 0.9))
+	Painted.cut(self, PackedVector2Array([base + Vector2(-w * 0.8, 0), base + Vector2(w * 0.8, 0), base + Vector2(0, -h * 0.55)]), Color(0.85, 0.66, 0.36, 0.9))
 
 ## The round window shows a day and a night at once: one half pale sky, the other stars.
 func _sun_moon_window(col: Color) -> void:
@@ -135,8 +135,8 @@ func _sun_moon_window(col: Color) -> void:
 		var a := -PI * 0.5 + PI * k / 16.0
 		day.append(c + Vector2(cos(a), sin(a)) * r)
 		night.append(c + Vector2(-cos(a), sin(a)) * r)
-	draw_colored_polygon(day, Color(0.95, 0.78, 0.5, 0.35))
-	draw_colored_polygon(night, Color(0.05, 0.06, 0.16, 0.6))
+	Painted.cut(self, day, Color(0.95, 0.78, 0.5, 0.35))
+	Painted.cut(self, night, Color(0.05, 0.06, 0.16, 0.6))
 	draw_circle(c + Vector2(r * 0.45, -r * 0.3), r * 0.16, Color(1.0, 0.85, 0.5, 0.8))
 	for k in 6:
 		draw_circle(c + Vector2(-r * (0.2 + 0.12 * k), -r * 0.5 + fmod(k * 37.0, r)), 1.6, Color(0.9, 0.9, 1.0, 0.8))
@@ -165,8 +165,8 @@ func _mirror(c: Vector2, col: Color) -> void:
 		var a := k * TAU / 32.0
 		frame.append(c + Vector2(cos(a) * 62.0, sin(a) * 140.0))
 		glass.append(c + Vector2(cos(a) * 50.0, sin(a) * 126.0))
-	draw_colored_polygon(frame, Color(0.09, 0.075, 0.1))
-	draw_colored_polygon(glass, Color(0.01, 0.008, 0.015))
+	Painted.cut(self, frame, Color(0.09, 0.075, 0.1))
+	Painted.cut(self, glass, Color(0.01, 0.008, 0.015))
 	draw_polyline(frame, col.darkened(0.3), 3.0)
 	draw_line(c + Vector2(-26, -90), c + Vector2(-8, -110), Color(1, 1, 1, 0.12), 3.0)
 	draw_line(c + Vector2(-30, -60), c + Vector2(-20, -70), Color(1, 1, 1, 0.08), 2.0)
@@ -213,7 +213,7 @@ func _past_window(c: Vector2, col: Color, family: bool) -> void:
 		var px: float = people[i]
 		var h := 58.0 if i < 2 else 34.0
 		draw_circle(Vector2(c.x + px, floor_y - h - 8.0), 8.0 if i < 2 else 6.0, ghost)
-		draw_colored_polygon(PackedVector2Array([Vector2(c.x + px - 11, floor_y), Vector2(c.x + px + 11, floor_y), Vector2(c.x + px + 6, floor_y - h), Vector2(c.x + px - 6, floor_y - h)]), ghost)
+		Painted.cut(self, PackedVector2Array([Vector2(c.x + px - 11, floor_y), Vector2(c.x + px + 11, floor_y), Vector2(c.x + px + 6, floor_y - h), Vector2(c.x + px - 6, floor_y - h)]), ghost)
 	draw_line(Vector2(c.x, r.position.y), Vector2(c.x, r.end.y), col.darkened(0.6), 5.0)
 	draw_line(Vector2(r.position.x, c.y - 20.0), Vector2(r.end.x, c.y - 20.0), col.darkened(0.6), 5.0)
 
@@ -299,7 +299,7 @@ func _crystals(base: Vector2, s: float) -> void:
 		var root := base + Vector2(c[0] * s, 0)
 		var pts := PackedVector2Array([root - e * w, root - e * w * 0.7 + d * h * 0.8, root + d * h, root + e * w * 0.7 + d * h * 0.8, root + e * w])
 		var tint: Color = c[3]
-		draw_colored_polygon(pts, tint * Color(0.6, 0.6, 0.6, 0.75))
+		Painted.cut(self, pts, tint * Color(0.6, 0.6, 0.6, 0.75))
 		draw_line(root, root + d * h, tint.lightened(0.4) * Color(1, 1, 1, 0.6), 1.5)
 
 # --- 5. Dreams: dusk and stars, buildings that make no sense, a strange tree, stairs to nowhere --
@@ -318,7 +318,7 @@ func _dream_back(col: Color) -> void:
 		var up := Vector2(sin(t[1]), -cos(t[1])) * float(t[2])
 		var side := Vector2(-up.y, up.x)
 		var body := PackedVector2Array([root - side * 22.0, root + side * 22.0, root + side * 18.0 + up * 120.0, root + up * 150.0, root - side * 18.0 + up * 120.0])
-		draw_colored_polygon(body, Color(0.12, 0.08, 0.16))
+		Painted.cut(self, body, Color(0.12, 0.08, 0.16))
 		for w in 3:
 			Textures.rect(self, Rect2(root + up * (30.0 + w * 28.0) - Vector2(4, 5), Vector2(8, 10)), Color(1.0, 0.8, 0.95, 0.45))
 	# the strange tree by the door: a trunk that curls, leaves that glow (glow pulse in WingMotif)
@@ -363,9 +363,9 @@ func _deleted_back(col: Color) -> void:
 			var a := k * TAU / n
 			var j := 0.86 + 0.1 * sin(k * 2.7 + hole[0]) + 0.04 * sin(k * 7.3)
 			pts.append(r.get_center() + Vector2(cos(a) * r.size.x * 0.5 * j, sin(a) * r.size.y * 0.5 * j))
-		draw_colored_polygon(pts, Color(0.2, 0.19, 0.18))
+		Painted.cut(self, pts, Color(0.2, 0.19, 0.18))
 		pts = PackedVector2Array(Array(pts).map(func(q: Vector2): return r.get_center() + (q - r.get_center()) * 0.88))
-		draw_colored_polygon(pts, Color(0.96, 0.95, 0.92))
+		Painted.cut(self, pts, Color(0.96, 0.95, 0.92))
 	# a door with its other half erased: one whole post, half the arch, a stub of the other post
 	var dc := _p(SLOT_B + 100.0, 0.0)
 	var stone := Color(0.32, 0.31, 0.3)
@@ -380,7 +380,7 @@ func _deleted_back(col: Color) -> void:
 		var run := 60.0 + (k % 3) * 40.0
 		for b in 4:
 			draw_circle(p + Vector2(cos(b * 1.9 + k) * 12.0, sin(b * 2.3 + k) * 7.0), 10.0 + (b % 2) * 6.0, INK)
-		draw_colored_polygon(PackedVector2Array([p + Vector2(-6, 0), p + Vector2(6, 0), p + Vector2(2, run), p + Vector2(-2, run)]), INK)
+		Painted.cut(self, PackedVector2Array([p + Vector2(-6, 0), p + Vector2(6, 0), p + Vector2(2, run), p + Vector2(-2, run)]), INK)
 		draw_circle(p + Vector2(0, run), 4.0, INK)
 
 func _deleted_front(col: Color) -> void:
@@ -391,12 +391,12 @@ func _deleted_front(col: Color) -> void:
 		if k % 2 == 0:
 			# a torn book, its pages spilled
 			Textures.rect(self, Rect2(p + Vector2(-16, -7), Vector2(32, 7)), Color(0.3, 0.29, 0.28))
-			draw_colored_polygon(PackedVector2Array([p + Vector2(14, -6), p + Vector2(34, -2), p + Vector2(30, 0), p + Vector2(12, 0)]), PALE)
+			Painted.cut(self, PackedVector2Array([p + Vector2(14, -6), p + Vector2(34, -2), p + Vector2(30, 0), p + Vector2(12, 0)]), PALE)
 		else:
-			draw_colored_polygon(PackedVector2Array([p, p + Vector2(18, -3), p + Vector2(17, 0), p + Vector2(1, 2)]), PALE * Color(1, 1, 1, 0.8))
+			Painted.cut(self, PackedVector2Array([p, p + Vector2(18, -3), p + Vector2(17, 0), p + Vector2(1, 2)]), PALE * Color(1, 1, 1, 0.8))
 	for k in 4:
 		var p := _p(400.0 + k * 600.0, 0.0)
-		draw_colored_polygon(PackedVector2Array([p + Vector2(-50, 0), p + Vector2(-20, -4), p + Vector2(30, -3), p + Vector2(55, 0)]), INK)
+		Painted.cut(self, PackedVector2Array([p + Vector2(-50, 0), p + Vector2(-20, -4), p + Vector2(30, -3), p + Vector2(55, 0)]), INK)
 	# the far end, where the colours are eaten, fading the whole wing toward white
 	for k in 8:
 		var lx0 := WingSection.LENGTH - 900.0 + k * 112.0
@@ -410,5 +410,5 @@ func _gear(c: Vector2, r: float, teeth: int, col: Color, turn: float) -> void:
 		var a := turn + k * PI / teeth
 		var rr := r if k % 2 == 0 else r * 0.86
 		poly.append(c + Vector2(cos(a), sin(a)) * rr)
-	draw_colored_polygon(poly, col)
+	Painted.cut(self, poly, col)
 	draw_circle(c, r * 0.28, col.darkened(0.4))

@@ -150,19 +150,19 @@ func _draw() -> void:
 	# tall windows onto the day: still, wind, or rain
 	for k in 5:
 		var r := Rect2(600 + k * 170, -270, 70, 190)
-		draw_rect(r, Color(0.98, 0.78, 0.55, 0.42) if ahead() else Color(NIGHT, 0.16))
+		Painted.slab(self, r, Color(0.98, 0.78, 0.55, 0.42) if ahead() else Color(NIGHT, 0.16))
 		if ahead() and m == RAIN:
-			draw_rect(r, Color(0.3, 0.38, 0.52, 0.55))
+			Painted.slab(self, r, Color(0.3, 0.38, 0.52, 0.55))
 		draw_arc(Vector2(r.get_center().x, r.position.y), 35.0, PI, TAU, 14, WOOD, 4.0)
 		draw_rect(r, WOOD, false, 4.0)
 	# the basin and its water
-	draw_rect(Rect2(POOL.x, 0, POOL.y - POOL.x, 300), Color(0.045, 0.05, 0.08))
+	Painted.slab(self, Rect2(POOL.x, 0, POOL.y - POOL.x, 300), Color(0.045, 0.05, 0.08))
 	for p in POSTS:
 		Textures.rect(self, p, STONE.darkened(0.15), 0.4)
 		draw_line(p.position, Vector2(p.end.x, p.position.y), DAWN.darkened(0.25), 2.0)
 	_draw_barge(m)
 	var wy := water(m)
-	draw_rect(Rect2(POOL.x, wy, POOL.y - POOL.x, 300 - wy), Color(0.2, 0.34, 0.5, 0.55))
+	Painted.slab(self, Rect2(POOL.x, wy, POOL.y - POOL.x, 300 - wy), Color(0.2, 0.34, 0.5, 0.55))
 	for k in 12:
 		var x := POOL.x + 14.0 + k * 45.0
 		var chop := 1.0 if m == STILL else 3.0
@@ -178,7 +178,7 @@ func _draw() -> void:
 		_sign(Vector2(110 + i * 100, -196), i, DAWN if on or not ahead() else Color(DAWN, 0.35))
 	_draw_levers()
 	# the beam over the basin: a chain for each bolt, with its morning's sign, down to where its ring hangs
-	draw_rect(Rect2(560, BEAM - 8, DOOR_X - 520, 10), WOOD.darkened(0.2))
+	Painted.beam(self, Rect2(560, BEAM - 8, DOOR_X - 520, 10), WOOD.darkened(0.2))
 	for i in 3:
 		var c: Vector2 = CHAINS[i]
 		var x := c.x + (14.0 if i == RAIN else (-14.0 if i == WIND else 0.0))      # two hang side by side
@@ -196,11 +196,11 @@ func _draw() -> void:
 	# the door, its three bolts, and their signs
 	var h := 220.0 * (1.0 - _open)
 	if h > 1.0:
-		draw_rect(Rect2(DOOR_X, -220, 40, h), WOOD)
+		Painted.beam(self, Rect2(DOOR_X, -220, 40, h), WOOD)
 	for i in 3:
 		var shot: bool = not (drawn[i] or is_solved())
 		var y := -180.0 + i * 60.0
-		draw_rect(Rect2(DOOR_X - (34.0 if shot else 62.0), y, 48, 10), Color(0.7, 0.56, 0.34) if shot else Color(0.42, 0.38, 0.34))
+		Painted.slab(self, Rect2(DOOR_X - (34.0 if shot else 62.0), y, 48, 10), Color(0.7, 0.56, 0.34) if shot else Color(0.42, 0.38, 0.34))
 		_sign(Vector2(DOOR_X - 84, y + 4), i, Color(DAWN, 0.4) if shot else DAWN)
 	# the day's own air
 	if ahead() and m == WIND:
@@ -218,11 +218,11 @@ func _draw_barge(m: int) -> void:
 	var o := _shown
 	var hw := DECK.x * 0.5
 	# the hull, deep enough that its sinking shows, with a mark at every step
-	draw_colored_polygon(PackedVector2Array([o + Vector2(-hw, 0), o + Vector2(hw, 0), o + Vector2(hw - 12, FREE + 14), o + Vector2(-hw + 12, FREE + 14)]), WOOD.lightened(0.04))
+	Painted.cut(self, PackedVector2Array([o + Vector2(-hw, 0), o + Vector2(hw, 0), o + Vector2(hw - 12, FREE + 14), o + Vector2(-hw + 12, FREE + 14)]), WOOD.lightened(0.04))
 	for k in 3:
 		var y := FREE - STEP * k
 		draw_line(o + Vector2(-hw + 6, y), o + Vector2(hw - 6, y), WOOD.darkened(0.35), 2.0)
-	draw_rect(Rect2(o + Vector2(-hw - 2, 0), Vector2(DECK.x + 4, 8)), WOOD.lightened(0.16))
+	Painted.beam(self, Rect2(o + Vector2(-hw - 2, 0), Vector2(DECK.x + 4, 8)), WOOD.lightened(0.16))
 	for k in stones:
 		draw_circle(o + Vector2(-38 + k * 20, -8), 10.0, STONE.lightened(0.12))
 		draw_arc(o + Vector2(-38 + k * 20, -8), 10.0, PI, TAU, 10, STONE.lightened(0.3), 1.5)
@@ -232,7 +232,7 @@ func _draw_barge(m: int) -> void:
 		draw_line(o + Vector2(28, -70 - k * 60), o + Vector2(40, -70 - k * 60), DAWN.darkened(0.3), 2.0)
 	var cloth := Color(0.82, 0.74, 0.6)
 	if sail == 0:
-		draw_rect(Rect2(o + Vector2(30, -34), Vector2(10, 26)), cloth.darkened(0.15))
+		Painted.slab(self, Rect2(o + Vector2(30, -34), Vector2(10, 26)), cloth.darkened(0.15))
 	else:
 		var top := -20.0 - 60.0 * sail
 		var belly := 34.0 + sin(_t * 6.0) * 3.0 if m == WIND else 8.0
@@ -241,7 +241,7 @@ func _draw_barge(m: int) -> void:
 			var u := k / 6.0
 			pts.append(o + Vector2(38 + sin(u * PI) * belly + u * 14.0, lerpf(top, -14.0, u)))
 		pts.append(o + Vector2(36, -14))
-		draw_colored_polygon(pts, cloth.darkened(0.3 if m == RAIN else 0.0))
+		Painted.cut(self, pts, cloth.darkened(0.3 if m == RAIN else 0.0))
 		if m == RAIN:
 			# water gathered in its foot
 			for k in sail:
@@ -249,14 +249,14 @@ func _draw_barge(m: int) -> void:
 
 func _draw_levers() -> void:
 	# a winch with three rings, a heap of stones, a rope with its notches: each shows how it stands
-	draw_rect(Rect2(384, -50, 12, 50), WOOD.darkened(0.2))
+	Painted.beam(self, Rect2(384, -50, 12, 50), WOOD.darkened(0.2))
 	draw_circle(Vector2(390, -52), 13.0, WOOD.lightened(0.08))
 	for k in 3:
 		draw_arc(Vector2(374 + k * 16, -82), 5.0, 0, TAU, 10, DAWN if k == ring else STONE, 2.5)
 	for k in 2 - stones:
 		draw_circle(Vector2(450 + k * 20, -10), 10.0, STONE.lightened(0.12))
-	draw_rect(Rect2(436, -3, 48, 4), WOOD)
-	draw_rect(Rect2(527, -90, 6, 90), WOOD.darkened(0.2))
+	Painted.beam(self, Rect2(436, -3, 48, 4), WOOD)
+	Painted.beam(self, Rect2(527, -90, 6, 90), WOOD.darkened(0.2))
 	for k in 3:
 		draw_line(Vector2(521, -20 - k * 28), Vector2(539, -20 - k * 28), DAWN if k == sail else STONE, 3.0)
 	for t in _levers:

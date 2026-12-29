@@ -62,15 +62,15 @@ func _at(c: Vector2) -> Vector2:
 
 func _arrow(c: Vector2, way: Vector2, s: float, col: Color) -> void:
 	var n := way.orthogonal()
-	draw_colored_polygon(PackedVector2Array([c + way * s, c - way * s * 0.6 + n * s * 0.8, c - way * s * 0.6 - n * s * 0.8]), col)
+	Painted.cut(self, PackedVector2Array([c + way * s, c - way * s * 0.6 + n * s * 0.8, c - way * s * 0.6 - n * s * 0.8]), col)
 
 func _paint() -> void:
-	draw_rect(Rect2(CORNER, Vector2(N) * CELL).grow(12), Color(0.09, 0.065, 0.14))
+	Painted.slab(self, Rect2(CORNER, Vector2(N) * CELL).grow(12), Color(0.09, 0.065, 0.14))
 	for x in N.x:
 		for y in N.y:
 			var c := Vector2i(x, y)
 			var r := Rect2(CORNER + Vector2(c) * CELL, Vector2.ONE * CELL).grow(-1.5)
-			draw_rect(r, Color(0.27, 0.22, 0.36) if (x + y) % 2 == 0 else Color(0.18, 0.14, 0.26))
+			Painted.slab(self, r, Color(0.27, 0.22, 0.36) if (x + y) % 2 == 0 else Color(0.18, 0.14, 0.26))
 			# a corner struck out for each piece that cannot stand there
 			if c in PALE_WALLS:
 				draw_line(r.position + Vector2(8, 8), r.end - Vector2(8, 8), PALE, 5.0)
@@ -83,7 +83,7 @@ func _paint() -> void:
 		var body: Color = [PALE, Color(0.03, 0.015, 0.07)][i]
 		SoftGlow.paint(self, c, 46.0, Color([PALE, DARK][i], 0.5))
 		var shape := PackedVector2Array([c + Vector2(-15, 18), c + Vector2(15, 18), c + Vector2(8, -4), c + Vector2(12, -20), c + Vector2(0, -13), c + Vector2(-12, -20), c + Vector2(-8, -4)])
-		draw_colored_polygon(shape, body)
+		Painted.cut(self, shape, body)
 		shape.append(shape[0])
 		draw_polyline(shape, [PALE.darkened(0.4), DARK][i], 2.0)
 	# the moves on their way to the shadow
@@ -94,7 +94,7 @@ func _paint() -> void:
 			_arrow(c, Vector2(WAYS[told[k]]), 11.0, DARK)
 	for k in 4:
 		var x: float = LEVERS[k]
-		draw_rect(Rect2(x - 3, -62 + _pull[k] * 14.0, 6, 62 - _pull[k] * 14.0), Color(0.2, 0.17, 0.26))
+		Painted.slab(self, Rect2(x - 3, -62 + _pull[k] * 14.0, 6, 62 - _pull[k] * 14.0), Color(0.2, 0.17, 0.26))
 		_arrow(Vector2(x, -74 + _pull[k] * 14.0), Vector2(WAYS[k]), 13.0, PALE)
 	draw_line(Vector2(270, -640), Vector2(270, -62), Color(0.3, 0.26, 0.36), 2.0)
 	draw_arc(Vector2(270, -54), 9.0, 0, TAU, 16, Color(PALE, 0.7), 4.0)

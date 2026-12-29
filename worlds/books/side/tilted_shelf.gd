@@ -52,7 +52,7 @@ func _weight(n: int, p: Vector2, col: Color, filled := true) -> void:
 	var h := 12.0 + n * 7.0
 	var pts := PackedVector2Array([p + Vector2(-w, 0), p + Vector2(w, 0), p + Vector2(w * 0.7, -h), p + Vector2(-w * 0.7, -h), p + Vector2(-w, 0)])
 	if filled:
-		draw_colored_polygon(pts.slice(0, 4), col)
+		Painted.cut(self, pts.slice(0, 4), col)
 		draw_line(p + Vector2(-w * 0.7, -h), p + Vector2(w * 0.7, -h), col.lightened(0.3), 2.0)
 	else:
 		draw_polyline(pts, col, 2.0)
@@ -66,7 +66,7 @@ func _paint() -> void:
 	var r := Vector2(X0 + 4 * STEP + 70, _shelf_y(4.54))
 	for i in 5:
 		var c := Vector2(X0 + i * STEP, -190)
-		draw_rect(Rect2(c + Vector2(-42, -62), Vector2(84, 74)), Color(0, 0, 0, 0.25))
+		Painted.slab(self, Rect2(c + Vector2(-42, -62), Vector2(84, 74)), Color(0, 0, 0, 0.25))
 		var ok: bool = ahead and now[i] == WANT[i]
 		if ok:
 			SoftGlow.paint(self, c + Vector2(0, -24), 50.0, Color(DAWN, 0.25))

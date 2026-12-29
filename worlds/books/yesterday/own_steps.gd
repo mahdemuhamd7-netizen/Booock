@@ -109,8 +109,8 @@ func _draw() -> void:
 	TraceCorridor.band(self, 20.0, DOOR_X, 0.0)
 	for r in LEDGES:
 		TraceCorridor.band(self, r.position.x, r.end.x, r.position.y)
-		draw_rect(r, Color(0.22, 0.16, 0.12))
-		draw_rect(Rect2(r.position, Vector2(r.size.x, 2)), Color(DUSK, 0.45))
+		Painted.slab(self, r, Color(0.22, 0.16, 0.12))
+		Painted.slab(self, Rect2(r.position, Vector2(r.size.x, 2)), Color(DUSK, 0.45))
 	var solved := is_solved()
 	for i in LEGS.size():
 		var g: Array = LEGS[i]
@@ -132,7 +132,7 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO)
 	# the door at the end: the wall over it, the leaf drawn up as it opens
 	Textures.rect(self, Rect2(DOOR_X, -330, 30, 220), Color(0.2, 0.15, 0.14), 0.4)
-	draw_rect(Rect2(DOOR_X, -110, 30, 110), Color(0.03, 0.025, 0.03))
+	Painted.slab(self, Rect2(DOOR_X, -110, 30, 110), Color(0.03, 0.025, 0.03))
 	var h := 110.0 * (1.0 - open)
 	if h > 1.0:
 		Textures.rect(self, Rect2(DOOR_X + 4, -110, 22, h), Color(0.36, 0.25, 0.17), 0.4)

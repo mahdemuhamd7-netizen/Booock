@@ -133,11 +133,11 @@ func _paint() -> void:
 					draw_circle(Vector2(x - s * 0.7, y - 15), 4.5, Color(0.3, 0.5, 0.42))
 					y -= 14.0
 			ROCK:
-				draw_colored_polygon(PackedVector2Array([Vector2(x - 34, 0), Vector2(x + 34, 0), Vector2(x + 32, top + 6), Vector2(x - 32, top + 6)]), Color(0.36, 0.34, 0.38))
+				Painted.cut(self, PackedVector2Array([Vector2(x - 34, 0), Vector2(x + 34, 0), Vector2(x + 32, top + 6), Vector2(x - 32, top + 6)]), Color(0.36, 0.34, 0.38))
 		if beds[i] != BARE:
-			draw_rect(Rect2(x - CROWN * 0.5, top, CROWN, 9), (Color(0.46, 0.44, 0.48) if beds[i] == ROCK else LEAF))
+			Painted.slab(self, Rect2(x - CROWN * 0.5, top, CROWN, 9), (Color(0.46, 0.44, 0.48) if beds[i] == ROCK else LEAF))
 			draw_line(Vector2(x - CROWN * 0.5, top), Vector2(x + CROWN * 0.5, top), DAWN.darkened(0.2), 2.0)
-		draw_rect(Rect2(x - 38, -9, 76, 9), WOOD.darkened(0.1))
+		Painted.beam(self, Rect2(x - 38, -9, 76, 9), WOOD.darkened(0.1))
 		draw_line(Vector2(x - 38, -9), Vector2(x + 38, -9), WOOD.lightened(0.2), 2.0)
 	# the chain over the third bed, and the bolt it draws
 	var c := Vector2(X0 + CHAIN_BED * STEP, -CHAIN_UP * UNIT - 52.0)
@@ -149,7 +149,7 @@ func _paint() -> void:
 	Textures.rect(self, LEDGE, Color(0.36, 0.33, 0.4), 0.4)
 	draw_line(LEDGE.position, Vector2(LEDGE.end.x, LEDGE.position.y), DAWN.darkened(0.2), 2.0)
 	if not drawn:
-		draw_rect(Rect2(1226, LEDGE.position.y - 240, 14, 240), WOOD)
+		Painted.beam(self, Rect2(1226, LEDGE.position.y - 240, 14, 240), WOOD)
 	for k in 3:
 		draw_arc(Vector2(1190 + k * 16, LEDGE.position.y + 34), 6.0, PI, TAU, 10, Color(DAWN, 0.8), 2.5)
 	sheet(Vector2(1340, LEDGE.position.y - 90))

@@ -45,4 +45,4 @@ func _draw() -> void:
 	draw_line(Vector2(0, -210), Vector2(sway, -66), col, 2.5)
 	if highlighted or lamp.is_lit():
 		SoftGlow.paint(self, Vector2(sway, -56), 34.0, Color(LivingShadow.LAMP, 0.45 if highlighted else 0.25))
-	draw_colored_polygon(PackedVector2Array([Vector2(sway - 5, -66), Vector2(sway + 5, -66), Vector2(sway + 8, -46), Vector2(sway - 8, -46)]), LivingShadow.LAMP.darkened(0.1 if lamp.is_lit() else 0.45))
+	Painted.cut(self, PackedVector2Array([Vector2(sway - 5, -66), Vector2(sway + 5, -66), Vector2(sway + 8, -46), Vector2(sway - 8, -46)]), LivingShadow.LAMP.darkened(0.1 if lamp.is_lit() else 0.45))

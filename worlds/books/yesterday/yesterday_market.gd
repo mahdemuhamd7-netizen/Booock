@@ -376,7 +376,7 @@ func _draw() -> void:
 		dust.append(Vector2(lerpf(PATCH.position.x, PATCH.end.x, u), -2.0 - sin(u * PI) * 5.0))
 	dust.append(Vector2(PATCH.end.x, 2))
 	dust.append(Vector2(PATCH.position.x, 2))
-	draw_colored_polygon(dust, Color(0.78, 0.66, 0.5, 0.55))
+	Painted.cut(self, dust, Color(0.78, 0.66, 0.5, 0.55))
 	if _patch.enabled:
 		SoftGlow.paint(self, PATCH.get_center() + Vector2(0, -6), 70.0, Color(TRACE, 0.12 + 0.06 * sin(_t * 2.2) + (0.15 if _patch.highlighted else 0.0)))
 	# his footprints, kept in the dust of the street
@@ -388,19 +388,19 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, 5.5, Color(TRACE, lit * 0.8))
 		draw_set_transform(Vector2.ZERO)
 	# the pit: a dark drop under a worn wooden rim
-	draw_rect(Rect2(PIT_X.x, 0, PIT_X.y - PIT_X.x, PIT_DEPTH), Color(0.06, 0.045, 0.04))
+	Painted.slab(self, Rect2(PIT_X.x, 0, PIT_X.y - PIT_X.x, PIT_DEPTH), Color(0.06, 0.045, 0.04))
 	for k in 6:
-		draw_rect(Rect2(PIT_X.x, k * 10.0, PIT_X.y - PIT_X.x, 10), Color(0, 0, 0, 0.12))
+		Painted.slab(self, Rect2(PIT_X.x, k * 10.0, PIT_X.y - PIT_X.x, 10), Color(0, 0, 0, 0.12))
 	for x in [PIT_X.x, PIT_X.y]:
-		draw_rect(Rect2(x - 4, -2, 8, PIT_DEPTH + 2), WOOD.darkened(0.35))
+		Painted.beam(self, Rect2(x - 4, -2, 8, PIT_DEPTH + 2), WOOD.darkened(0.35))
 	# the two plates: the light one, and the heavy one with the trace of the crate that stood on it
 	_plate(PLATE_A, 1.0 if plate_a_pressed() else 0.0, false)
 	_plate(PLATE_C, 1.0 if plate_c_pressed() else 0.0, false)
 	# the shutter in the crate's way, sunk while its plate is held, and the chain between the two
 	var up := SHUTTER.y * (1.0 - bars)
 	if up > 1.0:
-		draw_rect(Rect2(SHUTTER_X - SHUTTER.x * 0.5, -up, SHUTTER.x, up), Color(0.3, 0.27, 0.28))
-		draw_rect(Rect2(SHUTTER_X - SHUTTER.x * 0.5 - 3, -up, SHUTTER.x + 6, 5), BRASS.darkened(0.2))
+		Painted.slab(self, Rect2(SHUTTER_X - SHUTTER.x * 0.5, -up, SHUTTER.x, up), Color(0.3, 0.27, 0.28))
+		Painted.slab(self, Rect2(SHUTTER_X - SHUTTER.x * 0.5 - 3, -up, SHUTTER.x + 6, 5), BRASS.darkened(0.2))
 		for y in range(14, int(up), 14):
 			draw_line(Vector2(SHUTTER_X - 7, -up + y), Vector2(SHUTTER_X + 7, -up + y), Color(0.16, 0.14, 0.15), 2.0)
 	draw_line(Vector2(SHUTTER_X, -250), Vector2(SHUTTER_X, -up), Color(BRASS.darkened(0.4), 0.5), 1.5)
@@ -409,7 +409,7 @@ func _draw() -> void:
 	_plate(PLATE_B, _press_b, true)
 	if crate_u < 1.0:
 		var ghost := Rect2(PLATE_B + Vector2(-CRATE.x * 0.5, -CRATE.y), CRATE)
-		draw_rect(ghost, Color(TRACE, 0.16))
+		Painted.slab(self, ghost, Color(TRACE, 0.16))
 		draw_rect(ghost, Color(TRACE, 0.4), false, 1.5)
 		# the scrape it left sliding off toward the pit
 		for k in 8:
@@ -435,7 +435,7 @@ func _draw() -> void:
 		for i in 9:
 			var u := 1.0 - i / 8.0
 			pts.append(Vector2(lerpf(r.position.x, r.end.x, u), r.end.y + 2.0 - sin(u * PI) * 3.0 * u))
-		draw_colored_polygon(pts, Color(INK, 0.35 + 0.6 * wet))
+		Painted.cut(self, pts, Color(INK, 0.35 + 0.6 * wet))
 		draw_polyline(pts.slice(0, 9), Color(Ink.GOLD, 0.3 + 0.6 * wet), 2.2, true)
 		SoftGlow.paint(self, r.get_center(), 50.0, Color(Ink.GOLD, 0.12 * wet))
 		# split bristles at the tail of the stroke
@@ -445,7 +445,7 @@ func _draw() -> void:
 	# the gate, which rises while both plates are down
 	var h := 200.0 * (1.0 - lift)
 	if h > 1.0:
-		draw_rect(Rect2(GATE_X - 20, -200, 40, h), Color(0.26, 0.2, 0.15))
+		Painted.slab(self, Rect2(GATE_X - 20, -200, 40, h), Color(0.26, 0.2, 0.15))
 		for k in 4:
 			draw_line(Vector2(GATE_X - 14 + k * 9, -200), Vector2(GATE_X - 14 + k * 9, -200 + h), Color(0.18, 0.13, 0.1), 2.0)
 	# the chains from each plate up to the gate's beam, so the two read as one lock
@@ -455,8 +455,8 @@ func _draw() -> void:
 
 func _plate(at: Vector2, down: float, heavy: bool) -> void:
 	var y := -5.0 + down * 4.0
-	draw_rect(Rect2(at.x - PLATE_W - 4, -2, PLATE_W * 2 + 8, 4), STONE.darkened(0.4))
-	draw_rect(Rect2(at.x - PLATE_W, y, PLATE_W * 2, 4.0 - down * 2.0 + 3.0), STONE.lightened(0.1 if heavy else 0.2))
+	Painted.slab(self, Rect2(at.x - PLATE_W - 4, -2, PLATE_W * 2 + 8, 4), STONE.darkened(0.4))
+	Painted.slab(self, Rect2(at.x - PLATE_W, y, PLATE_W * 2, 4.0 - down * 2.0 + 3.0), STONE.lightened(0.1 if heavy else 0.2))
 	draw_line(Vector2(at.x - PLATE_W, y), Vector2(at.x + PLATE_W, y), BRASS, 2.5)
 	SoftGlow.paint(self, at + Vector2(0, -6), 46.0, Color(DUSK, 0.1 + 0.3 * float(down >= 1.0)))
 	if heavy:
@@ -466,7 +466,7 @@ func _plate(at: Vector2, down: float, heavy: bool) -> void:
 
 func _crate(at: Vector2) -> void:
 	var r := Rect2(at + Vector2(-CRATE.x * 0.5, -CRATE.y), CRATE)
-	draw_rect(r, WOOD)
+	Painted.beam(self, r, WOOD)
 	for k in 3:
 		draw_line(Vector2(r.position.x, r.position.y + 14 + k * 14), Vector2(r.end.x, r.position.y + 14 + k * 14), WOOD.darkened(0.3), 1.5)
 	draw_line(r.position, r.end, WOOD.darkened(0.25), 3.0)
@@ -475,14 +475,14 @@ func _crate(at: Vector2) -> void:
 		draw_circle(c, 2.0, Color(0.6, 0.55, 0.5))
 
 func _stall(x: float) -> void:
-	draw_rect(Rect2(x - 70, -70, 52, 70), Color(0.2, 0.14, 0.1))
-	draw_rect(Rect2(x - 74, -74, 60, 6), Color(0.3, 0.21, 0.15))
+	Painted.slab(self, Rect2(x - 70, -70, 52, 70), Color(0.2, 0.14, 0.1))
+	Painted.slab(self, Rect2(x - 74, -74, 60, 6), Color(0.3, 0.21, 0.15))
 	for f in 3:
 		draw_circle(Vector2(x - 58 + f * 9, -80), 4.5, [Color(0.75, 0.45, 0.2), Color(0.55, 0.6, 0.3), Color(0.7, 0.3, 0.25)][f])
 	for px in [x - 72.0, x + 68.0]:
-		draw_rect(Rect2(px, -230, 4, 160), Color(0.18, 0.13, 0.1))
+		Painted.slab(self, Rect2(px, -230, 4, 160), Color(0.18, 0.13, 0.1))
 	for k in 7:
 		var sx := x - 80.0 + k * 23.0
 		var col := Color(0.62, 0.3, 0.24) if k % 2 == 0 else Color(0.85, 0.75, 0.6)
 		var fl := sin(_t * 2.4 + k * 0.8 + x) * 2.0
-		draw_colored_polygon(PackedVector2Array([Vector2(sx, -236), Vector2(sx + 23, -236), Vector2(sx + 23, -206 + fl), Vector2(sx + 11.5, -198 + fl * 1.4), Vector2(sx, -206 + fl)]), col.darkened(0.25))
+		Painted.cut(self, PackedVector2Array([Vector2(sx, -236), Vector2(sx + 23, -236), Vector2(sx + 23, -206 + fl), Vector2(sx + 11.5, -198 + fl * 1.4), Vector2(sx, -206 + fl)]), col.darkened(0.25))

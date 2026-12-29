@@ -213,11 +213,11 @@ func _open() -> void:
 func _draw() -> void:
 	# the room: a plaster wall gone dim, and the dark under the tiles
 	Strata.wall(self, Rect2(0, -340, 1000, 340), Color(0.17, 0.13, 0.11), Strata.Kind.EARTH)
-	draw_rect(Rect2(0, -340, 1000, 12), Color(0.12, 0.09, 0.08))
-	draw_rect(Rect2(START, 0, FLOOR.end.x - START, 300), Color(0.04, 0.035, 0.035))
+	Painted.slab(self, Rect2(0, -340, 1000, 12), Color(0.12, 0.09, 0.08))
+	Painted.slab(self, Rect2(START, 0, FLOOR.end.x - START, 300), Color(0.04, 0.035, 0.035))
 	SoftGlow.paint(self, Vector2(START + 300, 120), 260.0, Color(DUSK, 0.05))
 	# the sunset comes in low through a gap high in the wall, lying across the tiles
-	draw_colored_polygon(PackedVector2Array([Vector2(60, -300), Vector2(110, -300), Vector2(FLOOR.position.x, 0), Vector2(START + 120, 0)]), Color(1.0, 0.62, 0.36, 0.07))
+	Painted.cut(self, PackedVector2Array([Vector2(60, -300), Vector2(110, -300), Vector2(FLOOR.position.x, 0), Vector2(START + 120, 0)]), Color(1.0, 0.62, 0.36, 0.07))
 	SoftGlow.paint(self, Vector2(START + 320, -10), 300.0, Color(1.0, 0.62, 0.36, 0.08))
 	# the wall keeps the cracks too, running down towards the floor
 	for k in 5:
@@ -232,14 +232,14 @@ func _draw() -> void:
 		var c := r.get_center()
 		if fallen[i]:
 			# the dust remembers it
-			draw_rect(r.grow(-1.0), Color(TRACE, 0.1))
+			Painted.slab(self, r.grow(-1.0), Color(TRACE, 0.1))
 			draw_rect(r.grow(-1.0), Color(TRACE, 0.9 if i == _aimed else 0.4), false, 2.5 if i == _aimed else 1.2)
 			if i == _aimed:
 				SoftGlow.paint(self, c, 44.0, Color(TRACE, 0.22 + 0.06 * sin(_t * 4.0)))
 			continue
 		Textures.rect(self, r, Color(0.42, 0.32, 0.25), 0.35)
-		draw_rect(Rect2(r.position, Vector2(r.size.x, 2)), Color(0.6, 0.48, 0.36))
-		draw_rect(Rect2(r.position + Vector2(0, FACE - 3), Vector2(r.size.x, 3)), Color(0.14, 0.1, 0.08))
+		Painted.slab(self, Rect2(r.position, Vector2(r.size.x, 2)), Color(0.6, 0.48, 0.36))
+		Painted.slab(self, Rect2(r.position + Vector2(0, FACE - 3), Vector2(r.size.x, 3)), Color(0.14, 0.1, 0.08))
 		if i == held:
 			SoftGlow.paint(self, c, 50.0, Color(DUSK, 0.3 + 0.06 * sin(_t * 3.0)))
 			draw_rect(r, DUSK, false, 2.0)
@@ -257,15 +257,15 @@ func _draw() -> void:
 	for x in [BEAM.position.x + 40.0, BEAM.get_center().x, BEAM.end.x - 40.0]:
 		draw_line(Vector2(x, -328), Vector2(x, BEAM.position.y), Color(0.1, 0.08, 0.07), 5.0)
 	Textures.rect(self, BEAM, Color(0.3, 0.2, 0.14), 0.4)
-	draw_rect(Rect2(BEAM.position, Vector2(BEAM.size.x, 2)), Color(0.5, 0.36, 0.25))
+	Painted.slab(self, Rect2(BEAM.position, Vector2(BEAM.size.x, 2)), Color(0.5, 0.36, 0.25))
 	# the lock by the door, and the key on its hook or in his hand
 	var plate := Rect2(LOCK_X - 17, -78, 34, 46)
 	if _lock.highlighted:
 		SoftGlow.paint(self, plate.get_center(), 60.0, Color(DUSK, 0.35))
-	draw_rect(plate, BRASS.darkened(0.35))
+	Painted.slab(self, plate, BRASS.darkened(0.35))
 	draw_rect(plate, BRASS, false, 2.0)
 	draw_circle(plate.get_center() + Vector2(0, -6), 5.0, Color(0.05, 0.04, 0.04))
-	draw_rect(Rect2(plate.get_center() + Vector2(-2, -4), Vector2(4, 14)), Color(0.05, 0.04, 0.04))
+	Painted.slab(self, Rect2(plate.get_center() + Vector2(-2, -4), Vector2(4, 14)), Color(0.05, 0.04, 0.04))
 	if is_solved():
 		_key(plate.get_center() + Vector2(0, -6))
 	elif has_key:

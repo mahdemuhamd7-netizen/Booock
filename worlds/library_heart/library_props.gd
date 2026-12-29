@@ -36,9 +36,9 @@ func _entry() -> void:
 	SoftGlow.paint(self, ENTRY + Vector2(0, -70), 230.0, Color(WARM, 0.07 + 0.015 * sin(_t * 0.8)))
 	# the runner, faded where feet have worn it, from the inlay to the index
 	var run := Rect2(Vector2(ENTRY.x + 40, FLOOR + 2), Vector2(INDEX_X - ENTRY.x - 260, 12))
-	draw_rect(run, Color(0.3, 0.1, 0.09, 0.75))
-	draw_rect(Rect2(run.position, Vector2(run.size.x, 2)), Color(0.8, 0.6, 0.35, 0.55))
-	draw_rect(Rect2(run.position + Vector2(0, run.size.y - 2), Vector2(run.size.x, 2)), Color(0.8, 0.6, 0.35, 0.4))
+	Painted.slab(self, run, Color(0.3, 0.1, 0.09, 0.75))
+	Painted.slab(self, Rect2(run.position, Vector2(run.size.x, 2)), Color(0.8, 0.6, 0.35, 0.55))
+	Painted.slab(self, Rect2(run.position + Vector2(0, run.size.y - 2), Vector2(run.size.x, 2)), Color(0.8, 0.6, 0.35, 0.4))
 	for k in int(run.size.x / 26.0):
 		Ink.diamond(self, run.position + Vector2(13 + k * 26, 6), 2.5, Color(0.8, 0.6, 0.35, 0.35))
 	# the inlay: an oval of stone seen at a slant, six bands of colour from its heart, a ring of gold
@@ -50,7 +50,7 @@ func _entry() -> void:
 		var a := k * TAU / 6.0 + PI / 6.0
 		var d := Vector2.from_angle(a)
 		var o := d.orthogonal() * 9.0
-		draw_colored_polygon(PackedVector2Array([o * 0.4, d * 112.0 + o, d * 112.0 - o, -o * 0.4]), Color(col, 0.6))
+		Painted.cut(self, PackedVector2Array([o * 0.4, d * 112.0 + o, d * 112.0 - o, -o * 0.4]), Color(col, 0.6))
 	draw_arc(Vector2.ZERO, 112.0, 0, TAU, 64, Color(0.97, 0.74, 0.44, 0.7), 5.0, true)
 	draw_arc(Vector2.ZERO, 98.0, 0, TAU, 64, Color(0.97, 0.74, 0.44, 0.25), 3.0, true)
 	draw_circle(Vector2.ZERO, 26.0, Color(0.97, 0.74, 0.44, 0.55 + 0.1 * sin(_t * 1.5)))
@@ -59,15 +59,15 @@ func _entry() -> void:
 	# candle stands either side of the way in
 	for sx in [-160.0, 160.0]:
 		var b := ENTRY + Vector2(sx, 0)
-		draw_rect(Rect2(b + Vector2(-12, -4), Vector2(24, 4)), IRON)
+		Painted.slab(self, Rect2(b + Vector2(-12, -4), Vector2(24, 4)), IRON)
 		draw_line(b + Vector2(0, -4), b + Vector2(0, -92), IRON.lightened(0.08), 3.0)
 		draw_line(b + Vector2(-16, -92), b + Vector2(16, -92), IRON.lightened(0.08), 2.5)
 		for k in 3:
 			var cp := b + Vector2(-14 + k * 14, -92)
-			draw_rect(Rect2(cp + Vector2(-2.5, -12 - (k % 2) * 4), Vector2(5, 12 + (k % 2) * 4)), PAPER)
+			Painted.slab(self, Rect2(cp + Vector2(-2.5, -12 - (k % 2) * 4), Vector2(5, 12 + (k % 2) * 4)), PAPER)
 			var f := sin(_t * 9.0 + k + sx) * 1.2
 			var tip := cp + Vector2(f, -22 - (k % 2) * 4)
-			draw_colored_polygon(PackedVector2Array([cp + Vector2(-2.5, -12 - (k % 2) * 4), cp + Vector2(2.5, -12 - (k % 2) * 4), tip]), Color(1.0, 0.8, 0.45))
+			Painted.cut(self, PackedVector2Array([cp + Vector2(-2.5, -12 - (k % 2) * 4), cp + Vector2(2.5, -12 - (k % 2) * 4), tip]), Color(1.0, 0.8, 0.45))
 		SoftGlow.paint(self, b + Vector2(0, -108), 90.0, Color(WARM, 0.25 + 0.04 * sin(_t * 7.0 + sx)))
 
 func _draw() -> void:
@@ -79,7 +79,7 @@ func _draw() -> void:
 		var c := Vector2(x, FLOOR - 1.5 - lift)
 		var r := Vector2(13, 3.5)
 		var pts := PackedVector2Array([c + Vector2(-r.x, r.y).rotated(tilt), c + Vector2(r.x, r.y * 0.4).rotated(tilt), c + Vector2(r.x * 0.9, -r.y).rotated(tilt), c + Vector2(-r.x, -r.y * 0.6).rotated(tilt)])
-		draw_colored_polygon(pts, PAPER.darkened(0.25 + 0.05 * (i % 3)))
+		Painted.cut(self, pts, PAPER.darkened(0.25 + 0.05 * (i % 3)))
 		Textures.paint(self, Rect2(c - r, r * 2.0), Textures.paper(), 0.5)
 		for k in 2:
 			draw_line(c + Vector2(-8, -1 + k * 2).rotated(tilt), c + Vector2(7, -1 + k * 2).rotated(tilt), Color(0.2, 0.17, 0.14, 0.45), 1.0)
@@ -96,9 +96,9 @@ func _draw() -> void:
 			prev = p
 		var flick := sin(_t * 6.0 + l.x) * 0.03 + sin(_t * 11.0) * 0.02
 		SoftGlow.paint(self, end + Vector2(0, 18), 150.0, Color(WARM, 0.2 + flick))
-		draw_colored_polygon(PackedVector2Array([end + Vector2(-10, 4), end + Vector2(10, 4), end + Vector2(7, 32), end + Vector2(-7, 32)]), Color(WARM, 0.85))
-		draw_rect(Rect2(end + Vector2(-12, 0), Vector2(24, 5)), IRON)
-		draw_rect(Rect2(end + Vector2(-9, 32), Vector2(18, 4)), IRON)
+		Painted.cut(self, PackedVector2Array([end + Vector2(-10, 4), end + Vector2(10, 4), end + Vector2(7, 32), end + Vector2(-7, 32)]), Color(WARM, 0.85))
+		Painted.slab(self, Rect2(end + Vector2(-12, 0), Vector2(24, 5)), IRON)
+		Painted.slab(self, Rect2(end + Vector2(-9, 32), Vector2(18, 4)), IRON)
 		for x in [-6.0, 0.0, 6.0]:
 			draw_line(end + Vector2(x, 5), end + Vector2(x * 0.8, 32), IRON, 1.5)
 
@@ -109,9 +109,9 @@ func _cart(at: Vector2) -> void:
 		draw_circle(wheel, 9.0, IRON)
 		draw_arc(wheel, 9.0, 0, TAU, 14, Color(0.25, 0.2, 0.15), 1.5, true)
 		draw_circle(wheel, 2.0, Color(0.45, 0.35, 0.2))
-	draw_rect(Rect2(at + Vector2(-38, -40), Vector2(76, 24)), wood)
+	Painted.slab(self, Rect2(at + Vector2(-38, -40), Vector2(76, 24)), wood)
 	Textures.paint(self, Rect2(at + Vector2(-38, -40), Vector2(76, 24)), Textures.wood(), 0.5)
-	draw_rect(Rect2(at + Vector2(-38, -42), Vector2(76, 3)), Color(0.66, 0.5, 0.31))
+	Painted.slab(self, Rect2(at + Vector2(-38, -42), Vector2(76, 3)), Color(0.66, 0.5, 0.31))
 	draw_line(at + Vector2(38, -30), at + Vector2(58, -58), wood.lightened(0.1), 3.0)
 	var cols := [Color(0.45, 0.18, 0.14), Color(0.2, 0.3, 0.38), Color(0.4, 0.33, 0.2), Color(0.26, 0.36, 0.26), Color(0.42, 0.24, 0.3)]
 	var x := -34.0
@@ -120,7 +120,7 @@ func _cart(at: Vector2) -> void:
 		var h := 18.0 + (k * 7) % 12
 		var lean := 0.0 if k < 7 else -0.35
 		draw_set_transform(at + Vector2(x, -42), lean, Vector2.ONE)
-		draw_rect(Rect2(0, -h, w, h), cols[k % cols.size()])
+		Painted.slab(self, Rect2(0, -h, w, h), cols[k % cols.size()])
 		draw_line(Vector2(1, -h + 4), Vector2(w - 1, -h + 4), Color(0.95, 0.72, 0.42, 0.5), 1.0)
 		draw_set_transform(Vector2.ZERO)
 		x += w + 1.0

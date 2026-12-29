@@ -63,20 +63,20 @@ func _draw() -> void:
 	Strata.wall(self, Rect2(100, -200, 1080, 200), Color(0.16, 0.14, 0.18), Strata.Kind.TIMBER)
 	# the beam over the corridor: cracked, hanging today; across the floor tomorrow unless held up
 	if beam_down():
-		draw_colored_polygon(PackedVector2Array([Vector2(BEAM_X - 40, 0), Vector2(BEAM_X + 40, 0), Vector2(BEAM_X + 30, -130), Vector2(BEAM_X - 30, -126)]), WOOD.darkened(0.1))
+		Painted.cut(self, PackedVector2Array([Vector2(BEAM_X - 40, 0), Vector2(BEAM_X + 40, 0), Vector2(BEAM_X + 30, -130), Vector2(BEAM_X - 30, -126)]), WOOD.darkened(0.1))
 		for k in 6:
 			draw_circle(Vector2(BEAM_X - 50 + k * 20, -4), 4.0, Color(0.4, 0.34, 0.3))
 	else:
-		draw_rect(Rect2(BEAM_X - 60, -200, 120, 26), WOOD.darkened(0.1))
+		Painted.beam(self, Rect2(BEAM_X - 60, -200, 120, 26), WOOD.darkened(0.1))
 		draw_line(Vector2(BEAM_X - 8, -200), Vector2(BEAM_X + 6, -176), Color(0.08, 0.06, 0.06), 2.0)
 		draw_line(Vector2(BEAM_X + 6, -176), Vector2(BEAM_X - 2, -174), Color(0.08, 0.06, 0.06), 2.0)
 		# the post under it: leaning loose today, until knocked upright
 		if propped or is_solved():
-			draw_rect(Rect2(BEAM_X - 6, -174, 12, 174), WOOD)
+			Painted.beam(self, Rect2(BEAM_X - 6, -174, 12, 174), WOOD)
 		else:
-			draw_colored_polygon(PackedVector2Array([Vector2(BEAM_X + 30, 0), Vector2(BEAM_X + 42, 0), Vector2(BEAM_X - 4, -168), Vector2(BEAM_X - 16, -168)]), WOOD)
+			Painted.cut(self, PackedVector2Array([Vector2(BEAM_X + 30, 0), Vector2(BEAM_X + 42, 0), Vector2(BEAM_X - 4, -168), Vector2(BEAM_X - 16, -168)]), WOOD)
 	# the pipe along the top, the valve on the wall, the drip
-	draw_rect(Rect2(500, -196, 600, 10), Color(0.32, 0.34, 0.36))
+	Painted.slab(self, Rect2(500, -196, 600, 10), Color(0.32, 0.34, 0.36))
 	draw_circle(Vector2(VALVE_X, -60), 12.0, Color(0.5, 0.2, 0.18))
 	draw_arc(Vector2(VALVE_X, -60), 12.0, _t * (0.0 if valve_shut else 0.0), TAU, 12, Color(0.3, 0.12, 0.1), 3.0)
 	draw_line(Vector2(VALVE_X, -186), Vector2(VALVE_X, -72), Color(0.32, 0.34, 0.36), 4.0)
@@ -85,23 +85,23 @@ func _draw() -> void:
 		draw_circle(Vector2(860, y), 2.5, Color(0.5, 0.7, 1.0, 0.8))
 	if flooded():
 		var h := 120.0 + sin(_t * 1.5) * 4.0
-		draw_rect(Rect2(FLOOD.x, -h, FLOOD.y - FLOOD.x, h), Color(0.18, 0.34, 0.5, 0.75))
+		Painted.slab(self, Rect2(FLOOD.x, -h, FLOOD.y - FLOOD.x, h), Color(0.18, 0.34, 0.5, 0.75))
 		for k in 6:
 			draw_line(Vector2(FLOOD.x + k * 50, -h + sin(_t * 2.0 + k) * 2.0), Vector2(FLOOD.x + k * 50 + 30, -h + sin(_t * 2.0 + k + 1) * 2.0), Color(0.6, 0.78, 0.95, 0.6), 1.5)
 	# the door at the end: shut today; the keeper opens it at dawn
 	if not ahead() and not is_solved():
-		draw_rect(Rect2(DOOR_X, -200, 40, 200), WOOD.darkened(0.1))
+		Painted.beam(self, Rect2(DOOR_X, -200, 40, 200), WOOD.darkened(0.1))
 		draw_circle(Vector2(DOOR_X + 10, -96), 4.0, Color(0.7, 0.6, 0.3))
 	else:
-		draw_rect(Rect2(DOOR_X, -200, 6, 200), WOOD.darkened(0.2))
+		Painted.beam(self, Rect2(DOOR_X, -200, 6, 200), WOOD.darkened(0.2))
 		SoftGlow.paint(self, Vector2(DOOR_X + 30, -100), 90.0, Color(DAWN, 0.25))
 	# dawn windows in the wall: tomorrow at the beam, tomorrow at the far end
 	var w1 := window(Rect2(230, -186, 64, 52))
 	if propped:
-		draw_rect(Rect2(w1.position.x + 6, w1.position.y + 6, w1.size.x - 12, 6), WOOD)
-		draw_rect(Rect2(w1.get_center().x - 2, w1.position.y + 12, 4, w1.size.y - 16), WOOD)
+		Painted.beam(self, Rect2(w1.position.x + 6, w1.position.y + 6, w1.size.x - 12, 6), WOOD)
+		Painted.beam(self, Rect2(w1.get_center().x - 2, w1.position.y + 12, 4, w1.size.y - 16), WOOD)
 	else:
-		draw_colored_polygon(PackedVector2Array([Vector2(w1.position.x + 10, w1.end.y - 2), Vector2(w1.end.x - 10, w1.end.y - 2), Vector2(w1.end.x - 16, w1.position.y + 14), Vector2(w1.position.x + 16, w1.position.y + 16)]), WOOD)
+		Painted.cut(self, PackedVector2Array([Vector2(w1.position.x + 10, w1.end.y - 2), Vector2(w1.end.x - 10, w1.end.y - 2), Vector2(w1.end.x - 16, w1.position.y + 14), Vector2(w1.position.x + 16, w1.position.y + 16)]), WOOD)
 	var w2 := window(Rect2(760, -186, 64, 52))
 	if not valve_shut:
-		draw_rect(Rect2(w2.position.x, w2.end.y - 26, w2.size.x, 26), Color(0.18, 0.34, 0.5, 0.85))
+		Painted.slab(self, Rect2(w2.position.x, w2.end.y - 26, w2.size.x, 26), Color(0.18, 0.34, 0.5, 0.85))

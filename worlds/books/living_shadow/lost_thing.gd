@@ -106,11 +106,11 @@ func _paint() -> void:
 		draw_polyline(PackedVector2Array([s.position + Vector2(0, 2), s.position + Vector2(0, 14), Vector2(GATE + 12, 14)]), Color(LivingShadow.SHADE, 0.85 if s.pressed() or hands() else 0.22), 2.5)
 	for x: float in [GATE, DOOR]:
 		Strata.wall(self, Rect2(x - 20, -900, 64, 730), WALL, Strata.Kind.MIRROR)
-	draw_rect(Rect2(BAR - 6, -900, 28, 700), WALL)
+	Painted.slab(self, Rect2(BAR - 6, -900, 28, 700), WALL)
 	for k in 3:
 		var c := Vector2(THINGS[k], -62)
-		draw_colored_polygon(PackedVector2Array([Vector2(c.x - 24, 0), Vector2(c.x + 24, 0), Vector2(c.x + 16, -44), Vector2(c.x - 16, -44)]), Color(0.17, 0.14, 0.23))
-		draw_rect(Rect2(c.x - 26, -50, 52, 7), Color(0.27, 0.22, 0.35))
+		Painted.cut(self, PackedVector2Array([Vector2(c.x - 24, 0), Vector2(c.x + 24, 0), Vector2(c.x + 16, -44), Vector2(c.x - 16, -44)]), Color(0.17, 0.14, 0.23))
+		Painted.slab(self, Rect2(c.x - 26, -50, 52, 7), Color(0.27, 0.22, 0.35))
 		SoftGlow.paint(self, c + Vector2(-34, -40), 90.0, Color(LivingShadow.LAMP, 0.2))
 		draw_circle(c + Vector2(-44, -52), 3.5, LivingShadow.LAMP)
 		if held == k or (k == RIGHT and is_solved()):
@@ -146,17 +146,17 @@ func _thing(k: int, c: Vector2, s: float, col: Color) -> void:
 ## the small archive: rows of written lines, no word of them to be read, going out one after another before him
 func _archive() -> void:
 	var r := Rect2(SHELVES.x, -420, SHELVES.y - SHELVES.x, 420)
-	draw_rect(r, Color(0.1, 0.075, 0.13))
+	Painted.slab(self, r, Color(0.1, 0.075, 0.13))
 	const WOOD := Color(0.21, 0.15, 0.16)
 	for j in 4:
-		draw_rect(Rect2(r.position.x, -96.0 - j * 96.0, r.size.x, 7), WOOD)
+		Painted.beam(self, Rect2(r.position.x, -96.0 - j * 96.0, r.size.x, 7), WOOD)
 	var x := r.position.x + 12.0
 	var i := 0
 	while x < r.end.x - 60.0:
-		draw_rect(Rect2(x - 8, r.position.y, 6, r.size.y), WOOD.darkened(0.15))
+		Painted.beam(self, Rect2(x - 8, r.position.y, 6, r.size.y), WOOD.darkened(0.15))
 		for j in 4:
 			var leaf := Rect2(x + 6, -90.0 - j * 96.0 + 8, 62, 74)
-			draw_rect(leaf, Color(0.8, 0.74, 0.63).darkened(0.35 + 0.06 * ((i * 5 + j * 3) % 4)))
+			Painted.slab(self, leaf, Color(0.8, 0.74, 0.63).darkened(0.35 + 0.06 * ((i * 5 + j * 3) % 4)))
 			for l in 7:
 				# each line has its own moment to go
 				var due := fposmod(sin(i * 12.9 + j * 78.2 + l * 37.7) * 43758.5, 1.0)

@@ -81,13 +81,13 @@ func _paint() -> void:
 		draw_arc(light, 23.0, 0, TAU, 24, Color(0.2, 0.17, 0.28), 4.0, true)
 		for k in COUNT[row]:
 			var r := Rect2(x0 + k * W, -height(k, clock), W, height(k, clock))
-			draw_rect(r, Color(0.045, 0.025, 0.09, 0.93))
-			draw_rect(Rect2(r.position, Vector2(W, 3)), LivingShadow.SHADE)
-			draw_rect(Rect2(r.position, Vector2(1.5, r.size.y)), Color(LivingShadow.SHADE, 0.35))
+			Painted.slab(self, r, Color(0.045, 0.025, 0.09, 0.93))
+			Painted.slab(self, Rect2(r.position, Vector2(W, 3)), LivingShadow.SHADE)
+			Painted.slab(self, Rect2(r.position, Vector2(1.5, r.size.y)), Color(LivingShadow.SHADE, 0.35))
 			# the house it belongs to: it stands still, and lower
 			var house: float = 34.0 + k * 12.0
-			draw_rect(Rect2(r.position.x + 24, -house, W - 48, house), Color(0.17, 0.13, 0.25))
-			draw_colored_polygon(PackedVector2Array([Vector2(r.position.x + 20, -house), Vector2(r.end.x - 20, -house), Vector2(r.get_center().x + 8, -house - 32)]), Color(0.21, 0.16, 0.3))
+			Painted.slab(self, Rect2(r.position.x + 24, -house, W - 48, house), Color(0.17, 0.13, 0.25))
+			Painted.cut(self, PackedVector2Array([Vector2(r.position.x + 20, -house), Vector2(r.end.x - 20, -house), Vector2(r.get_center().x + 8, -house - 32)]), Color(0.21, 0.16, 0.3))
 		var s: Vector2 = stones[row].position
 		var end: float = x0 + COUNT[row] * W + 222.0
 		draw_polyline(PackedVector2Array([s + Vector2(20, -2), Vector2(end + 8, s.y - 2), Vector2(end + 8, 14), Vector2(gate_x(row) + 12, 14)]), Color(LivingShadow.SHADE, 0.85 if stones[row].pressed() else 0.22), 2.5)

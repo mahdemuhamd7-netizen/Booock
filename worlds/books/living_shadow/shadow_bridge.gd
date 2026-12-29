@@ -83,7 +83,7 @@ func _paint() -> void:
 	for x: float in [A_GAP.x - 40, B_GAP.x - 40, B_GAP.x + PILLAR2 - 8]:
 		var deep := 400.0 if x > B_GAP.x else 0.0
 		Strata.wall(self, Rect2(x - 9, -96, 18, 96 + deep), Color(0.27, 0.23, 0.34), Strata.Kind.MIRROR)
-		draw_rect(Rect2(x - 14, -104, 28, 9), Color(0.33, 0.28, 0.42))
+		Painted.slab(self, Rect2(x - 14, -104, 28, 9), Color(0.33, 0.28, 0.42))
 	# the lamp's rail and the rope that pulls it
 	var l := B_GAP.x - STOPS[0] - 30.0
 	draw_line(Vector2(l, -200), Vector2(B_GAP.x - 80, -200), IRON.lightened(0.12), 5.0)

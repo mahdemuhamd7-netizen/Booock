@@ -35,7 +35,7 @@ func _draw() -> void:
 	var w := world.wanderer
 	if w.is_on_floor() and _outdoors(w.global_position.x) and absf(w.global_position.y - FLOOR) < 4.0:
 		var f := w.global_position
-		draw_colored_polygon(PackedVector2Array([f + Vector2(-8, 0), f + Vector2(8, 0), f + Vector2(96, -2), f + Vector2(88, -6)]), Color(0.04, 0.02, 0.04, 0.35))
+		Painted.cut(self, PackedVector2Array([f + Vector2(-8, 0), f + Vector2(8, 0), f + Vector2(96, -2), f + Vector2(88, -6)]), Color(0.04, 0.02, 0.04, 0.35))
 	# yesterday's people, walking the way they walked
 	for i in WALKS.size():
 		var a: float = WALKS[i][0]
@@ -53,11 +53,11 @@ func _draw() -> void:
 	for x in LAMPS:
 		if absf(x - cx) > 900.0:
 			continue
-		draw_rect(Rect2(x - 2, FLOOR - 150, 4, 150), IRON)
-		draw_rect(Rect2(x - 6, FLOOR - 6, 12, 6), IRON)
+		Painted.slab(self, Rect2(x - 2, FLOOR - 150, 4, 150), IRON)
+		Painted.slab(self, Rect2(x - 6, FLOOR - 6, 12, 6), IRON)
 		draw_line(Vector2(x, FLOOR - 150), Vector2(x + 14, FLOOR - 158), IRON, 2.0)
 		var c := Vector2(x + 14, FLOOR - 146)
-		draw_colored_polygon(PackedVector2Array([c + Vector2(-8, -10), c + Vector2(8, -10), c + Vector2(6, 10), c + Vector2(-6, 10)]), Color(0.12, 0.09, 0.07))
+		Painted.cut(self, PackedVector2Array([c + Vector2(-8, -10), c + Vector2(8, -10), c + Vector2(6, 10), c + Vector2(-6, 10)]), Color(0.12, 0.09, 0.07))
 		var fl := sin(_t * 8.0 + x) * 0.5 + sin(_t * 13.0 + x * 0.3) * 0.5
 		draw_circle(c, 4.0 + fl * 0.8, Color(1.0, 0.72, 0.38))
 		SoftGlow.paint(self, c, 70.0 + fl * 6.0, Color(1.0, 0.62, 0.34, 0.2 + 0.04 * fl))
@@ -84,6 +84,6 @@ func _figure(p: Vector2, dir: float, alpha: float, k: int) -> void:
 	var col := Color(TRACE, alpha)
 	draw_line(p + Vector2(-3 * dir, -26), p + Vector2((-3 + step) * dir * 0.6, 0), col, 4.0)
 	draw_line(p + Vector2(3 * dir, -26), p + Vector2((3 - step) * dir * 0.6, 0), col, 4.0)
-	draw_colored_polygon(PackedVector2Array([p + Vector2(-10, -26), p + Vector2(10, -26), p + Vector2(7, -60), p + Vector2(-7, -60)]), col)
+	Painted.cut(self, PackedVector2Array([p + Vector2(-10, -26), p + Vector2(10, -26), p + Vector2(7, -60), p + Vector2(-7, -60)]), col)
 	draw_circle(p + Vector2(2 * dir, -68), 8.0, col)
 	SoftGlow.paint(self, p + Vector2(0, -40), 36.0, Color(DUSK, alpha * 0.3))

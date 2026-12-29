@@ -118,12 +118,12 @@ func _draw_book(c: Vector2) -> void:
 	draw_set_transform(c, tilt, Vector2.ONE)
 	draw_circle(Vector2.ZERO, 46.0, GOLD * Color(1, 1, 1, 0.12))
 	# covers
-	draw_colored_polygon(PackedVector2Array([Vector2(-48, 4), Vector2(0, 10), Vector2(48, 4), Vector2(46, -24), Vector2(0, -18), Vector2(-46, -24)]), Color(0.32, 0.12, 0.08))
+	Painted.cut(self, PackedVector2Array([Vector2(-48, 4), Vector2(0, 10), Vector2(48, 4), Vector2(46, -24), Vector2(0, -18), Vector2(-46, -24)]), Color(0.32, 0.12, 0.08))
 	# pages, a little cupped
 	var left := PackedVector2Array([Vector2(-43, 0), Vector2(0, 6), Vector2(0, -20), Vector2(-20, -27), Vector2(-42, -25)])
 	var right := PackedVector2Array([Vector2(43, 0), Vector2(0, 6), Vector2(0, -20), Vector2(20, -27), Vector2(42, -25)])
-	draw_colored_polygon(left, Color(0.95, 0.9, 0.78))
-	draw_colored_polygon(right, Color(0.9, 0.85, 0.73))
+	Painted.cut(self, left, Color(0.95, 0.9, 0.78))
+	Painted.cut(self, right, Color(0.9, 0.85, 0.73))
 	draw_line(Vector2(0, 6), Vector2(0, -20), Color(0.55, 0.45, 0.32), 1.5)
 	var glow := 0.6 + 0.4 * sin(_t * 1.1)
 	for k in 5:

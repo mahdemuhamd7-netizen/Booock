@@ -110,13 +110,5 @@ func _process(delta: float) -> void:
 			say(DialogueLines.TOMORROW_ARRIVE)
 
 func _draw() -> void:
-	var sk := Sketch.new()
-	var lips := Sketch.new()
 	for r in ground:
-		Strata.lay(self, sk, r, ground_colour, region())
-		if r.size.x < 70.0 and r.size.y > 200.0:
-			continue
-		lips.rect(Rect2(r.position, Vector2(r.size.x, 4)), edge_colour.darkened(0.3))
-		lips.line(r.position, Vector2(r.end.x, r.position.y), edge_colour, 2.0)
-	sk.flush(self, "ground")
-	lips.flush(self, "lips")
+		Strata.lay(self, r, region())

@@ -35,7 +35,7 @@ func _tick(_delta: float) -> void:
 	get_meta("bars").open = is_solved()
 
 func _paint() -> void:
-	draw_rect(Rect2(BAR - 6, -640, 28, 420), wall.lightened(0.06))
+	Painted.slab(self, Rect2(BAR - 6, -640, 28, 420), wall.lightened(0.06))
 	for s in stones:
 		draw_polyline(PackedVector2Array([s.position + Vector2(0, 2), s.position + Vector2(0, 14), Vector2(1370, 14), Vector2(1370, -60)]), Color(LivingShadow.SHADE, 0.85 if s.pressed() or is_solved() else 0.22), 2.5)
 	sheet(Vector2(1370, -110))

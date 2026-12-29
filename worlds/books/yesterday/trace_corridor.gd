@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# the corridor's own walls: dark panels, a rail, a lamp above each wall's ways
 	Strata.wall(self, Rect2(0, -330, LENGTH, 330), Color(0.12, 0.09, 0.08), Strata.Kind.EARTH)
-	draw_rect(Rect2(0, -120, LENGTH, 4), Color(0.22, 0.16, 0.12))
+	Painted.slab(self, Rect2(0, -120, LENGTH, 4), Color(0.22, 0.16, 0.12))
 	for x in range(40, int(LENGTH) - 80, 120):
 		draw_rect(Rect2(x, -110, 80, 78), Color(0.15, 0.11, 0.09), false, 1.5)
 	# his walk, plain, by the way in
@@ -112,7 +112,7 @@ func _draw() -> void:
 			var it: Interactable = _doors[w][way]
 			if w != 2 or way != 1 or it.enabled:
 				var tall := 72.0
-				draw_rect(Rect2(x - 38, y - tall + 16, 34, tall - 16), Color(0.03, 0.025, 0.03))
+				Painted.slab(self, Rect2(x - 38, y - tall + 16, 34, tall - 16), Color(0.03, 0.025, 0.03))
 				draw_circle(Vector2(x - 21, y - tall + 17), 17.0, Color(0.03, 0.025, 0.03))
 				draw_arc(Vector2(x - 21, y - tall + 17), 18.0, PI, TAU, 12, Color(0.3, 0.22, 0.16), 3.0)
 			if it.highlighted:
@@ -121,11 +121,11 @@ func _draw() -> void:
 			band(self, from, x - 42.0, y)
 			trail(self, from + 20.0, x - 58.0, y, TRAILS[w][way])
 			if way > 0:
-				draw_rect(Rect2(from, y, LEDGES[way], 14), Color(0.22, 0.16, 0.12))
-				draw_rect(Rect2(from, y, LEDGES[way], 2), Color(DUSK, 0.45))
+				Painted.slab(self, Rect2(from, y, LEDGES[way], 14), Color(0.22, 0.16, 0.12))
+				Painted.slab(self, Rect2(from, y, LEDGES[way], 2), Color(DUSK, 0.45))
 	# before the second wall: the clean square where a box stood, and the cane left leaning on the wall
 	band(self, 580.0, 680.0, 0.0)
-	draw_rect(Rect2(590, -28, 46, 22), Color(0.2, 0.15, 0.12))
+	Painted.slab(self, Rect2(590, -28, 46, 22), Color(0.2, 0.15, 0.12))
 	draw_rect(Rect2(590, -28, 46, 22), DUST.lightened(0.3), false, 2.0)
 	_cane(Vector2(656, -2), 0.22)
 	# before the third: the box, set down

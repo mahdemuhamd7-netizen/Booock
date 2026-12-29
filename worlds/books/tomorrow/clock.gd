@@ -85,17 +85,17 @@ func _tick(delta: float) -> void:
 
 func _tower(o: Vector2, s: float, level: float, ghost: bool) -> void:
 	var col := Color(0.26, 0.22, 0.26)
-	draw_rect(Rect2(o + Vector2(SHAFT.x - 20, -760) * s, Vector2(20, 640) * s), col)
-	draw_rect(Rect2(o + Vector2(SHAFT.y, -760) * s, Vector2(60, 320) * s), col)
-	draw_rect(Rect2(o + Vector2(SHAFT.y, -340) * s, Vector2(60, 340) * s), col)
-	draw_rect(Rect2(o + Vector2(SHAFT.x, -760) * s, Vector2(SHAFT.y - SHAFT.x, 760) * s), Color(0.08, 0.07, 0.1))
+	Painted.slab(self, Rect2(o + Vector2(SHAFT.x - 20, -760) * s, Vector2(20, 640) * s), col)
+	Painted.slab(self, Rect2(o + Vector2(SHAFT.y, -760) * s, Vector2(60, 320) * s), col)
+	Painted.slab(self, Rect2(o + Vector2(SHAFT.y, -340) * s, Vector2(60, 340) * s), col)
+	Painted.slab(self, Rect2(o + Vector2(SHAFT.x, -760) * s, Vector2(SHAFT.y - SHAFT.x, 760) * s), Color(0.08, 0.07, 0.1))
 	# three notches by the doorway
 	for k in NEED:
 		draw_line(o + Vector2(SHAFT.y + 10 + k * 12, -330) * s, o + Vector2(SHAFT.y + 10 + k * 12, -316) * s, DAWN, 2.0 * maxf(s, 0.6))
 	# the float, at its height
 	var y := -10.0 - STEP * level
-	draw_rect(Rect2(o + Vector2(SHAFT.x + 2, y) * s, Vector2(SHAFT.y - SHAFT.x - 4, 12) * s), WOOD.lightened(0.1))
-	draw_rect(Rect2(o + Vector2(SHAFT.x + 4, y + 12) * s, Vector2(SHAFT.y - SHAFT.x - 8, -y - 12) * s), Color(0.24, 0.4, 0.58, 0.55))
+	Painted.beam(self, Rect2(o + Vector2(SHAFT.x + 2, y) * s, Vector2(SHAFT.y - SHAFT.x - 4, 12) * s), WOOD.lightened(0.1))
+	Painted.slab(self, Rect2(o + Vector2(SHAFT.x + 4, y + 12) * s, Vector2(SHAFT.y - SHAFT.x - 8, -y - 12) * s), Color(0.24, 0.4, 0.58, 0.55))
 	if ghost:
 		# his own shape, standing in the doorway tomorrow
 		figure(o + Vector2(SHAFT.y + 30, -340) * s, 60.0 * s, Color(DAWN.lightened(0.2), 0.9))
@@ -106,11 +106,11 @@ func _small_basin() -> void:
 	var b := BASIN
 	var u := b.size.y / 5.0
 	# its shelf, borne on the tower's side
-	draw_rect(Rect2(b.position.x - 8, b.end.y + 3, SHAFT.x - 12 - b.position.x, 7), WOOD)
+	Painted.beam(self, Rect2(b.position.x - 8, b.end.y + 3, SHAFT.x - 12 - b.position.x, 7), WOOD)
 	draw_line(Vector2(b.position.x + 6, b.end.y + 10), Vector2(SHAFT.x - 18, b.end.y + 62), WOOD.darkened(0.2), 5.0)
-	draw_rect(b, Color(0.08, 0.07, 0.1))
+	Painted.slab(self, b, Color(0.08, 0.07, 0.1))
 	var lv := minf(_basin, 5.0)
-	draw_rect(Rect2(b.position.x, b.end.y - lv * u, b.size.x, lv * u), water_col)
+	Painted.slab(self, Rect2(b.position.x, b.end.y - lv * u, b.size.x, lv * u), water_col)
 	for k in range(1, 5):
 		var good: bool = k == MARK
 		draw_line(Vector2(b.end.x - (26.0 if good else 12.0), b.end.y - k * u), Vector2(b.end.x, b.end.y - k * u), DAWN if good else STONE.lightened(0.2), 3.0 if good else 1.5)
@@ -125,28 +125,28 @@ func _small_basin() -> void:
 		draw_line(sp + Vector2(-34, 12), Vector2(sp.x - 36, b.position.y + 10), Color(0.5, 0.72, 1.0, 0.6), 4.0)
 	# its float, the chain over the tower, and the bar in the doorway
 	var fy := b.end.y - lv * u
-	draw_rect(Rect2(b.position.x + 8, fy - 6, b.size.x - 34, 8), WOOD.lightened(0.15))
+	Painted.beam(self, Rect2(b.position.x + 8, fy - 6, b.size.x - 34, 8), WOOD.lightened(0.15))
 	draw_line(Vector2(b.position.x + 20, fy - 6), Vector2(b.position.x + 20, -470), Color(0.5, 0.45, 0.4), 1.5)
 	draw_line(Vector2(b.position.x + 20, -470), Vector2(709, -470), Color(0.5, 0.45, 0.4), 1.5)
 	var clear := is_solved() or absf(_basin - MARK) < 0.1
 	# at its mark the gap in the bar stands in the doorway; higher or lower, wood does
 	var off := (_basin - MARK) * 60.0
 	if not clear:
-		draw_rect(Rect2(702, -440, 14, 100), WOOD.darkened(0.1))
+		Painted.beam(self, Rect2(702, -440, 14, 100), WOOD.darkened(0.1))
 		for k in 3:
 			draw_line(Vector2(702, -430 + fposmod(k * 34.0 - off, 90.0)), Vector2(716, -424 + fposmod(k * 34.0 - off, 90.0)), DAWN.darkened(0.4), 2.0)
 	else:
-		draw_rect(Rect2(702, -446, 14, 10), WOOD)
+		Painted.beam(self, Rect2(702, -446, 14, 10), WOOD)
 
 func _draw() -> void:
 	_tower(Vector2.ZERO, 1.0, _lift, false)
 	_small_basin()
 	# the jars on their shelf, each marked with its drops
-	draw_rect(Rect2(270, -8, 230, 8), WOOD.darkened(0.2))
+	Painted.beam(self, Rect2(270, -8, 230, 8), WOOD.darkened(0.2))
 	for i in JARS.size():
 		var x: float = JARS[i][0]
 		var c := Color(0.62, 0.42, 0.3)
-		draw_colored_polygon(PackedVector2Array([Vector2(x - 14, -8), Vector2(x + 14, -8), Vector2(x + 18, -36), Vector2(x + 8, -52), Vector2(x - 8, -52), Vector2(x - 18, -36)]), c.darkened(0.2) if poured[i] != KEPT else c)
+		Painted.cut(self, PackedVector2Array([Vector2(x - 14, -8), Vector2(x + 14, -8), Vector2(x + 18, -36), Vector2(x + 8, -52), Vector2(x - 8, -52), Vector2(x - 18, -36)]), c.darkened(0.2) if poured[i] != KEPT else c)
 		for d in JARS[i][1]:
 			draw_circle(Vector2(x - 9 + (d % 2) * 18, -60 - int(d / 2) * 9), 3.0, Color(0.5, 0.72, 1.0, 0.9))
 		if poured[i] == TOWER:

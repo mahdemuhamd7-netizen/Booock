@@ -124,7 +124,7 @@ func _tick(_delta: float) -> void:
 ## draws of tomorrow. Returns the inner rect.
 func window(r: Rect2) -> Rect2:
 	var inner := r.grow(-5.0)
-	draw_rect(r, WOOD.darkened(0.3))
+	Painted.beam(self, r, WOOD.darkened(0.3))
 	draw_polygon(PackedVector2Array([inner.position, Vector2(inner.end.x, inner.position.y), inner.end, Vector2(inner.position.x, inner.end.y)]),
 		PackedColorArray([Color(0.98, 0.72, 0.5), Color(0.98, 0.72, 0.5), Color(1.0, 0.9, 0.7), Color(1.0, 0.9, 0.7)]))
 	SoftGlow.paint(self, r.get_center(), r.size.length() * 0.7, Color(DAWN, 0.18 + 0.05 * sin(_t * 1.6)))
@@ -135,4 +135,4 @@ func window(r: Rect2) -> Rect2:
 ## a figure standing, as small shapes, for the windows (his own silhouette or the town's people)
 func figure(feet: Vector2, h: float, col: Color) -> void:
 	draw_circle(feet + Vector2(0, -h * 0.85), h * 0.13, col)
-	draw_colored_polygon(PackedVector2Array([feet + Vector2(-h * 0.18, 0), feet + Vector2(h * 0.18, 0), feet + Vector2(h * 0.08, -h * 0.72), feet + Vector2(-h * 0.08, -h * 0.72)]), col)
+	Painted.cut(self, PackedVector2Array([feet + Vector2(-h * 0.18, 0), feet + Vector2(h * 0.18, 0), feet + Vector2(h * 0.08, -h * 0.72), feet + Vector2(-h * 0.08, -h * 0.72)]), col)

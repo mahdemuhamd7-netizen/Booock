@@ -36,5 +36,5 @@ func _paint() -> void:
 		wire(Vector2(STONES[k + 1], 2 + k * 8), Vector2(DARKS[k].get_center().x, 2 + k * 8), dark[k].lit)
 	# the one lit spot between the two
 	SoftGlow.paint(self, Vector2(2240, -120), 150.0, Color(LivingShadow.LAMP, 0.3))
-	draw_rect(Rect2(2237, -128, 6, 128), Color(0.13, 0.11, 0.17))
+	Painted.slab(self, Rect2(2237, -128, 6, 128), Color(0.13, 0.11, 0.17))
 	draw_circle(Vector2(2240, -130), 8.0, LivingShadow.LAMP)

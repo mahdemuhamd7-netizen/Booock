@@ -139,22 +139,22 @@ func _draw() -> void:
 	Strata.wall(self, Rect2(0, -360, 990, 360), Color(0.16, 0.11, 0.09), Strata.Kind.EARTH)
 	for x in range(30, 990, 64):
 		draw_line(Vector2(x, -360), Vector2(x, 0), Color(0.12, 0.08, 0.07), 2.0)
-	draw_rect(Rect2(0, -360, 990, 16), WOOD.darkened(0.3))
+	Painted.beam(self, Rect2(0, -360, 990, 16), WOOD.darkened(0.3))
 	var win := Rect2(300, -300, 130, 150)
-	draw_rect(win, Color(0.98, 0.66, 0.42, 0.55))
+	Painted.slab(self, win, Color(0.98, 0.66, 0.42, 0.55))
 	SoftGlow.paint(self, win.get_center(), 160.0, Color(DUSK, 0.25))
 	draw_rect(win, WOOD, false, 6.0)
 	draw_line(Vector2(win.get_center().x, win.position.y), Vector2(win.get_center().x, win.end.y), WOOD, 4.0)
 	draw_line(Vector2(win.position.x, win.get_center().y), Vector2(win.end.x, win.get_center().y), WOOD, 4.0)
 	# the sun's shaft lies long across the floor, as it does at the end of a day
-	draw_colored_polygon(PackedVector2Array([win.position + Vector2(0, 150), win.end, Vector2(win.end.x + 260, 0), Vector2(win.position.x + 120, 0)]), Color(DUSK, 0.07))
+	Painted.cut(self, PackedVector2Array([win.position + Vector2(0, 150), win.end, Vector2(win.end.x + 260, 0), Vector2(win.position.x + 120, 0)]), Color(DUSK, 0.07))
 	# hearth
-	draw_rect(Rect2(560, -130, 320, 130), Color(0.13, 0.1, 0.09))
-	draw_rect(Rect2(620, -100, 200, 100), Color(0.04, 0.03, 0.03))
+	Painted.slab(self, Rect2(560, -130, 320, 130), Color(0.13, 0.1, 0.09))
+	Painted.slab(self, Rect2(620, -100, 200, 100), Color(0.04, 0.03, 0.03))
 	for k in 5:
 		draw_circle(Vector2(650 + k * 34, -8), 6.0 + (k % 2) * 3.0, Color(0.2, 0.17, 0.15))
-	draw_rect(Rect2(540, SHELF, 360, 14), WOOD.lightened(0.08))
-	draw_rect(Rect2(540, SHELF + 14, 360, 4), WOOD.darkened(0.4))
+	Painted.beam(self, Rect2(540, SHELF, 360, 14), WOOD.lightened(0.08))
+	Painted.beam(self, Rect2(540, SHELF + 14, 360, 4), WOOD.darkened(0.4))
 	# the four marks in the dust of the mantel, and what stands on them
 	for i in SLOTS.size():
 		var c := Vector2(SLOTS[i], SHELF)
@@ -165,13 +165,13 @@ func _draw() -> void:
 		if _slots[i].highlighted:
 			SoftGlow.paint(self, c + Vector2(0, -20), 46.0, Color(DUSK, 0.25))
 	# desk and the letter
-	draw_rect(Rect2(DESK.x - 70, -64, 140, 10), WOOD.lightened(0.1))
+	Painted.beam(self, Rect2(DESK.x - 70, -64, 140, 10), WOOD.lightened(0.1))
 	for sx in [-62.0, 56.0]:
-		draw_rect(Rect2(DESK.x + sx, -54, 6, 54), WOOD)
-	draw_rect(Rect2(DESK.x + 76, -90, 8, 90), WOOD.darkened(0.2))   # the chair, pushed back
-	draw_rect(Rect2(DESK.x + 60, -40, 30, 6), WOOD.darkened(0.2))
-	draw_colored_polygon(PackedVector2Array([Vector2(DESK.x - 30, -64), Vector2(DESK.x + 26, -64), Vector2(DESK.x + 22, -72), Vector2(DESK.x - 26, -72)]), PAPER)
-	draw_rect(Rect2(DESK.x + 34, -76, 10, 12), Color(0.1, 0.1, 0.14))      # the ink pot, still full
+		Painted.beam(self, Rect2(DESK.x + sx, -54, 6, 54), WOOD)
+	Painted.slab(self, Rect2(DESK.x + 76, -90, 8, 90), WOOD.darkened(0.2))   # the chair, pushed back
+	Painted.beam(self, Rect2(DESK.x + 60, -40, 30, 6), WOOD.darkened(0.2))
+	Painted.cut(self, PackedVector2Array([Vector2(DESK.x - 30, -64), Vector2(DESK.x + 26, -64), Vector2(DESK.x + 22, -72), Vector2(DESK.x - 26, -72)]), PAPER)
+	Painted.slab(self, Rect2(DESK.x + 34, -76, 10, 12), Color(0.1, 0.1, 0.14))      # the ink pot, still full
 	draw_line(Vector2(DESK.x + 39, -76), Vector2(DESK.x + 52, -104), Color(0.88, 0.86, 0.8), 2.0)
 	if _desk.highlighted:
 		SoftGlow.paint(self, DESK + Vector2(0, -70), 50.0, Color(DUSK, 0.25))
@@ -193,17 +193,17 @@ func _draw() -> void:
 		item(self, carried, world.wanderer.global_position - global_position + Vector2(0, -104), 1.0)
 	# back door: lifts up into the wall once the mantel is as it was
 	var h := 200.0 * (1.0 - lift)
-	draw_rect(Rect2(DOOR_X - 6, -206, 42, 6), Color(0.2, 0.2, 0.22))
+	Painted.slab(self, Rect2(DOOR_X - 6, -206, 42, 6), Color(0.2, 0.2, 0.22))
 	if h > 1.0:
-		draw_rect(Rect2(DOOR_X, -200, 30, h), WOOD)
+		Painted.beam(self, Rect2(DOOR_X, -200, 30, h), WOOD)
 		for k in 2:
 			draw_line(Vector2(DOOR_X + 10 + k * 10, -200), Vector2(DOOR_X + 10 + k * 10, -200 + h), WOOD.darkened(0.35), 1.5)
 
 ## the letter, held up large enough to read: six pictures, one still wet
 func _letter(c: Vector2) -> void:
 	var r := Rect2(c - Vector2(215, 70), Vector2(430, 140))
-	draw_rect(r.grow(4), Color(0, 0, 0, 0.35))
-	draw_rect(r, PAPER)
+	Painted.slab(self, r.grow(4), Color(0, 0, 0, 0.35))
+	Painted.slab(self, r, PAPER)
 	draw_line(Vector2(r.get_center().x, r.position.y), Vector2(r.get_center().x, r.end.y), PAPER.darkened(0.12), 2.0)      # its fold
 	draw_rect(r.grow(-6), Color(0.45, 0.32, 0.2, 0.25), false, 1.0)
 	for i in LETTER.size():

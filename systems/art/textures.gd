@@ -4,7 +4,7 @@ extends RefCounted
 ## fill. Each is a seamless tile of light and dark specks with alpha, laid over the flat colour already
 ## drawn, so the colours and the style stay exactly as they were; only the surface gains detail.
 ## Laid at world coordinates (see paint), so neighbouring shapes meet without seams. The tiles are made
-## by tools/make_textures.py.
+## by tools/draw_art.py (stone and wood, at twice their size) and tools/make_textures.py (paper).
 
 static var _cache := {}
 
@@ -20,15 +20,16 @@ static func paper() -> Texture2D:
 ## Lays texture `t` over rect `r` of canvas `c`, anchored to the world so it never shows a seam.
 ## The canvas must repeat its textures (texture_repeat = enabled).
 static func paint(c: CanvasItem, r: Rect2, t: Texture2D, strength := 1.0) -> void:
-	c.draw_texture_rect_region(t, r, Rect2(r.position, r.size), Color(1, 1, 1, strength))
+	var k := t.get_width() / 256.0
+	c.draw_texture_rect_region(t, r, Rect2(r.position * k, r.size * k), Color(1, 1, 1, strength))
 
 ## draw_rect, and the grain and wear over it when it is a solid surface big enough to show them.
 ## With a Sketch, the shapes and grain go into it instead, to be drawn together by its flush().
 static func rect(c: CanvasItem, r: Rect2, col: Color, strength := 0.6, sk: Sketch = null) -> void:
 	var solid := col.a > 0.95 and absf(r.size.x * r.size.y) > 2400.0 and minf(absf(r.size.x), absf(r.size.y)) > 10.0
 	if sk == null:
-		if not solid:
-			c.draw_rect(r, col)
+		if not solid or maxf(absf(r.size.x), absf(r.size.y)) < 200.0:
+			Painted.slab(c, r, col)
 			return
 		sk = Sketch.direct(c)
 	sk.rect(r, col)

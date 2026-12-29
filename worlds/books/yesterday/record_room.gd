@@ -153,40 +153,40 @@ func _draw() -> void:
 	Strata.wall(self, Rect2(0, -360, 900, 360), Color(0.13, 0.1, 0.09), Strata.Kind.EARTH)
 	for row in 2:
 		var y := -330.0 + row * 80.0
-		draw_rect(Rect2(76, y + 60, 804, 8), WOOD.darkened(0.2))
+		Painted.beam(self, Rect2(76, y + 60, 804, 8), WOOD.darkened(0.2))
 		var x := 82.0
 		var n := 0
 		while x < 870.0:
 			var w := 10.0 + fmod(n * 7.3, 9.0)
 			var h := 40.0 + fmod(n * 5.1, 18.0)
-			draw_rect(Rect2(x, y + 60 - h, w, h), [Color(0.36, 0.2, 0.16), Color(0.24, 0.26, 0.3), Color(0.4, 0.33, 0.2), Color(0.2, 0.24, 0.18)][n % 4].darkened(0.35))
+			Painted.slab(self, Rect2(x, y + 60 - h, w, h), [Color(0.36, 0.2, 0.16), Color(0.24, 0.26, 0.3), Color(0.4, 0.33, 0.2), Color(0.2, 0.24, 0.18)][n % 4].darkened(0.35))
 			x += w + 2.0
 			n += 1
 	# the west window, the sun sitting low in it, and its light lying long across the room
 	var win := Rect2(6, -330, 30, 120)
-	draw_rect(win, Color(0.95, 0.62, 0.34))
+	Painted.slab(self, win, Color(0.95, 0.62, 0.34))
 	draw_circle(Vector2(21, -250), 11.0, Color(1.0, 0.82, 0.5))
 	draw_rect(win, WOOD.darkened(0.3), false, 4.0)
 	draw_line(Vector2(21, -330), Vector2(21, -210), WOOD.darkened(0.3), 3.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(36, -330), Vector2(36, -210), Vector2(FACE, -20), Vector2(FACE, -180)]), Color(1.0, 0.66, 0.36, 0.08))
+	Painted.cut(self, PackedVector2Array([Vector2(36, -330), Vector2(36, -210), Vector2(FACE, -20), Vector2(FACE, -180)]), Color(1.0, 0.66, 0.36, 0.08))
 	SoftGlow.paint(self, Vector2(40, -270), 120.0, Color(1.0, 0.6, 0.3, 0.12))
 	# the shelf the bit fell on
-	draw_rect(LEDGE, WOOD.lightened(0.05))
+	Painted.beam(self, LEDGE, WOOD.lightened(0.05))
 	draw_line(LEDGE.position, Vector2(LEDGE.end.x, LEDGE.position.y), DUSK, 2.0)
 	# the case, its front pale enough to read a shadow on
 	var r := Rect2(FACE, -160, 100, 160)
-	draw_rect(r, WOOD.lightened(0.12))
+	Painted.beam(self, r, WOOD.lightened(0.12))
 	draw_rect(r, WOOD.darkened(0.4), false, 3.0)
 	var inside := Rect2(FACE + 54, -146, 38, 92)
-	draw_rect(inside, Color(0.06, 0.05, 0.05))
-	draw_rect(Rect2(inside.position + Vector2(5, 52), Vector2(28, 32)), Color(0.4, 0.26, 0.18))   # the record
-	draw_rect(Rect2(inside.position + Vector2(7, 52), Vector2(24, 3)), Color(0.88, 0.83, 0.72))
+	Painted.slab(self, inside, Color(0.06, 0.05, 0.05))
+	Painted.slab(self, Rect2(inside.position + Vector2(5, 52), Vector2(28, 32)), Color(0.4, 0.26, 0.18))   # the record
+	Painted.slab(self, Rect2(inside.position + Vector2(7, 52), Vector2(24, 3)), Color(0.88, 0.83, 0.72))
 	if open:
 		SoftGlow.paint(self, inside.get_center(), 70.0, Color(DUSK, 0.3 * swing))
-	draw_rect(Rect2(inside.position, Vector2(inside.size.x * (1.0 - swing * 0.85), inside.size.y)), WOOD.lightened(0.06))
+	Painted.beam(self, Rect2(inside.position, Vector2(inside.size.x * (1.0 - swing * 0.85), inside.size.y)), WOOD.lightened(0.06))
 	# the lock: a brass plate with the key's shadow outlined on it
 	var plate := Rect2(PLATE_X - 19, -138, 40, 78)
-	draw_rect(plate, BRASS.darkened(0.1 if on_lock > 0.0 else 0.25))
+	Painted.slab(self, plate, BRASS.darkened(0.1 if on_lock > 0.0 else 0.25))
 	draw_rect(plate, Color(0.1, 0.08, 0.06), false, 1.5)
 	var line := Color(0.98, 0.9, 0.7, 0.75)
 	draw_arc(Vector2(PLATE_X, WANT.bow[0]), 12.5, 0, TAU, 24, line, 1.2, true)

@@ -91,10 +91,10 @@ func _yard(o: Vector2, s: float, t: bool) -> void:
 	var fallen := t and ladder and shutter and bricks != HELD and not is_solved()
 	# the scaffold's poles, always standing
 	for px in [640.0, 760.0]:
-		draw_rect(Rect2(o + Vector2(px - 3, -280) * s, Vector2(6, 280) * s), WOOD.darkened(0.25))
+		Painted.beam(self, Rect2(o + Vector2(px - 3, -280) * s, Vector2(6, 280) * s), WOOD.darkened(0.25))
 	draw_line(o + Vector2(640, -270) * s, o + Vector2(760, -200) * s, WOOD.darkened(0.3), 2.0 * s)
 	if boards_up:
-		draw_rect(Rect2(o + Vector2(BOARDS.position.x, BOARDS.position.y) * s, BOARDS.size * s), WOOD.lightened(0.05))
+		Painted.beam(self, Rect2(o + Vector2(BOARDS.position.x, BOARDS.position.y) * s, BOARDS.size * s), WOOD.lightened(0.05))
 		for k in 4:
 			draw_line(o + Vector2(BOARDS.position.x + k * 30, BOARDS.position.y) * s, o + Vector2(BOARDS.position.x + k * 30, BOARDS.end.y) * s, WOOD.darkened(0.3), 1.5 * s)
 	# the bricks: spread over the yard, stacked, or tomorrow a wall
@@ -105,15 +105,15 @@ func _yard(o: Vector2, s: float, t: bool) -> void:
 				var off := 12.0 if row % 2 == 0 else 0.0
 				var bx := WALL.position.x + c * 24.0 - off * 0.5
 				if bx + 24.0 <= WALL.end.x + 1.0 and bx >= WALL.position.x - 1.0:
-					draw_rect(Rect2(o + Vector2(bx, -18.0 - row * 18.0) * s, Vector2(22, 16) * s), brick.darkened(0.05 * (row % 2)))
+					Painted.slab(self, Rect2(o + Vector2(bx, -18.0 - row * 18.0) * s, Vector2(22, 16) * s), brick.darkened(0.05 * (row % 2)))
 	elif bricks != SPREAD:
 		var heap_x := 380.0 if bricks == STACKED else 576.0
 		for row in 4 if bricks == HELD else 3:
 			for c in 3 - row / 2 if bricks == HELD else 3 - row:
-				draw_rect(Rect2(o + Vector2(heap_x + c * 22 + row * (6 if bricks == HELD else 11), -16 - row * 16) * s, Vector2(20, 14) * s), brick)
+				Painted.slab(self, Rect2(o + Vector2(heap_x + c * 22 + row * (6 if bricks == HELD else 11), -16 - row * 16) * s, Vector2(20, 14) * s), brick)
 	else:
 		for k in 9:
-			draw_rect(Rect2(o + Vector2(330 + k * 23 + sin(k * 2.3) * 6.0, -12 - fmod(k * 5.0, 6.0)) * s, Vector2(20, 12) * s), brick.darkened(0.08 * (k % 3)))
+			Painted.slab(self, Rect2(o + Vector2(330 + k * 23 + sin(k * 2.3) * 6.0, -12 - fmod(k * 5.0, 6.0)) * s, Vector2(20, 12) * s), brick.darkened(0.08 * (k % 3)))
 	# the ladder: lying in the yard, leant on the scaffold, or blown down in the night
 	var lc := WOOD.lightened(0.1)
 	var a: Vector2
@@ -137,12 +137,12 @@ func _yard(o: Vector2, s: float, t: bool) -> void:
 	# the workshop on the ledge, and its shutter
 	var shut := not shutter
 	var win := Rect2(o + Vector2(820, -150) * s, Vector2(40, 50) * s)
-	draw_rect(win, Color(0.06, 0.05, 0.07))
+	Painted.slab(self, win, Color(0.06, 0.05, 0.07))
 	if shut:
-		draw_rect(win, WOOD)
+		Painted.beam(self, win, WOOD)
 		draw_line(win.position + Vector2(win.size.x * 0.5, 0), win.position + Vector2(win.size.x * 0.5, win.size.y), WOOD.darkened(0.3), 2.0 * s)
 	else:
-		draw_colored_polygon(PackedVector2Array([win.position, win.position + Vector2(-20, 6) * s, win.position + Vector2(-20, 56) * s, Vector2(win.position.x, win.end.y)]), WOOD)
+		Painted.cut(self, PackedVector2Array([win.position, win.position + Vector2(-20, 6) * s, win.position + Vector2(-20, 56) * s, Vector2(win.position.x, win.end.y)]), WOOD)
 		# the night wind coming through the open shutter, out over the yard
 		if not t:
 			for k in 3:
@@ -156,12 +156,12 @@ func _draw() -> void:
 	_yard(Vector2.ZERO, 1.0, ahead() or is_solved())
 	# the workshop's door: fresh plaster, dry only by the day after, and only if the air could come in
 	if not is_solved() and not door_dry():
-		draw_rect(Rect2(DOOR_X, -400, 30, 200), Color(0.62, 0.58, 0.54))
+		Painted.slab(self, Rect2(DOOR_X, -400, 30, 200), Color(0.62, 0.58, 0.54))
 		for k in 5:
 			var y := -390.0 + fposmod(k * 41.0 + _t * 14.0, 180.0)
 			draw_line(Vector2(DOOR_X + 5 + k * 5, y), Vector2(DOOR_X + 5 + k * 5, y + 12), Color(0.78, 0.84, 0.92, 0.7), 2.0)
 	else:
-		draw_rect(Rect2(DOOR_X, -400, 30, 40), Color(0.72, 0.66, 0.56))
+		Painted.slab(self, Rect2(DOOR_X, -400, 30, 40), Color(0.72, 0.66, 0.56))
 	if second:
 		for k in 2:
 			draw_arc(Vector2(880, -390 - k * 9), 12.0, PI, TAU, 12, DAWN, 2.0)

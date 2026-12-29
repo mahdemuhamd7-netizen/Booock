@@ -1,0 +1,1095 @@
+#!/usr/bin/env python3
+"""Draws the pictures of the places that have no painted sheet: the clay town, the town still being built, the
+town of shadows, and the library's stone, wood and books. Ink line, flat colour, one hard shadow, a gold rim on
+the lit side, the way the painted city looks. Run from the project root: python3 tools/draw_art.py [name ...]
+"""
+import os
+import sys
+import cv2
+import numpy as np
+from PIL import Image
+
+S = 4                                    # drawn at four times the world, kept at two
+INK = (0.085, 0.055, 0.055)
+GOLD = (0.97, 0.74, 0.44)
+GLOW = (1.0, 0.74, 0.4)
+
+
+def noise(h, w, size, seed, wrap=False):
+    """Smooth noise from -1 to 1, its lumps about `size` across."""
+    rng = np.random.default_rng(seed)
+    gh, gw = max(2, round(h / size)), max(2, round(w / size))
+    g = rng.uniform(-1, 1, (gh, gw)).astype(np.float32)
+    if wrap:
+        g = np.pad(g, ((2, 2), (2, 2)), mode="wrap")
+        a = cv2.resize(g, (round(w * (gw + 4) / gw), round(h * (gh + 4) / gh)), interpolation=cv2.INTER_CUBIC)
+        y, x = round(h * 2 / gh), round(w * 2 / gw)
+        return a[y:y + h, x:x + w]
+    return cv2.resize(g, (w, h), interpolation=cv2.INTER_CUBIC)
+
+
+def moved(m, dx, dy):
+    return cv2.warpAffine(m, np.float32([[1, 0, dx * S], [0, 1, dy * S]]), (m.shape[1], m.shape[0]))
+
+
+def c3(col, k=1.0):
+    return np.clip(np.array(col[:3], np.float32) * k, 0, 1)
+
+
+class Pic:
+    """One picture. Points are in world units from its top left. The light comes from the left."""
+
+    def __init__(self, w, h, seed=1, rim=GOLD, ink=INK):
+        self.w, self.h, self.seed, self.rim, self.ink = w, h, seed, rim, ink
+        self.rgb = np.zeros((round(h * S), round(w * S), 3), np.float32)
+        self.a = np.zeros(self.rgb.shape[:2], np.float32)
+        self.rng = np.random.default_rng(seed)
+        H, W = self.a.shape
+        self.blot = noise(H, W, 26 * S, seed) * 0.6 + noise(H, W, 9 * S, seed + 1) * 0.4
+        self.grit = noise(H, W, 1.6 * S, seed + 2)
+
+    def mask(self, pts):
+        m = np.zeros(self.a.shape, np.uint8)
+        cv2.fillPoly(m, [np.round(np.array(pts, np.float32) * S * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
+        return m.astype(np.float32) / 255
+
+    def lay(self, m, col, alpha=1.0):
+        k = (m * alpha)[..., None]
+        self.rgb = self.rgb * (1 - k) + c3(col) * k
+
+    def ink_round(self, m, wide):
+        k = max(3, int(wide * S) * 2 + 1)
+        o = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+        self.lay(o, self.ink)
+        self.a = np.maximum(self.a, o)
+
+    def shape(self, pts, col, side=0.0, under=0.0, rim=1.6, ink=1.6, rough=0.14, inside=None):
+        """A filled shape: `side` is the width of its shadow on the right, `under` of the one below its top."""
+        m = pts if isinstance(pts, np.ndarray) and pts.ndim == 2 and pts.shape == self.a.shape else self.mask(pts)
+        if inside is not None:
+            m = m * inside
+        if ink:
+            self.ink_round(m, ink)
+        self.lay(m, col)
+        self.a = np.maximum(self.a, m)
+        if rough:
+            self.lay(m * (self.blot > 0.24), c3(col, 1 + rough), 0.8)
+            self.lay(m * (self.blot < -0.26), c3(col, 1 - rough), 0.8)
+            self.lay(m * (self.grit < -0.62), c3(col, 1 - rough * 1.6), 0.7)
+        if side:
+            self.lay(m * (1 - moved(m, -side, 0)), c3(col, 0.62) * np.array([0.95, 0.92, 1.06]))
+        if under:
+            self.lay(m * (1 - moved(m, 0, under)), c3(col, 0.6))
+        if rim:
+            self.lay(m * (1 - moved(m, rim, rim * 0.5)), self.rim, 0.85)
+        return m
+
+    def box(self, x, y, w, h, col, **k):
+        return self.shape([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], col, **k)
+
+    def line(self, pts, col=None, wide=1.4, alpha=1.0, inside=None):
+        m = np.zeros(self.a.shape, np.uint8)
+        cv2.polylines(m, [np.round(np.array(pts, np.float32) * S * 16).astype(np.int32)], False, 255, max(1, round(wide * S)), cv2.LINE_AA, 4)
+        m = m.astype(np.float32) / 255
+        if inside is not None:
+            m = m * inside
+        self.lay(m, self.ink if col is None else col, alpha)
+        self.a = np.maximum(self.a, m * alpha)
+
+    def beam(self, a, b, wide, col, **k):
+        a, b = np.array(a, float), np.array(b, float)
+        n = b - a
+        n = np.array([-n[1], n[0]]) / np.hypot(*n) * wide / 2
+        return self.shape([a + n, b + n, b - n, a - n], col, **({"rough": 0.1, "rim": 1.0, "ink": 1.3} | k))
+
+    def glow(self, x, y, r, col=GLOW, alpha=0.5):
+        """Lamplight on what is already drawn, in two hard steps."""
+        yy, xx = np.ogrid[:self.a.shape[0], :self.a.shape[1]]
+        d = np.hypot(xx / S - x, yy / S - y) / r + self.blot * 0.08
+        for step, k in ((1.0, 0.35), (0.62, 0.45)):
+            self.lay((d < step).astype(np.float32) * (self.a > 0.5), np.array(col), alpha * k * 0.5)
+
+    def blocks(self, m, col, bw, bh, gap=1.0, wild=0.16, wrap=None):
+        """Courses of stones, each its own shade, each with its own lit edge."""
+        ys, xs = np.where(m > 0.5)
+        if not len(ys):
+            return
+        x0, x1, y0, y1 = xs.min() / S, xs.max() / S, ys.min() / S, ys.max() / S
+        self.lay(m, c3(col, 0.36))
+        row = 0
+        y = y0
+        while y < y1:
+            n = max(1, round((x1 - x0) / bw))
+            edges = [x0 + (x1 - x0) * k / n + (0 if k in (0, n) and not wrap else ((row % 2) * 0.5 + self.rng.uniform(-0.14, 0.14)) * bw) for k in range(n + 1)]
+            if wrap:
+                edges[-1] = edges[0] + (x1 - x0)
+            for a, b in zip(edges, edges[1:]):
+                tone = c3(col, 1 + self.rng.uniform(-wild, wild))
+                j = self.rng.uniform(-0.7, 0.7, 8)
+                for off in ((0, -(x1 - x0)) if wrap else (0,)):
+                    p = [(a + gap + off, y + gap + j[0]), (b - gap + off, y + gap + j[1]), (b - gap + j[2] + off, y + bh - gap + j[3]), (a + gap + j[4] + off, y + bh - gap + j[5])]
+                    if b + off < x0 or a + off > x1:
+                        continue
+                    s = self.mask(p) * m
+                    self.lay(s, tone)
+                    self.lay(s * (1 - moved(s, 0.9, 0.9)), c3(tone, 1.38))
+                    self.lay(s * (1 - moved(s, -1.6, -1.6)), c3(tone, 0.66))
+            y += bh
+            row += 1
+        self.lay(m * (self.grit < -0.55), c3(col, 0.6), 0.5)
+        self.lay(m * (self.blot < -0.3), c3(col, 0.5), 0.35)
+
+    def bare(self, m, col, spots, seed):
+        """Plaster fallen away in patches, with the bricks behind it showing."""
+        n = noise(*self.a.shape, 30 * S, seed) + self.grit * 0.08
+        cut = np.quantile(n[m > 0.5], 1 - spots)
+        hole = ((n > cut) & (m > 0.5)).astype(np.float32)
+        edge = cv2.dilate(hole, np.ones((S + 1, S + 1), np.uint8)) * m
+        self.lay(edge, self.ink, 0.8)
+        self.blocks(hole, col, 15, 7, gap=0.7)
+
+    def arch(self, x, y, w, h, col, frame=None, thick=5, lit=None, bars=0, point=0.0):
+        """An arched opening whose foot is at y. `point` draws the arch up to a tip."""
+        def pts(g):
+            r = w / 2 + g
+            t = np.linspace(np.pi, 2 * np.pi, 25)
+            top = [(x + np.cos(a) * r, y - h + w / 2 + np.sin(a) * r * (1 + point * abs(np.sin(a)) ** 5)) for a in t]
+            return top + [(x + r, y), (x - r, y)]
+        if frame is not None:
+            f = self.shape(pts(thick), frame, rim=1.0, rough=0.08)
+            for a in np.linspace(np.pi, 2 * np.pi, 8)[1:-1]:
+                r0, r1 = w / 2, w / 2 + thick
+                c = np.array([x, y - h + w / 2])
+                d = np.array([np.cos(a), np.sin(a) * (1 + point * abs(np.sin(a)) ** 5)])
+                self.line([c + d * r0, c + d * r1], wide=0.8, alpha=0.8)
+        m = self.shape(pts(0), lit or col, rim=0, ink=1.0, rough=0.06)
+        if lit:
+            self.lay(m * (1 - moved(m, 0, -h * 0.35)), c3(lit, 1.18), 0.7)
+            self.lay(m * (1 - moved(m, 2.2, 2.2)), c3(lit, 0.62), 0.9)
+        else:
+            self.lay(m * (1 - moved(m, w * 0.22, 3)), c3(col, 0.5))
+        for k in range(bars):
+            bx = x - w / 2 + w * (k + 1) / (bars + 1)
+            self.line([(bx, y - h - 6), (bx, y)], wide=1.2, inside=m)
+        if bars:
+            self.line([(x - w, y - h * 0.5), (x + w, y - h * 0.5)], wide=1.2, inside=m)
+        return m
+
+    def planks(self, x, y, w, h, col, n, **k):
+        m = self.box(x, y, w, h, col, **({"rough": 0.1} | k))
+        for i in range(1, n):
+            self.line([(x + w * i / n, y), (x + w * i / n, y + h)], wide=0.9, inside=m, alpha=0.85)
+            self.line([(x + w * i / n + 1.1, y), (x + w * i / n + 1.1, y + h)], c3(col, 1.4), 0.6, 0.6, m)
+        return m
+
+    def done(self, path, wobble=0.55):
+        H, W = self.a.shape
+        yy, xx = np.mgrid[:H, :W].astype(np.float32)
+        dx = noise(H, W, 13 * S, self.seed + 7) * wobble * S
+        dy = noise(H, W, 13 * S, self.seed + 8) * wobble * S
+        pre = np.dstack([self.rgb * self.a[..., None], self.a])
+        pre = cv2.remap(pre, xx + dx, yy + dy, cv2.INTER_LINEAR)
+        write(pre, path, S // 2)
+
+
+def write(pre, path, by):
+    """Colour weighed by alpha comes in, shrunk `by`; a clear rim goes round, so a repeating canvas shows no far edge."""
+    h, w = pre.shape[:2]
+    pre = cv2.resize(pre, (w // by, h // by), interpolation=cv2.INTER_AREA)
+    a = pre[..., 3:]
+    out = np.where(a > 0.004, pre[..., :3] / np.maximum(a, 0.004), 0)
+    img = np.clip(np.dstack([out, a]), 0, 1)
+    if a.min() < 0.98:
+        img = np.pad(img, ((2, 2), (2, 2), (0, 0)))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    pic = Image.fromarray((img * 255).round().astype(np.uint8), "RGBA")
+    if a.min() > 0.98:
+        pic = pic.convert("RGB")
+    pic.save(path, **({"quality": 90} if path.endswith(".webp") else {}))
+
+
+def tile(w, h, path, paint, seed=1):
+    """A square of wall that meets itself on every side: painted by `paint`, its noise made to wrap."""
+    p = Pic(w, h, seed)
+    H, W = p.a.shape
+    p.blot = noise(H, W, 30 * S, seed, True) * 0.6 + noise(H, W, 10 * S, seed + 1, True) * 0.4
+    p.grit = noise(H, W, 1.7 * S, seed + 2, True)
+    p.a[:] = 1
+    paint(p)
+    write(np.dstack([p.rgb, np.ones((H, W), np.float32)]), path, S // 2)
+
+
+# --- skies ----------------------------------------------------------------------------------------
+
+def sky(path, ramp, sun, disc, cloud, lit, seed, far, stars=0, hollow=None):
+    """Hard bands of evening, heaped clouds lit from the sun's side, and the land far off. 2048 by 1152."""
+    W, H = 2048, 1152
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[:H, :W].astype(np.float32)
+    wob = noise(H, W, 260, seed) * 0.05 + noise(H, W, 70, seed + 1) * 0.02
+    d = np.hypot((xx - sun[0]) / W, (yy - sun[1]) / H * 0.8)
+    t = np.clip(yy / (H * 0.8) * 0.75 + np.clip(0.55 - d, 0, 1) * 0.75 + wob, 0, 1)
+    t = np.round(t * 13) / 13
+    at = np.linspace(0, 1, len(ramp))
+    img = np.dstack([np.interp(t, at, [r[k] for r in ramp]) for k in range(3)]).astype(np.float32)
+
+    def put(m, col, alpha=1.0):
+        nonlocal img
+        k = (m * alpha)[..., None]
+        img = img * (1 - k) + np.array(col, np.float32) * k
+
+    def fill(pts):
+        m = np.zeros((H, W), np.uint8)
+        cv2.fillPoly(m, [np.round(np.array(pts) * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
+        return m.astype(np.float32) / 255
+    for _ in range(stars):
+        x, y = int(rng.uniform(0, W)), int(rng.uniform(0, H * 0.45))
+        cv2.circle(img, (x, y), int(rng.choice([1, 1, 2])), [float(v) for v in lit], -1, cv2.LINE_AA)
+    r = sun[2]
+    for k, al in ((1.7, 0.1), (1.35, 0.14)):
+        put((np.hypot(xx - sun[0], yy - sun[1]) < r * k + noise(H, W, 60, seed + 3) * 8).astype(np.float32), disc, al)
+    e = np.clip(r - np.hypot(xx - sun[0], yy - sun[1]) + 0.5, 0, 1)
+    put(e, disc)
+    if hollow is not None:                       # something stands before it: only a ring of it is left
+        put(np.clip(r * 0.9 - np.hypot(xx - sun[0] - r * 0.04, yy - sun[1] - r * 0.02) + 0.5, 0, 1), hollow)
+    # banks of cloud, far ones first: heaps of round heads, flat below
+    for b in range(15):
+        y = H * (0.12 + 0.052 * b) + rng.uniform(-20, 20)
+        cx = rng.uniform(-100, W + 100)
+        if abs(cx - sun[0]) < r * 1.6 and abs(y - sun[1]) < r * 1.2:
+            y += r * 0.9
+        wide = rng.uniform(260, 560)
+        m = np.zeros((H, W), np.uint8)
+        for k in range(22):
+            u = rng.uniform(-1, 1)
+            rr = (1 - u * u) * rng.uniform(24, 62) + 9
+            cv2.circle(m, (int(cx + u * wide), int(y - rr * 0.55 * rng.uniform(0.3, 1.5))), int(rr), 255, -1, cv2.LINE_AA)
+        flat = y + noise(1, W, 90, seed + 20 + b)[0] * 12
+        m = m.astype(np.float32) / 255 * np.clip(flat[None] - yy, 0, 1)
+        tone = np.array(cloud) * (0.8 + 0.035 * b)
+        put(m, tone, 0.92)
+        way = 1 if sun[0] > cx else -1
+        sh = lambda n: cv2.warpAffine(m, np.float32([[1, 0, -way * n], [0, 1, n * 0.8]]), (W, H))
+        put(m * (1 - sh(16)), tone * 1.22, 0.8)
+        put(m * (1 - sh(4)), lit, 0.75)
+    far(put, fill, rng, W, H)
+    out = np.dstack([img, np.ones((H, W))]).astype(np.float32)
+    write(out, path, 1)
+
+
+def ridge(rng, W, y, high, step):
+    x, pts = -20, []
+    while x < W + 40 + step:
+        pts.append((x, y + rng.uniform(-high, high)))
+        x += step
+    return pts
+
+
+# --- book 2: the clay town of yesterday ----------------------------------------------------------------
+
+B2 = "worlds/books/yesterday/art/"
+CLAY = (0.60, 0.40, 0.29)
+BRICK = (0.50, 0.29, 0.21)
+WOOD = (0.33, 0.2, 0.14)
+NIGHT = (0.12, 0.07, 0.07)
+
+
+def clay_wall(p, x, y, w, h, seed, tone=1.0):
+    m = p.box(x, y, w, h, c3(CLAY, tone), side=min(26, w * 0.16))
+    p.bare(m, BRICK, 0.13, seed)
+    for _ in range(int(w * h / 900)):            # straw in the clay
+        a = p.rng.uniform([x + 6, y + 14], [x + w - 16, y + h - 6])
+        p.line([a, a + (p.rng.uniform(4, 11), p.rng.uniform(-1, 1))], c3(CLAY, 0.68), 0.7, 0.8)
+    p.box(x - 5, y - 9, w + 10, 11, c3(CLAY, 1.12 * tone), side=10)
+    p.lay(p.mask([(x, y + 2), (x + w, y + 2), (x + w, y + 9), (x, y + 9)]), c3(CLAY, 0.55), 0.8)
+    for bx in np.arange(x + 14, x + w - 12, 24):
+        p.box(bx, y + 11, 7, 6, WOOD, rim=0.8, ink=1.0)
+        p.lay(p.mask([(bx, y + 18), (bx + 8, y + 18), (bx + 14, y + 26), (bx + 6, y + 26)]), c3(CLAY, 0.55), 0.7)
+    p.blocks(p.mask([(x, y + h - 20), (x + w, y + h - 20), (x + w, y + h), (x, y + h)]), BRICK, 17, 8, gap=0.7)
+    p.line([(x, y + h - 20), (x + w, y + h - 20)], wide=1.2)
+    return m
+
+
+def door(p, x, y, w=30, h=62):
+    p.arch(x, y, w, h, WOOD, frame=c3(CLAY, 1.2), thick=6, point=0.25)
+    for k in range(1, 4):
+        p.line([(x - w / 2 + w * k / 4, y - h + 8), (x - w / 2 + w * k / 4, y)], wide=0.9)
+    for yy in (0.35, 0.7):
+        for k in range(4):
+            q = (x - w / 2 + w * (k + 0.5) / 4, y - h * yy)
+            p.shape([(q[0] - 1, q[1] - 1), (q[0] + 1, q[1] - 1), (q[0] + 1, q[1] + 1), (q[0] - 1, q[1] + 1)], GOLD, rim=0, ink=0.4, rough=0)
+
+
+def lattice(p, x, y, w, h):
+    """A wooden bay that leans out over the street, its light coming through the lattice."""
+    p.shape([(x, y + h), (x + w, y + h), (x + w - 12, y + h + 13), (x + 12, y + h + 13)], c3(WOOD, 0.7), rim=0)
+    p.box(x, y, w, h, WOOD, side=9)
+    p.box(x - 5, y - 7, w + 10, 8, c3(WOOD, 1.3), side=8)
+    p.box(x - 3, y + h - 2, w + 6, 6, c3(WOOD, 1.2), side=8)
+    n = max(2, round(w / 24))
+    for k in range(n):
+        a = x + 5 + k * (w - 6) / n
+        m = p.box(a, y + 9, (w - 6) / n - 5, h - 19, GLOW, rim=0, ink=1.0, rough=0.1)
+        for i in np.arange(-h, w + h, 7):
+            p.line([(a + i, y), (a + i + h, y + h)], WOOD, 1.5, inside=m)
+            p.line([(a + i + h, y), (a + i, y + h)], WOOD, 1.5, inside=m)
+
+
+def dome(p, x, y, r, col):
+    p.box(x - r * 0.96, y - 16, r * 1.92, 18, c3(col, 0.9), side=r * 0.4)
+    t = np.linspace(np.pi, 2 * np.pi, 41)
+    pts = [(x + np.cos(a) * r, y - 14 + np.sin(a) * r * (0.98 + 0.28 * abs(np.sin(a)) ** 6)) for a in t]
+    m = p.shape(pts, col, side=r * 0.5, rough=0.1)
+    for u in (-0.66, -0.3, 0.1, 0.48, 0.8):
+        p.line([(x + r * u * np.sqrt(max(0, 1 - s * s)) , y - 14 - s * r * 1.25) for s in np.linspace(0, 1, 14)], c3(col, 0.6), 1.1, 0.8, m)
+    p.line([(x - r, y - 24), (x + r, y - 24)], c3(col, 0.55), 1.3, 0.9, m)
+    top = y - 14 - r * 1.26
+    p.beam((x, top + 4), (x, top - 22), 2.4, WOOD)
+    for k, s in ((-8, 4.2), (-17, 2.8)):
+        a = np.linspace(0, 2 * np.pi, 14)
+        p.shape([(x + np.cos(v) * s, top + k + np.sin(v) * s) for v in a], GOLD, rim=0, ink=1.0, rough=0)
+
+
+def yesterday():
+    p = Pic(250, 330, 21)
+    dome(p, 112, 172, 66, c3(CLAY, 1.12))
+    clay_wall(p, 14, 170, 222, 160, 31)
+    door(p, 72, 330)
+    for x, on in ((130, True), (168, False), (206, True)):
+        p.arch(x, 262, 18, 38, NIGHT, frame=c3(CLAY, 1.15), thick=4, lit=GLOW if on else None, bars=1, point=0.25)
+    p.glow(130, 250, 40)
+    p.glow(206, 250, 40)
+    p.done(B2 + "house_dome.png")
+
+    p = Pic(230, 420, 22)
+    p.box(120, 30, 62, 200, c3(CLAY, 1.06), side=17)
+    p.box(113, 22, 76, 11, c3(CLAY, 1.2), side=12)
+    for k in range(4):
+        p.box(127 + k * 13.4, 44, 7.5, 58, NIGHT, rim=0, ink=1.1, rough=0)
+    p.box(117, 108, 68, 6, c3(CLAY, 1.15), side=10)
+    for y in (132, 162):
+        for x in (106, 176):
+            p.beam((x, y), (x + 20, y), 4, WOOD)
+    clay_wall(p, 14, 214, 202, 206, 32, 0.95)
+    lattice(p, 40, 250, 78, 58)
+    door(p, 164, 420, 34, 72)
+    for x in (46, 84):
+        p.arch(x, 392, 18, 36, NIGHT, frame=c3(CLAY, 1.1), thick=4, point=0.25)
+    p.glow(80, 280, 70)
+    p.done(B2 + "house_wind.png")
+
+    p = Pic(300, 300, 23)
+    clay_wall(p, 134, 60, 150, 240, 33, 1.05)
+    clay_wall(p, 14, 128, 168, 172, 34, 0.9)
+    lattice(p, 186, 100, 76, 62)
+    door(p, 50, 300)
+    p.arch(232, 300, 44, 92, NIGHT, frame=c3(CLAY, 1.18), thick=7, point=0.25)
+    p.box(92, 214, 84, 7, WOOD, side=6)
+    for x in (98, 166):
+        p.beam((x, 221), (x, 300), 4, WOOD)
+    for k in range(6):                                # the shop's cloth, in faded stripes
+        a, b = 88 + k * 15.5, 88 + (k + 1) * 15.5
+        p.shape([(a + 4, 212), (b + 3, 212), (b, 238), ((a + b) / 2, 244), (a, 238)], (0.56, 0.24, 0.2) if k % 2 else (0.78, 0.63, 0.47), rim=0, ink=1.0)
+    p.box(100, 272, 66, 28, WOOD, side=8)
+    for k in range(3):
+        jar(p, 112 + k * 21, 273, 0.45)
+    p.glow(224, 130, 70)
+    p.done(B2 + "house_shop.png")
+
+    p = Pic(80, 90, 24)
+    jar(p, 27, 88, 1.25)
+    jar(p, 58, 88, 0.9)
+    p.done(B2 + "jars.png")
+
+    def wall(p):
+        m = np.ones(p.a.shape, np.float32)
+        p.lay(m, CLAY)
+        p.lay(m * (p.blot > 0.22), c3(CLAY, 1.12), 0.8)
+        p.lay(m * (p.blot < -0.24), c3(CLAY, 0.86), 0.8)
+        p.lay(m * (p.grit < -0.6), c3(CLAY, 0.72), 0.6)
+        n = noise(*p.a.shape, 44 * S, 77, True) + p.grit * 0.06
+        hole = (n > np.quantile(n, 0.87)).astype(np.float32)
+        p.lay(cv2.dilate(hole, np.ones((5, 5), np.uint8)), INK, 0.75)
+        whole = p.rgb.copy()
+        p.blocks(m, BRICK, 16, 8, gap=0.7, wrap=True)
+        p.rgb = np.where(hole[..., None] > 0, p.rgb, whole)
+        for _ in range(70):
+            a = p.rng.uniform([4, 4], [240, 252])
+            p.line([a, a + (p.rng.uniform(4, 11), p.rng.uniform(-1, 1))], c3(CLAY, 0.66), 0.7, 0.8)
+    tile(256, 256, B2 + "clay.png", wall, 41)
+
+    def earth(p):                                       # beds of old brick and earth, one town above another
+        m = np.ones(p.a.shape, np.float32)
+        p.blocks(m, BRICK, 32, 16, gap=1.0, wrap=True, wild=0.22)
+        H, W = p.a.shape
+        yy, xx = np.mgrid[:H, :W] / S
+        wave = np.sin(xx / 256 * 2 * np.pi) * 7 + np.sin(xx / 256 * 6 * np.pi + 1) * 3
+        for y, h, k in ((34, 34, 0.78), (150, 46, 0.62)):
+            bed = ((yy > y + wave) & (yy < y + h + wave * 0.6)).astype(np.float32)
+            p.lay(cv2.dilate(bed, np.ones((9, 9), np.uint8)), INK, 0.8)
+            p.lay(bed, c3(CLAY, k))
+            p.lay(bed * (p.blot > 0.15), c3(CLAY, k * 1.18), 0.7)
+            p.lay(bed * (1 - moved(bed, 0, 1.6)), c3(CLAY, k * 1.7), 0.8)
+            for _ in range(20):
+                c = p.rng.uniform([8, y + 12], [246, y + h - 8])
+                r = p.rng.uniform(1.5, 4)
+                p.shape([(c[0] + np.cos(v) * r * 1.4, c[1] + np.sin(v) * r) for v in np.linspace(0, 6.3, 8)], c3(CLAY, p.rng.uniform(0.9, 1.3)), rim=0.6, ink=0.7, rough=0)
+    tile(256, 256, B2 + "earth.png", earth, 42)
+    curb(B2 + "ground.png", c3(CLAY, 1.0), 26, 43)
+
+    def far(put, fill, rng, W, H):
+        for y, high, col in ((800, 26, (0.36, 0.17, 0.15)), (880, 34, (0.26, 0.12, 0.12))):
+            pts = ridge(rng, W, y, high, 150)
+            put(fill(pts + [(W + 40, H), (-20, H)]), col)
+            for _ in range(13):                         # domes and wind towers of far quarters
+                x, s = rng.uniform(0, W), rng.uniform(26, 58)
+                t = np.linspace(np.pi, 2 * np.pi, 20)
+                if rng.random() < 0.5:
+                    put(fill([(x + np.cos(a) * s, y - 14 + np.sin(a) * s * (1 + 0.3 * abs(np.sin(a)) ** 6)) for a in t] + [(x + s, y + 60), (x - s, y + 60)]), col)
+                else:
+                    put(fill([(x - s * 0.3, y - s * 2.4), (x + s * 0.3, y - s * 2.4), (x + s * 0.3, y + 60), (x - s * 0.3, y + 60)]), col)
+                    put(fill([(x - s * 0.4, y - s * 2.5), (x + s * 0.4, y - s * 2.5), (x + s * 0.4, y - s * 2.35), (x - s * 0.4, y - s * 2.35)]), (0.8, 0.42, 0.26), 0.6)
+        put((np.mgrid[:H, :W][0] > 960).astype(np.float32), (0.18, 0.085, 0.09))
+    sky(B2 + "sky.webp", [(0.13, 0.065, 0.085), (0.25, 0.1, 0.1), (0.42, 0.17, 0.13), (0.64, 0.28, 0.17), (0.86, 0.47, 0.25), (0.98, 0.7, 0.4)],
+        (860, 640, 128), (1.0, 0.82, 0.52), (0.36, 0.15, 0.14), (0.98, 0.62, 0.36), 5, far)
+
+
+def jar(p, x, y, k):
+    pts = [(-8, -50), (8, -50), (7, -42), (17, -30), (20, -18), (10, 0), (-10, 0), (-20, -18), (-17, -30), (-7, -42)]
+    p.shape([(x + a * k, y + b * k) for a, b in pts], (0.58, 0.3, 0.2), side=9 * k, rim=1.2)
+    p.box(x - 10 * k, y - 54 * k, 20 * k, 6 * k, (0.68, 0.38, 0.25), side=5 * k, rim=0.8, ink=1.1)
+    p.line([(x - 18 * k, y - 26 * k), (x + 18 * k, y - 26 * k)], (0.85, 0.62, 0.4), 1.4 * k)
+
+
+def curb(path, col, bw, seed, deep=16):
+    """The walked top of the ground: one course of dressed stones, a lit face and a dark foot. Meets itself."""
+    def paint(p):
+        m = np.ones(p.a.shape, np.float32)
+        p.blocks(m, col, bw, deep, gap=1.0, wrap=True, wild=0.12)
+        yy = np.mgrid[:p.a.shape[0], :p.a.shape[1]][0] / S
+        p.lay((yy > deep - 2).astype(np.float32), INK)
+    tile(256, deep, path, paint, seed)
+
+
+# --- book 3: the town of tomorrow, not finished ---------------------------------------------------------
+
+B3 = "worlds/books/tomorrow/art/"
+PLASTER = (0.50, 0.42, 0.46)
+COPPER = (0.72, 0.44, 0.29)
+PINE = (0.62, 0.43, 0.29)
+GLASS = (0.98, 0.76, 0.56)
+DIM = (0.27, 0.25, 0.36)
+
+
+def scaffold(p, x, y, w, h, seed=0):
+    n = max(1, round(h / 46))
+    for k in range(n):
+        a, b = y + h * k / n, y + h * (k + 1) / n
+        p.beam((x, b) if (k + seed) % 2 else (x, a), (x + w, a) if (k + seed) % 2 else (x + w, b), 2.6, c3(PINE, 0.8))
+    for k in range(n + 1):
+        p.beam((x - 7, y + h * k / n), (x + w + 7, y + h * k / n), 4.5, PINE)
+    for q in (x, x + w):
+        p.beam((q, y - 12), (q, y + h), 4, c3(PINE, 1.08))
+
+
+def storeys(p, x, y, w, h, n, seed):
+    rng = np.random.default_rng(seed)
+    p.box(x, y, w, h, PLASTER, side=w * 0.22)
+    fh = h / n
+    for k in range(n):
+        fy = y + k * fh
+        cols = max(2, round(w / 34))
+        for i in range(cols):
+            cx = x + w * (i + 0.5) / cols
+            lit = rng.random() < 0.42
+            p.arch(cx, fy + fh - 9, w / cols * 0.55, fh - 20, DIM, frame=c3(PLASTER, 1.18), thick=3, lit=GLASS if lit else None, bars=1)
+            if lit:
+                p.glow(cx, fy + fh * 0.5, 26, GLASS)
+        p.box(x - 4, fy + fh - 6, w + 8, 6, c3(PLASTER, 1.2), side=w * 0.22, rim=1.2)
+
+
+def tomorrow():
+    p = Pic(210, 440, 51)
+    # the storeys to come: bare posts, floors with nothing on them yet
+    for k in range(2):
+        for x in (34, 74, 114):
+            p.beam((x, 60 + k * 62), (x, 120 + k * 62), 6, PINE)
+        p.beam((22, 60 + k * 62), (126, 60 + k * 62), 7, c3(PINE, 1.1))
+    p.beam((34, 120), (74, 62), 3, c3(PINE, 0.8))
+    p.beam((74, 182), (114, 124), 3, c3(PINE, 0.8))
+    storeys(p, 20, 184, 112, 256, 4, 3)
+    scaffold(p, 146, 110, 42, 330)
+    p.box(140, 200, 56, 5, PINE, side=6)
+    p.done(B3 + "house_high.png")
+
+    p = Pic(230, 360, 52)
+    t = np.linspace(np.pi, 2 * np.pi, 41)
+    m = p.shape([(112 + np.cos(a) * 74, 150 + np.sin(a) * 84) for a in t], COPPER, side=36)
+    for u in (-0.7, -0.36, 0.0, 0.36, 0.7):
+        p.line([(112 + 74 * u * np.cos(s), 150 - 84 * np.sin(s)) for s in np.linspace(0, np.pi / 2, 14)], c3(COPPER, 0.55), 1.4, 0.9, m)
+    p.beam((112, 68), (112, 34), 3, COPPER)
+    p.shape([(112, 26), (122, 40), (112, 50), (102, 40)], GOLD, rim=0, rough=0)
+    p.box(30, 148, 164, 12, c3(PLASTER, 1.2), side=26)
+    storeys(p, 38, 160, 148, 200, 3, 5)
+    a = np.linspace(0, 2 * np.pi, 40)                   # the hour drawn on its face by the sun
+    p.shape([(112 + np.cos(v) * 27, 196 + np.sin(v) * 27) for v in a], (0.88, 0.76, 0.62), rim=0, ink=1.8)
+    for v in np.linspace(np.pi, 2 * np.pi, 9):
+        p.line([(112 + np.cos(v) * 17, 196 + np.sin(v) * 17), (112 + np.cos(v) * 23, 196 + np.sin(v) * 23)], wide=1.3)
+    p.line([(112, 196), (126, 184)], wide=2.4)
+    p.arch(112, 360, 40, 74, DIM, frame=COPPER, thick=6)
+    p.done(B3 + "house_dome.png")
+
+    p = Pic(270, 260, 53)
+    p.box(18, 96, 234, 164, PLASTER, side=36)
+    for k in range(5):                                # a roof folded like paper, one leaf not laid yet
+        x = 14 + k * 48
+        if k == 3:
+            p.beam((x, 96), (x + 24, 58), 4, PINE)
+            p.beam((x + 24, 58), (x + 48, 96), 4, PINE)
+            continue
+        p.shape([(x, 98), (x + 24, 56), (x + 48, 98)], c3(COPPER, 0.95), rim=1.6)
+        p.shape([(x + 24, 56), (x + 48, 98), (x + 24, 98)], c3(COPPER, 0.6), rim=0)
+    p.box(12, 95, 246, 8, c3(PLASTER, 1.22), side=36)
+    for k in range(4):
+        p.arch(52 + k * 50, 222, 38, 98, DIM, frame=c3(PLASTER, 1.18), thick=4, lit=GLASS if k in (0, 1, 3) else None, bars=2)
+    p.glow(76, 180, 60, GLASS)
+    p.glow(202, 180, 44, GLASS)
+    p.planks(18, 232, 234, 28, PINE, 14, side=30)
+    p.beam((232, 260), (262, 120), 5, PINE)
+    p.done(B3 + "house_glass.png")
+
+    p = Pic(260, 330, 54)                             # a crane of timber and rope
+    p.beam((70, 330), (70, 60), 9, PINE)
+    for k in range(6):
+        p.beam((70, 300 - k * 40), (92, 280 - k * 40), 3, c3(PINE, 0.8))
+        p.beam((92, 280 - k * 40), (70, 260 - k * 40), 3, c3(PINE, 0.8))
+    p.beam((92, 330), (92, 60), 7, c3(PINE, 0.9))
+    p.beam((16, 62), (246, 50), 9, PINE)
+    p.beam((81, 62), (81, 18), 6, PINE)
+    for a, b in (((81, 20), (240, 50)), ((81, 20), (20, 62)), ((200, 54), (200, 140))):
+        p.line([a, b], wide=1.8)
+    p.box(8, 62, 34, 30, DIM, side=9)
+    p.planks(170, 140, 60, 16, PINE, 5)
+    p.line([(200, 118), (172, 140)], wide=1.4)
+    p.line([(200, 118), (228, 140)], wide=1.4)
+    p.done(B3 + "crane.png")
+
+    def wall(p):                                        # panels, each shade its own, pinned to a frame
+        m = np.ones(p.a.shape, np.float32)
+        p.lay(m, PLASTER)
+        for i in range(4):
+            for j in range(4):
+                q = p.mask([(i * 64, j * 64), (i * 64 + 64, j * 64), (i * 64 + 64, j * 64 + 64), (i * 64, j * 64 + 64)])
+                p.lay(q, c3(PLASTER, p.rng.uniform(0.88, 1.1)))
+        p.lay(m * (p.blot > 0.25), c3(PLASTER, 1.14), 0.6)
+        p.lay(m * (p.blot < -0.28), c3(PLASTER, 0.84), 0.6)
+        for i in range(4):
+            for j in range(4):
+                x, y = i * 64, j * 64
+                p.line([(x + 2, y + 2), (x + 62, y + 2)], c3(PLASTER, 1.45), 1.0, 0.8)
+                p.line([(x + 2, y + 2), (x + 2, y + 62)], c3(PLASTER, 1.45), 1.0, 0.8)
+                p.line([(x, y), (x, y + 64)], wide=1.8)
+                p.line([(x, y), (x + 64, y)], wide=1.8)
+                for a, b in ((8, 8), (56, 8), (8, 56), (56, 56)):
+                    p.shape([(x + a + np.cos(v) * 1.8, y + b + np.sin(v) * 1.8) for v in np.linspace(0, 6.3, 9)], COPPER, rim=0, ink=0.6, rough=0)
+        for y in (0, 256):
+            p.line([(0, y), (256, y)], wide=1.8)
+        p.line([(256, 0), (256, 256)], wide=1.8)
+    tile(256, 256, B3 + "panel.png", wall, 61)
+
+    def timber(p):                                      # what carries the town: posts and braces over the dark
+        p.lay(np.ones(p.a.shape, np.float32), (0.085, 0.075, 0.12))
+        q = {"rim": 1.2, "ink": 1.8}
+        for x in (0, 128):
+            for y in (0, 128):
+                far = c3(PINE, 0.3)
+                a, b = ((x, y), (x + 128, y + 128)) if (x + y) % 256 == 0 else ((x, y + 128), (x + 128, y))
+                p.beam(a, b, 7, c3(PINE, 0.5), **q)
+                p.lay(p.mask([(x + 40, y), (x + 46, y), (x + 46, y + 128), (x + 40, y + 128)]), far, 0.7)
+        for k in (0, 128, 256):
+            p.beam((-9, k), (265, k), 11, c3(PINE, 0.62), **q)
+        for k in (0, 128, 256):
+            p.beam((k, -9), (k, 265), 13, c3(PINE, 0.74), **q)
+        for x in (0, 128, 256):
+            for y in (0, 128, 256):
+                p.shape([(x + np.cos(v) * 3, y + np.sin(v) * 3) for v in np.linspace(0, 6.3, 9)], COPPER, rim=0, ink=0.8, rough=0)
+    tile(256, 256, B3 + "timber.png", timber, 62)
+
+    def deck(p):
+        p.lay(np.ones(p.a.shape, np.float32), PINE)
+        for k in range(8):
+            x = k * 32
+            q = p.mask([(x, 0), (x + 32, 0), (x + 32, 20), (x, 20)])
+            col = c3(PINE, p.rng.uniform(0.8, 1.12))
+            p.lay(q, col)
+            for _ in range(4):
+                y = p.rng.uniform(4, 16)
+                p.line([(x + 3, y), (x + 29, y + p.rng.uniform(-1, 1))], c3(col, 0.7), 0.7, 0.7)
+            p.line([(x + 1.6, 0), (x + 1.6, 20)], c3(col, 1.4), 0.9, 0.8)
+            p.line([(x, 0), (x, 20)], wide=1.6)
+            for a in (6, 26):
+                p.shape([(x + a + np.cos(v) * 1.1, 6 + np.sin(v) * 1.1) for v in np.linspace(0, 6.3, 8)], INK, rim=0, ink=0, rough=0)
+        p.line([(256, 0), (256, 20)], wide=1.6)
+        p.line([(0, 19), (256, 19)], wide=2.6)
+    tile(256, 20, B3 + "ground.png", deck, 63)
+
+    def far(put, fill, rng, W, H):
+        for y, high, col in ((830, 30, (0.42, 0.32, 0.42)), (900, 26, (0.3, 0.24, 0.35))):
+            pts = ridge(rng, W, y, high, 170)
+            put(fill(pts + [(W + 40, H), (-20, H)]), col)
+            for _ in range(12):                         # frames of towers, still only posts
+                x, s, t = rng.uniform(0, W), rng.uniform(16, 32), rng.uniform(70, 190)
+                put(fill([(x - s, y - t * 0.55), (x + s, y - t * 0.55), (x + s, y + 60), (x - s, y + 60)]), col)
+                for q in (-s, 0, s):
+                    put(fill([(x + q - 2, y - t), (x + q + 2, y - t), (x + q + 2, y), (x + q - 2, y)]), col)
+                for q in (1, 0.8):
+                    put(fill([(x - s, y - t * q), (x + s, y - t * q), (x + s, y - t * q + 4), (x - s, y - t * q + 4)]), col)
+        put((np.mgrid[:H, :W][0] > 980).astype(np.float32), (0.2, 0.165, 0.26))
+    sky(B3 + "sky.webp", [(0.15, 0.13, 0.27), (0.27, 0.22, 0.37), (0.46, 0.34, 0.44), (0.7, 0.48, 0.46), (0.92, 0.67, 0.5), (1.0, 0.84, 0.62)],
+        (1330, 730, 120), (1.0, 0.93, 0.72), (0.5, 0.37, 0.46), (1.0, 0.8, 0.6), 9, far, stars=50)
+
+
+# --- book 4: the town of the living shadow ---------------------------------------------------------------
+
+B4 = "worlds/books/living_shadow/art/"
+SLATE = (0.26, 0.2, 0.36)
+VIOLET = (0.66, 0.5, 0.92)
+VOID = (0.05, 0.032, 0.085)
+
+
+def eye(p, x, y, w, open_=False, col=None):
+    """A window made like an eye. In this town they are shut."""
+    u = np.linspace(-1, 1, 15)
+    top = [(x + a * w, y - (1 - a * a) * w * 0.42) for a in u]
+    low = [(x + a * w, y + (1 - a * a) * w * 0.42) for a in u[::-1]]
+    if open_:
+        p.shape(top + low, col or GLOW, rim=0, ink=2.0, rough=0.05)
+        p.shape([(x + np.cos(v) * w * 0.12, y + np.sin(v) * w * 0.4) for v in np.linspace(0, 6.3, 12)], VOID, rim=0, ink=0, rough=0)
+        return
+    p.shape(top + low, c3(SLATE, 0.72), rim=0, ink=1.8, rough=0.05)
+    p.line(low, wide=2.4)
+    p.line([(a, b + 1.9) for a, b in low], VIOLET, 0.8, 0.6)
+    for a in (-0.6, -0.2, 0.2, 0.6):
+        b = y + (1 - a * a) * w * 0.42
+        p.line([(x + a * w, b), (x + a * w * 1.25, b + w * 0.22)], wide=1.4)
+
+
+def spire(p, x, y, w, steps, lean, tone=1.0):
+    """Black stone narrowing by steps to a tip bent like a thorn. Its foot is at y."""
+    col = c3(SLATE, tone)
+    half = w / 2
+    for k, h in enumerate(steps):
+        up = half * 0.82
+        m = p.shape([(x - half, y), (x - up, y - h), (x + up, y - h), (x + half, y)], col, side=half * 0.7)
+        p.blocks(m * (noise(*p.a.shape, 34 * S, 90 + k) > 0.25), c3(col, 0.86), 20, 11, gap=0.8)
+        yield_y = y - h
+        for q in np.linspace(-up, up, 5):           # a collar of thorns where it narrows
+            p.shape([(x + q - 6, yield_y + 5), (x + q * 1.3, yield_y - 17), (x + q + 6, yield_y + 5)], c3(col, 0.8), rim=1.2)
+        p.box(x - up - 5, yield_y, up * 2 + 10, 8, c3(col, 1.15), side=half * 0.7)
+        y = yield_y
+        half = up * 0.74
+    h = half * 5.2
+    left = [(x - half + (half + lean) * u ** 1.6, y - h * u) for u in np.linspace(0, 1, 16)]
+    right = [(x + half + (lean - half) * u ** 2.4, y - h * u) for u in np.linspace(1, 0, 16)]
+    p.shape(left + right, c3(col, 0.9), side=half * 0.6)
+
+
+def hooded(p, x, y, k=1.0):
+    """A lamp with a cloth thrown over it: a thread of light is all that gets out."""
+    p.line([(x, y - 34 * k), (x, y - 18 * k)], wide=1.6)
+    p.box(x - 6 * k, y - 8 * k, 12 * k, 8 * k, GLOW, rim=0, ink=1.2, rough=0)
+    p.shape([(x, y - 22 * k), (x + 13 * k, y - 4 * k), (x + 6 * k, y - 7 * k), (x, y - 3 * k), (x - 6 * k, y - 7 * k), (x - 13 * k, y - 4 * k)], (0.3, 0.16, 0.3), rim=1.0)
+
+
+def living_shadow():
+    v = {"rim": VIOLET, "ink": (0.035, 0.022, 0.06)}
+    p = Pic(170, 470, 71, **v)
+    spire(p, 84, 470, 128, (150, 96), 34)
+    p.arch(78, 470, 34, 74, VOID, frame=c3(SLATE, 1.25), thick=6, point=0.5)
+    eye(p, 80, 360, 20)
+    eye(p, 82, 272, 14)
+    eye(p, 84, 190, 8)
+    p.done(B4 + "house_spire.png")
+
+    p = Pic(230, 350, 72, **v)
+    m = p.box(34, 150, 160, 200, SLATE, side=34)
+    p.bare(m, c3(SLATE, 0.8), 0.2, 75)
+    p.shape([(14, 156), (60, 86), (92, 20), (110, 78), (150, 40), (158, 96), (214, 156)], c3(SLATE, 0.62), side=26)
+    for row in range(6):                              # a roof of thorns
+        y = 146 - row * 17
+        for x in np.arange(26 + row * 11 + (row % 2) * 8, 204 - row * 17, 16):
+            p.shape([(x - 7, y), (x, y - 19), (x + 7, y)], c3(SLATE, 0.6 + 0.06 * (row % 3)), rim=0.8, ink=1.0, rough=0)
+    p.box(24, 150, 180, 9, c3(SLATE, 1.2), side=34)
+    for x in (74, 146):
+        eye(p, x, 200, 25)
+    p.arch(110, 350, 42, 88, VOID, frame=c3(SLATE, 1.25), thick=6, point=0.5)
+    eye(p, 110, 302, 13, True)
+    hooded(p, 172, 292)
+    p.glow(172, 292, 30)
+    p.done(B4 + "house_eyes.png")
+
+    p = Pic(270, 270, 73, **v)
+    m = p.box(20, 96, 230, 174, SLATE, side=40)
+    p.bare(m, c3(SLATE, 0.8), 0.16, 76)
+    for x, h in ((36, 60), (78, 34), (128, 74), (176, 40), (222, 62)):
+        p.shape([(x - 17, 100), (x - 4 + h * 0.12, 100 - h), (x + 17, 100)], c3(SLATE, 0.75), side=9)
+    p.box(10, 94, 250, 10, c3(SLATE, 1.2), side=40)
+    p.beam((66, 134), (204, 134), 6, c3(SLATE, 0.7))
+    for k in range(7):                                # a heavy curtain, never drawn
+        a, b = 72 + k * 18, 72 + (k + 1) * 18
+        p.shape([(a, 136), (b, 136), (b + 2, 262 - (k % 3) * 9), ((a + b) / 2, 270 - (k % 2) * 8), (a - 2, 262 - ((k + 1) % 3) * 9)], c3((0.38, 0.18, 0.36), 1.12 if k % 2 else 0.84), rim=0.8, ink=1.2)
+    eye(p, 232, 176, 12)
+    eye(p, 42, 176, 12)
+    p.done(B4 + "house_veil.png")
+
+    p = Pic(60, 150, 74, **v)
+    p.beam((30, 150), (30, 26), 6, c3(SLATE, 0.8))
+    p.shape([(16, 150), (24, 134), (36, 134), (44, 150)], c3(SLATE, 0.9), side=8)
+    p.beam((30, 26), (46, 30), 4, c3(SLATE, 0.8))
+    p.box(38, 46, 14, 16, GLOW, rim=0, ink=1.4, rough=0)
+    p.shape([(45, 26), (58, 58), (52, 54), (46, 60), (39, 54), (32, 59)], (0.4, 0.2, 0.38), rim=1.2)
+    p.done(B4 + "lamp.png")
+
+    def slab(p):
+        m = np.ones(p.a.shape, np.float32)
+        p.ink = (0.035, 0.022, 0.06)
+        p.blocks(m, SLATE, 85.3, 64, gap=0.8, wild=0.1, wrap=True)
+        for k in range(9):                               # veins of violet
+            q = p.rng.uniform([20, 10], [230, 200])
+            pts = [q]
+            for _ in range(5):
+                pts.append(pts[-1] + (p.rng.uniform(-9, 9), p.rng.uniform(5, 12)))
+            p.line([a for a in pts if a[1] < 250], wide=1.6)
+            p.line([a + (1, 0) for a in pts if a[1] < 250], VIOLET, 0.7, 0.6)
+        eye(p, 170, 96, 16)
+        eye(p, 60, 224, 12)
+    tile(256, 256, B4 + "slab.png", slab, 81)
+
+    def mirror(p):                                       # the town again, hanging head down in polished dark
+        p.lay(np.ones(p.a.shape, np.float32), (0.085, 0.06, 0.135))
+        for x, w, h, k in ((20, 52, 190, 0.3), (92, 66, 240, 0.42), (150, 40, 150, 0.3), (214, 58, 215, 0.38)):
+            c = c3(SLATE, k)
+            for off in (0, -256, 256):
+                q = p.mask([(x + off - w / 2, 0), (x + off + w / 2, 0), (x + off + w * 0.36, h * 0.55), (x + off + 14, h), (x + off - w * 0.36, h * 0.55)])
+                p.lay(q, c)
+                p.lay(q * (1 - moved(q, 1.4, 0)), VIOLET, 0.32)
+                p.lay(q * (1 - moved(q, -w * 0.3, 0)), c3(c, 0.6))
+        for y in range(16, 256, 40):
+            p.line([(0, y), (256, y)], VIOLET, 0.8, 0.12)
+    tile(256, 256, B4 + "mirror.png", mirror, 82)
+    curb(B4 + "ground.png", c3(SLATE, 1.25), 42, 83)
+
+    def far(put, fill, rng, W, H):
+        for y, col, k in ((820, (0.23, 0.15, 0.36), 1.0), (900, (0.14, 0.09, 0.235), 1.4)):
+            put(fill(ridge(rng, W, y, 14, 120) + [(W + 40, H), (-20, H)]), col)
+            for _ in range(20):
+                x, s, t, b = rng.uniform(0, W), rng.uniform(16, 34) * k, rng.uniform(90, 330) * k, rng.uniform(-40, 40)
+                put(fill([(x - s, y + 40), (x - s * 0.6, y - t * 0.5), (x + b, y - t), (x + s * 0.6, y - t * 0.5), (x + s, y + 40)]), col)
+        put((np.mgrid[:H, :W][0] > 980).astype(np.float32), (0.085, 0.055, 0.14))
+    sky(B4 + "sky.webp", [(0.055, 0.036, 0.11), (0.1, 0.065, 0.18), (0.17, 0.11, 0.29), (0.26, 0.17, 0.42), (0.38, 0.27, 0.56), (0.5, 0.38, 0.68)],
+        (1240, 420, 128), (0.98, 0.8, 0.56), (0.15, 0.095, 0.26), (0.5, 0.36, 0.74), 13, far, stars=30, hollow=(0.06, 0.036, 0.11))
+
+
+# --- the library -------------------------------------------------------------------------------------------
+
+LIB = "worlds/library_heart/art/"
+
+
+def grain(path, paint, seed):
+    """Light and dark alone, with alpha, to lie over any flat colour already drawn."""
+    p = Pic(256, 256, seed)
+    H, W = p.a.shape
+    p.blot = noise(H, W, 30 * S, seed, True) * 0.6 + noise(H, W, 10 * S, seed + 1, True) * 0.4
+    p.grit = noise(H, W, 1.7 * S, seed + 2, True)
+    grey = (0.5, 0.5, 0.5)
+    p.lay(np.ones((H, W), np.float32), grey)
+    p.ink = (0, 0, 0)
+    paint(p, grey)
+    v = p.rgb.mean(2)
+    v = cv2.resize(v, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+    a = np.clip(np.abs(v - 0.5) * 2, 0, 1) * np.where(v > 0.5, 0.42, 0.95)
+    out = np.dstack([np.where(v > 0.5, 1.0, 0.0), np.where(v > 0.5, 0.8, 0.0), np.where(v > 0.5, 0.56, 0.0), a])
+    Image.fromarray((out * 255).round().astype(np.uint8), "RGBA").save(path)
+
+
+def library():
+    # the painted beam stood on its end, for everything upright
+    Image.open("worlds/books/stopped_clocks/art/plank.png").rotate(-90, expand=True).save("worlds/books/stopped_clocks/art/pole.png")
+
+    def stone(p, grey):
+        p.blocks(np.ones(p.a.shape, np.float32), grey, 51.2, 32, gap=1.0, wrap=True, wild=0.2)
+        for _ in range(7):
+            q = p.rng.uniform([20, 20], [230, 210])
+            pts = [q]
+            for _ in range(4):
+                pts.append(pts[-1] + (p.rng.uniform(-6, 6), p.rng.uniform(4, 9)))
+            p.line(pts, wide=0.9, alpha=0.8)
+    grain("resources/textures/stone.png", stone, 91)
+
+    def wood(p, grey):
+        H, W = p.a.shape
+        yy, xx = np.mgrid[:H, :W] / S
+        for k in range(8):
+            y = k * 32
+            band = ((yy >= y) & (yy < y + 32)).astype(np.float32)
+            p.lay(band, c3(grey, p.rng.uniform(0.76, 1.12)))
+            run = np.sin((yy - y) / 32 * 2 * np.pi * 3 + np.sin(xx / 256 * 2 * np.pi * (1 + k % 3) + k) * 1.7 + p.blot * 2.4)
+            p.lay(band * (run > 0.86), c3(grey, 0.52), 0.8)
+            p.lay(band * ((yy > y + 1) & (yy < y + 2.4)), c3(grey, 1.6))
+            p.line([(0, y), (256, y)], wide=1.8)
+            x = (k * 97) % 256
+            p.line([(x, y), (x, y + 32)], wide=1.4)
+            for q in (5, 27):
+                p.shape([(x + 5 + np.cos(v) * 1.2, y + q + np.sin(v) * 1.2) for v in np.linspace(0, 6.3, 8)], (0, 0, 0), rim=0, ink=0, rough=0)
+        p.line([(0, 256), (256, 256)], wide=1.8)
+    grain("resources/textures/wood.png", wood, 92)
+
+    furniture()
+
+    # sixteen spines in a row, in greys, each cell 20 by 60: whoever lays one tints it
+    p = Pic(320, 60, 93, rim=(1, 0.93, 0.8))
+    for k in range(16):
+        x = k * 20 + 2
+        g = p.rng.uniform(0.62, 0.8)
+        p.box(x, 2, 16, 56, (g, g, g), side=4.5, rim=1.6, ink=1.6, rough=0.12)
+        band = (1.0, 0.86, 0.6)
+        for y in ((9, 12), (8, 48), (7, 28, 49), (10, 14, 46))[k % 4]:
+            p.box(x, y, 16, 2.4, band, rim=0, ink=0.6, rough=0, side=4.5)
+        if k % 3 == 0:
+            p.box(x + 4, 18, 8, 9, (0.97, 0.92, 0.82), rim=0, ink=0.7, rough=0)
+        elif k % 3 == 1:
+            p.shape([(x + 8, 19), (x + 11, 24), (x + 8, 29), (x + 5, 24)], band, rim=0, ink=0.6, rough=0)
+    p.done(LIB + "spines.png", 0.3)
+
+
+def lancet(cx, w, top, foot, sharp=0.95):
+    t = np.linspace(0, 1, 20)
+    left = [(cx - w / 2 + (1 - np.cos(a * np.pi / 2)) * w / 2, top + w * sharp * (1 - np.sin(a * np.pi / 2))) for a in t]
+    return [(cx - w / 2, foot)] + left + [(2 * cx - x, y) for x, y in left[::-1]] + [(cx + w / 2, foot)]
+
+
+def furniture():
+    STONE = (0.42, 0.33, 0.27)
+    p = Pic(220, 480, 101)                       # a great window: amber glass in lead, a rose at its head
+    m = p.shape(lancet(110, 196, 8, 456), STONE, side=0)
+    p.blocks(m, STONE, 30, 22, gap=0.9)
+    m = p.shape(lancet(110, 158, 32, 452), (0.72, 0.4, 0.16), rim=0, ink=2.4, rough=0)
+    for j, y in enumerate(range(40, 460, 42)):
+        for k in range(5):
+            tone = c3((0.92, 0.53, 0.2), p.rng.choice([0.72, 0.86, 1.0, 1.12]))
+            q = p.mask([(31 + k * 31.6, y), (62.6 + k * 31.6, y), (62.6 + k * 31.6, y + 42), (31 + k * 31.6, y + 42)]) * m
+            p.lay(q, tone)
+            p.lay(q * (1 - moved(q, 3, 3)), c3(tone, 1.25), 0.7)
+    yy, xx = np.mgrid[:p.a.shape[0], :p.a.shape[1]] / S
+    p.lay(m * (np.hypot(xx - 110, (yy - 250) * 0.6) + p.blot * 6 < 66), (1.0, 0.76, 0.42), 0.4)
+    for k in range(6):
+        p.line([(31 + k * 31.6, 20), (31 + k * 31.6, 456)], wide=2.2, inside=m)
+    for y in range(40, 460, 42):
+        p.line([(20, y), (200, y)], wide=2.0, inside=m)
+    ring = lambda r, n=40: [(110 + np.cos(v) * r, 122 + np.sin(v) * r) for v in np.linspace(0, 2 * np.pi, n)]
+    p.shape(ring(46), STONE, side=6)
+    r0 = p.shape(ring(38), (1.0, 0.68, 0.32), rim=0, ink=1.6, rough=0)
+    for v in np.linspace(0, 2 * np.pi, 9)[:-1]:
+        d = np.array([np.cos(v), np.sin(v)])
+        c = np.array([110, 122]) + d * 24
+        o = np.array([-d[1], d[0]])
+        p.shape([c - d * 12, c + o * 8, c + d * 12, c - o * 8], (0.72, 0.26, 0.16), rim=0, ink=1.4, rough=0, inside=r0)
+    p.shape(ring(9), GOLD, rim=0, ink=1.6, rough=0)
+    p.box(2, 454, 216, 15, STONE, side=18, rim=2)
+    p.done(LIB + "window.png")
+
+    p = Pic(96, 160, 102)
+    pts = [(12, 10), (84, 10), (84, 152), (72, 134), (60, 154), (48, 136), (36, 154), (24, 134), (12, 152)]
+    m = p.shape(pts, (0.5, 0.13, 0.11), side=14, rim=1.4)
+    for x in (30, 52, 68):
+        p.line([(x, 14), (x + 2, 80), (x - 1, 150)], c3((0.5, 0.13, 0.11), 0.6), 2.2, 0.7, m)
+    for x in (18, 78):
+        p.line([(x, 12), (x, 142)], GOLD, 2.2, 0.9, m)
+    a = np.linspace(0, 2 * np.pi, 40)
+    p.line([(48 + np.cos(v) * 19, 66 + np.sin(v) * 19) for v in a], wide=6)
+    p.line([(48 + np.cos(v) * 19, 66 + np.sin(v) * 19) for v in a], GOLD, 3.4)
+    p.shape([(48, 56), (55, 66), (48, 76), (41, 66)], GOLD, rim=0, rough=0)
+    p.beam((4, 10), (92, 10), 7, WOOD)
+    for x in (4, 92):
+        p.shape([(x + np.cos(v) * 4, 10 + np.sin(v) * 4) for v in a], GOLD, rim=0, ink=1.2, rough=0)
+    p.done(LIB + "banner.png")
+
+    def shaft(p):                                # the wall between the hall and a wing: 60 wide, repeating down
+        m = np.ones(p.a.shape, np.float32)
+        p.blocks(m, STONE, 60, 30, gap=1.0, wild=0.12)
+        p.lay(m * (np.mgrid[:p.a.shape[0], :p.a.shape[1]][1] > 46 * S), c3(STONE, 0.55), 0.7)
+        p.box(-4, 66, 68, 18, c3(STONE, 1.15), rim=0)
+        p.box(-4, 63, 68, 4, GOLD, rim=0, rough=0.08)
+        p.box(-4, 83, 68, 4, GOLD, rim=0, rough=0.08)
+        p.shape([(30, 67), (37, 75), (30, 83), (23, 75)], GOLD, rim=0, rough=0)
+        p.lay(m * (np.mgrid[:p.a.shape[0], :p.a.shape[1]][1] < 2 * S), GOLD, 0.7)
+    tile(60, 150, LIB + "shaft.png", shaft, 103)
+
+    p = Pic(180, 340, 104, rim=(1, 1, 1))        # a wing's door, in greys, lit in the wing's own colour
+    g = (0.66, 0.66, 0.66)
+    t = np.linspace(np.pi, 2 * np.pi, 40)
+    out = [(90 + np.cos(v) * 84, 92 + np.sin(v) * 84) for v in t]
+    inn = [(90 + np.cos(v) * 62, 92 + np.sin(v) * 62) for v in t]
+    m = np.clip(p.mask(out + [(174, 338), (6, 338)]) - p.mask(inn + [(152, 340), (28, 340)]), 0, 1)
+    p.shape(m, g, side=5, rim=2.2, ink=2.0)
+    for v in np.linspace(np.pi, 2 * np.pi, 12)[1:-1]:
+        d = np.array([np.cos(v), np.sin(v)])
+        p.line([(90, 92) + d * 62, (90, 92) + d * 84], wide=1.6)
+    for y in range(92, 340, 31):
+        p.line([(6, y), (28, y)], wide=1.6)
+        p.line([(152, y), (174, y)], wide=1.6)
+    p.shape([(78, 2), (102, 2), (98, 36), (82, 36)], c3(g, 1.3), side=5)
+    p.shape([(90, 8), (95, 18), (90, 28), (85, 18)], (1, 1, 1), rim=0, rough=0)
+    for x in (0, 146):
+        p.box(x + 2, 322, 30, 17, c3(g, 1.15), side=6)
+        p.box(x + 2, 84, 30, 9, c3(g, 1.15), side=6)
+    p.done(LIB + "door.png")
+
+    p = Pic(350, 390, 106)                       # the stone index, its names left for the game to write
+    p.box(5, 346, 340, 42, STONE, side=14, rim=2)
+    p.blocks(p.mask([(6, 356), (344, 356), (344, 387), (6, 387)]), STONE, 58, 31)
+    p.box(25, 334, 300, 14, c3(STONE, 1.2), side=12, rim=2)
+    slab = [(45, 336), (53, 38), (70, 20), (112, 5), (238, 5), (280, 20), (297, 38), (305, 336)]
+    m = p.shape(slab, c3(STONE, 0.95), side=16, rim=2.6, ink=2.4)
+    inner = [(62, 326), (69, 48), (84, 32), (118, 20), (232, 20), (266, 32), (281, 48), (288, 326)]
+    q = p.shape(inner, c3(STONE, 0.68), rim=0, ink=1.8, rough=0.1)
+    p.lay(q * (1 - moved(q, 5, 5)), c3(STONE, 0.4))
+    p.line(inner, GOLD, 1.8, 0.8, m)
+    for c in ([(48, 232), (62, 224), (74, 236), (92, 230), (99, 246)], [(300, 120), (284, 128), (276, 118), (262, 131)], [(180, 6), (176, 18), (184, 30)]):
+        p.line(c, wide=1.6, inside=m)
+    for x in (175,):
+        p.shape([(x, 26), (x + 8, 36), (x, 46), (x - 8, 36)], GOLD, rim=0, ink=1.6)
+    p.done(LIB + "index.png")
+
+    p = Pic(130, 140, 105)
+    p.box(8, 14, 114, 122, WOOD, side=10)
+    p.box(2, 6, 126, 10, c3(WOOD, 1.35), side=10)
+    for r in range(5):
+        for c in range(3):
+            x, y = 15 + c * 34, 21 + r * 23
+            p.box(x, y, 31, 19, c3(WOOD, p.rng.uniform(1.25, 1.6)), side=3, rim=1.0, ink=1.2)
+            p.box(x + 9, y + 4, 13, 6, (0.88, 0.8, 0.64), rim=0, ink=0.8, rough=0)
+            p.shape([(x + 15.5 + np.cos(v) * 2, y + 14 + np.sin(v) * 2) for v in np.linspace(0, 6.3, 10)], GOLD, rim=0, ink=0.8, rough=0)
+    p.done(LIB + "drawers.png")
+
+
+def beings():
+    """The library's own, none of them a person: a pen, a walking heap of pages, a melting candle, an empty suit of
+    armour and a piece of the stone index. Drawn at twice their size, facing left; points are theirs in the game."""
+    D = "characters/people/art/"
+    P = lambda *q: [(60 - x * 2, 200 + y * 2) for x, y in q]
+    new = lambda n: Pic(120, 206, n)
+    fold = lambda p, m, col, *lines: [p.line(P(*l), c3(col, 0.5), 3.4, 0.75, m) or p.line([(x - 2.6, y) for x, y in P(*l)], c3(col, 1.4), 1.3, 0.8, m) for l in lines]
+
+    BLUE = (0.25, 0.3, 0.5)
+    PAGE = (0.86, 0.8, 0.68)
+    p = new(201)                                             # the scribe: a pen standing in a skirt of pages
+    for k, (x, y) in enumerate([(-13, -20), (-7, -23), (0, -24), (7, -22), (11, -17)]):
+        m = p.shape(P((x - 5, y), (x + 4, y - 2), (x + 5.5, -1 - k % 2 * 2), (x - 6, 0 - (k + 1) % 2 * 3)), c3(PAGE, 0.78 + 0.07 * (k % 3)), side=5)
+        for j in range(5):
+            yy = y + 6 + j * 3.4
+            p.line(P((x - 3, yy), (x + 2.5, yy - 0.4)), (0.24, 0.26, 0.46), 1.2, 0.8, m)
+    m = p.shape(P((2, -92), (6, -79), (10, -66), (8, -53), (11, -36), (14, -15), (6, -18), (0, -13), (-7, -18), (-15, -13), (-11, -32), (-8, -51), (-10, -63), (-6, -78)), BLUE, side=12, rim=2.2, ink=2.2)
+    fold(p, m, BLUE, [(2, -48), (4, -16)], [(-4, -48), (-7, -16)])
+    m = p.shape(P((2, -93), (6, -79), (9, -70), (4, -66), (-3, -67), (-8, -71), (-6, -78)), GOLD, side=8, rim=1.6, ink=2.0)
+    p.line(P((2, -90), (1.4, -73)), wide=2.0, inside=m)
+    p.shape([(60 - 1.3 * 2 + np.cos(v) * 3.2, 200 - 72 * 2 + np.sin(v) * 3.2) for v in np.linspace(0, 6.3, 16)], INK, rim=0, ink=0, rough=0)
+    p.shape(P((10, -52), (-9, -50), (-9, -46), (10, -48)), GOLD, rim=0, ink=1.6, side=6)
+    p.done(D + "scribe.png")
+
+    BROWN = (0.46, 0.3, 0.2)
+    p = new(202)                                             # the merchant: a heap of pages under a leather sack
+    for r in range(4):
+        y = -2 - r * 5
+        w = 21 - r
+        for k in range(6):
+            x = -w + 2 + k * (2 * w - 4) / 5
+            j = p.rng.uniform(-1.6, 1.6, 4)
+            m = p.shape(P((x - 5, y - 7 + j[0]), (x + 5, y - 7 + j[1]), (x + 5.4, y + 1 + j[2]), (x - 5.4, y + 1 + j[3])), c3(PAGE, p.rng.uniform(0.62, 0.95)), side=3, rim=0.9, ink=1.3)
+            p.line(P((x - 3, y - 3), (x + 3, y - 3)), (0.35, 0.24, 0.2), 1.0, 0.6, m)
+    m = p.shape(P((4, -60), (11, -54), (17, -41), (21, -24), (20, -15), (13, -19), (6, -14), (-1, -19), (-8, -14), (-14, -19), (-19, -14), (-18, -28), (-12, -46), (-5, -57)), BROWN, side=13, rim=2.2, ink=2.2)
+    fold(p, m, BROWN, [(6, -44), (9, -19)], [(-3, -46), (-5, -19)], [(-10, -40), (-14, -20)])
+    p.shape(P((-10, -36), (-3, -37), (-3, -29), (-10, -28)), c3(BROWN, 1.3), side=3, rim=1, ink=1.4)
+    p.shape(P((19, -27), (-17, -25), (-17.5, -21), (20, -23)), (0.28, 0.16, 0.12), rim=1, ink=1.4, side=6)
+    p.shape(P((9, -27), (3, -27), (3, -21), (9, -21)), GOLD, rim=0, ink=1.4)
+    p.done(D + "merchant.png")
+
+    p = Pic(110, 50, 203)                                    # what shelters its head: a book, open face down
+    p.shape([(8, 40), (54, 14), (102, 40), (92, 46), (54, 26), (16, 46)], PAGE, side=9, rim=0, ink=2.0)
+    for k in range(3):
+        p.line([(13 + k * 2.5, 42 - k * 1.5), (54, 19 + k * 2.4), (97 - k * 2.5, 42 - k * 1.5)], (0.4, 0.3, 0.24), 0.9, 0.7)
+    m = p.shape([(3, 37), (54, 5), (107, 37), (101, 41), (54, 14), (9, 41)], (0.5, 0.17, 0.13), side=12, rim=1.8, ink=2.0)
+    p.shape([(47, 9), (61, 9), (61, 17), (47, 17)], GOLD, rim=0, ink=1.2)
+    p.done(D + "book_hat.png")
+
+    WAX = (0.6, 0.45, 0.33)
+    p = new(204)                                             # the bearer: a candle that has walked and run
+    m = p.shape(P((9, -76), (14, -66), (12, -54), (14, -30), (18, -3), (14, 0), (11, -5), (8, -1), (4, -1), (1, -6), (-3, 0), (-8, 0), (-10, -5), (-14, 0), (-20, -1), (-18, -30), (-17, -58), (-11, -77), (-2, -83)), WAX, side=14, rim=2.4, ink=2.2)
+    fold(p, m, WAX, [(-12, -54), (-14, -8)], [(5, -40), (7, -8)])
+    for x, y0, y1 in ((9, -56, -34), (3, -50, -22), (-3, -56, -38), (-9, -50, -16), (-14, -60, -40), (12, -30, -14)):
+        d = p.shape(P((x - 2.4, y0), (x + 2.4, y0), (x + 2, y1 + 3), (x, y1), (x - 2, y1 + 3)), c3(WAX, 1.16), rim=0.9, ink=0, inside=m)
+        p.lay(np.clip(moved(d, 1.5, 2) - d, 0, 1) * m, c3(WAX, 0.55))
+    p.shape(P((14, -58), (11, -52), (-2, -50), (-16, -55), (-17, -62), (-3, -57)), c3(WAX, 1.2), side=8, rim=1.4, ink=1.6)
+    p.done(D + "bearer.png")
+
+    STEEL = (0.36, 0.36, 0.4)
+    p = new(205)                                             # the knight: armour kneeling, and nobody in it
+    CAPE = (0.36, 0.14, 0.13)
+    m = p.shape(P((-3, -54), (-14, -47), (-21, -22), (-29, -1), (-23, -4), (-18, 0), (-12, -5), (-5, 0), (3, -28)), CAPE, side=14, rim=0, ink=2.2)
+    fold(p, m, CAPE, [(-10, -44), (-20, -4)], [(-6, -40), (-10, -6)])
+    p.shape(P((-7, -23), (2, -21), (3, -5), (-20, 0), (-21, -5), (-4, -9)), c3(STEEL, 0.6), side=5, rim=0, ink=2.0)
+    p.shape(P((-6, -28), (15, -29), (17, -19), (-4, -15)), STEEL, side=4, under=4, rim=1.6, ink=2.0)
+    p.shape(P((19, -21), (18, -4), (23, 0), (8, 0), (10, -20)), STEEL, side=5, rim=1.8, ink=2.0)
+    p.shape(P((9, -29), (15, -31), (21, -26), (20, -19), (13, -17), (9, -21)), c3(STEEL, 1.25), side=4, rim=1.6, ink=1.8)
+    m = p.shape(P((9, -54), (13, -43), (9, -31), (7, -20), (-10, -20), (-11, -38), (-7, -54)), STEEL, side=11, rim=2.0, ink=2.2)
+    for k in range(3):
+        p.line(P((-10, -33 + k * 4.4), (9 - k, -32 + k * 4.4)), wide=1.8, inside=m)
+    for q in ([(8, -48), (3, -43), (6, -39), (0, -34)], [(3, -43), (-3, -45)]):   # cracks, and the ember behind them
+        p.line(P(*q), (0.95, 0.42, 0.14), 2.2, inside=m)
+        p.line(P(*q), (1.0, 0.82, 0.45), 0.9, inside=m)
+    p.shape(P((8, -51), (4, -55), (-4, -55), (-9, -49), (-8, -41), (0, -39), (7, -43)), c3(STEEL, 1.15), side=7, rim=1.8, ink=2.0)
+    p.line(P((6, -45), (-8, -46)), wide=1.4)
+    p.done(D + "knight.png")
+
+    p = Pic(50, 50, 206)
+    p.shape([(16, 6), (30, 4), (42, 14), (43, 32), (33, 42), (15, 43), (5, 33), (8, 16)], STEEL, side=9, rim=2.0, ink=2.0)
+    p.shape([(6, 25), (28, 23), (28, 28), (6, 30)], (0.03, 0.02, 0.02), rim=0, ink=1, rough=0)
+    for x in (10, 15, 20):
+        p.line([(x, 33), (x + 0.5, 39)], wide=1.6)
+    p.line([(30, 5), (33, 24), (31, 42)], wide=1.4)
+    p.line([(17, 7), (15, 22)], GOLD, 1.6, 0.8)
+    p.done(D + "helm.png")
+
+    p = Pic(50, 130, 207)
+    p.shape([(20, 32), (30, 32), (29, 118), (25, 127), (21, 118)], (0.6, 0.6, 0.64), side=5, rim=1.4, ink=1.8)
+    p.line([(25, 36), (25, 104)], (0.25, 0.25, 0.3), 1.4)
+    p.beam((4, 30), (46, 30), 7, GOLD, side=0, ink=1.8, rim=0)
+    p.beam((25, 27), (25, 8), 6, (0.36, 0.2, 0.14), ink=1.6)
+    p.shape([(25 + np.cos(v) * 5.5, 7 + np.sin(v) * 5.5) for v in np.linspace(0, 6.3, 20)], GOLD, rim=0, ink=1.6)
+    p.done(D + "sword.png")
+
+    ROCK = (0.47, 0.37, 0.3)
+    p = new(208)                                             # the keeper: stones of the index, standing up
+    out = P((3, -86), (11, -81), (16, -69), (15, -57), (18, -38), (21, -14), (22, 0), (-21, 0), (-20, -18), (-17, -46), (-16, -64), (-10, -79))
+    m = p.shape(out, ROCK, rim=0, ink=2.4)
+    p.blocks(m, ROCK, 22, 14, gap=0.8)
+    p.lay(m * (1 - moved(m, -20, 0)), c3(ROCK, 0.42), 0.6)
+    p.lay(m * (1 - moved(m, 2.4, 1.2)), GOLD, 0.85)
+    b = p.shape(P((11, -56), (3, -56), (4, -2), (14, -2)), (0.2, 0.13, 0.12), rim=0, ink=1.4, side=3)
+    for k in range(11):
+        y = -52 + k * 4.6
+        w = 1.6 + (k * 1.7) % 2.2
+        x = 7 + k * 0.2
+        p.line(P((x - w, y), (x + w, y)), GOLD, 1.8, 0.95, b)
+        if k % 3 == 0:
+            p.line(P((x, y), (x, y + 2.4)), GOLD, 1.5, 0.95, b)
+    for q in (P((-12, -30), (-7, -30), (-7, -22), (-12, -22), (-12, -30)), P((-10, -56), (-5, -53), (-10, -50), (-10, -56))):
+        p.line(q, GOLD, 1.5, 0.55, m)
+    p.done(D + "keeper.png")
+
+
+ALL = {"yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings}
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or ALL:
+        ALL[name]()

@@ -99,10 +99,10 @@ func _draw() -> void:
 		Textures.rect(self, Rect2(0, -640, length, 640), wall, 0.3)
 	var x := 160.0
 	while x < length:                 # piers along the wall, and the dark between them
-		draw_rect(Rect2(x - 9, -640, 18, 640), Color(wall.lightened(0.05), 0.7))
-		draw_rect(Rect2(x + 9, -640, 5, 640), Color(0, 0, 0, 0.18))
+		Painted.slab(self, Rect2(x - 9, -640, 18, 640), Color(wall.lightened(0.05), 0.7))
+		Painted.slab(self, Rect2(x + 9, -640, 5, 640), Color(0, 0, 0, 0.18))
 		x += 320.0
-	draw_rect(Rect2(0, -14, length, 14), Color(0, 0, 0, 0.2))
+	Painted.slab(self, Rect2(0, -14, length, 14), Color(0, 0, 0, 0.2))
 	_paint()
 
 ## the hidden pages on the wall at a secret room's end: torn apart until its puzzle is settled, then one leaf
@@ -112,6 +112,6 @@ func sheet(c: Vector2) -> void:
 	for i in pages:
 		var apart := (1.0 - smoothstep(0.0, 1.0, joined)) * 10.0
 		var o := c + Vector2(sin(i * 2.4) * apart, -36.0 + (i - (pages - 1) * 0.5) * apart + i * h)
-		draw_rect(Rect2(o + Vector2(-24, 0), Vector2(48, h)), PAPER.darkened(0.12 * (1.0 - joined)))
+		Painted.slab(self, Rect2(o + Vector2(-24, 0), Vector2(48, h)), PAPER.darkened(0.12 * (1.0 - joined)))
 		for k in int(h / 8.0):
 			draw_line(o + Vector2(-17, 5 + k * 8), o + Vector2(17 - 6 * (k % 2), 5 + k * 8), Color(0.24, 0.17, 0.12, 0.7), 1.2)

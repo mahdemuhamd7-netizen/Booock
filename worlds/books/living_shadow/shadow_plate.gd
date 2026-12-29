@@ -35,9 +35,9 @@ func _draw() -> void:
 	var y := -5.0 + 4.0 * _down
 	if _down > 0.0:
 		SoftGlow.paint(self, Vector2(0, -4), 60.0, Color(LivingShadow.SHADE, 0.4 * _down))
-	draw_rect(Rect2(-HALF - 4, -2, HALF * 2 + 8, 5), Color(0.08, 0.07, 0.12))
-	draw_rect(Rect2(-HALF, y, HALF * 2, 6), Color(0.36, 0.31, 0.46))
+	Painted.slab(self, Rect2(-HALF - 4, -2, HALF * 2 + 8, 5), Color(0.08, 0.07, 0.12))
+	Painted.slab(self, Rect2(-HALF, y, HALF * 2, 6), Color(0.36, 0.31, 0.46))
 	draw_line(Vector2(-HALF, y), Vector2(HALF, y), LivingShadow.SHADE.lightened(0.2), 2.0)
 	if heavy:
 		for k in 3:
-			draw_rect(Rect2(-20 + k * 15, y + 1, 10, 4), Color(0.1, 0.08, 0.15))
+			Painted.slab(self, Rect2(-20 + k * 15, y + 1, 10, 4), Color(0.1, 0.08, 0.15))

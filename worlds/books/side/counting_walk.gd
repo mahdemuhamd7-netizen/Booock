@@ -52,10 +52,10 @@ func _clock(c: Vector2, i: int, col: Color) -> void:
 	draw_circle(c, 6.0, col)
 
 func _strip(x0: float, x1: float, y: float, col: Color, dir: float) -> void:
-	draw_rect(Rect2(x0, y, x1 - x0, 7), col.darkened(0.25))
+	Painted.slab(self, Rect2(x0, y, x1 - x0, 7), col.darkened(0.25))
 	var x := x0 + 24.0
 	while x < x1 - 10.0:         # which way walking to the right turns the hand
-		draw_colored_polygon(PackedVector2Array([Vector2(x + 7 * dir, y + 3.5), Vector2(x - 5 * dir, y), Vector2(x - 5 * dir, y + 7)]), Color(0.08, 0.07, 0.08))
+		Painted.cut(self, PackedVector2Array([Vector2(x + 7 * dir, y + 3.5), Vector2(x - 5 * dir, y), Vector2(x - 5 * dir, y + 7)]), Color(0.08, 0.07, 0.08))
 		x += 40.0
 
 func _paint() -> void:

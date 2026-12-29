@@ -65,16 +65,16 @@ func _draw() -> void:
 	if _glow > 0.0:
 		SoftGlow.paint(self, head, 330.0 * flick, Color(LivingShadow.LAMP, 0.26 * _glow))
 		SoftGlow.paint(self, head, 90.0 * flick, Color(LivingShadow.LAMP, 0.5 * _glow))
-		draw_colored_polygon(PackedVector2Array([head + Vector2(-10, 14), head + Vector2(10, 14), Vector2(120, 0), Vector2(-120, 0)]), Color(LivingShadow.LAMP, 0.07 * _glow))
+		Painted.cut(self, PackedVector2Array([head + Vector2(-10, 14), head + Vector2(10, 14), Vector2(120, 0), Vector2(-120, 0)]), Color(LivingShadow.LAMP, 0.07 * _glow))
 	if highlighted:
 		SoftGlow.paint(self, head, 70.0, Color(LivingShadow.LAMP, 0.25))
 	if hung:
 		draw_line(head + Vector2(0, -34), head + Vector2(0, -58 if grows else -700), IRON.lightened(0.12), 3.0)
 	else:
-		draw_rect(Rect2(-3, -128, 6, 128), IRON)
-		draw_rect(Rect2(-2, -128, 1.5, 128), IRON.lightened(0.18))
-		draw_rect(Rect2(-12, -8, 24, 8), IRON.lightened(0.05))
-		draw_rect(Rect2(-7, -14, 14, 6), IRON)
+		Painted.slab(self, Rect2(-3, -128, 6, 128), IRON)
+		Painted.slab(self, Rect2(-2, -128, 1.5, 128), IRON.lightened(0.18))
+		Painted.slab(self, Rect2(-12, -8, 24, 8), IRON.lightened(0.05))
+		Painted.slab(self, Rect2(-7, -14, 14, 6), IRON)
 	if grows:
 		# a ring marks this kind of lamp; on the street, how big a shadow is where
 		draw_arc(head, 24.0, 0, TAU, 24, LivingShadow.LAMP.darkened(0.3), 2.0, true)
@@ -86,11 +86,11 @@ func _draw() -> void:
 			_mark(Vector2(side * (NEAR + FAR) * 0.5, 34), 17.0)
 			_mark(Vector2(side * (FAR + 70.0), 34), 9.0)
 	# the lantern's cage
-	draw_colored_polygon(PackedVector2Array([head + Vector2(-15, -14), head + Vector2(15, -14), head + Vector2(0, -32)]), IRON)
+	Painted.cut(self, PackedVector2Array([head + Vector2(-15, -14), head + Vector2(15, -14), head + Vector2(0, -32)]), IRON)
 	var glass := Color(0.17, 0.15, 0.22).lerp(LivingShadow.LAMP, _glow)
-	draw_colored_polygon(PackedVector2Array([head + Vector2(-12, -14), head + Vector2(12, -14), head + Vector2(8, 14), head + Vector2(-8, 14)]), glass)
+	Painted.cut(self, PackedVector2Array([head + Vector2(-12, -14), head + Vector2(12, -14), head + Vector2(8, 14), head + Vector2(-8, 14)]), glass)
 	draw_line(head + Vector2(0, -14), head + Vector2(0, 14), IRON, 1.5)
-	draw_rect(Rect2(head + Vector2(-11, 14), Vector2(22, 8)), IRON)
+	Painted.slab(self, Rect2(head + Vector2(-11, 14), Vector2(22, 8)), IRON)
 	draw_arc(head + Vector2(0, -36), 5.0, 0, TAU, 12, IRON, 2.0)
 	# the beads: a second each, on an arm of their own
 	var n := int(delay)
@@ -106,4 +106,4 @@ func _draw() -> void:
 ## a small hooded figure cut in the stone of the street
 func _mark(feet: Vector2, h: float) -> void:
 	var col := Color(LivingShadow.SHADE, 0.35 + 0.35 * _glow)
-	draw_colored_polygon(PackedVector2Array([feet + Vector2(-h * 0.3, h * 0.5), feet + Vector2(h * 0.3, h * 0.5), feet + Vector2(0, -h * 0.5)]), col)
+	Painted.cut(self, PackedVector2Array([feet + Vector2(-h * 0.3, h * 0.5), feet + Vector2(h * 0.3, h * 0.5), feet + Vector2(0, -h * 0.5)]), col)

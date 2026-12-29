@@ -237,18 +237,18 @@ func _shape(at: Vector2, whole: bool, real: float) -> void:
 		"wallgate":
 			if whole:
 				# a doorway stood here yesterday
-				draw_rect(Rect2(at + Vector2(-24, -110), Vector2(48, 110)), Color(0.04, 0.035, 0.04) if not trace else Color(0, 0, 0, 0))
+				Painted.slab(self, Rect2(at + Vector2(-24, -110), Vector2(48, 110)), Color(0.04, 0.035, 0.04) if not trace else Color(0, 0, 0, 0))
 				draw_arc(at + Vector2(0, -86), 24.0, PI, TAU, 12, wood if not trace else tc, lw)
 				draw_line(at + Vector2(-24, -86), at + Vector2(-24, 0), wood if not trace else tc, lw)
 				draw_line(at + Vector2(24, -86), at + Vector2(24, 0), wood if not trace else tc, lw)
 			else:
-				draw_rect(Rect2(at + Vector2(-26, -112), Vector2(52, 112)), Color(0.2, 0.17, 0.15))
+				Painted.slab(self, Rect2(at + Vector2(-26, -112), Vector2(52, 112)), Color(0.2, 0.17, 0.15))
 				for k in 4:
 					draw_line(at + Vector2(-26, -28 * k - 8), at + Vector2(26, -28 * k - 8), Color(0.26, 0.22, 0.2), 1.5)
 		"candle":
 			if not trace:
 				# a low stool it stands on
-				draw_rect(Rect2(at + Vector2(-20, -10), Vector2(40, 6)), WOOD)
+				Painted.beam(self, Rect2(at + Vector2(-20, -10), Vector2(40, 6)), WOOD)
 				draw_line(at + Vector2(-15, -4), at + Vector2(-18, 0), WOOD.darkened(0.3), 2.0)
 				draw_line(at + Vector2(15, -4), at + Vector2(18, 0), WOOD.darkened(0.3), 2.0)
 			at += Vector2(0, -10)
@@ -257,14 +257,14 @@ func _shape(at: Vector2, whole: bool, real: float) -> void:
 			_box_draw(Rect2(at + Vector2(-16, -16), Vector2(32, 6)), iron, trace)
 			if lit:
 				var f := sin(_t * 9.0) * 1.5
-				draw_colored_polygon(PackedVector2Array([at + Vector2(-5, -48), at + Vector2(5, -48), at + Vector2(f, -66)]), Color(1.0, 0.75, 0.35))
+				Painted.cut(self, PackedVector2Array([at + Vector2(-5, -48), at + Vector2(5, -48), at + Vector2(f, -66)]), Color(1.0, 0.75, 0.35))
 				SoftGlow.paint(self, at + Vector2(0, -56), 70.0, Color(1.0, 0.7, 0.35, 0.4))
 			elif not trace:
 				draw_line(at + Vector2(0, -48), at + Vector2(3, -58 - sin(_t * 2.0) * 3.0), Color(0.6, 0.6, 0.6, 0.35), 1.0)
 		"key":
 			# yesterday whole on its hook; today it is broken, its pieces elsewhere (RecordRoom)
 			if not trace:
-				draw_rect(Rect2(at + Vector2(-16, -112), Vector2(32, 26)), WOOD.darkened(0.2))
+				Painted.beam(self, Rect2(at + Vector2(-16, -112), Vector2(32, 26)), WOOD.darkened(0.2))
 				draw_rect(Rect2(at + Vector2(-16, -112), Vector2(32, 26)), WOOD.darkened(0.5), false, 1.5)
 				draw_line(at + Vector2(0, -98), at + Vector2(0, -88), IRON.lightened(0.2), 2.0)
 				draw_arc(at + Vector2(2, -88), 2.5, 0, PI, 6, IRON.lightened(0.2), 1.5)
@@ -285,7 +285,7 @@ func _poly(pts: PackedVector2Array, col: Color, outline: bool) -> void:
 		p.append(pts[0])
 		draw_polyline(p, col, 1.5)
 	else:
-		draw_colored_polygon(pts, col)
+		Painted.cut(self, pts, col)
 		var p2 := pts.duplicate()
 		p2.append(pts[0])
 		draw_polyline(p2, col.darkened(0.35), 1.5)
@@ -294,4 +294,4 @@ func _box_draw(r: Rect2, col: Color, outline: bool) -> void:
 	if outline:
 		draw_rect(r, col, false, 1.5)
 	else:
-		draw_rect(r, col)
+		Painted.slab(self, r, col)
