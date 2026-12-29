@@ -6,6 +6,8 @@ extends RefCounted
 const CITY := "res://worlds/books/stopped_clocks/art/%s.png"
 const FX := "res://effects/art/%s.png"
 const UI := "res://ui/art/%s.png"
+const GOLD := Color(0.97, 0.74, 0.44)      # the light on every edge he can stand on, and down his own cloak
+const DUSK := Color(0.66, 0.54, 0.48)      # stone in that light
 const INK := Color(0.13, 0.085, 0.07)
 
 static var _kept := {}
@@ -62,13 +64,14 @@ static func frame(c: CanvasItem, t: Texture2D, k: int, n: int, at: Vector2, tall
 
 static func ground(c: CanvasItem, r: Rect2) -> void:
 	if r.size.y < 20.0:
-		plank(c, Rect2(r.position, Vector2(r.size.x, maxf(r.size.y, 16.0))))
+		plank(c, Rect2(r.position, Vector2(r.size.x, maxf(r.size.y, 16.0))), Color(0.86, 0.74, 0.66))
+		edge(c, r.position, r.size.x)
 		return
 	var pillar := r.size.x < 100.0
-	tile(c, city("stone" if pillar else "brick"), r)
+	tile(c, city("stone" if pillar else "brick"), r, DUSK)
 	if not pillar:
 		# the wall sinks into the dark below the street
-		var deep := Color(0.03, 0.035, 0.05, 0.9)
+		var deep := Color(0.04, 0.03, 0.034, 0.9)
 		var clear := Color(deep, 0.0)
 		var low := minf(r.size.y, 240.0)
 		c.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.position + Vector2(r.size.x, low), r.position + Vector2(0, low)]), PackedColorArray([clear, clear, deep, deep]))
@@ -76,4 +79,10 @@ static func ground(c: CanvasItem, r: Rect2) -> void:
 			c.draw_rect(Rect2(r.position + Vector2(0, low), r.size - Vector2(0, low)), deep)
 	var t := city("ground")
 	var h := minf(t.get_height() * 0.5, r.size.y)
-	c.draw_texture_rect_region(t, Rect2(r.position, Vector2(r.size.x, h)), Rect2(r.position.x * 2.0, 0, r.size.x * 2.0, h * 2.0))
+	c.draw_texture_rect_region(t, Rect2(r.position, Vector2(r.size.x, h)), Rect2(r.position.x * 2.0, 0, r.size.x * 2.0, h * 2.0), DUSK)
+	edge(c, r.position, r.size.x)
+
+## The gold line along the top of what can be stood on.
+static func edge(c: CanvasItem, at: Vector2, wide: float) -> void:
+	c.draw_rect(Rect2(at, Vector2(wide, 2.5)), GOLD)
+	c.draw_rect(Rect2(at + Vector2(0, 2.5), Vector2(wide, 2.0)), Color(0.5, 0.32, 0.18, 0.8))

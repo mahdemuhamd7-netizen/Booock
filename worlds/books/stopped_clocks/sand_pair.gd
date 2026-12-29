@@ -113,19 +113,15 @@ func _keep_clear(side: int) -> void:
 func _draw() -> void:
 	for i in 2:
 		var span := left if i == 0 else right
-		Painted.tile(self, Painted.city("brick"), Rect2(span.x, 60, span.y - span.x, FLOOR - 60.0), Color(0.55, 0.52, 0.55))
+		Painted.tile(self, Painted.city("brick"), Rect2(span.x, 60, span.y - span.x, FLOOR - 60.0), Color(0.5, 0.42, 0.38))
 		var y := top(i)
 		if y < FLOOR - 1.0:
 			var fill := Rect2(span.x, y, span.y - span.x, FLOOR - y)
-			draw_rect(fill, SAND.darkened(0.42))
-			var ly := y + 30.0
-			while ly < FLOOR:        # the layers it settled in, wavering
-				var drift := PackedVector2Array()
-				for k in 25:
-					drift.append(Vector2(lerpf(span.x, span.y, k / 24.0), minf(ly + sin(k * 0.6 + ly) * 5.0, FLOOR)))
-				draw_polyline(drift, SAND.darkened(0.54), 2.5)
-				ly += 34.0
-			draw_rect(Rect2(span.x, y, span.y - span.x, minf(10.0, FLOOR - y)), SAND.darkened(0.12))
+			var t := Painted.city("sand")       # its drifts ride up and down with it
+			draw_texture_rect_region(t, fill, Rect2(fill.position.x * 2.0, 0, fill.size.x * 2.0, fill.size.y * 2.0), Color(0.86, 0.8, 0.76))
+			var deep := Color(0.05, 0.03, 0.03, 0.6)
+			draw_polygon(PackedVector2Array([fill.position, Vector2(fill.end.x, y), fill.end, Vector2(fill.position.x, FLOOR)]), PackedColorArray([Color(deep, 0.0), Color(deep, 0.0), Color(deep, 0.6 * fill.size.y / (FLOOR - HIGH)), Color(deep, 0.6 * fill.size.y / (FLOOR - HIGH))]))
+			Painted.edge(self, fill.position, fill.size.x)
 		if running() and (i == 1) == right_full:       # it pours in from the hourglass, grain by grain
 			var px := span.y - 20.0 if i == 0 else span.x + 20.0
 			draw_line(Vector2(px, 190), Vector2(px, y), Color(SAND, 0.35), 4.0)

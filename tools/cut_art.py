@@ -43,7 +43,7 @@ def palette():
     if not os.path.exists(SRC + "inks.png"):
         some = []
         rng = np.random.default_rng(1)
-        for n in ("clocks_sky", "clocks_houses", "clocks_tiles", "clocks_props", "hero_idle", "ui"):
+        for n in ("clocks_sky", "clocks_houses", "clocks_tiles", "clocks_props", "ui"):
             a = np.asarray(Image.open(SRC + n + ".webp").convert("RGB")).reshape(-1, 3)
             a = a[rng.integers(0, len(a), 60000)].astype(int)
             some.append(a[np.minimum(a[:, 0], a[:, 2]) - a[:, 1] < 25][:20000])
@@ -65,6 +65,31 @@ def inked(a):
     q = rgb >> 2
     out = inks[0][near[q[..., 0], q[..., 1], q[..., 2]]] * 0.8 + rgb * 0.2
     return np.dstack([out.astype(np.float32) / 255, a[..., 3:]])
+
+
+def dusk(a):
+    """The night painting in the city's own colours: umber dark, and an amber light low in it."""
+    light = a[..., :3] @ np.array([0.3, 0.59, 0.11])
+    at = [0.10, 0.17, 0.25, 0.33, 0.48, 0.63, 0.85]
+    ramp = np.array([[0.05, 0.034, 0.042], [0.105, 0.062, 0.062], [0.19, 0.11, 0.092], [0.31, 0.18, 0.125], [0.60, 0.37, 0.2], [0.96, 0.71, 0.42], [1.0, 0.88, 0.64]])
+    out = np.stack([np.interp(light, at, ramp[:, c]) for c in range(3)], -1)
+    return np.dstack([out.astype(np.float32), a[..., 3:]])
+
+
+def sand():
+    """A square of heaped sand that meets itself on every side: settled drifts, each with a lit lip, and loose grains."""
+    n = 512
+    y, x = np.mgrid[0:n, 0:n] / n * 2 * np.pi
+    rng = np.random.default_rng(5)
+    warp = 0.9 * np.sin(x + 0.7) + 0.5 * np.sin(2 * x + y) + 0.35 * np.sin(3 * x - y + 2)
+    drift = ((6 * y + warp * 0.8) / (2 * np.pi)) % 1.0
+    grain = nd.gaussian_filter(rng.standard_normal((n, n)), 1.1, mode="wrap")
+    grain /= grain.std()
+    level = 0.45 + 0.28 * (1 - drift) ** 2 + np.where(grain > 1.7, 0.16, 0) - np.where(grain < -1.7, 0.14, 0)
+    level = np.where(drift > 0.97, 0.3, level)
+    ramp = np.array([[0.2, 0.12, 0.08], [0.36, 0.22, 0.125], [0.5, 0.32, 0.17], [0.66, 0.44, 0.23], [0.86, 0.62, 0.35]])
+    k = np.clip(np.round(level * 5) - 1, 0, 4).astype(int)
+    return image(np.dstack([ramp[k], np.ones((n, n))]).astype(np.float32))
 
 
 def beings(folk, props):
@@ -167,7 +192,8 @@ def seamless(a, edge=0.14):
 
 def clocks():
     sky = np.asarray(Image.open(SRC + "clocks_sky.webp").convert("RGB")) / 255.0
-    save(image(inked(np.dstack([sky, np.ones(sky.shape[:2])]))).convert("RGB"), CITY + "sky.webp")
+    save(image(dusk(inked(np.dstack([sky, np.ones(sky.shape[:2])])))).convert("RGB"), CITY + "sky.webp")
+    save(sand(), CITY + "sand.png")
     houses = pieces(key("clocks_houses"))
     assert len(houses) == 6, len(houses)
     for n, p in zip(("house_wide", "house_tall", "shop", "arch", "lamp", "street_clock"), houses):

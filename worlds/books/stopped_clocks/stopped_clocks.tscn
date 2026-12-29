@@ -66,7 +66,7 @@ scroll_scale = Vector2(1, 1)
 
 [node name="City" type="Node2D" parent="Near"]
 script = ExtResource("9")
-tint = Color(0.52, 0.55, 0.66, 1)
+tint = Color(0.6, 0.5, 0.48, 1)
 base = 602.0
 tallest = 350.0
 length = 12100.0

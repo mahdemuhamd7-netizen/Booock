@@ -133,7 +133,7 @@ func _draw() -> void:
 			draw_line(Vector2(x - WIDE * 0.5 - 8, -h * STEP), Vector2(x - WIDE * 0.5 + 2, -h * STEP), Color(BRASS, 0.8), 2.0)
 			draw_dashed_line(Vector2(x - WIDE * 0.5, -h * STEP), Vector2(x + WIDE * 0.5, -h * STEP), Color(BRASS, 0.35), 1.5, 6.0)
 		if y < -2.0:
-			draw_texture_rect_region(Painted.city("stone"), Rect2(x - 12, y + 12, 24, -y - 12), Rect2(60, y * 2.0, 48, (-y - 12) * 2.0))
+			draw_texture_rect_region(Painted.city("stone"), Rect2(x - 12, y + 12, 24, -y - 12), Rect2(60, y * 2.0, 48, (-y - 12) * 2.0), Painted.DUSK)
 		Painted.plank(self, Rect2(x - WIDE * 0.5, y, WIDE, 15))
 		draw_line(Vector2(x - WIDE * 0.5, y), Vector2(x + WIDE * 0.5, y), BRASS.lightened(0.3) if on else BRASS, 2.5)
 		_beads(Vector2(x, y + 20), i, BRASS.lightened(0.35) if on else BRASS)

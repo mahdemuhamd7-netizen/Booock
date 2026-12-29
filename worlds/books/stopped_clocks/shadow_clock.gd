@@ -69,7 +69,7 @@ func _draw() -> void:
 	# the sunlit wall, and the shadow lying aslant on it; when time moves the shadow slides away
 	var awake: float = city.awake[1]
 	var lit := Rect2(wall - Vector2(190, 165), Vector2(380, 425))
-	Painted.tile(self, Painted.city("brick"), lit, Color(1.0, 0.9, 0.8))
+	Painted.tile(self, Painted.city("brick"), lit, Color(0.9, 0.74, 0.62))
 	draw_colored_polygon(PackedVector2Array([lit.position + Vector2(30, 0), lit.position + Vector2(380, 0), lit.end, lit.position + Vector2(0, 425)]), Color(1.0, 0.72, 0.42, 0.5))
 	if awake < 1.0:
 		# the shadow is the clock seen from behind: mirrored, so it reads backwards

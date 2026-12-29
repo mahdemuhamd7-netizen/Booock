@@ -164,7 +164,7 @@ func _draw() -> void:
 	var awake: float = city.awake[StoppedClocks.BELLS]
 	var stone := Color(0.15, 0.115, 0.1)
 	# the tower and its clock
-	Painted.tile(self, Painted.city("brick"), Rect2(-110, -520, 220, 520), Color(0.85, 0.85, 0.88))
+	Painted.tile(self, Painted.city("brick"), Rect2(-110, -520, 220, 520), Painted.DUSK)
 	draw_colored_polygon(PackedVector2Array([Vector2(-130, -520), Vector2(130, -520), Vector2(0, -640)]), stone.darkened(0.25))
 	SoftGlow.paint(self, Vector2(0, -430), 150.0, Color(1.0, 0.75, 0.42, 0.1 + 0.3 * awake))
 	var run := _t / 60.0 * awake

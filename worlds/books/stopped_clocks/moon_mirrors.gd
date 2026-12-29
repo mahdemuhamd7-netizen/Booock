@@ -97,7 +97,7 @@ func _draw() -> void:
 	# posts and mirrors
 	for i in CELLS.size():
 		var c := at(i)
-		Painted.post(self, c + Vector2(0, 8), -c.y - 8.0, 8.0, Color(0.7, 0.7, 0.78))
+		Painted.post(self, c + Vector2(0, 8), -c.y - 8.0, 8.0, Color(0.78, 0.68, 0.6))
 		Painted.mid(self, Painted.city("lens"), c, 42.0, Color(0.42, 0.44, 0.56))
 		var v := Vector2.from_angle(_turn[i]) * 16.0
 		draw_line(c - v, c + v, SILVER, 5.0, true)

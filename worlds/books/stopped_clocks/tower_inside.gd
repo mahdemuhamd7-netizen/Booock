@@ -8,14 +8,14 @@ extends Node2D
 const STONE := Color(0.105, 0.085, 0.075)
 const MORTAR := Color(0.15, 0.12, 0.1)
 const WOOD := Color(0.16, 0.115, 0.085)
-const MOON := Color(0.78, 0.86, 1.0)
+const MOON := Color(1.0, 0.82, 0.54)
 
 func _ready() -> void:
 	z_index = -20
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 
 func _draw() -> void:
-	Painted.tile(self, Painted.city("stone"), Rect2(0, -400, length, 1000), Color(0.6, 0.58, 0.6))
+	Painted.tile(self, Painted.city("stone"), Rect2(0, -400, length, 1000), Color(0.62, 0.48, 0.4))
 	# each room: a deep arch on the back wall, and a window with the moon in it
 	for i in rooms.size() - 1:
 		var a: float = rooms[i]
@@ -26,17 +26,17 @@ func _draw() -> void:
 			arch.append(Vector2(c, 330) + Vector2.from_angle(PI + k * PI / 16.0) * Vector2((b - a) * 0.36, 170))
 		arch.append(Vector2(c + (b - a) * 0.36, 600))
 		arch.append(Vector2(c - (b - a) * 0.36, 600))
-		draw_colored_polygon(arch, Color(0.02, 0.02, 0.035, 0.5))
+		draw_colored_polygon(arch, Color(0.03, 0.02, 0.022, 0.5))
 		draw_polyline(arch.slice(0, 17), MORTAR.lightened(0.1), 3.0, true)
 		var win := Vector2(a + 150.0, 180.0)
 		SoftGlow.paint(self, win, 90.0, Color(MOON, 0.16))
-		Textures.rect(self, Rect2(win - Vector2(14, 40), Vector2(28, 70)), Color(0.05, 0.06, 0.1))
-		draw_circle(win + Vector2(0, -36), 14.0, Color(0.05, 0.06, 0.1))
+		Textures.rect(self, Rect2(win - Vector2(14, 40), Vector2(28, 70)), Color(0.19, 0.11, 0.09))
+		draw_circle(win + Vector2(0, -36), 14.0, Color(0.19, 0.11, 0.09))
 		draw_circle(win + Vector2(4, -18), 7.0, Color(MOON, 0.8))
 		draw_line(win + Vector2(0, -50), win + Vector2(0, 30), MORTAR, 3.0)
 	# beams overhead, and the room walls above their doors
 	for x in rooms:
-		Painted.tile(self, Painted.city("brick"), Rect2(x - 22, -400, 44, 740), Color(0.75, 0.75, 0.75))
+		Painted.tile(self, Painted.city("brick"), Rect2(x - 22, -400, 44, 740), Color(0.7, 0.58, 0.52))
 		draw_line(Vector2(x - 22, -400), Vector2(x - 22, 340), MORTAR.lightened(0.15), 2.0)
 	for i in rooms.size() - 1:
 		Painted.plank(self, Rect2(rooms[i] + 22.0, 70, rooms[i + 1] - rooms[i] - 44.0, 24))

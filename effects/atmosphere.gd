@@ -6,9 +6,9 @@ extends Node2D
 ## or time is stopped. Drawn once and moved, never redrawn; the costly parts show only on better phones.
 
 const MOODS := {
-	# the stopped city at midnight: cold moonlight from high on the left, a violet haze
-	&"wing1_book1": {"fog": Color(0.52, 0.5, 0.66), "fog_a": 0.13, "mist": Color(0.64, 0.62, 0.76),
-		"shaft": Color(0.72, 0.8, 0.98), "slant": 0.45, "rim": Color(0.82, 0.88, 1.0), "from": Vector2(-0.6, -1.0),
+	# the stopped city at midnight: a low amber moon on the right, a warm haze
+	&"wing1_book1": {"fog": Color(0.72, 0.44, 0.3), "fog_a": 0.15, "mist": Color(0.86, 0.6, 0.42),
+		"shaft": Color(1.0, 0.76, 0.48), "slant": 0.45, "rim": Color(1.0, 0.76, 0.45), "from": Vector2(0.6, -1.0),
 		"open": [Vector2(0, 11000)]},
 	# yesterday's town at sunset: the sun low on the left, a rose haze, long warm beams
 	&"wing1_book2": {"fog": Color(0.86, 0.5, 0.4), "fog_a": 0.18, "mist": Color(0.96, 0.64, 0.46),
@@ -280,5 +280,5 @@ class Frame extends Node2D:
 					var o := 4.0 if i % 2 == 0 else 1.0   # links seen face on and edge on, in turn
 					links.append_array([Vector2(x - o, y0 - 6), Vector2(x - o, y0 + 6), Vector2(x + o, y0 - 6), Vector2(x + o, y0 + 6)])
 				draw_multiline(links, ink, 2.5)
-				Painted.mid(self, Painted.city("watch"), Vector2(x, top + ch + 18.0), 84.0, Color(0.34, 0.33, 0.4))
+				Painted.mid(self, Painted.city("watch"), Vector2(x, top + ch + 18.0), 84.0, Color(0.36, 0.27, 0.23))
 			k += 1

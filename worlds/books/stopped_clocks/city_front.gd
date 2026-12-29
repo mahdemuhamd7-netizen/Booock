@@ -4,7 +4,7 @@ extends Node2D
 ## the dark, passing faster than the street. Kept below the walking line so it never hides him.
 
 @export var length := 18000.0
-const DARK := Color(0.2, 0.2, 0.26)
+const DARK := Color(0.2, 0.15, 0.14)
 
 func _draw() -> void:
 	var rng := RandomNumberGenerator.new()

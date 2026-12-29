@@ -3,6 +3,8 @@ extends Node2D
 ## One still layer of the city: the painted sky with its towers, or a row of houses with lit windows.
 ## Drawn once; the sky moves on its Parallax2D, the houses stand on the street.
 
+const SKY_TOP := Color(0.13, 0.078, 0.072)
+
 @export var tint := Color(0.13, 0.1, 0.1)
 @export var base := 640.0
 @export var tallest := 380.0
@@ -14,7 +16,7 @@ func _draw() -> void:
 	if sky:
 		# the painting, and its own night above it for the high places
 		var t := Painted.of("res://worlds/books/stopped_clocks/art/%s.webp", "sky")
-		draw_rect(Rect2(-600, -1200, length, 900), Color(0.066, 0.098, 0.129))
+		draw_rect(Rect2(-600, -1200, length, 900), SKY_TOP)
 		draw_texture_rect(t, Rect2(-120, -330, 2700, 2700 * t.get_height() / t.get_width()), false)
 		return
 	var rng := RandomNumberGenerator.new()

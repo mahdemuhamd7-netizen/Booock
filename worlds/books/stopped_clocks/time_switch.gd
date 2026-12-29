@@ -34,7 +34,7 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	# a stone post with a wheel on its face and a crank
-	draw_texture_rect_region(Painted.city("stone"), Rect2(-12, -64, 24, 64), Rect2(60, 60, 48, 128))
+	draw_texture_rect_region(Painted.city("stone"), Rect2(-12, -64, 24, 64), Rect2(60, 60, 48, 128), Painted.DUSK.lightened(0.15))
 	draw_rect(Rect2(-14, -68, 28, 6), Color(0.2, 0.22, 0.28))
 	var c := Vector2(0, -40)
 	draw_set_transform(c, _turn)
