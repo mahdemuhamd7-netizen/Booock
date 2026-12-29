@@ -40,19 +40,22 @@ jobs:
           godot --headless -s tests/test_menus.gd
           godot --headless -s tests/test_restart_a.gd
           godot --headless -s tests/test_restart_b.gd
+          godot --headless --fixed-fps 60 -s tests/test_resume.gd
       - name: Export APK
         shell: bash
         env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /root/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: /root/debug.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
         run: |
           mkdir -p build
+          # the quicker engine, signed with the same key as every build before, so it installs over them
           # every build is newer than the one before, so a phone always takes it as an update
           sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
-          grep "^version/code" export_presets.cfg
+          sed -i "s/^version\/name=.*/version\/name=\"0.1.${GITHUB_RUN_NUMBER}\"/" export_presets.cfg
+          grep "^version/" export_presets.cfg
           ls -la /root/debug.keystore
-          godot --headless --verbose --export-debug "Android" build/forgotten-library.apk
+          godot --headless --verbose --export-release "Android" build/forgotten-library.apk
           ls -la build
           test -s build/forgotten-library.apk
           cp build/forgotten-library.apk "build/forgotten-library-${GITHUB_SHA::7}.apk"

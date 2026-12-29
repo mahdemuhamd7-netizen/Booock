@@ -86,6 +86,9 @@ func _on_talk_finished() -> void:
 	if ProgressManager.book(book_id).completed and wanderer.global_position.x > QUARTERS[BELLS][0] and wanderer.global_position.x < width:
 		$UI/HUD.show_title("اكتمل الكتاب")
 
+func stations() -> Array:
+	return QUARTERS.map(func(p): return [Vector2(p[0] + 60.0, 598), p[2]])
+
 func solved(i: int) -> bool:
 	return ProgressManager.has(book_id, "puzzles", QUARTERS[i][2])
 

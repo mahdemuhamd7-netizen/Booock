@@ -19,6 +19,13 @@ static func of(where: String, name: String) -> Texture2D:
 		_kept[path] = load(path)
 	return _kept[path]
 
+## Lets go of the books' own pictures, or every book visited would stay in memory. What the interface and all
+## the worlds share is kept.
+static func forget() -> void:
+	for path: String in _kept.keys():
+		if path.begins_with("res://worlds/books/") and not path.begins_with(CITY.get_base_dir()):
+			_kept.erase(path)
+
 static func city(name: String) -> Texture2D:
 	return of(CITY, name)
 

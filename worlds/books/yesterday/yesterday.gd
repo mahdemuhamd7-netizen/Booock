@@ -41,6 +41,9 @@ func _ready() -> void:
 func region() -> Strata.Kind:
 	return Strata.Kind.EARTH
 
+func stations() -> Array:
+	return PLACES.map(func(p): return [Vector2(p[0] + (180.0 if p[2] == "record" else 60.0), 598), p[2]])      # the record room begins over the last steps up
+
 func solved(i: int) -> bool:
 	return ProgressManager.has(book_id, "puzzles", PLACES[i][2])
 

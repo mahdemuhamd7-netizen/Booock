@@ -46,6 +46,29 @@ func _ready() -> void:
 		b.add_child(c)
 		add_child(b)
 
+## Where each place of the book begins and the puzzle that settles it, in order. Most books are halls in a row.
+func stations() -> Array:
+	var all := []
+	while has_node("Hall%d" % all.size()):
+		var h := get_node("Hall%d" % all.size())
+		all.append([h.position + Vector2(-60, -2), h.key])
+	return all
+
+## Coming back to a book left halfway: he stands at the first place not yet settled, not at the book's door.
+func resume() -> void:
+	if ProgressManager.book(book_id).completed:
+		return
+	var all := stations()
+	var k := 0
+	while k < all.size() and ProgressManager.has(book_id, "puzzles", all[k][1]):
+		k += 1
+	if k == 0 or k == all.size():
+		return
+	wanderer.global_position = all[k][0]
+	wanderer.velocity = Vector2.ZERO
+	wanderer.reset_physics_interpolation()
+	wanderer.get_node("Camera").reset_smoothing.call_deferred()
+
 func _draw() -> void:
 	draw_rect(Rect2(-400, -600, width + 800, 2000), sky_colour)
 	for r in ground:

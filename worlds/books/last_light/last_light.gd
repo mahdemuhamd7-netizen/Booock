@@ -54,6 +54,10 @@ func _stair(x: float, y: float) -> void:
 		b.add_child(c)
 		_stairs.append(r)
 
+## each floor is reached from the stair below it
+func stations() -> Array:
+	return range(PLACES.size()).map(func(k): return [Vector2((width - WELL if k % 2 else 0.0) + 175.0, 598.0 - k * STOREY), PLACES[k][1]])
+
 func solved(i: int) -> bool:
 	return ProgressManager.has(book_id, "puzzles", PLACES[i][1])
 

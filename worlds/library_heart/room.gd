@@ -92,7 +92,7 @@ func _ready() -> void:
 		var orb := PogoTarget.new()
 		orb.position = p
 		add_child(orb)
-	for i in BookManager.catalogue.test_books.size():
+	for i in BookManager.catalogue.test_books.size() if OS.has_feature("editor") else 0:      # for trying things; not in the player's library
 		var b := LibraryBook.new()
 		b.data = BookManager.catalogue.test_books[i]
 		b.position = Vector2(TEST_SHELF_X + i * 64.0, FLOOR_Y)

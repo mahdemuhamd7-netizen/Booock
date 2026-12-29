@@ -1,5 +1,7 @@
 # التقرير التقني (27 كانون الأول 2026)
 
+> Written on 27 December, when two books stood. For the present state see `COMPREHENSIVE_PROJECT_AUDIT.md`.
+
 ## اللي انفحص
 | الجزء | النتيجة |
 |---|---|

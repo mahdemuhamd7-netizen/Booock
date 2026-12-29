@@ -46,6 +46,9 @@ func _ready() -> void:
 func region() -> Strata.Kind:
 	return Strata.Kind.MIRROR
 
+func stations() -> Array:
+	return PLACES.map(func(p): return [Vector2(p[0] + 60.0, 598), p[2]])
+
 func solved(i: int) -> bool:
 	return ProgressManager.has(book_id, "puzzles", PLACES[i][2])
 

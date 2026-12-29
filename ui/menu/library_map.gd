@@ -80,5 +80,5 @@ func _marker(at: Vector2) -> void:
 
 func _words(s: String, at: Vector2, fs: int, colour: Color) -> void:
 	s = tr(s)
-	var width := 140.0 if fs > 20 else 160.0   # the hub's name stays inside its ring
+	var width := 140.0 if fs > 20 else 126.0   # each name stays inside its own shape
 	draw_string(Ink.bold(), at - Vector2(100, 0), s, HORIZONTAL_ALIGNMENT_CENTER, 200, Lang.fit(Ink.bold(), s, fs, width), colour, TextServer.JUSTIFICATION_NONE, Lang.direction())

@@ -27,6 +27,9 @@ func _ready() -> void:
 func region() -> Strata.Kind:
 	return Strata.Kind.GLASS
 
+func stations() -> Array:
+	return range(PLACES.size()).map(func(k): return [Vector2(FIRST + k * STEP - 60.0, 598), PLACES[k][1]])
+
 func solved(i: int) -> bool:
 	return ProgressManager.has(book_id, "puzzles", PLACES[i][1])
 

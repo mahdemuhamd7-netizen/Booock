@@ -30,6 +30,8 @@ func goto(path: String, fade := true) -> void:
 	for c in _host.get_children():
 		c.queue_free()
 		_host.remove_child(c)
+	await get_tree().process_frame      # the old world is gone before the next one is read, and its pictures with it
+	Painted.forget()
 	var world: Node = load(path).instantiate()
 	_host.add_child(world)
 	GameManager.current_world = path

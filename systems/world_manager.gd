@@ -29,6 +29,7 @@ func enter_book(id: StringName, library_pos: Vector2, screen_pos: Vector2) -> bo
 	await TransitionManager.open_book(screen_pos, data.cover_colour)
 	current_book = data
 	await SceneManager.goto(data.world_scene, false)
+	SceneManager.current_world().resume()
 	await TransitionManager.reveal()
 	busy = false
 	entered_book.emit(id)
