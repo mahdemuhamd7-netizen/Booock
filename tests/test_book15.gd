@@ -335,7 +335,7 @@ func _ending() -> void:
 	var arena := host.get_child(0)
 	check(root.get_node("WorldManager").current_id() == B and not PM.book(B).completed, "still in the same book")
 	arena.tale.calmed.emit()
-	await frames(10)
+	await frames(170)
 	check(PM.book(B).completed and arena.get_node("UI/DialogueBox").is_open(), "when it is calm, the book is done")
 	for i in 40:
 		if not arena.get_node("UI/DialogueBox").is_open():

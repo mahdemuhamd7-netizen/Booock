@@ -149,13 +149,41 @@ func _rules() -> void:
 		var third := randi() % 3
 		var x := from * 140.0 + 70.0
 		b.white = Vector2(third, third + 1) * 1400.0 / 3.0
-		if x > b.white.x - 90.0 and x < b.white.y + 90.0:
+		if x > b.white.x and x < b.white.y:
 			continue
-		var c: int = b._shelter(from)
+		var c: int = b._shelter(from, x)
 		var middle := c * 140.0 + 70.0
-		fair = fair and absi(c - from) <= 2 and (middle - 9 > b.white.y or middle + 9 < b.white.x) and (middle > b.white.x) == (x > b.white.x)
+		fair = fair and absi(c - from) <= 2 and (c * 140.0 >= b.white.y - 1.0 or c * 140.0 + 140.0 <= b.white.x + 1.0) and (middle > b.white.x) == (x > b.white.x)
 	check(fair, "the column spared is near, dry, and on his side of the blank floor")
+	# and a falling book never pins him between itself and the blank floor or a wall
+	var pinned := 0
+	for third in 3:
+		b.white = Vector2(third, third + 1) * 1400.0 / 3.0
+		for x in range(10, 1391, 5):
+			if x > b.white.x and x < b.white.y:
+				continue
+			var lo: float = 0.0 if x < b.white.x else b.white.y
+			var hi: float = b.white.x if x < b.white.x else 1400.0
+			var at: float = b._aim(x)
+			pinned += 1 if at < lo + 150.0 or at > hi - 150.0 else 0
+	check(pinned == 0, "a falling book leaves him floor on both its sides (%d places do not)" % pinned)
 	b.white = Vector2.ZERO
+
+	# the two waves of a landing rise beside the book before they can touch him
+	b.part = 0
+	b.state = b.STRIKE
+	b._left = 9
+	b._clock = 99.0
+	W.health.left = 5
+	W.health._spared = 0.0
+	put(700.0 + 66.0)
+	b._land({"at": 700.0, "past": false})
+	await frames(16)
+	check(W.health.left == 5 and b.blows.size() == 2, "a wave does not strike in the moment it is born")
+	await frames(14)
+	check(W.health.left == 4, "standing in its way, it does")
+	b.blows.clear()
+	await frames(90)
 
 	# sewing: each height can be reached with the real buttons, and only from where it should be
 	for k in 3:
@@ -190,7 +218,10 @@ func _rules() -> void:
 	W.health.left = 1
 	W.health._spared = 0.0
 	W.health.hurt(0.0)
-	await frames(4)
+	await frames(20)
+	check(w.frozen and b.tied == 5, "the blow that ended it is seen before anything begins again")
+	await frames(90)
+	check(not w.frozen and W.health.cover < 0.01, "and he has himself back once it is light")
 	check(b.state == b.WAIT and b.part == 1 and b.tied == 3 and W.health.left == 5 and w.global_position.x < 300.0, "spent, he begins this part again: %s" % [[b.state, b.part, b.tied, W.health.left, w.global_position]])
 
 	# the blank floor
@@ -256,7 +287,7 @@ func dodge() -> void:
 			b.SLAM:
 				var at: float = h.of.at if h.past else h.at
 				if h.t < 0.2 and (h.t > b.AIMED or (h.past and h.t > -0.7)) and absf(x - at) < 110.0:
-					goal = at + (150.0 if (x >= at and at < 1200.0) or at < 200.0 else -150.0)
+					goal = at + (150.0 if (x >= at and at < 1250.0) or at < 200.0 else -150.0)
 			b.WAVE:
 				var d: float = x - (h.at + h.way * (60.0 + 430.0 * h.t))
 				if d * h.way > 0.0 and absf(d) < 85.0:

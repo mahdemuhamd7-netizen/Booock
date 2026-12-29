@@ -17,11 +17,16 @@ const COLUMN := 140.0
 const TIED := [3, 7, 13]                        # threads tied by the end of each part
 const ENDS := [1, 2, 3]                         # loose ends shown at a time
 const TIMES := {LASH: [2, 3, 3], RAIN: [1, 2, 2], SLAM: [1, 2, 2]}
-const WARN := {LASH: 0.6, RAIN: 1.0, SLAM: 1.1, WAVE: 0.0}     # shown this long before it can touch him
+const WARN := {LASH: 0.6, RAIN: 1.0, SLAM: 1.1, WAVE: 0.3}     # shown this long before it can touch him
+const TAUT := [0.8, 0.7, 0.6]                   # a thread draws tight more slowly at first, while he is learning it
+const PULLS := [&"thread_low", &"thread_high"]
 const LAST := {LASH: 0.1, RAIN: 0.95, SLAM: 0.18, WAVE: 4.0}
 const EVERY := {LASH: 0.8, RAIN: 1.25, SLAM: 1.6}
 const LATER := {LASH: 0.9, RAIN: 1.2, SLAM: 0.6}               # the breath before yesterday comes back
 const AIMED := -0.35                            # a falling book no longer follows him from here on
+const AIMS := [-0.5, -0.42, AIMED]              # and settles sooner at first
+const ROOM := 150.0                             # it never comes down nearer than this to the blank floor, or he is pinned
+const LEAST := 1.2                              # this long before the cut shuts, its ends begin to gutter
 const LIFT := 330.0
 const LOW := 21.0                               # the two heights a thread is lashed at
 const HIGH := 100.0
@@ -53,6 +58,9 @@ var _x_was := HOME
 var _fold := 1.0
 var _gape := 0.7
 var _change := 1.0                              # one picture giving way to the next
+var _lift := 0.0                                # it draws itself up before its pages fall
+var _jolt := 0.0                                # a thread pulled home shakes it
+var _echo := 0.0                                # yesterday is on its way back
 var _strike := StrikeSpot.new()
 var _front := Node2D.new()
 
@@ -141,14 +149,15 @@ func _round() -> void:
 func strike(kind: int) -> void:
 	var n: int = TIMES[kind][part]
 	var first: Array[Dictionary] = []
-	var column := clampi(int(him().x / COLUMN), 0, 9)
+	var from := him().x
+	var column := clampi(int(from / COLUMN), 0, 9)
 	for k in n:
-		var b := {"kind": kind, "t": -WARN[kind] - k * EVERY[kind], "at": 0.0, "past": false, "of": {}}
+		var b := {"kind": kind, "t": -_warn(kind) - k * EVERY[kind], "at": 0.0, "past": false, "of": {}, "warn": _warn(kind), "aim": AIMS[part]}
 		match kind:
 			LASH:
 				b.at = LOW if rng.randf() < 0.6 else HIGH
 			RAIN:
-				column = _shelter(column)
+				column = _shelter(column, from)
 				b.at = float(column)
 		first.append(b)
 	blows.append_array(first)
@@ -158,16 +167,40 @@ func strike(kind: int) -> void:
 			back.t -= n * EVERY[kind] + LATER[kind]
 			back.past = true
 			back.of = b
+			back.first = b == first[0]
 			blows.append(back)
 
-## the column the next rain spares: near the last one, and never across or on the blank floor
-func _shelter(from: int) -> int:
-	var reach := 1 if part == 0 else 2
-	var good := range(maxi(0, from - reach), mini(9, from + reach) + 1).filter(func(c): return c != from and _dry(from, c))
-	return good[rng.randi_range(0, good.size() - 1)] if not good.is_empty() else from
+func _warn(kind: int) -> float:
+	return TAUT[part] if kind == LASH else WARN[kind]
 
-func _dry(a: int, b: int) -> bool:
-	return white == Vector2.ZERO or maxf(a, b) * COLUMN + COLUMN <= white.x + 1.0 or minf(a, b) * COLUMN >= white.y - 1.0
+## the column the next rain spares: near the last one, all of it dry, and on the side of the blank floor he stands on
+func _shelter(from: int, stands: float) -> int:
+	var reach := 1 if part == 0 else 2
+	var dry := range(10).filter(func(c): return c != from and _dry(c, stands))
+	var good := dry.filter(func(c): return absi(c - from) <= reach)
+	if good.is_empty():
+		dry.sort_custom(func(a, b): return absi(a - from) < absi(b - from))
+		return dry[0]
+	return good[rng.randi_range(0, good.size() - 1)]
+
+func _left_of_white(stands: float) -> bool:
+	return white.y > WIDE - 1.0 or (white.x > 1.0 and stands < (white.x + white.y) * 0.5)
+
+func _dry(c: int, stands: float) -> bool:
+	if white == Vector2.ZERO:
+		return true
+	return (c + 1) * COLUMN <= white.x + 1.0 if _left_of_white(stands) else c * COLUMN >= white.y - 1.0
+
+## where a falling book may come down on one who stands there: always with floor enough beside it to get away on
+func _aim(stands: float) -> float:
+	var lo := 160.0
+	var hi := WIDE - 160.0
+	if white != Vector2.ZERO:
+		if _left_of_white(stands):
+			hi = minf(hi, white.x - ROOM)
+		else:
+			lo = maxf(lo, white.y + ROOM)
+	return clampf(stands, lo, hi)
 
 func _run_blows(delta: float) -> void:
 	if white != Vector2.ZERO:
@@ -178,28 +211,33 @@ func _run_blows(delta: float) -> void:
 	for b: Dictionary in blows.duplicate():
 		var was: float = b.t
 		b.t += delta
+		var warn: float = b.get("warn", WARN[b.kind])
+		if not b.past and was < -warn + 0.001 and b.t >= -warn + 0.001 and b.kind != WAVE:       # each has its own sound as it gathers
+			Sound.play(PULLS[int(b.at == HIGH)] if b.kind == LASH else (&"pages_gather" if b.kind == RAIN else &"book_rise"), global_position + Vector2(x, -120), 0.0)
+		if b.get("first", false) and was < -LATER[b.kind] and b.t >= -LATER[b.kind]:       # that it comes back is told; what comes back is not
+			Sound.play(&"yesterday", global_position + Vector2(x, -120), 0.0)
 		if b.kind == SLAM:
 			if b.past:
 				b.at = b.of.at
-			elif b.t < AIMED and b.t > -WARN[SLAM]:
-				b.at = move_toward(x, clampf(him().x, 160.0, WIDE - 160.0), 900.0 * delta)
+			elif b.t < b.get("aim", AIMED) and b.t > -WARN[SLAM]:
+				b.at = move_toward(x, _aim(him().x), 900.0 * delta)
 				x = b.at
 			if was < LAST[SLAM] and b.t >= LAST[SLAM]:
 				_land(b)
 		if was < 0.0 and b.t >= 0.0:
-			Sound.play({LASH: &"slash", RAIN: &"flutter", SLAM: &"dash", WAVE: &"tap"}[b.kind], global_position + Vector2(x, -60))
+			Sound.play({LASH: &"slash", RAIN: &"flutter", SLAM: &"dash", WAVE: &"skid"}[b.kind], global_position + Vector2(x, -60))
 		if b.t >= 0.0 and b.t < LAST[b.kind]:
 			for r in reaches(b):
 				if r.intersects(body) and health.hurt(r.get_center().x):
 					break
 			if state != STRIKE:                     # that was the last he could take
 				return
-		if b.t >= LAST[b.kind] or (b.kind == WAVE and not Rect2(-20, -30, WIDE + 40, 30).intersects(reaches(b)[0])):
+		if b.t >= LAST[b.kind] or (b.kind == WAVE and not Rect2(-160, -30, WIDE + 320, 30).intersects(reaches(b)[0])):
 			blows.erase(b)
 
 func _land(b: Dictionary) -> void:
 	for dir in [-1.0, 1.0]:
-		blows.append({"kind": WAVE, "t": 0.0, "at": b.at, "way": dir, "past": b.past, "of": {}})
+		blows.append({"kind": WAVE, "t": -WARN[WAVE], "at": b.at, "way": dir, "past": b.past, "of": {}})
 	Sound.play(&"floor_break", global_position + Vector2(b.at, 0), 0.05, -8.0 if b.past else 0.0)
 	if _fx():
 		_fx().shake(4.0 if b.past else 10.0)
@@ -244,13 +282,17 @@ func _sew() -> void:
 		w.velocity.x = 520.0 * (1.0 if him().x >= x else -1.0)
 		if _fx():
 			_fx().shake(6.0)
+			_fx().ring(at, 60.0, RED)
 		_round()
 		return
 	ends.pop_front()
 	_shown -= 1
 	tied += 1
-	Sound.play(&"pickup", at)
+	_jolt = 1.0
+	Sound.play(&"stitch", at)
 	if _fx():
+		_fx().shake(3.5)
+		_fx().ring(at, 74.0, EMBER)
 		_fx().sparks(at, Vector2.ZERO, 14, EMBER)
 		_fx().letters(at, 5, EMBER)
 	if tied == TIED[part]:
@@ -262,8 +304,11 @@ func _next_part() -> void:
 	ends.clear()
 	_change = 0.0
 	part += 1
-	Sound.play(&"reveal", global_position + Vector2(x, -120))
+	Sound.play(&"reveal" if part < TIED.size() else &"mended", global_position + Vector2(x, -120), 0.0)
 	if _fx():
+		_fx().shake(7.0)
+		for k in 2 if part < TIED.size() else 3:
+			_fx().ring(global_position + Vector2(x, -130), 200.0 + k * 130.0, EMBER, false, 0.7 + k * 0.3)
 		_fx().letters(global_position + Vector2(x, -140), 26, EMBER, 120.0)
 	if part == TIED.size():
 		state = CALM
@@ -281,7 +326,20 @@ func _process(delta: float) -> void:
 		_change = minf(_change + delta, 1.0)
 		var gape: float = {OPEN: 1.0, CALM: 0.0}.get(state, 0.55)
 		_gape = lerpf(_gape, gape, minf(1.0, delta * 6.0))
-		_fold = lerpf(_fold, 0.34 if _height(0.0) > 4.0 else 1.0, minf(1.0, delta * 13.0))
+		var fold := 0.34 if _height(0.0) > 4.0 else 1.0
+		var lift := 0.0
+		var echo := 0.0
+		for b in blows:
+			if b.past and b.kind != WAVE and b.t > -LATER[b.kind]:
+				echo = 1.0
+			elif not b.past and b.kind == LASH and b.t > -b.get("warn", WARN[LASH]):
+				fold = 0.72 if b.t < 0.0 else 1.18           # drawn in, then flung wide
+			elif not b.past and b.kind == RAIN and b.t > -WARN[RAIN] and b.t < 0.0:
+				lift = 46.0
+		_fold = lerpf(_fold, fold, minf(1.0, delta * 13.0))
+		_lift = lerpf(_lift, lift, minf(1.0, delta * (6.0 if lift > 0.0 else 16.0)))
+		_echo = lerpf(_echo, echo, minf(1.0, delta * 6.0))
+		_jolt = maxf(0.0, _jolt - delta * 3.0)
 	queue_redraw()
 	_front.queue_redraw()
 
@@ -325,8 +383,12 @@ func _draw() -> void:
 		var v := _t * 0.7 + k * TAU / 7.0
 		draw_set_transform(at + Vector2(cos(v) * 150.0 * maxf(_fold, 0.6), -12.0 + sin(v) * 9.0 + sin(_t * 1.3 + k) * 4.0), sin(_t * 0.9 + k * 2.0) * 0.5)
 		Painted.mid(self, leaf, Vector2.ZERO, 34.0, Color(0.8, 0.76, 0.74))
-	var shiver := sin(_t * 47.0) * (0.012 if state == OPEN else 0.0)
-	draw_set_transform(at + Vector2(0, -10.0 + sin(_t * 1.4) * 4.0), sin(_t * 0.8) * 0.018 + shiver)
+	var shiver := sin(_t * 47.0) * ((0.012 if state == OPEN else 0.0) + 0.05 * _jolt + 0.0004 * _lift)
+	if _echo > 0.02:                                    # it doubles, as what it did begins again
+		for side: float in [-1.0, 1.0]:
+			draw_set_transform(at + Vector2(side * 26.0 * _echo, -10.0 - _lift))
+			_halves(Painted.of(ART, "tale_%d" % part), _fold, Color(PAST, 0.3 * _echo))
+	draw_set_transform(at + Vector2(0, -10.0 - _lift + sin(_t * 1.4) * 4.0), sin(_t * 0.8) * 0.018 + shiver)
 	var now := Painted.of(ART, "tale_%d" % part)
 	_halves(now, _fold, Color.WHITE)
 	if _change < 1.0 and part > 0:
@@ -364,6 +426,8 @@ func _draw_front() -> void:
 		for k in ends.size():
 			var tip := _end(ends[k]) - global_position
 			var lit := k < _shown
+			if lit and _shown == ends.size() and _clock < LEAST:           # it is about to shut
+				lit = fmod(_clock, 0.24) > 0.09
 			var root := tip + Vector2(22, -30)
 			tip.x += sin(_t * 5.0 + k * 2.0) * 3.0
 			_thread(root, tip, 6.0, RED, 4.0, _front)
@@ -374,7 +438,7 @@ func _draw_front() -> void:
 		_draw_white()
 	for b in blows:
 		var t: float = b.t + a
-		if t < -WARN[b.kind] or (b.past and t < 0.0):    # yesterday gives no warning
+		if t < -b.get("warn", WARN[b.kind]) or (b.past and t < 0.0 and b.kind != WAVE):    # yesterday gives no warning
 			continue
 		match b.kind:
 			LASH:
@@ -382,20 +446,24 @@ func _draw_front() -> void:
 			RAIN:
 				_draw_rain(b, t)
 			SLAM:
-				if t < 0.0 and t > AIMED:                # the mark on the floor, once it has chosen
+				if t < b.get("aim", AIMED):              # it looks for him: a faint mark goes with it
+					_front.draw_rect(Rect2(b.at - 55.0, -3, 110, 6), Color(COMING, 0.35))
+				elif t < 0.0:                            # the mark on the floor, once it has chosen
 					_front.draw_rect(Rect2(b.at - 55.0, -LIFT, 110, LIFT), Color(COMING, 0.14))
 					_front.draw_rect(Rect2(b.at - 55.0, -3, 110, 8), COMING)
 			WAVE:
 				var r: Rect2 = reaches(b, t)[0]
 				for k in 3:
-					_front.draw_set_transform(Vector2(r.get_center().x - b.way * k * 20.0, -14.0 + k * 3.0), t * 16.0 * b.way + k)
-					Painted.mid(_front, Painted.of(ART, "leaf"), Vector2.ZERO, 34.0 - k * 7.0, PAST if b.past else Color.WHITE)
+					var up := clampf(1.0 + t / WARN[WAVE], 0.0, 1.0)         # torn up beside the book before it runs
+					var from := Vector2(b.at + b.way * (60.0 - k * 14.0), -14.0 * up + 6.0) if t < 0.0 else Vector2(r.get_center().x - b.way * k * 20.0, -14.0 + k * 3.0)
+					_front.draw_set_transform(from, t * 16.0 * b.way + k)
+					Painted.mid(_front, Painted.of(ART, "leaf"), Vector2.ZERO, (34.0 - k * 7.0) * up, PAST if b.past else Color.WHITE)
 				_front.draw_set_transform(Vector2.ZERO)
 
 func _draw_lash(b: Dictionary, t: float) -> void:
 	var col := PAST if b.past else RED
 	if t < 0.0:
-		var u := 1.0 + t / WARN[LASH]                   # it draws tight along its height before it is let go
+		var u: float = 1.0 + t / b.get("warn", WARN[LASH])                   # it draws tight along its height before it is let go
 		_front.draw_rect(Rect2(0, -b.at - 12.0, WIDE, 24), Color(COMING, 0.12 + 0.14 * u))
 		for side: float in [0.0, WIDE]:
 			_front.draw_line(Vector2(x, -b.at), Vector2(lerpf(x, side, u), -b.at + sin(_t * 60.0) * 2.0), COMING, 3.0, true)

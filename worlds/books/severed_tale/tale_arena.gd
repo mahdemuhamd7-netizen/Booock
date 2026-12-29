@@ -20,7 +20,7 @@ func _ready() -> void:
 	back.add_child(sky)
 	add_child(back)
 	super()
-	Sound.ambience("deep")
+	Sound.ambience("tale")
 	var cam: Camera2D = wanderer.get_node("Camera")
 	cam.zoom = Vector2.ONE
 	cam.limit_left = -200                       # the walls are seen whole, and no corner of the floor lies under a button
@@ -40,6 +40,8 @@ func _calmed() -> void:
 	ProgressManager.book(book_id).completed = true
 	ProgressManager.save_game()
 	_done = true
+	Sound.ambience("wing5")
+	await get_tree().create_timer(2.4).timeout      # it is let come to rest before anyone speaks
 	_say(DialogueLines.DOORS_END)
 
 func _say(lines: Array) -> void:

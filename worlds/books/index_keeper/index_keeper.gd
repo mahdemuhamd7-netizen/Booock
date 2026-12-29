@@ -17,7 +17,7 @@ func _ready() -> void:
 
 func _backdrop() -> void:
 	_behind(-30, 0.3, _shelves)
-	Sound.ambience("hall")
+	Sound.ambience("hall" if ProgressManager.has(book_id, "puzzles", "index_keeper") else "keeper")
 
 ## the shelves of the heart, storey over storey, and its windows
 func _shelves(n: Node2D) -> void:
@@ -42,6 +42,9 @@ func seeds() -> int:
 
 func calmed() -> void:
 	health.visible = false
+	Sound.ambience("hall")
+	Sound.play(&"mended")
+	await get_tree().create_timer(2.0).timeout      # he lowers his hands before the truth is told
 	say(DialogueLines.HEART_TRUTH)
 
 func plant(which: int) -> void:

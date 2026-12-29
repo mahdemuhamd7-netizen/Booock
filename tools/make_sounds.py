@@ -463,4 +463,48 @@ def tower_bells():
     for name, f in zip("abcde", [261.6, 311.1, 349.2, 392.0, 466.2]):
         save("bell_" + name, room(bell(f, 2.2, 0.8), 1.4, 0.3), -13)
 
-wanderer(); world(); paper_and_books(); people(); ambience(); tower_bells()
+def encounters():
+    """The Severed Tale and the Keeper of the Index: every blow is heard gathering before it comes, each in its own voice."""
+    global rng
+    rng = np.random.default_rng(15)          # its own dice, so nothing above changes when this does
+    def pull(f, s):                          # a thread drawn tight: the tone climbs, the fibre creaks
+        x = t(s); g = f * (1 + 0.5 * (x / s) ** 2)
+        y = np.sin(2 * np.pi * np.cumsum(g) / SR) + 0.4 * np.sin(4 * np.pi * np.cumsum(g) / SR) + 0.2 * np.sin(6 * np.pi * np.cumsum(g) / SR)
+        return y * (x / s) ** 1.2 * np.minimum(1, (s - x) / 0.03) * (0.75 + 0.25 * np.sin(2 * np.pi * (14 + 22 * x / s) * x)) * 0.5 + creak(s, 18, 60, "oak", 0.8) * 0.35
+    save("thread_low", room(pull(196, 0.6), 0.6, 0.25), -11)
+    save("thread_high", room(pull(588, 0.6), 0.6, 0.25), -13)
+    s = grains(1.0, 26, lambda: paper(rng.uniform(0.1, 0.22)), lambda u: 0.15 + 0.85 * u) * 0.8 + sweep(1.0, 500, 2600) * np.linspace(0, 1, n(1.0)) ** 2 * 0.5
+    save("pages_gather", room(s, 0.8, 0.3), -12)
+    s = sweep(1.0, 140, 700) * bump(1.0, 0.75) + creak(1.0, 8, 26, "cover", 1.6) * 0.5
+    save("book_rise", room(s, 1.0, 0.35), -11)
+    s = sum(bell(f, 1.1, 0.5) * a for f, a in [(392, 1), (587.3, 0.6), (784, 0.4)])[::-1]      # a bell run backwards
+    save("yesterday", room(s, 1.4, 0.5), -12)
+    s = silence(0.9); add(s, sweep(0.14, 900, 4200) * bump(0.14, 0.7), 0, 0.7); add(s, body("oak", push(3), 0.2, 0.7), 0.13, 0.8); add(s, pluck(587.3, 0.75), 0.13, 0.9); add(s, bell(880, 0.75, 0.6), 0.15, 0.3)
+    save("stitch", room(s, 1.0, 0.3), -8)
+    s = silence(3.4)
+    for k, f in enumerate([293.7, 349.2, 440, 523.3, 587.3, 880]):
+        add(s, bell(f, 2.4, 0.6), 0.17 * k, 0.6); add(s, pluck(f / 2, 2.4), 0.17 * k, 0.5)
+    add(s, grains(2.0, 12, lambda: paper(rng.uniform(0.3, 0.5)), lambda u: 1 - u), 0.6, 0.35)
+    save("mended", room(s, 2.4, 0.6), -7)
+    s = creak(0.7, 16, 44, "oak", 1.3) * 0.7 + np.pad(body("iron", push(2), 0.3, 0.8) * 0.5, (0, n(0.7) - n(0.3)))
+    save("drawer_slide", room(s, 0.8, 0.3), -11)
+    s = thump(0.5, 130, 58, 0.09) * 0.9; add(s, body("oak", push(7), 0.4, 1.7), 0, 0.9); add(s, body("board", push(5), 0.3, 1.2), 0.02, 0.6); add(s, paper(0.3), 0.08, 0.3)
+    save("drawer_land", room(s, 0.8, 0.3), -8)
+    s = noise(0.8, 1800, 6500) * (0.35 + 0.65 * np.linspace(0, 1, n(0.8)) ** 2) * (0.7 + 0.3 * np.abs(np.sin(2 * np.pi * 9 * t(0.8)))) * np.minimum(1, (0.8 - t(0.8)) / 0.02)
+    save("rule_draw", room(s, 0.6, 0.25), -13)
+    # the air of each: a slow beat a body feels, low strings that lean on one another, never a tune to miss a warning under
+    def drone(fs, a): return sum(np.sin(2 * np.pi * round(f * S) / S * t(S) + rng.uniform(0, 6)) * swell(k + 1) for k, f in enumerate(fs)) * a
+    s = air(60, 200, 0.7, 1) + drone([73.4, 110, 146.8, 155.6, 220.5], 0.09)
+    for k in range(20):
+        add(s, thump(0.6, 95, 52, 0.12), k * 1.6, 0.5, True); add(s, thump(0.5, 85, 50, 0.1), k * 1.6 + 0.28, 0.3, True)
+    loop("tale", room(s, 1.8, 0.5, wrap=True) + scatter(lambda: paper(rng.uniform(0.35, 0.6)), 9, 0.6) + scatter(lambda: creak(1.2, 6, 16, "cover", 2.0), 4, 0.4), -34)
+    s = air(60, 220, 0.6, 1) + drone([98, 146.8, 196, 293.7, 294.6], 0.08)
+    for k in range(32):
+        add(s, body("iron", push(0.8), 0.14, 1.1 if k % 4 == 0 else 0.6), k * 1.0, 0.4 if k % 4 == 0 else 0.16, True)
+    for k in range(4):
+        add(s, bell(196, 4.0, 0.5), k * 8.0, 0.4, True)
+    loop("keeper", room(s, 2.2, 0.7, wrap=True) + scatter(lambda: paper(rng.uniform(0.35, 0.55)), 5, 0.5), -34)
+
+if "encounters" not in sys.argv:             # `make_sounds.py encounters` makes only the last ones
+    wanderer(); world(); paper_and_books(); people(); ambience(); tower_bells()
+encounters()

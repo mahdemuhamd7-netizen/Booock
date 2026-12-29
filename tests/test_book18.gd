@@ -184,6 +184,9 @@ func _run() -> void:
 		await _ending()
 	if only in ["", "keeper"]:
 		await _keeper()
+	for k in 4:
+		if only in ["", "fight%d" % k]:
+			await _fight(k)
 	if only in ["", "blows"]:
 		await _blows()
 	if only in ["", "heart"]:
@@ -417,7 +420,7 @@ func _keeper() -> void:
 		await follow(f, moves_of(ROUNDS[k]))
 		if k < 3:
 			await frames(110)
-	await frames(110)
+	await frames(260)
 	await talk()
 	check(f.is_solved() and f._gate.disabled and not W.health.visible, "after the fourth he is calm, and the way is open")
 	await put(f.global_position + Vector2(1500, -2))
@@ -427,6 +430,108 @@ func _keeper() -> void:
 	check(f.is_solved() and f._gate.disabled and f.buds.is_empty(), "still so after a new start")
 	await enter()
 	check(w.global_position.x > W.get_node("HeartDoor").global_position.x, "the book now opens at its last door")
+
+## a round with his blows falling, by a player who sees them gather, gets out of their way, and finds his way again
+func _fight(k: int) -> void:
+	await hall()
+	var f: Node2D = W.get_node("Hall")
+	f._begin(k)
+	var falls := [0]
+	W.health.spent.connect(func(): falls[0] += 1)
+	await put(f.global_position + Vector2(60, -2))
+	await walk(f.global_position.x + 250.0)
+	var want := _cell(f)
+	for m in moves_of(ROUNDS[k]):
+		if m in ["l", "r", "L", "R", "u", "d"]:
+			want = _after(f, want, m)
+			continue
+		for i in 100:
+			if f._rest > 0.0 or f.turn != k:
+				break
+			if _cell(f) == want:                 # there: planting comes before anything, for it holds the time
+				break
+			await _clear_of(f, want.x)
+			var way := _way(f, _cell(f), want)
+			if way == "":
+				break
+			await move(f, way[0])
+		if f._rest > 0.0:
+			break
+		await move(f, m)
+		if OS.get_environment("SAY") != "":
+			print("  ", m, " ", at(f).round(), " ", want, " ", f.planted, " ", f.open, " ", W.health.left)
+	for i in 60:
+		if f._rest > 0.0:
+			break
+		var shut := range(f.buds.size()).filter(func(j): return not f.open[j])
+		if shut.is_empty() or _cell(f) == f.buds[shut[0]]:
+			await frames(10)
+			continue
+		await _clear_of(f, f.buds[shut[0]].x)
+		var way := _way(f, _cell(f), f.buds[shut[0]])
+		if way != "":
+			await move(f, way[0])
+		if OS.get_environment("SAY") != "":
+			print("  ", way, " ", at(f).round(), " ", snappedf(f._clock, 0.1), " ", W.health.left)
+	check(f._rest > 0.0 and falls[0] == 0, "round %d is won at the first try with his blows falling, by getting out of their way: %d of 5 left" % [k + 1, W.health.left])
+
+func _cell(f: Node2D) -> Vector2i:
+	return Vector2i(clampi(floori((at(f).x - f.LEFT) / f.CELL), 0, 11), f.storey())
+
+## the cell a move leads to on the ledges as they now are, or the same one if it leads nowhere
+func _after(f: Node2D, c: Vector2i, m: String) -> Vector2i:
+	var to := c
+	match m:
+		"l", "r": to.x += 1 if m == "r" else -1
+		"L", "R": to += Vector2i(1 if m == "R" else -1, 1)
+		"u": to.y += 1
+		"d": to.y -= 1
+	if to.x < 0 or to.x > 11 or to.y < 0 or (m in ["L", "R", "u"] and not f.is_ledge(to)):
+		return c
+	while to.y > 0 and not f.is_ledge(to):
+		to.y -= 1
+	return to
+
+func _way(f: Node2D, from: Vector2i, to: Vector2i) -> String:
+	var ways := {from: ""}
+	var line := [from]
+	while not line.is_empty():
+		var c: Vector2i = line.pop_front()
+		if c == to:
+			return ways[c]
+		for m in ["l", "r", "L", "R", "u", "d"]:
+			var n := _after(f, c, m)
+			if not ways.has(n):
+				ways[n] = ways[c] + m
+				line.append(n)
+	return ""
+
+## waits out what threatens the place he is in: aside on the same storey, the way he was going if he can, else down under the ledge he stood on; over a line by a leap
+func _clear_of(f: Node2D, goal: int) -> void:
+	var danger := func(b):
+		if b.kind == f.DRAWER:
+			return b.t < f.FALL + 0.1
+		return b.t < f.RUN[f.turn] and b.at - f.storey() in [0, 1]
+	while f._clock < 0.25 or f.blows.any(danger):
+		var c := _cell(f)
+		var falls: Array = f.blows.filter(func(b): return b.kind == f.DRAWER and b.t < f.FALL).map(func(b): return b.at)
+		var struck := func(x: int): return x in falls and f.stop(x) >= -f.ROW * c.y - 10.0
+		if struck.call(c.x) and w.is_on_floor():
+			var ways: Array = range(12).filter(func(x): return not struck.call(x) and range(mini(x, c.x), maxi(x, c.x) + 1).all(func(y): return c.y == 0 or f.is_ledge(Vector2i(y, c.y))))
+			ways.sort_custom(func(a, b): return absi(a - c.x) * 20 + absi(a - goal) < absi(b - c.x) * 20 + absi(b - goal))
+			if not ways.is_empty() and absi(ways[0] - c.x) <= 2:
+				await walk(f.global_position.x + f.LEFT + (ways[0] + 0.5) * f.CELL)
+			elif f.blows.any(func(b): return b.kind == f.DRAWER and b.t > -0.55):
+				await down()
+		await _leap(f)
+	while not w.is_on_floor():
+		await physics_frame
+
+func _leap(f: Node2D) -> void:
+	for b in f.blows:
+		if b.kind == f.LINE and b.at == f.storey() and w.is_on_floor() and absf((f.LEFT + 12 * f.CELL - at(f).x) / (12 * f.CELL) * f.RUN[f.turn] - b.t - 0.16) < 0.06:
+			await press("jump", 16)
+	await physics_frame
 
 func _blows() -> void:
 	await hall()
@@ -489,7 +594,7 @@ func _blows() -> void:
 	var bare: int = range(12).filter(func(c): return f.stop(c) == 0.0)[0]
 	await put(cell.call(bare, 0))
 	f._send(f.DRAWER, bare)
-	await frames(130)
+	await frames(190)
 	check(f.turn == 0 and h.left == 5 and at(f).x < f.LEFT and f.planted.is_empty() and f.blows.is_empty(), "his strength gone, it begins again from the first round")
 	# left to stand there, every round's blows do come
 	for k in 4:
