@@ -61,6 +61,33 @@ var _pogo_done := false
 func _enter_tree() -> void:
 	add_to_group("wanderer")
 
+## the way he falls: 1 down, -1 up, in the turned sea. His feet are his origin, so they change ends with him.
+var fall := 1
+const TALL := 44.0
+
+func turn_over(on: bool) -> void:
+	if on == (fall < 0):
+		return
+	fall = -1 if on else 1
+	global_position.y += TALL * fall
+	up_direction = Vector2(0, -fall)
+	velocity.y = maxf(velocity.y * fall, 0.0) * fall      # the water takes what speed he brings against it
+	for part: String in ["Shape", "Rig", "Slash", "Hitbox", "Sprite"]:
+		var n := get_node_or_null(part) as Node2D
+		if n == $Shape:
+			n.position.y = -absf(n.position.y) * fall
+		elif n == $Sprite:
+			n._base_scale.y = absf(n._base_scale.y) * fall
+		elif n:
+			n.scale.y = fall
+	reset_physics_interpolation()
+
+## all the movement is reckoned as if he fell down; only the step itself is taken the way he does fall
+func _go() -> void:
+	velocity.y *= fall
+	move_and_slide()
+	velocity.y *= fall
+
 ## Holding the stick down while standing still, he looks down and the camera goes down with his gaze, so
 ## what lies under the floor (a cave, a hollow, a way below) can be seen before it is reached.
 const LOOK_DOWN_AFTER := 0.3     # a short hold, so passing through down on the stick does nothing
@@ -106,6 +133,7 @@ func attack_recovering() -> bool:
 	return total - _timer > total * (0.55 if attack_aim == Aim.DOWN else 0.5)
 
 func _physics_process(delta: float) -> void:
+	velocity.y *= fall
 	var dir := 0.0 if frozen else Input.get_axis("move_left", "move_right")
 	var on_floor := is_on_floor()
 	_look_below(delta, dir, on_floor)
@@ -151,11 +179,12 @@ func _physics_process(delta: float) -> void:
 
 	if state == State.DASH:
 		velocity = Vector2(facing * DASH_SPEED, 0.0)
-		move_and_slide()
+		_go()
 		if _timer <= 0.0:
 			velocity.x = facing * RUN_SPEED
 			_set_state(_resolve(dir))
 		_was_on_floor = is_on_floor()
+		velocity.y *= fall
 		return
 
 	velocity.y = minf(velocity.y + (GRAVITY_UP if velocity.y < 0.0 else GRAVITY_DOWN) * delta, MAX_FALL)
@@ -184,7 +213,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, dir * top, rate * delta)
 
 	var fall_speed := velocity.y
-	move_and_slide()
+	_go()
 	if is_on_floor() and not _was_on_floor:
 		landed.emit(fall_speed)
 		if fall_speed > LAND_MIN_IMPACT and state != State.ATTACK and state != State.INTERACT:
@@ -210,13 +239,14 @@ func _physics_process(delta: float) -> void:
 				if a.has_method("struck"):
 					a.struck()
 				break
+	velocity.y *= fall
 
 ## True when the floor under him is one of the thin ones: shelves, ledges, galleries.
 func on_thin_floor() -> bool:
 	for i in get_slide_collision_count():
 		var c := get_slide_collision(i)
 		var shape := c.get_collider_shape() as CollisionShape2D
-		if c.get_normal().y < -0.7 and shape:
+		if c.get_normal().y * fall < -0.7 and shape:
 			return shape.one_way_collision
 	return false
 
@@ -225,10 +255,10 @@ func _drop_through() -> bool:
 	for i in get_slide_collision_count():
 		var c := get_slide_collision(i)
 		var shape := c.get_collider_shape() as CollisionShape2D
-		if c.get_normal().y < -0.7 and shape and shape.one_way_collision:
+		if c.get_normal().y * fall < -0.7 and shape and shape.one_way_collision:
 			var body := c.get_collider() as PhysicsBody2D
 			add_collision_exception_with(body)
-			position.y += 2.0
+			position.y += 2.0 * fall
 			get_tree().create_timer(0.3, true, true).timeout.connect(func(): if is_instance_valid(body): remove_collision_exception_with(body))
 			return true
 	return false

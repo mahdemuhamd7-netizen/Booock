@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 	var aim := moment(anim, _sprite.frame, _sprite.frame_progress)
 	var body := get_parent() as Wanderer
 	var squash: Vector2 = _sprite.scale / _sprite._base_scale
-	step(delta, _stood.lerp(_stands, Engine.get_physics_interpolation_fraction()), anim, aim, float(body.facing), squash, _sprite.rotation, body.is_on_floor())
+	step(delta, _stood.lerp(_stands, Engine.get_physics_interpolation_fraction()) * Vector2(1, body.fall), anim, aim, float(body.facing), squash, _sprite.rotation, body.is_on_floor())
 
 ## Moves the puppet on by delta. `at` is where he stands in the world.
 func step(delta: float, at: Vector2, anim: String, aim: Dictionary, facing: float, squash := Vector2.ONE, tilt := 0.0, grounded := true) -> void:

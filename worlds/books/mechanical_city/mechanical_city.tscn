@@ -1,0 +1,265 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/mechanical_city/mechanical_city.gd" id="1"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://worlds/books/mechanical_city/geared_shop.gd" id="9"]
+[ext_resource type="Script" path="res://worlds/books/mechanical_city/deepest_workshop.gd" id="10"]
+[ext_resource type="Script" path="res://worlds/books/side/way_door.gd" id="wd"]
+[ext_resource type="Script" path="res://worlds/books/side/pin_drum.gd" id="alt"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+
+[node name="MechanicalCity" type="Node2D"]
+script = ExtResource("1")
+book_id = &"wing4_book2"
+ground = Array[Rect2]([Rect2(-60, -900, 60, 1900), Rect2(11720, -900, 60, 1900), Rect2(0, 600, 11720, 400), Rect2(11800, -400, 60, 1400), Rect2(11860, 600, 1280, 400), Rect2(13140, -400, 140, 1400), Rect2(13280, 600, 1360, 400), Rect2(14640, -400, 60, 1400)])
+sky_colour = Color(0.2, 0.2, 0.2, 1)
+width = 11720.0
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(200, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+position = Vector2(80, 600)
+script = ExtResource("6")
+
+[node name="LastExit" type="Node2D" parent="."]
+position = Vector2(11650, 600)
+script = ExtResource("6")
+
+[node name="DeepestWorkshop" type="Node2D" parent="."]
+position = Vector2(11320, 600)
+script = ExtResource("10")
+
+[node name="Hall0" type="Node2D" parent="."]
+position = Vector2(420, 600)
+script = ExtResource("9")
+key = "one_lift"
+title = "مصعد واحد"
+length = 1440.0
+topic = "gears"
+map = "grid 12
+lift 1 1 1 1 handle 1
+row ..#.##.##.##
+row .....##.##.#
+row ############
+step 0 5 0
+handle 1 11 0
+note 2 11 0"
+
+[node name="Hall1" type="Node2D" parent="."]
+position = Vector2(1920, 600)
+script = ExtResource("9")
+key = "two_ways"
+title = "عكس بعض"
+length = 1440.0
+topic = "gears_two"
+map = "grid 12
+lift 10 0 0 1 handle 0
+lift 1 1 2 1 handle 1
+row ..#.#.##....
+row ...........#
+row ############
+step 0 11 0
+note 2 7 0"
+
+[node name="Hall2" type="Node2D" parent="."]
+position = Vector2(3420, 600)
+script = ExtResource("9")
+key = "clutch"
+title = "الفاصل"
+length = 1440.0
+topic = "gears_clutch"
+map = "grid 12
+lift 7 1 1 1 handle 0
+lift 5 0 0 1 clutch 1
+row .##.#...##.#
+row .#.##.#.#.##
+row ############
+step 0 1 0
+handle 0 11 1
+step 1 11 0
+note 2 1 0
+note 2 2 0
+clutch 2 8 1"
+page_key = "gear_plan_page"
+page_column = 9
+
+[node name="Hall3" type="Node2D" parent="."]
+position = Vector2(4920, 600)
+script = ExtResource("9")
+key = "geared_door"
+title = "باب من تروس"
+length = 1440.0
+topic = "gears_door"
+map = "grid 12
+lift 9 0 0 1 none 0
+lift 5 1 0 1 handle 1
+shutter 6 1 0 1 none 0
+row ..##...#..#.
+row .#.##.#.#.##
+row ############
+step 0 1 0
+handle 0 2 0
+step 0 8 0
+clutch 0 11 0
+clutch 1 11 2
+note 2 2 0
+note 2 10 0"
+
+[node name="Hall4" type="Node2D" parent="."]
+position = Vector2(6420, 600)
+script = ExtResource("9")
+key = "left_workshop"
+title = "ورشة مهجورة"
+length = 1440.0
+topic = ""
+map = "grid 12
+lift 5 0 0 0 handle 0
+lift 9 1 1 0 clutch 0
+shutter 1 1 1 0 none 0
+shutter 4 0 2 1 none 0
+row ..#.#.#.#..#
+row .####.#.#.##
+row ############
+step 0 3 0
+clutch 0 10 1
+step 0 11 0
+note 1 1 0
+handle 1 2 1
+handle 1 6 0
+note 2 11 0"
+
+[node name="Hall5" type="Node2D" parent="."]
+position = Vector2(7920, 600)
+script = ExtResource("9")
+key = "right_order"
+title = "ترتيب لا قوة"
+length = 1440.0
+topic = ""
+map = "grid 12
+lift 3 1 0 1 clutch 0
+lift 10 0 2 1 clutch 3
+lift 8 1 2 1 handle 1
+shutter 6 1 2 1 none 0
+row .#...#.#....
+row .##.#.##.#..
+row ############
+handle 0 1 1
+handle 0 2 0
+note 0 4 0
+step 0 9 0
+clutch 1 1 1
+note 1 4 0
+note 2 1 0"
+
+[node name="Hall6" type="Node2D" parent="."]
+position = Vector2(9420, 600)
+script = ExtResource("9")
+key = "city_heart"
+title = "قلب المدينة"
+length = 1440.0
+topic = "gears_all"
+map = "grid 12
+lift 8 1 2 0 clutch 1
+lift 6 0 0 0 handle 0
+lift 4 1 0 0 clutch 2
+shutter 2 1 1 1 none 0
+shutter 10 0 1 0 none 0
+row .#.#...#..#.
+row .###.#.....#
+row ############
+step 0 1 0
+clutch 0 2 2
+step 0 3 0
+handle 0 11 1
+clutch 1 2 0
+handle 1 5 0
+note 1 11 0
+note 2 1 0
+note 2 7 0"
+page_key = "gear_last_page"
+page_column = 10
+
+[node name="SecretRoom" type="Node2D" parent="."]
+position = Vector2(13280, 600)
+script = ExtResource("alt")
+key = "lifted_pen"
+title = "القلم المرفوع"
+length = 1360.0
+pages = 2
+wall = Color(0.22, 0.19, 0.17, 1)
+plates = "DDFFLRRU"
+answer = "DUFRDLFR"
+
+[node name="Aside" type="Node2D" parent="."]
+position = Vector2(11860, 600)
+script = ExtResource("alt")
+key = "pin_drum"
+title = "الطبلة التي ترسم"
+wall = Color(0.22, 0.19, 0.17, 1)
+plates = "DDFLRR"
+answer = "DRFLDR"
+
+[node name="AsideDoor" type="Node2D" parent="."]
+position = Vector2(7870, 600)
+script = ExtResource("wd")
+to = Vector2(11920, 598)
+view = Vector2(11860, 13140)
+
+[node name="AsideBack" type="Node2D" parent="."]
+position = Vector2(11920, 600)
+script = ExtResource("wd")
+to = Vector2(7870, 598)
+view = Vector2(0, 11720)
+
+[node name="AsideOut" type="Node2D" parent="."]
+position = Vector2(13080, 600)
+script = ExtResource("wd")
+to = Vector2(9370, 598)
+view = Vector2(0, 11720)
+needs = "pin_drum"
+
+[node name="AsideIn" type="Node2D" parent="."]
+position = Vector2(9370, 600)
+script = ExtResource("wd")
+to = Vector2(13080, 598)
+view = Vector2(11860, 13140)
+needs = "pin_drum"
+
+[node name="SealedDoor" type="Node2D" parent="."]
+position = Vector2(330, 600)
+script = ExtResource("wd")
+to = Vector2(13330, 598)
+view = Vector2(13280, 14640)
+items = PackedStringArray("gear_plan_page", "gear_last_page")
+
+[node name="SealedBack" type="Node2D" parent="."]
+position = Vector2(13330, 600)
+script = ExtResource("wd")
+to = Vector2(330, 598)
+view = Vector2(0, 11720)
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(200, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = -340
+limit_bottom = 1000
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")

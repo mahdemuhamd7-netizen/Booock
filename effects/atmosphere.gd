@@ -30,6 +30,12 @@ const MOODS := {
 	&"wing3_book1": {"rim": Color(1.0, 0.78, 0.62), "from": Vector2(0.5, -1.0)},
 	# the city asleep at noon: a high pale sun
 	&"wing3_book2": {"rim": Color(1.0, 0.94, 0.74), "from": Vector2(0.2, -1.0)},
+	# the last garden: green light through glass, from high behind him
+	&"wing5_book1": {"rim": Color(0.92, 1.0, 0.72), "from": Vector2(-0.4, -0.8)},
+	# the turned sea: the light comes from under, the water is over him
+	&"wing4_book3": {"rim": Color(1.0, 0.86, 0.72), "from": Vector2(0.2, 0.8)},
+	# the mechanical city: a low sun through the smoke
+	&"wing4_book2": {"rim": Color(1.0, 0.78, 0.46), "from": Vector2(0.6, -0.7)},
 	# the glass kingdom: pale light off the sea before morning
 	&"wing4_book1": {"rim": Color(0.72, 1.0, 0.94), "from": Vector2(-0.4, -0.8)},
 	# the post office at dusk: the low sun behind the envelopes

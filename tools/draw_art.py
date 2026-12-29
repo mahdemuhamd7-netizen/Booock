@@ -2239,7 +2239,610 @@ def glass_kingdom():
         p.shape([(216 + np.cos(a) * 7, 150 + np.sin(a) * 7)] + [(216 + np.cos(a + t) * 27, 150 + np.sin(a + t) * 27) for t in np.linspace(-0.44, 0.44, 7)], col, rim=0, ink=1.0, rough=0.06)
     p.done(B10 + "palace.png")
 
-ALL = {"glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
+
+# --- book 11: the mechanical city ----------------------------------------------------------------------------
+
+B11 = "worlds/books/mechanical_city/art/"
+BRASS = (0.78, 0.56, 0.28)
+COPPER = (0.70, 0.40, 0.28)
+IRON = (0.34, 0.40, 0.40)
+
+
+def cog(x, y, r, n, deep=0.16, turn=0.0):
+    """The outline of a toothed wheel."""
+    pts = []
+    for k in range(n):
+        for t, q in ((0.0, 1 - deep), (0.18, 1 - deep), (0.30, 1.0), (0.62, 1.0), (0.74, 1 - deep)):
+            a = turn + (k + t) * 2 * np.pi / n
+            pts.append((x + np.cos(a) * r * q, y + np.sin(a) * r * q))
+    return pts
+
+
+def wheel(p, x, y, r, n, col, spokes=5, turn=0.0, hole=(0.10, 0.10, 0.10)):
+    p.shape(cog(x, y, r, n, turn=turn), col, side=r * 0.12, rough=0.05, ink=1.8)
+    for k in range(spokes):
+        a, b = turn + (k + 0.16) * 2 * np.pi / spokes, turn + (k + 0.84) * 2 * np.pi / spokes
+        arc = np.linspace(a, b, 7)
+        p.shape([(x + np.cos(t) * r * 0.64, y + np.sin(t) * r * 0.64) for t in arc] + [(x + np.cos(t) * r * 0.30, y + np.sin(t) * r * 0.30) for t in arc[::-1]], hole, rim=0, ink=1.2, rough=0.04)
+    p.shape(ring(x, y, r * 0.17), c3(col, 1.2), rim=0.8, ink=1.2)
+
+
+def rivets(p, x0, x1, y, step=22, col=(0.86, 0.68, 0.42)):
+    for x in np.arange(x0, x1 + 1, step):
+        p.shape(ring(x, y, 2.6), col, rim=0.5, ink=0.8, rough=0.0)
+
+
+def mechanical_city():
+    def earth(p):                                                       # riveted plates, with old wheels showing between them
+        p.lay(np.ones(p.a.shape, np.float32), (0.10, 0.11, 0.11))
+        rng = np.random.default_rng(11)
+        for x, y, r, n in ((64, 70, 52, 12), (196, 190, 60, 14), (190, 48, 30, 9), (56, 200, 34, 9)):
+            for ox in (-256, 0, 256):
+                for oy in (-256, 0, 256):
+                    if -80 < x + ox < 336 and -80 < y + oy < 336:
+                        m = p.mask(cog(x + ox, y + oy, r, n))
+                        p.lay(m, (0.24, 0.21, 0.17))
+                        p.lay(m * (1 - moved(m, 2, 2)), (0.44, 0.35, 0.24))
+                        p.lay(p.mask(ring(x + ox, y + oy, r * 0.55)), (0.15, 0.14, 0.13))
+                        p.lay(p.mask(ring(x + ox, y + oy, r * 0.22)), (0.30, 0.25, 0.19))
+        for x, y, w, h, c in ((4, 4, 120, 44, IRON), (132, 90, 118, 60, (0.36, 0.30, 0.24)), (10, 128, 100, 40, (0.30, 0.36, 0.34)), (118, 226, 90, 28, IRON), (232, 8, 46, 70, (0.36, 0.30, 0.24))):
+            for ox in (-256, 0):
+                q = [(x + ox, y), (x + w + ox, y), (x + w + ox, y + h), (x + ox, y + h)]
+                m = p.mask(q)
+                p.lay(m, c3(c, 0.74))
+                p.lay(m * (1 - moved(m, 2, 2)), c3(c, 1.3))
+                p.lay(m * (1 - moved(m, -3, -3)), c3(c, 0.42))
+                for a in (8, w - 8):
+                    for b in (8, h - 8):
+                        p.lay(p.mask(ring(x + ox + a, y + b, 3)), c3(c, 1.45))
+    tile(256, 256, B11 + "earth.png", earth, 701)
+
+    def slab(p):                                                        # tall dark plates, pipes running down them
+        p.lay(np.ones(p.a.shape, np.float32), (0.17, 0.18, 0.17))
+        for x, t in ((0, 1.0), (64, 0.86), (128, 1.1), (192, 0.92)):
+            p.lay(p.mask([(x + 1, 0), (x + 62, 0), (x + 62, 256), (x + 1, 256)]), c3((0.19, 0.20, 0.19), t))
+            for y in range(12, 256, 32):
+                p.lay(p.mask(ring(x + 8, y, 2.4)), (0.30, 0.28, 0.24))
+        for x in (44, 176):
+            p.lay(p.mask([(x, 0), (x + 13, 0), (x + 13, 256), (x, 256)]), (0.36, 0.24, 0.18))
+            p.lay(p.mask([(x + 2, 0), (x + 5, 0), (x + 5, 256), (x + 2, 256)]), (0.52, 0.36, 0.26))
+            for y in (60, 188):
+                p.lay(p.mask([(x - 3, y), (x + 16, y), (x + 16, y + 12), (x - 3, y + 12)]), (0.44, 0.31, 0.22))
+    tile(256, 256, B11 + "slab.png", slab, 702)
+    curb(B11 + "ground.png", (0.72, 0.56, 0.36), 64, 703)
+
+    def grate(p):                                                       # an iron walk with holes in it
+        p.lay(np.ones(p.a.shape, np.float32), (0.30, 0.31, 0.29))
+        for k in range(5, 100, 10):
+            p.lay(p.mask(ring(k, 9, 2.6)), (0.09, 0.10, 0.10))
+        yy = np.mgrid[:p.a.shape[0], :p.a.shape[1]][0] / S
+        p.lay((yy < 4).astype(np.float32), (0.80, 0.62, 0.38))
+        p.lay((yy > 14).astype(np.float32), (0.16, 0.16, 0.15))
+    tile(100, 16, B11 + "grate.png", grate, 704)
+
+    def far(put, fill, rng, W, H):                                      # chimneys, tanks and one great wheel on the skyline
+        for y, tone in ((0.86, 1.0), (0.93, 0.66)):
+            for cx, cy, r in (((0.24, 0.62, 0.13), (0.78, 0.66, 0.10)) if tone == 1.0 else ((0.52, 0.80, 0.09),)):
+                put(fill([(px, py) for px, py in cog(cx * W, cy * H, r * W, 18, 0.12)]), np.array((0.42, 0.34, 0.28)) * tone)
+                put(fill([(cx * W + np.cos(t) * r * W * 0.62, cy * H + np.sin(t) * r * W * 0.62) for t in np.linspace(0, 6.3, 40)]), np.array((0.60, 0.46, 0.32)) * tone)
+                for k in range(3):
+                    a = k * np.pi / 3
+                    d, e = np.array((np.cos(a), np.sin(a))) * r * W * 0.66, np.array((-np.sin(a), np.cos(a))) * r * W * 0.05
+                    c = np.array((cx * W, cy * H))
+                    put(fill([tuple(c + d + e), tuple(c - d + e), tuple(c - d - e), tuple(c + d - e)]), np.array((0.42, 0.34, 0.28)) * tone)
+            x = -0.02
+            while x < 1.02:
+                w, h = rng.uniform(0.015, 0.06), rng.uniform(0.07, 0.34)
+                col = np.array((0.34, 0.31, 0.29)) * tone * rng.uniform(0.85, 1.15)
+                if w < 0.03:
+                    h += 0.12
+                    put(fill([(x * W, y * H), ((x + w * 0.16) * W, (y - h) * H), ((x + w * 0.84) * W, (y - h) * H), ((x + w) * W, y * H)]), col)
+                    put(fill([(x * W, (y - h) * H), ((x + w) * W, (y - h) * H), ((x + w) * W, (y - h + 0.02) * H), (x * W, (y - h + 0.02) * H)]), col * 1.25)
+                else:
+                    put(fill([(x * W, y * H), (x * W, (y - h) * H), ((x + w * 0.5) * W, (y - h - 0.03) * H), ((x + w) * W, (y - h) * H), ((x + w) * W, y * H)]), col)
+                x += w * rng.uniform(0.9, 1.5)
+            put(fill([(0, y * H), (W, y * H), (W, H), (0, H)]), np.array((0.30, 0.27, 0.25)) * tone)
+    sky(B11 + "sky.png", [(0.20, 0.20, 0.20), (0.44, 0.36, 0.28), (0.90, 0.70, 0.42)], (860, 640, 70), (1.0, 0.92, 0.70), (0.42, 0.36, 0.31), (0.86, 0.68, 0.48), 705, far)
+
+    def works(n, w, h, body, col, seed):                                # a workhouse: plates, a wheel for a window, a chimney
+        p = Pic(w + 60, h + 14, seed)
+        body(p, w, h)
+        p.done(B11 + "house%d.png" % n)
+    def tower(p, w, h):
+        p.shape([(34, h), (44, 92), (w + 16, 92), (w + 26, h)], IRON, side=16, rough=0.05)
+        p.shape([(26, 92), (w / 2 + 30, 34), (w + 34, 92)], COPPER, side=14, rough=0.05)
+        p.shape([(w / 2 + 22, 40), (w / 2 + 24, 6), (w / 2 + 36, 6), (w / 2 + 38, 40)], BRASS, side=4)
+        wheel(p, w / 2 + 30, 156, 42, 12, BRASS, hole=(0.98, 0.80, 0.44))
+        for y in (218, 262):
+            p.shape([(w / 2 + 14, y), (w / 2 + 46, y), (w / 2 + 46, y + 26), (w / 2 + 14, y + 26)], (0.96, 0.76, 0.42), rim=0)
+            p.line([(w / 2 + 30, y), (w / 2 + 30, y + 26)], (0.2, 0.16, 0.14), 2.4)
+        for y in (108, 204, h - 14):
+            rivets(p, 52, w + 8, y)
+    def hall(p, w, h):
+        for x, t in ((60, 6), (104, 34)):
+            p.shape([(x, 130), (x + 4, t + 10), (x + 26, t + 10), (x + 30, 130)], COPPER, side=9, rough=0.05)
+            p.shape([(x - 2, t), (x + 32, t), (x + 32, t + 14), (x - 2, t + 14)], c3(COPPER, 1.2), side=6)
+        saw = [(20, h), (20, 122)]
+        for k in range(4):
+            x = 20 + k * (w + 20) / 4
+            saw += [(x + (w + 20) / 4 * 0.75, 88), (x + (w + 20) / 4, 122)]
+        p.shape(saw + [(w + 40, h)], (0.44, 0.36, 0.30), side=18, rough=0.03)
+        for k in range(4):
+            x = 38 + k * (w + 10) / 4
+            p.arch(x + 14, 206, 30, 56, (0.95, 0.74, 0.40), frame=IRON, thick=4)
+            p.line([(x + 14, 152), (x + 14, 206)], (0.2, 0.16, 0.14), 2)
+        rivets(p, 34, w + 26, 136)
+        p.shape([(28, 218), (w + 32, 218), (w + 32, 230), (28, 230)], BRASS, side=5)
+        wheel(p, w - 6, 214, 30, 10, IRON)
+    def tank(p, w, h):
+        for x in (44, w + 4):
+            p.shape([(x, h), (x + 4, 150), (x + 16, 150), (x + 20, h)], IRON, side=6)
+        p.line([(54, 168), (w + 10, h - 10)], IRON, 5)
+        p.line([(w + 10, 168), (54, h - 10)], IRON, 5)
+        p.shape([(26, 160), (26, 56), (w / 2 + 30, 22), (w + 34, 56), (w + 34, 160)], (0.36, 0.50, 0.46), side=22, rough=0.04)
+        for y in (62, 106, 150):
+            p.shape([(24, y), (w + 36, y), (w + 36, y + 8), (24, y + 8)], BRASS, side=4)
+        p.shape(ring(w / 2 + 30, 88, 15), (0.94, 0.90, 0.78))
+        p.line([(w / 2 + 30, 88), (w / 2 + 39, 80)], (0.6, 0.2, 0.16), 2.6)
+        p.shape([(w + 20, 110), (w + 48, 110), (w + 48, h), (w + 36, h), (w + 36, 122), (w + 20, 122)], COPPER, side=5)
+    def stack(p, w, h):
+        p.shape([(36, h), (50, 40), (w + 10, 40), (w + 24, h)], COPPER, side=18, rough=0.03)
+        p.shape([(44, 26), (w + 16, 26), (w + 16, 44), (44, 44)], BRASS, side=8)
+        for y in range(100, int(h) - 20, 70):
+            p.shape([(48 - (y - 40) * 0.045 - 3, y), (w + 14 + (y - 40) * 0.045 + 3, y), (w + 14 + (y - 40) * 0.045 + 3, y + 10), (48 - (y - 40) * 0.045 - 3, y + 10)], IRON, side=5)
+    works(0, 130, 320, tower, None, 710); works(1, 230, 250, hall, None, 711); works(2, 150, 270, tank, None, 712); works(3, 70, 420, stack, None, 713)
+
+    p = Pic(80, 80, 720)                                                # the gear a machine hangs by, turned in the game
+    wheel(p, 40, 40, 37, 12, BRASS)
+    p.done(B11 + "gear.png")
+    p = Pic(74, 88, 721)                                                # a handle: a wheel on a post, its grip out to one side
+    p.shape([(26, 86), (30, 40), (44, 40), (48, 86)], IRON, side=6)
+    p.shape([(16, 86), (22, 76), (52, 76), (58, 86)], c3(IRON, 0.8), side=6)
+    wheel(p, 37, 36, 22, 9, COPPER, spokes=3)
+    p.beam((37, 36), (62, 14), 5, BRASS)
+    p.shape(ring(63, 12, 7), (0.86, 0.30, 0.22), rim=1)
+    p.done(B11 + "handle.png")
+    p = Pic(70, 80, 722)                                                # a clutch: a two-armed lever in a slot
+    p.shape([(8, 78), (14, 54), (56, 54), (62, 78)], IRON, side=8)
+    p.shape([(20, 58), (50, 58), (50, 63), (20, 63)], (0.10, 0.10, 0.10), rim=0)
+    p.done(B11 + "clutch.png")
+    p = Pic(46, 52, 723)                                                # a page of notes, pinned up, a drawing of a wheel on it
+    p.shape([(4, 6), (42, 3), (43, 47), (5, 49)], (0.95, 0.90, 0.76), rough=0.05)
+    for y in (32, 37, 42):
+        p.line([(10, y), (36 - y % 3 * 4, y - 1)], (0.3, 0.22, 0.18), 1.3)
+    p.line([(20 + np.cos(a) * 8, 18 + np.sin(a) * 8) for a in np.linspace(0, 6.3, 20)], (0.3, 0.22, 0.18), 1.6)
+    for a in np.arange(0, 6.2, 0.785):
+        p.line([(20 + np.cos(a) * 8, 18 + np.sin(a) * 8), (20 + np.cos(a) * 11, 18 + np.sin(a) * 11)], (0.3, 0.22, 0.18), 1.8)
+    p.shape(ring(23, 6, 3), (0.80, 0.28, 0.22), rim=0.5)
+    p.done(B11 + "note.png")
+
+    p = Pic(460, 440, 730)                                              # the deepest workshop: a door in the middle of a wheel
+    for x, h, w in ((40, 290, 44), (424, 320, 44)):
+        p.shape([(x - w / 2, 436), (x - w / 2 + 5, 436 - h), (x + w / 2 - 5, 436 - h), (x + w / 2, 436)], COPPER, side=12, rough=0.03)
+        p.shape([(x - w / 2 - 3, 430 - h), (x + w / 2 + 3, 430 - h), (x + w / 2 + 3, 446 - h), (x - w / 2 - 3, 446 - h)], BRASS, side=7)
+    p.shape([(58, 436), (58, 250), (402, 250), (402, 436)], IRON, side=20, rough=0.03)
+    wheel(p, 230, 214, 200, 22, BRASS, spokes=8, turn=0.14, hole=(0.20, 0.17, 0.15))
+    p.shape(ring(230, 214, 118), IRON, side=12)
+    for a in np.arange(0, 6.2, np.pi / 8):
+        p.shape(ring(230 + np.cos(a) * 106, 214 + np.sin(a) * 106, 4), BRASS, rim=0.6)
+    p.arch(230, 436, 116, 200, (0.09, 0.10, 0.10), frame=COPPER, thick=12)
+    p.shape([(230, 116), (246, 146), (240, 166), (230, 172), (220, 166), (214, 146)], (0.10, 0.09, 0.14), ink=2.0)
+    p.line([(224, 146), (222, 156), (227, 164)], (0.62, 0.60, 0.78), 2.4)
+    for x in (92, 368):
+        wheel(p, x, 372, 34, 10, COPPER)
+    p.done(B11 + "workshop.png")
+
+
+# --- book 12: the turned sea ---------------------------------------------------------------------------------
+
+B12 = "worlds/books/turned_sea/art/"
+CORAL = (0.86, 0.50, 0.46)
+SHELL = (0.94, 0.80, 0.70)
+SLATE = (0.30, 0.36, 0.52)
+PLANK = (0.62, 0.42, 0.32)
+
+
+def isle(p, x, top, w, h, seed, col=SLATE):
+    """An island hung in the air: flat above, tapering to rock below."""
+    rng = np.random.default_rng(seed)
+    low = [(x + w / 2 - w * t, top + h * (0.25 + 0.75 * np.sin(np.pi * t) ** 1.4) * rng.uniform(0.86, 1.08)) for t in np.linspace(0.04, 0.96, 9)]
+    m = p.shape([(x - w / 2, top + 6), (x - w * 0.3, top), (x + w * 0.3, top), (x + w / 2, top + 6)] + low, col, side=w * 0.10, rough=0.05)
+    for k in range(4):
+        a = x + rng.uniform(-0.3, 0.3) * w
+        p.line([(a, top + 20), (a + rng.uniform(-8, 8), top + h * rng.uniform(0.35, 0.7))], c3(col, 0.66), 2.4, 0.8, m)
+    p.shape([(x - w / 2 - 3, top + 9), (x - w / 2 + 6, top - 5), (x + w / 2 - 6, top - 5), (x + w / 2 + 3, top + 9), (x + w * 0.2, top + 14), (x - w * 0.2, top + 12)], (0.36, 0.62, 0.54), side=4, rough=0.06)
+
+
+def turned_sea():
+    def earth(p):                                                       # pale sandstone laid by water, shells shut up in it
+        p.lay(np.ones(p.a.shape, np.float32), (0.42, 0.33, 0.38))
+        rng = np.random.default_rng(12)
+        yy, xx = np.mgrid[:p.a.shape[0], :p.a.shape[1]] / S
+        for k in range(9):
+            y = k * 28.4
+            wave = y + 5 * np.sin(2 * np.pi * (xx / 256 * (1 + k % 2)) + k * 1.3)
+            p.lay(((yy > wave) & (yy < wave + rng.uniform(8, 18))).astype(np.float32), c3((0.50, 0.39, 0.42), rng.uniform(0.82, 1.2)))
+            p.lay(((yy > wave - 1.4) & (yy < wave)).astype(np.float32), (0.68, 0.54, 0.52))
+        for x, y, r, t in ((40, 40, 20, 0), (190, 78, 25, 1), (110, 140, 18, 1), (216, 196, 22, 0), (60, 210, 24, 1)):
+            if t:                                                       # a coiled shell
+                pts = [(x + np.cos(a) * r * a / 14, y + np.sin(a) * r * a / 14) for a in np.linspace(0.5, 14, 60)]
+                p.lay(p.mask(ring(x, y, r)), (0.66, 0.50, 0.48))
+                p.line(pts, (0.36, 0.26, 0.30), 2.6)
+                p.line(ring(x, y, r), (0.30, 0.22, 0.27), 2.2)
+            else:                                                       # a fan
+                fan = [(x, y + r * 0.8)] + [(x + np.cos(a) * r, y + np.sin(a) * r * 0.9) for a in np.linspace(np.pi, 2 * np.pi, 12)]
+                p.lay(p.mask(fan), (0.76, 0.56, 0.50))
+                for a in np.linspace(np.pi * 1.1, np.pi * 1.9, 6):
+                    p.line([(x, y + r * 0.8), (x + np.cos(a) * r, y + np.sin(a) * r * 0.9)], (0.48, 0.33, 0.35), 1.6)
+                p.line(fan + fan[:1], (0.30, 0.22, 0.27), 2.2)
+    tile(256, 256, B12 + "earth.png", earth, 801)
+
+    def slab(p):                                                        # the inside of a hull: long planks, ribs, pegs
+        p.lay(np.ones(p.a.shape, np.float32), (0.13, 0.17, 0.24))
+        for k in range(8):
+            y = k * 32
+            p.lay(p.mask([(0, y + 1), (256, y + 1), (256, y + 31), (0, y + 31)]), c3((0.17, 0.22, 0.30), (0.9, 1.08, 0.98, 1.16)[k % 4]))
+            for x in ((k * 90) % 256,):
+                p.line([(x, y + 1), (x, y + 31)], (0.09, 0.12, 0.17), 2)
+                p.lay(p.mask(ring(x + 7, y + 9, 2)), (0.34, 0.38, 0.44))
+                p.lay(p.mask(ring(x + 7, y + 23, 2)), (0.34, 0.38, 0.44))
+        p.lay(p.mask([(120, 0), (138, 0), (138, 256), (120, 256)]), (0.24, 0.28, 0.36))
+    tile(256, 256, B12 + "slab.png", slab, 802)
+    curb(B12 + "ground.png", (0.90, 0.76, 0.66), 64, 803)
+
+    def deck(p):
+        p.lay(np.ones(p.a.shape, np.float32), PLANK)
+        for x in (0, 34, 68):
+            p.line([(x + 1, 0), (x + 1, 12)], (0.28, 0.18, 0.17), 2)
+            p.lay(p.mask(ring(x + 8, 6, 1.6)), (0.26, 0.17, 0.16))
+            p.line([(x + 13, 7), (x + 28, 6)], c3(PLANK, 0.76), 1.4)
+    tile(100, 12, B12 + "deck.png", deck, 804)
+
+    def bed(p):                                                         # the sea's bed, seen from under: sand and hanging coral
+        yy, xx = np.mgrid[:p.a.shape[0], :p.a.shape[1]] / S
+        p.lay(np.ones(p.a.shape, np.float32), (0.30, 0.32, 0.44))
+        for k, c in enumerate(((0.36, 0.38, 0.49), (0.48, 0.45, 0.53), (0.66, 0.56, 0.57), (0.88, 0.76, 0.68))):
+            p.lay((yy > 14 + k * 28 + 4 * np.sin(2 * np.pi * xx / 256 * (k + 1) + k)).astype(np.float32), c)
+        p.lay((yy > 124).astype(np.float32), (0.24, 0.20, 0.26))
+        rng = np.random.default_rng(5)
+        for k in range(26):
+            p.lay(p.mask(ring(rng.uniform(6, 250), rng.uniform(20, 112), rng.uniform(1.5, 4))), c3(SHELL, rng.uniform(0.6, 1.0)))
+    tile(256, 128, B12 + "bed.png", bed, 805)
+
+    def far(put, fill, rng, W, H):                                      # the sea overhead, isles hung under it, boats keel to keel with the sky
+        for y, col, amp in ((0.30, (0.20, 0.50, 0.62), 0.016), (0.24, (0.16, 0.42, 0.56), 0.02), (0.16, (0.12, 0.33, 0.48), 0.018)):
+            pts = [(x * W, (y + amp * np.sin(x * 26 + y * 40) + amp * 0.5 * np.sin(x * 61)) * H) for x in np.linspace(0, 1, 120)]
+            put(fill([(0, 0)] + pts + [(W, 0)]), np.array(col))
+            put(fill(pts + [(a, b - 0.008 * H) for a, b in pts[::-1]]), np.array((0.74, 0.93, 0.92)))
+        for x, y, w in ((0.13, 0.62, 0.13), (0.42, 0.74, 0.18), (0.69, 0.55, 0.11), (0.88, 0.80, 0.16)):
+            col = np.array((0.42, 0.42, 0.58))
+            put(fill([((x - w / 2) * W, y * H), ((x + w / 2) * W, y * H), ((x + w * 0.2) * W, (y + w * 0.8) * H), (x * W, (y + w * 1.25) * H), ((x - w * 0.24) * W, (y + w * 0.7) * H)]), col)
+            put(fill([((x - w / 2) * W, y * H), ((x + w / 2) * W, y * H), ((x + w * 0.44) * W, (y + 0.018) * H), ((x - w * 0.44) * W, (y + 0.018) * H)]), np.array((0.52, 0.70, 0.64)))
+            put(fill([((x - 0.008) * W, y * H), ((x - 0.006) * W, (y - w * 0.9) * H), ((x + 0.006) * W, (y - w * 0.9) * H), ((x + 0.008) * W, y * H)]), np.array((0.80, 0.66, 0.64)))
+            put(fill([((x - 0.012) * W, (y - w * 0.9) * H), (x * W, (y - w * 1.15) * H), ((x + 0.012) * W, (y - w * 0.9) * H)]), np.array((0.72, 0.42, 0.42)))
+        for x, s in ((0.27, 1.0), (0.56, 0.7), (0.80, 0.9)):
+            y = 0.31
+            put(fill([((x - 0.045 * s) * W, y * H), ((x + 0.045 * s) * W, y * H), ((x + 0.03 * s) * W, (y - 0.03 * s) * H), ((x - 0.03 * s) * W, (y - 0.03 * s) * H)]), np.array((0.38, 0.27, 0.30)))
+            put(fill([((x - 0.002) * W, y * H), ((x - 0.002) * W, (y + 0.12 * s) * H), ((x + 0.034 * s) * W, (y + 0.02) * H)]), np.array((0.94, 0.84, 0.74)))
+    sky(B12 + "sky.png", [(0.12, 0.33, 0.48), (0.62, 0.62, 0.72), (0.98, 0.80, 0.66)], (512, 900, 90), (1.0, 0.95, 0.82), (0.80, 0.66, 0.70), (1.0, 0.90, 0.80), 806, far)
+
+    p = Pic(250, 330, 810)                                              # an isle with a light on it
+    isle(p, 125, 190, 210, 130, 1)
+    p.shape([(102, 190), (109, 74), (141, 74), (148, 190)], SHELL, side=12, rough=0.04)
+    for y in (100, 142):
+        p.shape([(107 - (y - 74) * 0.06, y), (143 + (y - 74) * 0.06, y), (144 + (y - 74) * 0.06, y + 16), (106 - (y - 74) * 0.06, y + 16)], CORAL, side=8)
+    p.shape([(100, 66), (150, 66), (150, 76), (100, 76)], PLANK, side=5)
+    p.shape([(110, 40), (140, 40), (140, 66), (110, 66)], (1.0, 0.90, 0.62), rim=0)
+    p.shape([(104, 42), (125, 14), (146, 42)], CORAL, side=8)
+    p.done(B12 + "house0.png")
+    p = Pic(260, 300, 811)                                              # a boat hung by its keel, its sail down
+    p.line([(80, 0), (80, 64)], (0.44, 0.36, 0.34), 4)
+    p.line([(180, 0), (180, 64)], (0.44, 0.36, 0.34), 4)
+    p.shape([(20, 108), (52, 58), (208, 58), (240, 108)], PLANK, side=26, rough=0.03)
+    for y in (76, 92):
+        p.line([(40 - (y - 76) * 0.6, y), (222 + (y - 76) * 0.6, y)], c3(PLANK, 0.7), 2.4)
+    p.shape([(14, 104), (246, 104), (240, 116), (20, 116)], SHELL, side=6)
+    p.shape([(126, 116), (135, 116), (133, 288), (128, 288)], c3(PLANK, 0.8), side=3)
+    p.shape([(140, 126), (228, 136), (142, 274)], (0.95, 0.86, 0.74), side=8, rough=0.05)
+    p.shape([(122, 132), (52, 144), (122, 250)], CORAL, side=8, rough=0.05)
+    p.done(B12 + "house1.png")
+    p = Pic(200, 300, 812)                                              # an isle with a house of shells
+    isle(p, 100, 160, 180, 130, 3, (0.40, 0.38, 0.54))
+    p.shape([(52, 160), (56, 96), (144, 96), (148, 160)], SHELL, side=16, rough=0.05)
+    fan = [(100 + np.cos(a) * 66, 100 + np.sin(a) * 62) for a in np.linspace(np.pi, 2 * np.pi, 14)]
+    m = p.shape([(40, 102)] + fan + [(160, 102)], CORAL, side=14, rough=0.04)
+    for a in np.linspace(np.pi * 1.12, np.pi * 1.88, 7):
+        p.line([(100, 104), (100 + np.cos(a) * 66, 100 + np.sin(a) * 62)], c3(CORAL, 0.68), 2.4, 0.9, m)
+    p.arch(100, 160, 32, 48, (0.20, 0.18, 0.28), frame=PLANK, thick=5)
+    for x in (70, 131):
+        p.shape(ring(x, 124, 8), (1.0, 0.88, 0.58), rim=0)
+    p.done(B12 + "house2.png")
+    p = Pic(70, 420, 813)                                               # an anchor's chain, up to the sea
+    for k in range(13):
+        y = k * 26
+        p.line(ring(35, y + 14, 8 if k % 2 else 4, ry=15), (0.20, 0.20, 0.30), 9)
+        p.line(ring(35, y + 14, 8 if k % 2 else 4, ry=15), (0.52, 0.56, 0.66), 5)
+    p.shape([(31, 336), (39, 336), (40, 404), (30, 404)], (0.46, 0.50, 0.60), side=3)
+    p.shape([(4, 374), (12, 366), (20, 392), (35, 400), (50, 392), (58, 366), (66, 374), (56, 404), (35, 416), (14, 404)], (0.46, 0.50, 0.60), side=6)
+    p.shape([(16, 344), (54, 344), (54, 351), (16, 351)], PLANK, side=3)
+    p.done(B12 + "house3.png")
+
+    p = Pic(70, 74, 820)                                                # a tap: a shell-handled wheel on a bent pipe
+    p.shape([(26, 72), (26, 40), (44, 40), (44, 72)], (0.40, 0.58, 0.62), side=6)
+    p.shape([(26, 48), (12, 48), (8, 58), (16, 58), (19, 56), (26, 56)], (0.40, 0.58, 0.62), side=3)
+    p.shape([(18, 72), (18, 65), (52, 65), (52, 72)], c3((0.40, 0.58, 0.62), 0.8), side=5)
+    p.shape([(32, 40), (32, 26), (38, 26), (38, 40)], (0.80, 0.62, 0.40), side=2)
+    for a in np.arange(0, 6.2, np.pi / 3):
+        p.shape(ring(35 + np.cos(a) * 14, 18 + np.sin(a) * 11, 5.5), CORAL, rim=0.6)
+    p.shape(ring(35, 18, 7), SHELL, rim=0.6)
+    p.done(B12 + "tap.png")
+    for name, glow in (("lamp", (0.30, 0.34, 0.44)), ("lamp_lit", (1.0, 0.86, 0.50))):
+        p = Pic(60, 80, 821)                                            # a light in a shell
+        p.shape([(26, 78), (28, 46), (34, 46), (36, 78)], PLANK, side=3)
+        p.shape([(16, 78), (18, 71), (44, 71), (46, 78)], c3(PLANK, 0.8), side=4)
+        fan = [(30 + np.cos(a) * 25, 30 + np.sin(a) * 26) for a in np.linspace(np.pi, 2 * np.pi, 12)]
+        m = p.shape([(30, 52)] + fan, SHELL, side=7, rough=0.04)
+        for a in np.linspace(np.pi * 1.15, np.pi * 1.85, 6):
+            p.line([(30, 50), (30 + np.cos(a) * 25, 30 + np.sin(a) * 26)], c3(SHELL, 0.7), 1.8, 0.9, m)
+        p.shape(ring(30, 34, 11), glow, rim=0.6 if name == "lamp" else 0)
+        p.done(B12 + name + ".png")
+
+    p = Pic(330, 470, 830)                                              # the turned lighthouse: hung from the sea, its light lowest
+    p.shape([(40, 0), (290, 0), (262, 40), (204, 66), (126, 66), (68, 40)], SLATE, side=26, rough=0.05)
+    p.shape([(112, 58), (218, 58), (200, 352), (130, 352)], SHELL, side=26, rough=0.03)
+    for y in (96, 176, 256):
+        t = (y - 58) * 0.0612
+        p.shape([(112 + t, y), (218 - t, y), (215 - t, y + 40), (115 + t, y + 40)], CORAL, side=22)
+    for y in (150, 232):
+        p.shape(ring(165, y + 4, 10), (0.20, 0.18, 0.28), rim=0.6)
+    p.shape([(108, 352), (222, 352), (222, 366), (108, 366)], PLANK, side=12)
+    p.shape([(128, 366), (202, 366), (202, 422), (128, 422)], (1.0, 0.90, 0.58), rim=0)
+    for x in (128, 152, 177, 202):
+        p.line([(x, 366), (x, 422)], (0.22, 0.18, 0.24), 4)
+    p.shape([(116, 420), (214, 420), (165, 466)], CORAL, side=16)
+    p.done(B12 + "lighthouse.png")
+
+
+# --- book 13: the last garden --------------------------------------------------------------------------------
+
+B13 = "worlds/books/last_garden/art/"
+LEAF = (0.36, 0.62, 0.40)
+MOSS = (0.24, 0.44, 0.34)
+PANE = (0.70, 0.88, 0.80)
+BARK = (0.46, 0.34, 0.30)
+STEP = (0.66, 0.70, 0.62)
+PETAL = (0.94, 0.56, 0.62)
+
+
+def crown_of(p, x, y, r, seed, col=LEAF):
+    """A tree's head: round masses of leaf, one lit from the left."""
+    rng = np.random.default_rng(seed)
+    for k in range(7):
+        a = k * 0.9 + rng.uniform(-0.2, 0.2)
+        q = r * rng.uniform(0.42, 0.58)
+        cx, cy = x + np.cos(a) * r * 0.6, y + np.sin(a) * r * 0.45
+        m = p.shape(ring(cx, cy, q, n=14), c3(col, rng.uniform(0.86, 1.12)), side=q * 0.5, rough=0.07)
+        for j in range(3):
+            b = rng.uniform(2.4, 4.4)
+            p.line([(cx + np.cos(b) * q * 0.6, cy + np.sin(b) * q * 0.6), (cx + np.cos(b + 0.5) * q * 0.62, cy + np.sin(b + 0.5) * q * 0.62)], c3(col, 0.7), 2.2, 0.9, m)
+
+
+def last_garden():
+    def earth(p):                                                       # dark soil laced with pale roots, seeds asleep in it
+        p.lay(np.ones(p.a.shape, np.float32), (0.20, 0.22, 0.20))
+        rng = np.random.default_rng(13)
+        for k in range(46):
+            p.lay(p.mask(ring(rng.uniform(6, 250), rng.uniform(6, 250), rng.uniform(2, 6))), c3((0.25, 0.27, 0.24), rng.uniform(0.8, 1.2)))
+        xs = np.linspace(-6, 262, 40)
+        for k in range(7):
+            y0, a, f = 18 + k * 37, 7 + k % 3 * 4, 1 + k % 3
+            pts = [(x, y0 + a * np.sin(2 * np.pi * f * x / 256 + k)) for x in xs]
+            p.line(pts, (0.12, 0.13, 0.13), 8 - k % 3)
+            p.line(pts, (0.50, 0.44, 0.36), 5 - k % 3)
+            for j in range(5):
+                x = 20 + j * 48 + k * 7 % 20
+                y = y0 + a * np.sin(2 * np.pi * f * x / 256 + k)
+                p.line([(x, y), (x + 6, y + 9), (x + 4, y + 17)], (0.44, 0.39, 0.33), 2)
+        for x, y in ((60, 70), (180, 32), (120, 180), (220, 210)):      # a seed curled in the dark
+            p.shape(ring(x, y, 9, ry=12), (0.74, 0.62, 0.42), rim=0.5)
+            p.line([(x, y - 8), (x + 3, y), (x, y + 8)], (0.42, 0.32, 0.24), 2)
+    tile(256, 256, B13 + "earth.png", earth, 901)
+
+    def slab(p):                                                        # old wall under ivy
+        p.lay(np.ones(p.a.shape, np.float32), (0.14, 0.21, 0.19))
+        rng = np.random.default_rng(3)
+        for r in range(8):
+            for k in range(5):
+                x = (k * 51.2 + (r % 2) * 25) % 256
+                for d in (0, -256):
+                    p.lay(p.mask([(x + d + 2, r * 32 + 2), (x + d + 49, r * 32 + 2), (x + d + 49, r * 32 + 30), (x + d + 2, r * 32 + 30)]), c3((0.17, 0.25, 0.23), rng.uniform(0.92, 1.08)))
+        for x0 in (40, 168):
+            pts = [(x0 + 12 * np.sin(2 * np.pi * y / 256 * 2 + x0), y) for y in np.linspace(-4, 260, 40)]
+            p.line(pts, (0.14, 0.25, 0.20), 4)
+            for j in range(16):
+                y = 8 + j * 16
+                x = x0 + 12 * np.sin(2 * np.pi * y / 256 * 2 + x0)
+                s = 1 if j % 2 else -1
+                p.lay(p.mask([(x, y), (x + s * 9, y - 8), (x + s * 20, y - 3), (x + s * 10, y + 5)]), (0.24, 0.40, 0.30))
+    tile(256, 256, B13 + "slab.png", slab, 902)
+    curb(B13 + "ground.png", (0.52, 0.68, 0.48), 64, 903)
+
+    def deck(p):                                                        # a step of pale stone with moss over its lip
+        p.lay(np.ones(p.a.shape, np.float32), STEP)
+        for x in (0, 50):
+            p.line([(x + 1, 0), (x + 1, 16)], (0.30, 0.34, 0.32), 2)
+        p.lay(p.mask([(0, 10), (100, 10), (100, 16), (0, 16)]), c3(STEP, 0.7))
+        for k in range(10):
+            x = k * 10
+            p.lay(p.mask([(x, 0), (x + 10, 0), (x + 10, 4), (x + 5, 5 + k * 7 % 5), (x, 4)]), LEAF)
+        p.line([(0, 1), (100, 1)], (0.80, 0.94, 0.66), 1.6)
+        p.line([(0, 15), (100, 15)], (0.16, 0.18, 0.20), 2)
+    tile(100, 16, B13 + "deck.png", deck, 904)
+
+    def far(put, fill, rng, W, H):                                      # hills of tree heads, and a great glass house behind them
+        gx, gy = 0.62, 0.74
+        dome = [(gx + 0.17 * np.cos(a), gy - 0.36 * np.sin(a)) for a in np.linspace(0, np.pi, 30)]
+        put(fill([(x * W, y * H) for x, y in dome]), np.array((0.72, 0.87, 0.78)))
+        for k in range(9):
+            x = gx - 0.17 + 0.34 * k / 8
+            h = 0.36 * np.sqrt(max(0, 1 - ((x - gx) / 0.17) ** 2))
+            put(fill([(x * W - 1.5, gy * H), (x * W + 1.5, gy * H), (x * W + 1.5, (gy - h) * H), (x * W - 1.5, (gy - h) * H)]), np.array((0.50, 0.70, 0.64)))
+        for q in (0.12, 0.24):
+            w = 0.17 * np.sqrt(1 - (q / 0.36) ** 2)
+            put(fill([((gx - w) * W, (gy - q) * H), ((gx + w) * W, (gy - q) * H), ((gx + w) * W, (gy - q) * H + 3), ((gx - w) * W, (gy - q) * H + 3)]), np.array((0.50, 0.70, 0.64)))
+        for x0, y0, n in ((0.16, 0.80, 9), (0.86, 0.72, 11)):            # stairs that lead to nothing but a tree
+            for k in range(n):
+                put(fill([((x0 + k * 0.012) * W, 0.99 * H), ((x0 + k * 0.012 + 0.012) * W, 0.99 * H), ((x0 + k * 0.012 + 0.012) * W, (y0 - k * 0.03) * H), ((x0 + k * 0.012) * W, (y0 - k * 0.03) * H)]), np.array((0.58, 0.70, 0.62)))
+            tx, ty = x0 + n * 0.012, y0 - n * 0.03
+            put(fill([((tx - 0.004) * W, (ty + 0.03) * H), ((tx + 0.004) * W, (ty + 0.03) * H), ((tx + 0.003) * W, (ty - 0.12) * H), ((tx - 0.003) * W, (ty - 0.12) * H)]), np.array((0.40, 0.42, 0.40)))
+            for dx, dy, r in ((0, -0.18, 0.034), (-0.025, -0.13, 0.026), (0.026, -0.14, 0.028)):
+                put(fill([((tx + dx + r * np.cos(a)) * W, (ty + dy + r * 1.9 * np.sin(a)) * H) for a in np.linspace(0, 6.28, 20)]), np.array((0.46, 0.66, 0.52)))
+        for y, col, seed in ((0.84, (0.44, 0.63, 0.53), 1), (0.92, (0.33, 0.52, 0.45), 2)):
+            r2 = np.random.default_rng(seed)
+            for k in range(26):
+                x = k / 25
+                r = r2.uniform(0.03, 0.055)
+                put(fill([((x + r * np.cos(a)) * W, (y + r * 1.6 * np.sin(a)) * H) for a in np.linspace(0, 6.28, 20)]), np.array(col))
+            put(fill([(0, y * H), (W, y * H), (W, H), (0, H)]), np.array(col))
+    sky(B13 + "sky.png", [(0.36, 0.58, 0.60), (0.68, 0.82, 0.68), (0.99, 0.94, 0.72)], (1240, 260, 70), (1.0, 0.99, 0.86), (0.82, 0.92, 0.80), (1.0, 0.99, 0.86), 906, far)
+
+    p = Pic(300, 330, 910)                                              # a glass house, its trees come out through the roof
+    crown_of(p, 160, 66, 56, 1)
+    p.line([(160, 90), (156, 330)], c3(BARK, 0.9), 12)
+    dome = [(150 + 134 * np.cos(a), 200 - 116 * np.sin(a)) for a in np.linspace(0, np.pi, 20)]
+    m = p.shape([(16, 330), (284, 330)] + dome, PANE, side=18, rough=0.01)
+    for k in range(7):
+        x = 16 + 268 * k / 6
+        y = 200 - 116 * np.sqrt(max(0, 1 - ((x - 150) / 134) ** 2))
+        p.line([(x, 330), (x, y)], (0.24, 0.40, 0.38), 4)
+    for y in (200, 262, 146):
+        w = 134 if y >= 200 else 134 * np.sqrt(1 - ((200 - y) / 116) ** 2)
+        p.line([(150 - w, y), (150 + w, y)], (0.24, 0.40, 0.38), 4)
+    p.arch(150, 330, 50, 76, (0.20, 0.32, 0.30), frame=(0.32, 0.52, 0.46), thick=5)
+    for x, y in ((60, 300), (238, 296), (212, 312)):
+        crown_of(p, x, y, 22, int(x))
+    p.done(B13 + "house0.png")
+    p = Pic(280, 400, 911)                                              # a stair, and the tree that grew out of it
+    p.line([(196, 190), (190, 120), (200, 70)], BARK, 16)
+    p.line([(192, 128), (160, 92)], BARK, 9)
+    crown_of(p, 196, 66, 62, 3)
+    crown_of(p, 140, 96, 30, 4, c3(LEAF, 1.1))
+    for k in range(8):
+        x = 8 + k * 31
+        y = 372 - k * 26
+        p.shape([(x, 400), (x, y), (272, y), (272, 400)], c3(STEP, 0.88 + 0.03 * k), side=10, rough=0.02)
+        p.shape([(x - 5, y), (x + 34, y), (x + 34, y + 8), (x - 5, y + 8)], c3(STEP, 1.12), side=3, rim=0.5)
+    for x, y in ((224, 214), (240, 260), (212, 300)):
+        p.line([(196, 190), (x, y - 24), (x, y)], BARK, 6)
+    p.done(B13 + "house1.png")
+    p = Pic(260, 300, 912)                                              # an arch of flowers with a door in it
+    p.shape([(22, 300), (30, 120), (80, 40), (180, 40), (230, 120), (238, 300), (196, 300), (190, 136), (160, 88), (100, 88), (70, 136), (64, 300)], MOSS, side=16, rough=0.05)
+    p.shape([(70, 300), (72, 140), (102, 92), (158, 92), (188, 140), (190, 300)], (0.62, 0.48, 0.38), side=14, rough=0.02)
+    for x in (100, 130, 160):
+        p.line([(x, 98), (x, 300)], (0.40, 0.29, 0.25), 3)
+    p.shape(ring(172, 212, 6), (0.95, 0.80, 0.45), rim=0.5)
+    rng = np.random.default_rng(8)
+    for k, (x, y) in enumerate(((34, 250), (46, 176), (40, 118), (72, 72), (112, 50), (156, 52), (196, 80), (222, 128), (216, 190), (224, 262))):
+        col = (PETAL, (0.98, 0.80, 0.48), (0.72, 0.62, 0.92))[k % 3]
+        for a in np.arange(0, 6.2, 2 * np.pi / 5):
+            p.shape(ring(x + np.cos(a) * 9, y + np.sin(a) * 9, 7), col, rim=0.4)
+        p.shape(ring(x, y, 5), (1.0, 0.92, 0.66), rim=0)
+    p.done(B13 + "house2.png")
+    p = Pic(300, 250, 913)                                              # a root arched over the way, lamps of flowers on it
+    outer = [(150 + 140 * np.cos(a), 250 - 214 * np.sin(a)) for a in np.linspace(0, np.pi, 22)]
+    inner = [(150 + 96 * np.cos(a), 250 - 164 * np.sin(a)) for a in np.linspace(np.pi, 0, 22)]
+    m = p.shape(outer + inner, BARK, side=16, rough=0.05)
+    for d in (108, 122):
+        p.line([(150 + d * np.cos(a), 250 - (d * 1.22 + 46) * np.sin(a)) for a in np.linspace(0.1, 3.0, 24)], c3(BARK, 0.66), 2.6, 0.9, m)
+    for x, y, h in ((92, 112, 40), (150, 86, 54), (210, 112, 34)):
+        p.line([(x, y), (x, y + h)], c3(MOSS, 0.9), 3.5)
+        p.shape([(x - 13, y + h + 20), (x - 9, y + h), (x + 9, y + h), (x + 13, y + h + 20), (x, y + h + 14)], (1.0, 0.86, 0.52), rim=0.4)
+    for x, y in ((40, 86), (262, 96), (152, 36)):
+        crown_of(p, x, y, 24, int(x) + 5)
+    p.done(B13 + "house3.png")
+
+    for name, col in (("crown", LEAF), ("crown_shy", (0.58, 0.44, 0.78))):
+        p = Pic(104, 26, 920)                                           # a plant's crown: a leaf flat enough to stand on
+        m = p.shape([(2, 7), (18, 3), (52, 5), (86, 3), (102, 7), (92, 17), (70, 23), (52, 25), (34, 23), (12, 17)], col, side=6, rough=0.02)
+        p.line([(6, 7), (98, 7)], c3(col, 1.5), 2.4, 1.0, m)
+        for x in (26, 40, 64, 78):
+            p.line([(52, 24), (x, 8)], c3(col, 0.68), 1.8, 0.9, m)
+        p.done(B13 + name + ".png")
+    p = Pic(64, 18, 921)
+    p.shape([(2, 6), (32, 3), (62, 6), (48, 14), (32, 16), (16, 14)], (0.78, 0.86, 0.50), side=4, rough=0.03)
+    p.done(B13 + "leaf.png")
+    for name in ("bud", "bud_open"):
+        p = Pic(62, 70, 922)
+        p.shape([(29, 70), (28, 44), (34, 44), (34, 70)], LEAF, side=3)
+        p.shape([(31, 62), (12, 50), (8, 58), (20, 66)], LEAF, side=3)
+        if name == "bud":
+            p.shape([(31, 4), (44, 20), (46, 36), (31, 48), (16, 36), (18, 20)], PETAL, side=8, rough=0.03)
+            p.line([(31, 6), (26, 24), (31, 46)], c3(PETAL, 0.68), 2.2)
+            p.shape([(14, 36), (31, 44), (48, 36), (40, 50), (22, 50)], LEAF, side=4)
+        else:
+            for a in np.arange(0.3, 6.2, 2 * np.pi / 7):
+                p.shape(ring(31 + np.cos(a) * 16, 27 + np.sin(a) * 15, 10), PETAL, side=4, rim=0.5)
+            p.shape(ring(31, 27, 9), (1.0, 0.92, 0.60), rim=0.3)
+        p.done(B13 + name + ".png")
+
+    p = Pic(260, 170, 930)                                              # the seat: a bench grown out of one root, nobody on it
+    p.shape([(24, 20), (60, 6), (200, 6), (236, 20), (230, 78), (30, 78)], BARK, side=14, rough=0.04)
+    for x in (72, 108, 146, 184):
+        p.shape([(x, 16), (x + 14, 16), (x + 13, 72), (x + 1, 72)], (0.20, 0.27, 0.26), rim=0)
+    p.shape([(12, 92), (248, 92), (240, 110), (20, 110)], c3(BARK, 1.2), side=8, rough=0.03)
+    for x, s in ((36, -1), (218, 1)):
+        p.shape([(x - 10, 108), (x + 10, 108), (x + 8 + s * 10, 150), (x + s * 24 + 6, 170), (x + s * 24 - 14, 170), (x - 6 + s * 4, 146)], BARK, side=8)
+    for x, y in ((26, 24), (236, 26), (212, 8)):
+        crown_of(p, x, y, 13, int(x))
+    p.done(B13 + "seat.png")
+    p = Pic(60, 76, 931)                                                # a lamp
+    p.shape([(16, 76), (20, 68), (40, 68), (44, 76)], (0.50, 0.42, 0.36), side=5)
+    p.shape([(17, 68), (14, 34), (46, 34), (43, 68)], (1.0, 0.88, 0.56), side=6)
+    p.line([(30, 34), (30, 68)], (0.24, 0.20, 0.20), 3)
+    p.shape([(10, 34), (30, 16), (50, 34)], (0.50, 0.42, 0.36), side=6)
+    p.line(ring(30, 10, 7), (0.30, 0.25, 0.24), 3.5)
+    p.done(B13 + "lamp.png")
+    p = Pic(60, 76, 932)                                                # a cup gone cold, on a stool of its own
+    p.shape([(8, 48), (52, 48), (50, 56), (10, 56)], BARK, side=5)
+    p.shape([(14, 56), (20, 56), (16, 76), (9, 76)], BARK, side=2)
+    p.shape([(40, 56), (46, 56), (51, 76), (44, 76)], BARK, side=2)
+    p.line(ring(42, 34, 8), (0.86, 0.90, 0.84), 5)
+    p.shape([(16, 22), (42, 22), (39, 48), (20, 48)], (0.86, 0.90, 0.84), side=6)
+    p.shape([(16, 22), (42, 22), (40, 27), (18, 27)], (0.42, 0.30, 0.26), rim=0)
+    p.done(B13 + "cup.png")
+    p = Pic(72, 60, 933)                                                # a shut book, a ribbon in it
+    p.shape([(4, 40), (62, 40), (68, 46), (68, 58), (8, 58)], (0.42, 0.52, 0.66), side=7)
+    p.shape([(10, 48), (66, 48), (66, 54), (10, 54)], (0.94, 0.90, 0.78), rim=0)
+    p.shape([(6, 24), (58, 20), (66, 27), (64, 40), (10, 42)], PETAL, side=7)
+    p.shape([(12, 32), (62, 28), (62, 35), (13, 38)], (0.94, 0.90, 0.78), rim=0)
+    p.line([(44, 38), (46, 52)], (0.95, 0.78, 0.40), 4)
+    p.done(B13 + "tome.png")
+    p = Pic(70, 70, 934)                                                # a case, never opened
+    p.line([(24, 20), (24, 8), (46, 8), (46, 20)], (0.28, 0.21, 0.20), 5)
+    p.shape([(4, 20), (66, 20), (66, 70), (4, 70)], (0.66, 0.46, 0.34), side=10, rough=0.02)
+    for x in (18, 46):
+        p.shape([(x, 20), (x + 7, 20), (x + 7, 70), (x, 70)], (0.40, 0.29, 0.26), side=2)
+    p.shape([(29, 38), (41, 38), (41, 48), (29, 48)], (0.95, 0.80, 0.45), side=3)
+    p.done(B13 + "case.png")
+    p = Pic(64, 80, 935)                                                # a pot whose flower still stands
+    p.line([(32, 48), (30, 22)], LEAF, 4)
+    p.shape([(31, 40), (48, 28), (52, 38)], LEAF, side=3)
+    for a in np.arange(0, 6.2, 2 * np.pi / 5):
+        p.shape(ring(30 + np.cos(a) * 9, 17 + np.sin(a) * 9, 7), (0.98, 0.80, 0.48), rim=0.5)
+    p.shape(ring(30, 17, 5), (0.60, 0.36, 0.26), rim=0)
+    p.shape([(12, 46), (52, 46), (50, 56), (14, 56)], (0.80, 0.50, 0.38), side=6)
+    p.shape([(15, 56), (49, 56), (44, 80), (20, 80)], (0.80, 0.50, 0.38), side=8)
+    p.done(B13 + "pot.png")
+    p = Pic(64, 76, 936)                                                # a watch hung on a peg
+    p.shape([(28, 76), (29, 6), (35, 6), (36, 76)], BARK, side=3)
+    p.shape([(16, 76), (19, 70), (45, 70), (48, 76)], BARK, side=4)
+    p.line([(32, 8), (44, 16), (40, 28)], (0.95, 0.80, 0.45), 3)
+    p.shape(ring(36, 44, 17), (0.95, 0.80, 0.45), side=6)
+    p.shape(ring(36, 44, 12), (0.96, 0.95, 0.86), rim=0)
+    p.line([(36, 36), (36, 44), (42, 47)], (0.20, 0.18, 0.22), 2.6)
+    p.done(B13 + "watch.png")
+
+ALL = {"last_garden": last_garden, "turned_sea": turned_sea, "mechanical_city": mechanical_city, "glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
