@@ -5,8 +5,8 @@ extends SceneTree
 const B := &"wing4_book2"
 const SHOPS := 7
 ## l r: to the next cell. L R: over one. u: up by the step. d: down through the board. j: a hop. *: use. w: read.
-const WAYS := ["rRRurRrR*llLLLL**rRrRrRrw", "RRRRR**lLLLL**rRRrw", "rRR*RRR*LLL*LLuRrRRRruLL**LLLuRrRRRruLl*lRR**LLLLLuRrRRRruLLLlLwlw", "ruRrRrRR*lLuLl**LlwrrrRRR*lLLLL**luRrRRRr*d*lLuLl**RRrw", "ru*dRRR*LLLu*rRRR**Lur*L*llLu*lRRRRRwr*LLLLLu*rRRR*Lur*RRw", "rR*RRRuLlLwLl*lR*RwrRRul*R*llLLL**r*RRRuLlLLl*d**rRRRR*LLLL*rRRRur*L*lLLLw", "rRRRRuRwL*dLLLuL*R*L*rrRRRu*dLLLuL*RR*r*rR*llLLuL*R*L*RR*r*dwRr*dLLLuL*rrRRRu*llLLuL*RR*rRw"]
-const PULLS := [3, 4, 8, 10, 12, 15, 19]            # how many pulls
+const WAYS := ["rRRurRrR*llLLLL**rRrRrRrw", "RRRRR**lLLLL**rRRrw", "rRR*RRR*LLL*LLuRrRRRruLL**LLLuRrRRRruLl*lRR**LLLLLuRrRRRruLLLlLwlw", "ruRrRrRR*lLuLl**LlwrrrRRR*lLLLL**luRrRRRr*d*lLuLl**RRrw", "ru*dRRR*LLLu*rRRR**Lur*L*llLu*lRRRRRwr*LLLLLu*rRRR*Lur*RRw", "rR*RRRuLlLwLl*lR*RwrRRul*R*llLLL**r*RRRuLlLLl*d**rRRRR*LLLL*rRRRur*L*lLLLw", "rRR*RRR*l*lL*l*l*RRR*LLLLLuwRR*dRRR*l*lL*L*r*rRR**l*ruwLLLlLlw"]
+const PULLS := [3, 4, 8, 10, 12, 15, 16]            # how many pulls
 var passed := 0
 var failed := 0
 var PM: Node
