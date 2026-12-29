@@ -11,16 +11,16 @@ const FLAME_UP := 70.0
 const HEAT := 170.0            ## how near a burning holder melts ice
 const HANG := 150.0            ## how high a load hangs until its rope is burnt
 const UP := 210.0              ## the gallery over the floor
-const HIGH := 600.0
 const LONG := CELL * COLS
 
 @export var place := 0
+@export var levels := 2                 ## how many storeys it has; its door is on the last
 @export var mirrored := false           ## walked from the right to the left
 @export var doors := 1                  ## how many lanterns the door has
 @export var deep := 100.0
 @export var topic := ""
-## gallery, its walls, the floor, its walls, then how many flames and every holder as COLUMNxLEVEL; then the
-## rope's holder, the dishes, and the statue's stone, where there are any. Every mark is explained in tools/find_light.cpp
+## the top storey, its walls, and so on down to the floor and its walls; then how many flames and every holder as COLUMNxLEVEL; then the
+## rope's holder, the dishes, the statue's stone and the drawings to be read, where there are any. Every mark is explained in tools/find_light.cpp
 @export_multiline var map := ""
 
 var world: LastLight
@@ -31,6 +31,8 @@ var stones: Array[Dictionary] = []      # what a flame makes: rect, the point th
 var source: FlameHolder                 # the holder the flame in his hand came from
 var dishes: Array[LightDish] = []
 var statue: StoneWalker
+var clues: Array[WallDrawing] = []      ## all of them must be read before the lanterns open the door
+var high := 600.0
 var _lights: Array = []                 # every light on this floor just now: its middle and how far it goes
 var rope: FlameHolder                   ## the holder under the rope, if there is one
 var done := {}                          # ice melted and rope burnt, for good
@@ -38,40 +40,45 @@ var gate: StaticBody2D
 var _gate_up := 0.0
 var _t := 0.0
 var _lasting := 0                       # how many things here can be done for good
-var _steps: Array[int] = []
+var _steps: Array[Vector2] = []
 var _planks: Array[Rect2] = []
 var _wells: Array[Rect2] = []
 
 func _ready() -> void:
 	world = get_parent() as LastLight
 	var rows := map.strip_edges(false, true).split("\n")
-	for i in 4:
+	high = UP * (levels - 1) + 390.0
+	var heads := levels * 2
+	for i in heads:
 		rows[i] = rows[i].rpad(COLS)
 		if mirrored:
 			rows[i] = rows[i].reverse()
-	_lay_floor(rows[2])
-	_lay_gallery(rows[0])
+	_lay_floor(rows[heads - 2])
+	for l in range(1, levels):
+		_lay_gallery(rows[heads - 2 - l * 2], -UP * l)
 	var run := 0
-	for l in 2:
+	for l in levels:
+		var here := heads - 2 - l * 2
+		var tall := UP if l < levels - 1 else high - UP * l
 		for c in COLS:
 			var up := -UP * l
-			var on_floor: String = rows[2 if l == 0 else 0][c]
-			var mark: String = rows[3 if l == 0 else 1][c]
+			var on_floor: String = rows[here][c]
+			var mark: String = rows[here + 1][c]
 			if on_floor in "sir" and on_floor != "":
-				if c == 0 or rows[2 if l == 0 else 0][c - 1] != on_floor:
+				if c == 0 or rows[here][c - 1] != on_floor:
 					run += 1
 				_stone(Rect2(c * CELL, up, CELL, 16), Vector2((c + 0.5) * CELL, up), false, on_floor, run)
 			run += 1 if mark in "IS" else 0
 			if mark in "|IG":
-				_stone(Rect2(c * CELL, up - (UP if l == 0 else HIGH - UP), CELL, UP if l == 0 else HIGH - UP), Vector2((c + 0.5) * CELL, up - 100.0), true, {"|": "s", "I": "i", "G": "g"}[mark], run)
+				_stone(Rect2(c * CELL, up - tall, CELL, tall), Vector2((c + 0.5) * CELL, up - 100.0), true, {"|": "s", "I": "i", "G": "g"}[mark], run)
 			elif mark == "S":
 				for k in [1, 2]:
-					_stone(Rect2(c * CELL + 4, -CELL * k, CELL - 8, 14), Vector2((c + 0.5) * CELL, -100.0), false, "i", run)
+					_stone(Rect2(c * CELL + 4, up - CELL * k, CELL - 8, 14), Vector2((c + 0.5) * CELL, up - 100.0), false, "i", run)
 			elif mark == "+":
-				_steps.append(c)
+				_steps.append(Vector2(c * CELL, up))
 				for k in [1, 2]:
-					_plank(Rect2(c * CELL + 4, -CELL * k, CELL - 8, 12))
-	var list := rows[4].split(" ", false)
+					_plank(Rect2(c * CELL + 4, up - CELL * k, CELL - 8, 12))
+	var list := rows[heads].split(" ", false)
 	for i in range(1, list.size()):
 		var c := int(list[i].get_slice("x", 0))
 		var h := FlameHolder.new(self, Vector2(((COLS - 1 - c if mirrored else c) + 0.5) * CELL, -UP * int(list[i].get_slice("x", 1))), i >= list.size() - doors)
@@ -80,7 +87,7 @@ func _ready() -> void:
 		add_child(h)
 	home = holders[0]
 	var col := func(c: String) -> float: return ((COLS - 1 - int(c) if mirrored else int(c)) + 0.5) * CELL
-	for i in range(5, rows.size()):
+	for i in range(heads + 1, rows.size()):
 		var words := rows[i].split(" ", false)
 		match words[0]:
 			"rope":
@@ -90,7 +97,11 @@ func _ready() -> void:
 					dishes.append(LightDish.new(self, Vector2(col.call(words[k].get_slice("x", 0)), -UP * int(words[k].get_slice("x", 1)))))
 					add_child(dishes.back())
 			"statue":
-				_wake(rows[2], int(col.call(words[1]) / CELL))
+				_wake(rows[heads - 2], int(col.call(words[1]) / CELL))
+			"clue":
+				for k in range(1, words.size()):
+					clues.append(WallDrawing.new(self, k - 1, Vector2(col.call(words[k].get_slice("x", 0)), -UP * int(words[k].get_slice("x", 1)))))
+					add_child(clues.back())
 	var kept := {}
 	for s in stones:
 		if s.kind in "ir":
@@ -100,13 +111,13 @@ func _ready() -> void:
 	var s := CollisionShape2D.new()
 	s.shape = RectangleShape2D.new()
 	s.shape.size = Vector2(24, 200)
-	s.position = Vector2(-12.0 if mirrored else LONG + 12.0, -100)
+	s.position = Vector2(-12.0 if mirrored else LONG + 12.0, -100 - UP * _door_level())
 	gate.add_child(s)
 	add_child(gate)
 	if topic != "":
 		var g := GuideNote.new()
 		g.topic = topic
-		g.position = Vector2(LONG + 60.0 if mirrored else -60.0, 0)
+		g.position = Vector2(LONG + 60.0 if mirrored else -60.0 if levels == 2 else -160.0, 0)      # clear of the keeper
 		add_child(g)
 	_gate_up = 1.0 if is_solved() else 0.0
 	settle()
@@ -133,13 +144,17 @@ func _lay_floor(row: String) -> void:
 				_wells.append(r)
 			from = c
 
-func _lay_gallery(row: String) -> void:
+func _lay_gallery(row: String, y: float) -> void:
 	var from := 0
 	for c in range(1, COLS + 1):
 		if c == COLS or row[c] != row[from]:
 			if row[from] == "#":
-				_plank(Rect2(from * CELL, -UP, (c - from) * CELL, 16))
+				_plank(Rect2(from * CELL, y, (c - from) * CELL, 16))
 			from = c
+
+## which storey the door is on
+func _door_level() -> int:
+	return levels - 1 if levels > 2 else 0
 
 ## a board that is always there, leapt onto from below
 func _plank(r: Rect2) -> void:
@@ -222,8 +237,7 @@ func swap(h: FlameHolder) -> void:
 		source = h
 	Sound.play(&"lantern" if h.lit else &"tap", h.global_position + Vector2(0, -60), 0.05)
 	_burn()
-	if holders.slice(-doors).all(func(d): return d.lit):
-		_open()
+	_try()
 	settle()
 
 func turn(d: LightDish) -> void:
@@ -232,9 +246,20 @@ func turn(d: LightDish) -> void:
 	Sound.play(&"lever", d.global_position + Vector2(0, -60), 0.05, -4.0)
 	settle()
 
+## one of the drawings has been read
+func read(_d: WallDrawing) -> void:
+	_try()
+	settle()
+
+func _try() -> void:
+	if not is_solved() and holders.slice(-doors).all(func(d): return d.lit) and clues.all(func(d): return d.read):
+		_open()
+
 func _open() -> void:
 	world.mark(place)
 	hand = false
+	if place == LastLight.LAST:
+		world.lit()
 	Sound.play(&"reveal", world.wanderer.global_position)
 	Sound.play(&"gate", gate.global_position, 0.05, -4.0)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
@@ -262,7 +287,7 @@ func _process(delta: float) -> void:
 	_gate_up = move_toward(_gate_up, 1.0 if is_solved() else 0.0, delta)
 	for s in stones:
 		s.seen = move_toward(s.seen, 1.0 if there(s) else 0.0, delta * {"s": 6.0, "i": 1.1, "r": 2.4, "g": 5.0}[s.kind])
-	if absf(at().y + 250.0) < 900.0:
+	if at().y < 650.0 and at().y > -high - 550.0:
 		queue_redraw()
 
 func _draw() -> void:
@@ -278,8 +303,8 @@ func _draw() -> void:
 			_disc(d.aim(), LightDish.WIDE, d.glow)
 			_rim(d.aim(), LightDish.WIDE * d.glow, 46, 1.7, Color(LastLight.FLAME, 0.75 * d.glow))
 	for c in _steps:
-		for x: float in [c * CELL + 8.0, (c + 1) * CELL - 12.0]:
-			draw_rect(Rect2(x, -UP, 4, UP), Color(0.09, 0.14, 0.16))
+		for x: float in [c.x + 8.0, c.x + CELL - 12.0]:
+			draw_rect(Rect2(x, c.y - UP, 4, UP), Color(0.09, 0.14, 0.16))
 	for r in _planks:
 		Painted.plank(self, r, Color(0.78, 0.86, 0.9))
 		Painted.edge(self, r.position, r.size.x)
@@ -305,7 +330,7 @@ func _disc(c: Vector2, far: float, glow: float) -> void:
 	var t := Painted.of(LastLight.ART, "mural")
 	var u := Vector2(2.0, 2.0) / t.get_size()
 	var flick := 1.0 - 0.03 * sin(_t * 8.0 + c.x)
-	var room := Rect2(0, -HIGH, LONG, HIGH)
+	var room := Rect2(0, -high, LONG, high)
 	const N := 40
 	const RINGS := [0.0, 0.45, 0.8, 1.0]
 	const FADE := [1.0, 0.82, 0.5, 0.26]
@@ -331,7 +356,7 @@ func _rims(h: FlameHolder, k: float) -> void:
 func _rim(c: Vector2, far: float, n: int, dot: float, col: Color) -> void:
 	for i in n:
 		var a := c + Vector2.from_angle(TAU * i / n + _t * 0.02) * far
-		if a.x > 0.0 and a.x < LONG and a.y > -HIGH and a.y < 0.0:
+		if a.x > 0.0 and a.x < LONG and a.y > -high and a.y < 0.0:
 			draw_circle(a, dot, col)
 
 ## two corners can fall together where the room cuts the light off; what has no size is not drawn
@@ -410,7 +435,7 @@ func _load(s: Dictionary) -> void:
 func _ropes() -> void:
 	var a: float = 0.0
 	var hemp := Color(0.6, 0.48, 0.32)
-	var top := -HIGH + 26.0
+	var top := -high + 26.0
 	for s in stones:
 		if s.kind == "r":
 			a = s.seen
@@ -446,8 +471,17 @@ func _well(r: Rect2) -> void:
 
 func _gate() -> void:
 	var x := -24.0 if mirrored else LONG
+	draw_set_transform(Vector2(0, -UP * _door_level()))
+	for i in clues.size():                   # over the lanterns, a mark for every drawing read
+		var c := Vector2(LONG - 160.0 + i * 34.0, -236)
+		draw_circle(c, 11.0, LastLight.INK, true, -1.0, true)
+		draw_arc(c, 11.0, 0, TAU, 20, Color(0.62, 0.4, 0.25), 2.5, true)
+		if clues[i].read:
+			SoftGlow.paint(self, c, 26.0, Color(LastLight.FLAME, 0.6))
+			draw_circle(c, 5.5, LastLight.FLAME.lightened(0.3), true, -1.0, true)
 	var h := 200.0 * (1.0 - smoothstep(0.0, 1.0, _gate_up) * 0.94)
 	for k in 3:
 		Painted.slab(self, Rect2(x + 1 + k * 9, -200, 5, h), Color(0.5, 0.36, 0.22))
 	for y in range(24, int(h), 48):
 		draw_rect(Rect2(x, -200 + y, 24, 4), Color(0.36, 0.25, 0.16))
+	draw_set_transform(Vector2.ZERO)

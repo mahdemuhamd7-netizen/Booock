@@ -1304,6 +1304,111 @@ def last_light():
     p.shape([(5, 29), (7, 8), (23, 8), (27, 29)], c3(WET, 1.1), side=7)
     p.done(B5 + "foot.png")
 
+    ink, red = (0.13, 0.06, 0.05), (0.66, 0.2, 0.1)
+
+    def tower(p, x, y, k, lit):
+        for a, b in (((-15, 0), (-9, -70)), ((15, 0), (9, -70)), ((-13, -70), (13, -70)), ((-8, -70), (-8, -88)), ((8, -70), (8, -88)), ((-12, -88), (0, -102)), ((12, -88), (0, -102)), ((-13, -24), (13, -24)), ((-11, -48), (11, -48))):
+            p.line([(x + a[0] * k, y + a[1] * k), (x + b[0] * k, y + b[1] * k)], ink, 2.2)
+        if lit:
+            for q in np.linspace(-2.9, -0.25, 9):
+                c, d = np.array([x, y - 79 * k]), np.array([np.cos(q), np.sin(q)])
+                p.line([c + d * 17 * k, c + d * (34 + 7 * np.sin(q * 5)) * k], red, 2.6)
+
+    def rock(p, x, y, k, open_):
+        p.line([(x - 24 * k, y), (x - 21 * k, y - 20 * k), (x - 9 * k, y - 36 * k), (x + 6 * k, y - 33 * k), (x + 19 * k, y - 19 * k), (x + 24 * k, y)], ink, 2.4)
+        for e in (-7, 7):
+            if open_:
+                p.line([(x + e * k + np.cos(q) * 2.6 * k, y - 18 * k + np.sin(q) * 2.6 * k) for q in np.linspace(0, 6.3, 10)], red, 2.4)
+            else:
+                p.line([(x + e * k - 4 * k, y - 18 * k), (x + e * k + 4 * k, y - 18 * k)], ink, 2.2)
+
+    def boat(p, x, y, k, way=1):
+        p.line([(x - 13 * k, y), (x - 8 * k, y + 6 * k), (x + 8 * k, y + 6 * k), (x + 13 * k, y), (x - 13 * k, y)], ink, 2.0)
+        p.line([(x, y), (x, y - 18 * k), (x + 11 * k * way, y - 4 * k), (x, y - 4 * k)], ink, 1.8)
+
+    def sea(p, y, x0=10, x1=150):
+        for j in range(3):
+            p.line([(x, y + j * 8 + np.sin(x * 0.33 + j) * 2.6) for x in np.arange(x0, x1 + 1, 3)], ink, 1.9, 0.85)
+
+    for n in range(4):                                  # the promise, in four drawings: lamp and rock and the boats
+        p = Pic(160, 140, 112 + n, **v)
+        t = np.linspace(0, 1, 9)                        # torn plaster it was drawn on
+        edge = [(4 + 152 * a, 5 + p.rng.uniform(-3, 3)) for a in t] + [(155 + p.rng.uniform(-3, 3), 5 + 130 * a) for a in t[1:]] + [(155 - 151 * a, 135 + p.rng.uniform(-3, 3)) for a in t[1:]] + [(4 + p.rng.uniform(-3, 3), 135 - 130 * a) for a in t[1:-1]]
+        p.shape(edge, (0.82, 0.66, 0.47), side=5, rough=0.09)
+        sea(p, 110)
+        if n == 0:                                      # the lamp burns, the rock beside it, the boats come to it
+            tower(p, 48, 108, 0.9, True); rock(p, 88, 108, 0.75, True); boat(p, 130, 100, 0.9, -1)
+        elif n == 1:                                    # the boats go out, each with a line back to the rock
+            rock(p, 34, 108, 0.95, True)
+            for x, y, k in ((82, 84, 0.95), (112, 62, 0.75), (138, 42, 0.55)):
+                boat(p, x, y, k); p.line([(44, 78), (x - 12 * k, y + 2)], red, 1.4, 0.7)
+        elif n == 2:                                    # the lamp is out; the rock stays under the stars
+            tower(p, 52, 108, 0.9, False); rock(p, 100, 108, 1.0, True)
+            for x, y in ((92, 30), (120, 44), (138, 22), (22, 34), (110, 18)):
+                for q in np.arange(0, np.pi, np.pi / 3):
+                    p.line([(x - np.cos(q) * 5, y - np.sin(q) * 5), (x + np.cos(q) * 5, y + np.sin(q) * 5)], ink, 1.5)
+        else:                                           # shells and salt have grown on it, and its eyes are shut
+            rock(p, 80, 108, 1.7, False)
+            for x, y in ((56, 92), (102, 88), (70, 62), (92, 58), (80, 98)):
+                p.line([(x + np.cos(q) * 4 * (1 - q / 14), y + np.sin(q) * 4 * (1 - q / 14)) for q in np.linspace(0, 11, 30)], ink, 1.3)
+        p.done(B5 + "promise%d.png" % n)
+
+    p = Pic(300, 336, 120, **v)                         # the keeper: a living rock of the sea
+    out = [(14, 334), (8, 282), (26, 236), (22, 190), (48, 150), (52, 104), (84, 62), (112, 24), (150, 8), (186, 26), (212, 58), (240, 92), (246, 140), (272, 178), (270, 232), (292, 280), (288, 334)]
+    m = p.shape(out, (0.085, 0.13, 0.155), side=40, rough=0.22, ink=2.2)
+    for pts, k in (([(48, 150), (84, 62), (112, 24), (134, 60), (112, 116), (70, 168)], 1.7), ([(22, 190), (48, 150), (70, 168), (60, 232), (30, 262)], 1.45), ([(134, 60), (150, 8), (186, 26), (198, 78), (160, 96)], 1.35),
+                   ([(60, 232), (112, 246), (128, 334), (40, 334), (30, 262)], 1.25), ([(176, 250), (230, 214), (262, 262), (250, 334), (170, 334)], 1.1)):
+        p.shape(pts, c3((0.085, 0.13, 0.155), k), side=10, rim=1.0, ink=1.1, rough=0.2, inside=m)
+    for _ in range(16):                                 # cracks
+        q = p.rng.uniform([30, 60], [260, 310]); d = p.rng.uniform([-18, 10], [18, 34])
+        p.line([q, q + d * 0.5 + p.rng.uniform(-6, 6, 2), q + d], p.ink, 1.2, 0.8, m)
+    # one crooked cleft right across it, and nothing else that could be a face: its two lights move in there
+    p.shape([(60, 146), (78, 118), (104, 122), (126, 98), (152, 112), (178, 94), (206, 106), (230, 92), (222, 124), (196, 138), (172, 130), (150, 150), (122, 138), (98, 154)], (0.012, 0.025, 0.035), rim=0, rough=0, ink=1.8)
+    p.shape([(52, 138), (76, 106), (102, 110), (124, 84), (152, 98), (180, 80), (208, 92), (238, 74), (232, 90), (206, 106), (178, 94), (152, 112), (126, 98), (104, 122), (78, 118), (60, 146)], c3((0.085, 0.13, 0.155), 1.8), side=0, rim=1.3, inside=m)
+    for x, y, n in ((92, 60, 9), (150, 14, 12), (208, 62, 8), (34, 234, 9), (250, 182, 8), (66, 300, 12), (232, 290, 12), (120, 250, 7)):       # salt
+        for _ in range(n):
+            q = np.array([x, y]) + p.rng.normal(0, 9, 2); a = p.rng.uniform(1.4, 3.8)
+            p.lay(p.mask([(q[0] + np.cos(t) * a, q[1] + np.sin(t) * a) for t in np.linspace(0, 6.3, 7)]) * m, (0.74, 0.84, 0.84), 0.85)
+        for _ in range(3):
+            q = np.array([x, y]) + p.rng.uniform(-9, 9, 2)
+            p.line([q, q + (p.rng.uniform(-2, 2), p.rng.uniform(12, 34))], (0.74, 0.84, 0.84), 1.3, 0.5, m)
+    for x, y, a, col in ((62, 206, 13, (0.72, 0.5, 0.38)), (236, 236, 15, (0.62, 0.46, 0.44)), (98, 288, 11, (0.74, 0.62, 0.48)), (200, 300, 13, (0.7, 0.48, 0.36)), (214, 88, 9, (0.74, 0.62, 0.48))):       # shells
+        fan = [(x + np.cos(q) * a, y + np.sin(q) * a) for q in np.linspace(np.pi, 2 * np.pi, 13)]
+        p.shape(fan + [(x + a * 0.3, y + a * 0.6), (x - a * 0.3, y + a * 0.6)], col, side=3, rough=0.06)
+        for q in np.linspace(np.pi * 1.12, np.pi * 1.88, 5):
+            p.line([(x, y + a * 0.5), (x + np.cos(q) * a * 0.9, y + np.sin(q) * a * 0.9)], wide=0.9, alpha=0.8)
+    for _ in range(60):                                 # barnacles
+        x, y = p.rng.uniform([20, 210], [280, 330]); a = p.rng.uniform(2, 4.4)
+        for r, col in ((1, (0.5, 0.58, 0.56)), (0.45, p.ink)):
+            p.lay(p.mask([(x + np.cos(q) * a * r, y + np.sin(q) * a * r) for q in np.linspace(0, 6.3, 10)]) * m, col)
+    for x, y in ((40, 318), (70, 326), (226, 322), (262, 316), (150, 328)):      # weed
+        for j in range(3):
+            p.line([(x + j * 5 + np.sin(t * 5 + j) * 4 * t, y - t * (30 + j * 9)) for t in np.linspace(0, 1, 9)], (0.16, 0.34, 0.27), 2.6, 0.95)
+    p.done(B5 + "keeper.png")
+
+    p = Pic(170, 300, 121, **v)                         # the great lamp: a bronze foot, and glass in rings
+    p.shape([(30, 298), (48, 232), (122, 232), (140, 298)], c3(BRONZE, 0.8), side=26)
+    p.box(18, 288, 134, 12, c3(BRONZE, 1.0), side=24)
+    p.box(30, 222, 110, 13, c3(BRONZE, 1.25), side=22)
+    t = np.linspace(0, 1, 15)
+    p.shape([(85 - 38 - 26 * np.sin(np.pi * a), 222 - 172 * a) for a in t] + [(85 + 38 + 26 * np.sin(np.pi * a), 222 - 172 * a) for a in t[::-1]], (0.2, 0.33, 0.36), side=18, rough=0.05)
+    for a in t[1:-1]:                                   # each ring a prism
+        w = 38 + 26 * np.sin(np.pi * a); y = 222 - 172 * a
+        p.line([(85 - w, y), (85, y + 5 * (0.5 - a) * 2), (85 + w, y)], (0.5, 0.68, 0.68), 1.8, 0.8)
+        p.line([(85 - w, y + 2.4), (85, y + 2.4 + 5 * (0.5 - a) * 2), (85 + w, y + 2.4)], wide=1.0, alpha=0.8)
+    for k in (-1, -0.4, 0.4, 1):
+        p.line([(85 + k * (38 + 26 * np.sin(np.pi * a)), 222 - 172 * a) for a in t], c3(BRONZE, 1.1), 3.4)
+    p.box(40, 38, 90, 13, c3(BRONZE, 1.25), side=20)
+    p.shape([(46, 38), (62, 18), (108, 18), (124, 38)], BRONZE, side=18)
+    p.shape([(76, 18), (85, 2), (94, 18)], c3(BRONZE, 1.2), side=6)
+    p.done(B5 + "lamp.png")
+
+    p = Pic(52, 46, 122, **v)                           # the scrap of ink
+    p.shape([(5, 9), (18, 4), (31, 8), (47, 5), (44, 20), (48, 34), (36, 41), (24, 37), (9, 42), (3, 26)], (0.9, 0.82, 0.66), side=4, rough=0.06)
+    for y in (15, 22, 29):
+        p.line([(x, y + np.sin(x * 0.9 + y) * 1.6) for x in np.arange(12, 40, 2)], ink, 1.7, 0.9)
+    p.done(B5 + "scrap.png")
+
 
 ALL = {"yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 

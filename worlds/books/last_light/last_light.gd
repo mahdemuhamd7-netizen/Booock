@@ -12,10 +12,13 @@ const STOREY := 700.0          # from one floor to the next
 const WELL := 350.0            # the stair's width, at either side of the floors
 ## each floor's name, and the puzzle that settles it
 const PLACES := [["أول شعلة", "first"], ["شعلتان", "two"], ["الجدار الكذاب", "wall"],
-	["الثلج والحبل", "ice"], ["الصحن النحاس", "dish"], ["الذي يمشي في الظلام", "statue"]]
+	["الثلج والحبل", "ice"], ["الصحن النحاس", "dish"], ["الذي يمشي في الظلام", "statue"], ["المنارة الأخيرة", "ending"]]
+const LAST := 6                # the last lighthouse, four storeys in one
+const LAST_HIGH := 1020.0
 
 var _place := -1
 var _talking := false
+var _done := false
 var _queue: Array = []
 var _stairs: Array[Rect2] = []
 
@@ -26,6 +29,9 @@ func _ready() -> void:
 	for k in PLACES.size() - 1:
 		_stair(width - WELL if k % 2 == 0 else 0.0, 600.0 - k * STOREY)
 	super()
+	var f: LightFloor = $Floor6
+	f.add_child(LightKeeper.new(f, Vector2(40, 0)))
+	f.add_child(GreatLamp.new(f, Vector2(LightFloor.LONG + 200.0, -LightFloor.UP * (f.levels - 1))))
 	wanderer.get_node("Camera").zoom = Vector2.ONE
 	$UI/DialogueBox.finished.connect(_on_talk_finished)
 
@@ -89,6 +95,23 @@ func _on_talk_finished() -> void:
 	wanderer.frozen = false
 	$Interactor.blocked = false
 	$UI/TouchControls.visible = true
+	if _done:
+		_done = false
+		$UI/HUD.show_title("اكتمل الكتاب")
+
+## the lamp is lit: he had no whole answer to give
+func lit() -> void:
+	var fx := get_tree().get_first_node_in_group("fx") as Fx
+	if fx:
+		fx.shake(4.0)
+	say(DialogueLines.LIGHT_LIT)
+
+func end() -> void:
+	say(DialogueLines.LIGHT_END)
+	if not ProgressManager.book(book_id).completed:
+		ProgressManager.book(book_id).completed = true
+		ProgressManager.save_game()
+		_done = true
 
 ## the dark gives him back beside the holder at `to`
 func back(to: Vector2) -> void:
@@ -111,20 +134,25 @@ func _process(_delta: float) -> void:
 	elif _place == 2 and not event("drawings"):
 		set_event("drawings")
 		say(DialogueLines.LIGHT_DRAWINGS)
+	elif _place == LAST and not event("keeper"):
+		set_event("keeper")
+		say(DialogueLines.LIGHT_KEEPER)
 
 func _draw() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	var top := 600.0 - PLACES.size() * STOREY
+	var top := 600.0 - LAST * STOREY - LAST_HIGH
 	Painted.tile(self, Painted.of(ART, "course"), Rect2(0, top, width, 1000.0 - top), Color(0.8, 0.86, 0.92))
 	for k in PLACES.size():
 		var y := 600.0 - k * STOREY
+		var high := LAST_HIGH if k == LAST else 600.0
 		for i in 5:
-			Painted.stand(self, Painted.of(ART, "window"), Vector2(WELL + 250.0 + i * 400.0 + (k % 2) * 90.0, y - 60.0), 330.0, Color(0.62, 0.68, 0.74))
+			for up: float in ([60.0, 540.0] if k == LAST else [60.0]):
+				Painted.stand(self, Painted.of(ART, "window"), Vector2(WELL + 250.0 + i * 400.0 + (k % 2) * 90.0, y - up), 330.0, Color(0.62, 0.68, 0.74))
 		for i in 6:                       # ribs of the tower, each a little darker toward its sides
 			var x := WELL + i * 420.0
-			draw_rect(Rect2(x - 13, y - 600, 26, 600), Color(0.045, 0.09, 0.11, 0.85))
-			draw_rect(Rect2(x - 13, y - 600, 2, 600), Color(FOAM, 0.16))
-		draw_polygon(PackedVector2Array([Vector2(0, y - 600), Vector2(width, y - 600), Vector2(width, y - 380), Vector2(0, y - 380)]), PackedColorArray([Color(INK, 0.85), Color(INK, 0.85), Color(INK, 0), Color(INK, 0)]))
+			draw_rect(Rect2(x - 13, y - high, 26, high), Color(0.045, 0.09, 0.11, 0.85))
+			draw_rect(Rect2(x - 13, y - high, 2, high), Color(FOAM, 0.16))
+		draw_polygon(PackedVector2Array([Vector2(0, y - high), Vector2(width, y - high), Vector2(width, y - high + 220), Vector2(0, y - high + 220)]), PackedColorArray([Color(INK, 0.85), Color(INK, 0.85), Color(INK, 0), Color(INK, 0)]))
 	for r in ground:
 		Strata.lay(self, r, region())
 	for r in _stairs:

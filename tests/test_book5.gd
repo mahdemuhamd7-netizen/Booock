@@ -4,7 +4,7 @@ extends SceneTree
 
 const B := &"wing2_book2"
 const N := 30
-## the finder's shortest answers: a flame taken (-), set (+), a dish turned (d), the statue caught on its stone (*)
+## the finder's shortest answers: a flame taken (-), set (+), a dish turned (d), a drawing read (c), the statue caught on its stone (*)
 const WAYS := [
 	"-0 +2 -1 +3 -2 +4 -3 +6",
 	"-0 +7 -1 +3 -7 +5 -3 +6 -5 +4 -6 +8",
@@ -12,6 +12,7 @@ const WAYS := [
 	"-0 +2 -1 +3 -2 +6 -3 +4 -4 +5 -5 +7",
 	"d0 d0 -1 +2 d0 d0 -2 +4 -0 d0 +2 -4 +1 -2 +5",
 	"-0 +0* -1 +5 -0 +2 -5 +3 -2 +4 -3 +0* -4 +6",
+	"-0 +3 -1 +6 -2 +5 -6 +4 -3 +7 c1 c3 -4 +6 -5 +3 -6 +4 c0 c2 -3 +8",
 ]
 var passed := 0
 var failed := 0
@@ -79,11 +80,16 @@ func _hit(a: Vector2, b: Vector2) -> bool:
 
 func path(f: Node2D, from: int, to: int) -> Array:
 	var solid: Array[bool] = []
-	for i in N * 2:
+	for i in N * f.levels:
 		solid.append(ground_at(f, i % N, i / N))
 	var blocked := func(c: int, l: int) -> bool:
 		var p := f.global_position + Vector2((c + 0.5) * 70.0, -210.0 * l - 40.0)
 		return _hit(p + Vector2(-34, 0), p + Vector2(34, 0))
+	var under := func(c: int, l: int) -> int:            # what he comes down on, from storey l
+		for d in range(l - 1, -1, -1):
+			if solid[d * N + c]:
+				return d * N + c
+		return -1
 	var prev := {from: -1}
 	var q := [from]
 	while not q.is_empty():
@@ -93,25 +99,26 @@ func path(f: Node2D, from: int, to: int) -> Array:
 		var l := i / N
 		var c := i % N
 		var next := []
-		if l == 0 and _hit(f.global_position + Vector2((c + 0.5) * 70.0, -150), f.global_position + Vector2((c + 0.5) * 70.0, -120)) and not blocked.call(c, 0):
-			next.append(c + N)
+		var foot := f.global_position + Vector2((c + 0.5) * 70.0, -210.0 * l)
+		if l < f.levels - 1 and _hit(foot + Vector2(0, -150), foot + Vector2(0, -120)) and not blocked.call(c, l):
+			next.append(i + N)
 		for s in [-1, 1]:
 			for k in range(1, 5):
 				var c2: int = c + s * k
 				if c2 < 0 or c2 >= N:
 					break
-				if l == 1 and not solid[c2 + N] and range(1, k).all(func(j): return not solid[c + s * j + N]):
-					next.append(c2)
+				if l > 0 and not solid[c2 + l * N] and range(1, k).all(func(j): return not solid[c + s * j + l * N]):
+					next.append(under.call(c2, l))
 				if blocked.call(c2, l):
 					break
 				if k <= 3:
 					next.append(l * N + c2)
 				if solid[l * N + c2]:
 					break
-		if l == 1:
-			next.append(c)
+		if l > 0:
+			next.append(under.call(c, l))
 		for j in next:
-			if solid[j] and not prev.has(j):
+			if j >= 0 and solid[j] and not prev.has(j):
 				prev[j] = i
 				q.append(j)
 	if not prev.has(to):
@@ -122,8 +129,10 @@ func path(f: Node2D, from: int, to: int) -> Array:
 	return out
 
 func cell(f: Node2D) -> int:
-	var p: Vector2 = f.at()
-	return clampi(int(p.x / 70.0), 0, N - 1) + (N if p.y < -150.0 else 0)
+	return cell_of(f, f.at())
+
+func cell_of(f: Node2D, p: Vector2) -> int:
+	return clampi(int(p.x / 70.0), 0, N - 1) + N * clampi(int((60.0 - p.y) / 210.0), 0, f.levels - 1)
 
 func mid(f: Node2D, i: int) -> float:
 	return f.global_position.x + (i % N + 0.5) * 70.0
@@ -177,10 +186,10 @@ func go(f: Node2D, to: int) -> bool:
 				await frames(24)
 				Input.action_release("jump")
 				await frames(24)
-		elif j == here - N:                         # down through the boards
+		elif j < here and j % N == here % N:                         # down through the boards
 			await walk(mid(f, here))
 			for k in 4:
-				if f.at().y > -20.0:
+				if f.at().y > -210.0 * (j / N) - 20.0:
 					break
 				Input.action_press("move_down")
 				await press("jump", 4)
@@ -193,17 +202,22 @@ func go(f: Node2D, to: int) -> bool:
 	return false
 
 func holder(f: Node2D, i: int) -> int:
-	return int(f.holders[i].position.x / 70.0) + (N if f.holders[i].position.y < -100.0 else 0)
+	return cell_of(f, f.holders[i].position)
 
 func act(f: Node2D, what: String) -> bool:
 	var i := int(what.substr(1))
 	if what[0] == "d":
 		var d: Node2D = f.dishes[i]
 		var was: int = d.turns
-		if not await go(f, int(d.position.x / 70.0) + (N if d.position.y < -100.0 else 0)):
+		if not await go(f, cell_of(f, d.position)):
 			return false
 		await press("interact")
 		return d.turns != was
+	if what[0] == "c":
+		if not await go(f, cell_of(f, f.clues[i].position)):
+			return false
+		await press("interact")
+		return f.clues[i].read
 	if not await go(f, holder(f, i)):
 		return false
 	if what.ends_with("*"):                      # wait for the statue to come over its stone
@@ -270,6 +284,7 @@ func _run() -> void:
 				ok = false
 		check(ok and f.is_solved(), "floor %d opens by its answer, on foot (%d s)" % [k, (Engine.get_physics_frames() - t0) / 60])
 		check(f.stones.all(func(s): return s.shape.disabled == s.wall), "floor %d: once open, every stone stays and every wall is gone" % k)
+		await talk()
 		await walk(f.global_position.x + (-80.0 if f.mirrored else 2180.0))
 		check(absf(f.at().x - 1050.0) > 1100.0, "floor %d: he walks out through the door" % k)
 		if k < WAYS.size() - 1:
@@ -282,8 +297,27 @@ func _run() -> void:
 		f = floor_of(k)
 		check(f.is_solved() and f.stones.all(func(s): return s.shape.disabled == s.wall), "floor %d: still open after a new start" % k)
 		check(f.holders.all(func(h): return not h.enabled), "floor %d: and its holders ask for nothing" % k)
+	if only in ["", "6"]:
+		await _ending(floor_of(6))
 	print("book 5: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed else 0)
+
+## the lighthouse is lit: the scrap before the great lamp ends the book
+func _ending(f: Node2D) -> void:
+	check(not PM.book(B).completed, "the book is not over before its scrap is read")
+	w.global_position = f.global_position + Vector2(2204, -632)
+	w.velocity = Vector2.ZERO
+	await frames(30)
+	await talk()
+	await press("interact")
+	await frames(6)
+	check(W.talking(), "the scrap can be read")
+	await talk()
+	check(PM.book(B).completed and not W.talking(), "read, it ends the book, and he can go on")
+	await walk(f.global_position.x + 2402.0)
+	var i: Node = W.get_node("Interactor")
+	await frames(3)
+	check(i.current == W.get_node("LastExit"), "the way back to the library is beside the lamp")
 
 func _rules(f: Node2D) -> void:
 	var first: Node2D = f.holders[1]
@@ -381,5 +415,26 @@ func _rules(f: Node2D) -> void:
 	g6.settle()
 	await frames(60)
 	check(gates.all(func(s): return g6.there(s)), "and they shut when the light goes")
+	# the last lighthouse
+	var g7 := floor_of(6)
+	var fire: Array = g7.holders.filter(func(h): return h.lit)
+	for h: Node2D in g7.holders:
+		h.lit = false
+	g7.settle()
+	await frames(2)
+	check(g7.clues.size() == 4 and not g7.clues.any(func(c): return c.enabled), "no drawing can be read in the dark")
+	g7.holders[-1].lit = true
+	g7.holders[-2].lit = true
+	g7.read(g7.clues[0])
+	check(not g7.is_solved(), "both lanterns burning do not light it while a drawing is unread")
+	for c: Node2D in g7.clues.slice(0, 3):
+		c.use(w)
+	check(not g7.is_solved(), "nor with three of the four")
+	g7.holders[-1].lit = false
+	g7.clues[3].use(w)
+	check(not g7.is_solved(), "nor with all four and one lantern")
+	await enter()
+	g7 = floor_of(6)
+	check(g7.clues.all(func(c): return c.read) and g7.holders.filter(func(h): return h.lit).size() == fire.size(), "what was read stays read after a new start, and the flames are back where they began")
 	PM.reset()
 	await enter()

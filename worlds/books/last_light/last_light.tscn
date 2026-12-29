@@ -11,7 +11,7 @@
 [node name="LastLight" type="Node2D"]
 script = ExtResource("1")
 book_id = &"wing2_book2"
-ground = Array[Rect2]([Rect2(-60, -3800, 60, 4800), Rect2(2800, -3800, 60, 4800), Rect2(0, 600, 350, 400), Rect2(2450, 600, 350, 400), Rect2(0, -100, 350, 100), Rect2(2450, -100, 90, 100), Rect2(2710, -100, 90, 100), Rect2(0, -800, 90, 100), Rect2(260, -800, 90, 100), Rect2(2450, -800, 350, 100), Rect2(0, -1500, 350, 100), Rect2(2450, -1500, 90, 100), Rect2(2710, -1500, 90, 100), Rect2(326, -2100, 24, 400), Rect2(0, -2200, 90, 100), Rect2(260, -2200, 90, 100), Rect2(2450, -2200, 350, 100), Rect2(2450, -2800, 24, 400), Rect2(0, -2900, 350, 100), Rect2(2450, -2900, 90, 100), Rect2(2710, -2900, 90, 100), Rect2(326, -3500, 24, 400), Rect2(0, -3600, 2800, 100), Rect2(2450, 0, 24, 400), Rect2(326, -700, 24, 400), Rect2(2450, -1400, 24, 400)])
+ground = Array[Rect2]([Rect2(-60, -4900, 60, 5900), Rect2(2800, -4900, 60, 5900), Rect2(0, 600, 350, 400), Rect2(2450, 600, 350, 400), Rect2(0, -100, 350, 100), Rect2(2450, -100, 90, 100), Rect2(2710, -100, 90, 100), Rect2(0, -800, 90, 100), Rect2(260, -800, 90, 100), Rect2(2450, -800, 350, 100), Rect2(0, -1500, 350, 100), Rect2(2450, -1500, 90, 100), Rect2(2710, -1500, 90, 100), Rect2(326, -2100, 24, 400), Rect2(0, -2200, 90, 100), Rect2(260, -2200, 90, 100), Rect2(2450, -2200, 350, 100), Rect2(2450, -2800, 24, 400), Rect2(0, -2900, 350, 100), Rect2(2450, -2900, 90, 100), Rect2(2710, -2900, 90, 100), Rect2(326, -3500, 24, 400), Rect2(0, -3600, 90, 100), Rect2(260, -3600, 90, 100), Rect2(2450, -4230, 350, 730), Rect2(2450, -4620, 24, 190), Rect2(0, -4720, 2800, 100), Rect2(2450, 0, 24, 400), Rect2(326, -700, 24, 400), Rect2(2450, -1400, 24, 400)])
 sky_colour = Color(0.02, 0.05, 0.07, 1)
 width = 2800.0
 
@@ -24,7 +24,7 @@ position = Vector2(80, 600)
 
 [node name="LastExit" type="Node2D" parent="."]
 script = ExtResource("6")
-position = Vector2(170, -2900)
+position = Vector2(2752, -4230)
 
 [node name="Floor0" type="Node2D" parent="."]
 script = ExtResource("9")
@@ -107,6 +107,24 @@ map = "...##ssss########ssss##...ss##
 2 11x0 17x0 11x1 14x1 23x0 3x0 28x0
 statue 9"
 
+[node name="Floor6" type="Node2D" parent="."]
+script = ExtResource("9")
+position = Vector2(350, -3600)
+place = 6
+levels = 4
+doors = 2
+topic = "promise"
+map = "...#####..##sss######sss######
+
+...##########ss..sss#####...##
+     +
+...##############ssss......###
+      +  + |
+#########sss##########sss..sss
+    +        |  +
+3 14x0 20x0 17x0 4x1 9x2 21x2 16x1 25x3 28x3
+clue 3x0 10x1 3x2 20x3"
+
 [node name="Wanderer" parent="." instance=ExtResource("2")]
 position = Vector2(200, 598)
 
@@ -114,7 +132,7 @@ position = Vector2(200, 598)
 process_callback = 0
 position = Vector2(0, -60)
 limit_left = 0
-limit_top = -3600
+limit_top = -4720
 limit_bottom = 1000
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
