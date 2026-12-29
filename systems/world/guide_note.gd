@@ -18,7 +18,10 @@ func is_read() -> bool:
 
 func use(by: Node) -> void:
 	ProgressManager.set_event(WorldManager.current_id(), "guide_" + topic, true)
-	get_parent().call("_say", DialogueLines.GUIDE[topic])
+	var teller := get_parent()                  # the place it is pinned in, or else the book, says it
+	while not teller.has_method("_say") and not teller.has_method("say"):
+		teller = teller.get_parent()
+	teller.call("_say" if teller.has_method("_say") else "say", DialogueLines.GUIDE[topic])
 	used.emit(by)
 
 func _process(delta: float) -> void:

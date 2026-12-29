@@ -11,10 +11,11 @@ const GOLD := Color(0.97, 0.74, 0.44)
 @export var view := Vector2.ZERO              ## the camera's left and right limits there
 @export var items: PackedStringArray = []     ## the hidden pages it waits for
 @export var needs := ""                       ## the puzzle it waits for
+@export var says := "ادخل"
 var _t := 0.0
 
 func _ready() -> void:
-	prompt = "ادخل"
+	prompt = says
 	reach = 34.0
 	enabled = is_open()
 

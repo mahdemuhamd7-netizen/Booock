@@ -1,5 +1,6 @@
 [gd_scene load_steps=12 format=3]
 
+[ext_resource type="Script" path="res://worlds/books/way_between.gd" id="wb"]
 [ext_resource type="Script" path="res://worlds/books/last_letter/last_letter.gd" id="1"]
 [ext_resource type="Script" path="res://effects/fx.gd" id="3"]
 [ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
@@ -14,9 +15,11 @@
 [node name="LastLetter" type="Node2D"]
 script = ExtResource("1")
 book_id = &"wing3_book3"
-ground = Array[Rect2]([Rect2(-60, -900, 60, 1900), Rect2(13120, -900, 60, 1900), Rect2(0, 600, 13120, 400), Rect2(13200, -400, 60, 1400), Rect2(13260, 600, 1280, 400), Rect2(14540, -400, 140, 1400), Rect2(14680, 600, 1360, 400), Rect2(16040, -400, 60, 1400)])
+ground = Array[Rect2]([Rect2(-60, -1080, 60, 2080), Rect2(14620, -1080, 60, 2080), Rect2(0, 600, 4200, 400), Rect2(4200, 280, 3820, 720), Rect2(8020, -40, 3400, 1040), Rect2(11420, 280, 2340, 720), Rect2(13760, -40, 860, 1040), Rect2(14700, -400, 60, 1400), Rect2(14760, 600, 1280, 400), Rect2(16040, -400, 140, 1400), Rect2(16180, 600, 1360, 400), Rect2(17540, -400, 60, 1400)])
 sky_colour = Color(0.36, 0.24, 0.4, 1)
-width = 13120.0
+width = 14620.0
+landmark = "office"
+landmark_tint = Color(0.5, 0.36, 0.44, 1)
 
 [node name="Entry" type="Marker2D" parent="."]
 position = Vector2(200, 598)
@@ -26,15 +29,15 @@ position = Vector2(80, 600)
 script = ExtResource("6")
 
 [node name="LastExit" type="Node2D" parent="."]
-position = Vector2(13050, 600)
+position = Vector2(14550, -40)
 script = ExtResource("6")
 
 [node name="PostOffice" type="Node2D" parent="."]
-position = Vector2(12720, 600)
+position = Vector2(14220, -40)
 script = ExtResource("10")
 
 [node name="Hall0" type="Node2D" parent="."]
-position = Vector2(420, 600)
+position = Vector2(540, 600)
 script = ExtResource("9")
 key = "one_fold"
 title = "طية واحدة"
@@ -53,7 +56,7 @@ left 2 2 0
 right 2 5 0"
 
 [node name="Hall1" type="Node2D" parent="."]
-position = Vector2(2120, 600)
+position = Vector2(2240, 600)
 script = ExtResource("9")
 key = "two_folds"
 title = "طيتان"
@@ -76,7 +79,7 @@ left 2 1 0
 right 2 4 0"
 
 [node name="Hall2" type="Node2D" parent="."]
-position = Vector2(3820, 600)
+position = Vector2(4260, 280)
 script = ExtResource("9")
 key = "missing_line"
 title = "السطر الناقص"
@@ -104,7 +107,7 @@ page_key = "letter_line_page"
 page_column = 12
 
 [node name="Hall3" type="Node2D" parent="."]
-position = Vector2(5520, 600)
+position = Vector2(6060, 280)
 script = ExtResource("9")
 key = "wet_ink"
 title = "الحبر الرطب"
@@ -129,7 +132,7 @@ tab 2 11 1
 right 2 12 1"
 
 [node name="Hall4" type="Node2D" parent="."]
-position = Vector2(7220, 600)
+position = Vector2(8080, -40)
 script = ExtResource("9")
 key = "envelope"
 title = "الظرف"
@@ -159,7 +162,7 @@ right 2 8 1
 tab 2 13 0"
 
 [node name="Hall5" type="Node2D" parent="."]
-position = Vector2(8920, 600)
+position = Vector2(9780, -40)
 script = ExtResource("9")
 key = "crowded_folds"
 title = "طيات متزاحمة"
@@ -185,7 +188,7 @@ tab 2 1 1
 tab 2 13 0"
 
 [node name="Hall6" type="Node2D" parent="."]
-position = Vector2(10620, 600)
+position = Vector2(11800, 280)
 script = ExtResource("9")
 key = "whole_letter"
 title = "الرسالة كاملة"
@@ -216,7 +219,7 @@ page_key = "letter_last_page"
 page_column = 6
 
 [node name="SecretRoom" type="Node2D" parent="."]
-position = Vector2(14680, 600)
+position = Vector2(16180, 600)
 script = ExtResource("alt")
 key = "letter_pile"
 title = "رسالة في راحة اليد"
@@ -227,7 +230,7 @@ squares = 8
 pile = [6, 2, 0, 1, 3, 7, 4, 5]
 
 [node name="Aside" type="Node2D" parent="."]
-position = Vector2(13260, 600)
+position = Vector2(14760, 600)
 script = ExtResource("alt")
 key = "pierced"
 title = "الثقب"
@@ -236,43 +239,83 @@ squares = 9
 holes = "o.oo.ooo."
 
 [node name="AsideDoor" type="Node2D" parent="."]
-position = Vector2(8870, 600)
+position = Vector2(9730, -40)
 script = ExtResource("wd")
-to = Vector2(13320, 598)
-view = Vector2(13260, 14540)
+to = Vector2(14820, 598)
+view = Vector2(14760, 16040)
 
 [node name="AsideBack" type="Node2D" parent="."]
-position = Vector2(13320, 600)
+position = Vector2(14820, 600)
 script = ExtResource("wd")
-to = Vector2(8870, 598)
-view = Vector2(0, 13120)
+to = Vector2(9730, -42)
+view = Vector2(0, 14620)
 
 [node name="AsideOut" type="Node2D" parent="."]
-position = Vector2(14480, 600)
+position = Vector2(15980, 600)
 script = ExtResource("wd")
-to = Vector2(10570, 598)
-view = Vector2(0, 13120)
+to = Vector2(11750, 278)
+view = Vector2(0, 14620)
 needs = "pierced"
 
 [node name="AsideIn" type="Node2D" parent="."]
-position = Vector2(10570, 600)
+position = Vector2(11750, 280)
 script = ExtResource("wd")
-to = Vector2(14480, 598)
-view = Vector2(13260, 14540)
+to = Vector2(15980, 598)
+view = Vector2(14760, 16040)
 needs = "pierced"
 
 [node name="SealedDoor" type="Node2D" parent="."]
 position = Vector2(330, 600)
 script = ExtResource("wd")
-to = Vector2(14730, 598)
-view = Vector2(14680, 16040)
+to = Vector2(16230, 598)
+view = Vector2(16180, 17540)
 items = PackedStringArray("letter_line_page", "letter_last_page")
 
 [node name="SealedBack" type="Node2D" parent="."]
-position = Vector2(14730, 600)
+position = Vector2(16230, 600)
 script = ExtResource("wd")
 to = Vector2(330, 598)
-view = Vector2(0, 13120)
+view = Vector2(0, 14620)
+
+[node name="Way0" type="Node2D" parent="."]
+position = Vector2(3880, 600)
+script = ExtResource("wb")
+rise = -320.0
+kind = 1
+
+[node name="Way1" type="Node2D" parent="."]
+position = Vector2(7700, 280)
+script = ExtResource("wb")
+rise = -320.0
+kind = 1
+
+[node name="Way2" type="Node2D" parent="."]
+position = Vector2(11420, -40)
+script = ExtResource("wb")
+rise = 320.0
+kind = 1
+
+[node name="Way3" type="Node2D" parent="."]
+position = Vector2(13440, 280)
+script = ExtResource("wb")
+rise = -320.0
+kind = 1
+
+[node name="ShortIn" type="Node2D" parent="."]
+position = Vector2(430, 600)
+script = ExtResource("wd")
+to = Vector2(5940, 278)
+view = Vector2(0, 14620)
+needs = "missing_line"
+says = "الطريق المختصر"
+
+[node name="ShortOut" type="Node2D" parent="."]
+position = Vector2(5940, 280)
+script = ExtResource("wd")
+to = Vector2(430, 598)
+view = Vector2(0, 14620)
+needs = "missing_line"
+says = "الطريق المختصر"
 
 [node name="Wanderer" parent="." instance=ExtResource("2")]
 position = Vector2(200, 598)
@@ -281,7 +324,7 @@ position = Vector2(200, 598)
 process_callback = 0
 position = Vector2(0, -60)
 limit_left = 0
-limit_top = -340
+limit_top = -980
 limit_bottom = 1000
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0

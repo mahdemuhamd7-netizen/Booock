@@ -222,7 +222,7 @@ func _rules() -> void:
 	for i in 6:
 		f.touch(1 if f.chosen != 1 and f.of_world[1] != f.of_world[f.chosen] else f.of_world.find(1 - f.of_world[f.chosen]))
 	await frames(200)
-	check(f.white == 0 and at(f).x < f.LEFT and w.global_position.y > 560.0, "it has him: the room is white again and he stands before it")
+	check(f.white == 0 and at(f).x < f.LEFT and f.position.y - w.global_position.y < 40.0, "it has him: the room is white again and he stands before it")
 	f.touch(0)
 	await walk(f.global_position.x - 80.0)
 	await frames(4)

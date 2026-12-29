@@ -4,7 +4,6 @@ extends BookWorld
 ## (docs/BOOK7_LOST_NAMES.md). The narrator's lines are the story file's own sentences.
 
 const ART := "res://worlds/books/lost_names/art/%s.png"
-const FIRST := 420.0           # where the first hall begins, and from each to the next
 const STEP := 1700.0
 const LAST := 6
 
@@ -37,8 +36,15 @@ func _stones(n: Node2D, k: float, tint: Color, to: float, clear: Callable) -> vo
 	while x < to:
 		var i := rng.randi_range(0, 3)
 		if clear.call(x):
-			Painted.stand(n, Painted.of(ART, "stone%d" % i), Vector2(x, 604), [190.0, 270.0, 150.0, 330.0][i] * k, tint, rng.randf() < 0.5)
+			Painted.stand(n, Painted.of(ART, "stone%d" % i), Vector2(x, 604.0 if n != self else floor_at(x) + 4.0), [190.0, 270.0, 150.0, 330.0][i] * k, tint, rng.randf() < 0.5)
 		x += rng.randf_range(110.0, 260.0)
+
+## where a tablet may stand on his own floor: not in a hall, nor where the floor rises or drops
+func _clear(x: float) -> bool:
+	for h in _halls:
+		if x > h.position.x and x < h.position.x + STEP - 130.0:
+			return false
+	return _ways.all(func(w): return x < w.position.x - 60.0 or x > w.position.x + WayBetween.WIDE + 60.0)
 
 func region() -> Strata.Kind:
 	return Strata.Kind.TABLETS
@@ -86,7 +92,7 @@ func end() -> void:
 
 ## which hall he is in
 func place() -> int:
-	return clampi(floori((wanderer.global_position.x - FIRST) / STEP), -1, LAST)
+	return mini(hall_at(wanderer.global_position.x, STEP), LAST)
 
 func _process(_delta: float) -> void:
 	if wanderer.global_position.x > width or not wanderer.is_on_floor():
@@ -99,14 +105,17 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	_stones(self, 1.0, Color(0.85, 0.75, 0.74), width, func(x): return x < FIRST or fposmod(x - FIRST, STEP) > STEP - 130.0)
-	draw_polygon(PackedVector2Array([Vector2(0, 340), Vector2(width, 340), Vector2(width, 600), Vector2(0, 600)]), PackedColorArray([Color(0.75, 0.5, 0.45, 0), Color(0.75, 0.5, 0.45, 0), Color(0.62, 0.4, 0.38, 0.5), Color(0.62, 0.4, 0.38, 0.5)]))
+	_stones(self, 1.0, Color(0.85, 0.75, 0.74), width, _clear)
+	for r in ground:
+		if r.size.x > 60.0 and r.end.x <= width:
+			var y := r.position.y
+			draw_polygon(PackedVector2Array([Vector2(r.position.x, y - 260), Vector2(r.end.x, y - 260), Vector2(r.end.x, y), Vector2(r.position.x, y)]), PackedColorArray([Color(0.75, 0.5, 0.45, 0), Color(0.75, 0.5, 0.45, 0), Color(0.62, 0.4, 0.38, 0.5), Color(0.62, 0.4, 0.38, 0.5)]))
 	for h: Node in get_children():                 # behind each hall its great shelf
 		if h is NamesHall and h.pages == 0:
 			var left: float = h.position.x + h.first - NamesHall.WIDE * 0.5 - 24.0
 			var up: float = NamesHall.ROW * h.rows + 10.0
-			Painted.tile(self, Painted.of(ART, "slab"), Rect2(left, 600 - up, NamesHall.WIDE * h.cols + 48.0, up), Color(0.62, 0.58, 0.6))
-			Painted.slab(self, Rect2(left - 10, 600 - up - 14, NamesHall.WIDE * h.cols + 68.0, 14), Color(0.5, 0.36, 0.34))
+			Painted.tile(self, Painted.of(ART, "slab"), Rect2(left, h.position.y - up, NamesHall.WIDE * h.cols + 48.0, up), Color(0.62, 0.58, 0.6))
+			Painted.slab(self, Rect2(left - 10, h.position.y - up - 14, NamesHall.WIDE * h.cols + 68.0, 14), Color(0.5, 0.36, 0.34))
 	for r in ground:
 		if r.size.x > 60.0:
 			Strata.lay(self, r, region())

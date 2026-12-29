@@ -5,7 +5,6 @@ extends BookWorld
 ## The narrator's lines are the story file's own sentences.
 
 const ART := "res://worlds/books/last_letter/art/%s.png"
-const FIRST := 420.0
 const STEP := 1700.0
 const LAST := 6
 
@@ -86,7 +85,7 @@ func end() -> void:
 		_done = true
 
 func place() -> int:
-	return clampi(floori((wanderer.global_position.x - FIRST) / STEP), -1, LAST)
+	return mini(hall_at(wanderer.global_position.x, STEP), LAST)
 
 func _process(_delta: float) -> void:
 	if wanderer.global_position.x > width or not wanderer.is_on_floor():

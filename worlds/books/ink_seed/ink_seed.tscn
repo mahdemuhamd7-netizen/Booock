@@ -1,5 +1,6 @@
 [gd_scene load_steps=12 format=3]
 
+[ext_resource type="Script" path="res://worlds/books/way_between.gd" id="wb"]
 [ext_resource type="Script" path="res://worlds/books/ink_seed/ink_seed.gd" id="1"]
 [ext_resource type="Script" path="res://effects/fx.gd" id="3"]
 [ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
@@ -14,9 +15,11 @@
 [node name="InkSeed" type="Node2D"]
 script = ExtResource("1")
 book_id = &"wing6_book3"
-ground = Array[Rect2]([Rect2(-60, -900, 60, 1900), Rect2(14320, -900, 60, 1900), Rect2(0, 600, 14320, 400), Rect2(14400, -400, 60, 1400), Rect2(14460, 600, 1280, 400), Rect2(15740, -400, 140, 1400), Rect2(15880, 600, 1360, 400), Rect2(17240, -400, 60, 1400)])
+ground = Array[Rect2]([Rect2(-60, -1280, 60, 2280), Rect2(16140, -1280, 60, 2280), Rect2(0, 600, 2400, 400), Rect2(2400, 320, 3520, 680), Rect2(5920, 40, 3300, 960), Rect2(9220, 320, 2240, 680), Rect2(11460, 40, 3520, 960), Rect2(14980, -240, 1160, 1240), Rect2(16220, -400, 60, 1400), Rect2(16280, 600, 1280, 400), Rect2(17560, -400, 140, 1400), Rect2(17700, 600, 1360, 400), Rect2(19060, -400, 60, 1400)])
 sky_colour = Color(0.045, 0.06, 0.15, 1)
-width = 14320.0
+width = 16140.0
+landmark = "heart_door"
+landmark_tint = Color(0.24, 0.28, 0.48, 1)
 
 [node name="Entry" type="Marker2D" parent="."]
 position = Vector2(200, 598)
@@ -26,18 +29,18 @@ position = Vector2(80, 600)
 script = ExtResource("6")
 
 [node name="LastExit" type="Node2D" parent="."]
-position = Vector2(14250, 600)
+position = Vector2(16070, -240)
 script = ExtResource("6")
 
 [node name="HeartDoor" type="Node2D" parent="."]
-position = Vector2(13260, 600)
+position = Vector2(15080, -240)
 script = ExtResource("10")
 key = "heart_door"
 title = "طريق القلب"
 length = 900.0
 
 [node name="Hall0" type="Node2D" parent="."]
-position = Vector2(420, 600)
+position = Vector2(540, 600)
 script = ExtResource("9")
 key = "seed_first"
 title = "مرآة وبحر"
@@ -55,7 +58,7 @@ seeds 01"
 gives = 2
 
 [node name="Hall1" type="Node2D" parent="."]
-position = Vector2(2020, 600)
+position = Vector2(2460, 320)
 script = ExtResource("9")
 key = "seed_shadow"
 title = "الظل يحمل"
@@ -73,7 +76,7 @@ seeds 012"
 gives = 3
 
 [node name="Hall2" type="Node2D" parent="."]
-position = Vector2(3620, 600)
+position = Vector2(4060, 320)
 script = ExtResource("9")
 key = "seed_letter"
 title = "الرسالة المطوية"
@@ -95,7 +98,7 @@ page_key = "origin_page"
 page_column = 9
 
 [node name="Hall3" type="Node2D" parent="."]
-position = Vector2(5220, 600)
+position = Vector2(6080, 40)
 script = ExtResource("9")
 key = "seed_wheel"
 title = "ثلاث خطوات"
@@ -115,7 +118,7 @@ seeds 01234"
 gives = 5
 
 [node name="Hall4" type="Node2D" parent="."]
-position = Vector2(6820, 600)
+position = Vector2(7680, 40)
 script = ExtResource("9")
 key = "seed_garden"
 title = "ما ينبت فوقه"
@@ -135,7 +138,7 @@ seeds 012345"
 gives = 6
 
 [node name="Hall5" type="Node2D" parent="."]
-position = Vector2(8420, 600)
+position = Vector2(9600, 320)
 script = ExtResource("9")
 key = "seed_yesterday"
 title = "كما كانت بالأمس"
@@ -154,7 +157,7 @@ seeds 0123456"
 gives = 7
 
 [node name="Hall6" type="Node2D" parent="."]
-position = Vector2(10020, 600)
+position = Vector2(11520, 40)
 script = ExtResource("9")
 key = "seed_sleep"
 title = "المدينة تغوص"
@@ -177,7 +180,7 @@ page_key = "question_page"
 page_column = 7
 
 [node name="Hall7" type="Node2D" parent="."]
-position = Vector2(11620, 600)
+position = Vector2(13120, 40)
 script = ExtResource("9")
 key = "seed_origin"
 title = "أصل الكتابة"
@@ -199,7 +202,7 @@ base 10"
 gives = 8
 
 [node name="SecretRoom" type="Node2D" parent="."]
-position = Vector2(15880, 600)
+position = Vector2(17700, 600)
 script = ExtResource("alt")
 key = "shards_ten"
 title = "عشر شذرات"
@@ -211,7 +214,7 @@ against = PackedStringArray("15", "05", "57", "67")
 answer = PackedInt32Array(0, 1, 2, 1, 2, 2, 0, 1, 1, 2)
 
 [node name="Aside" type="Node2D" parent="."]
-position = Vector2(14460, 600)
+position = Vector2(16280, 600)
 script = ExtResource("alt")
 key = "shards_seven"
 title = "شذرات متعارضة"
@@ -221,43 +224,94 @@ against = PackedStringArray("01", "15")
 answer = PackedInt32Array(0, 1, 1, 1, 2, 0, 1)
 
 [node name="AsideDoor" type="Node2D" parent="."]
-position = Vector2(6770, 600)
+position = Vector2(7630, 40)
 script = ExtResource("wd")
-to = Vector2(14520, 598)
-view = Vector2(14460, 15740)
+to = Vector2(16340, 598)
+view = Vector2(16280, 17560)
 
 [node name="AsideBack" type="Node2D" parent="."]
-position = Vector2(14520, 600)
+position = Vector2(16340, 600)
 script = ExtResource("wd")
-to = Vector2(6770, 598)
-view = Vector2(0, 14320)
+to = Vector2(7630, 38)
+view = Vector2(0, 16140)
 
 [node name="AsideOut" type="Node2D" parent="."]
-position = Vector2(15680, 600)
+position = Vector2(17500, 600)
 script = ExtResource("wd")
-to = Vector2(8370, 598)
-view = Vector2(0, 14320)
+to = Vector2(9550, 318)
+view = Vector2(0, 16140)
 needs = "shards_seven"
 
 [node name="AsideIn" type="Node2D" parent="."]
-position = Vector2(8370, 600)
+position = Vector2(9550, 320)
 script = ExtResource("wd")
-to = Vector2(15680, 598)
-view = Vector2(14460, 15740)
+to = Vector2(17500, 598)
+view = Vector2(16280, 17560)
 needs = "shards_seven"
 
 [node name="SealedDoor" type="Node2D" parent="."]
 position = Vector2(330, 600)
 script = ExtResource("wd")
-to = Vector2(15930, 598)
-view = Vector2(15880, 17240)
+to = Vector2(17750, 598)
+view = Vector2(17700, 19060)
 items = PackedStringArray("origin_page", "question_page")
 
 [node name="SealedBack" type="Node2D" parent="."]
-position = Vector2(15930, 600)
+position = Vector2(17750, 600)
 script = ExtResource("wd")
 to = Vector2(330, 598)
-view = Vector2(0, 14320)
+view = Vector2(0, 16140)
+
+[node name="Way0" type="Node2D" parent="."]
+position = Vector2(2080, 600)
+script = ExtResource("wb")
+rise = -280.0
+kind = 2
+tint = Color(0.5, 0.62, 1.0, 1)
+
+[node name="Way1" type="Node2D" parent="."]
+position = Vector2(5600, 320)
+script = ExtResource("wb")
+rise = -280.0
+kind = 2
+tint = Color(0.5, 0.62, 1.0, 1)
+
+[node name="Way2" type="Node2D" parent="."]
+position = Vector2(9220, 40)
+script = ExtResource("wb")
+rise = 280.0
+kind = 2
+tint = Color(0.5, 0.62, 1.0, 1)
+
+[node name="Way3" type="Node2D" parent="."]
+position = Vector2(11140, 320)
+script = ExtResource("wb")
+rise = -280.0
+kind = 2
+tint = Color(0.5, 0.62, 1.0, 1)
+
+[node name="Way4" type="Node2D" parent="."]
+position = Vector2(14660, 40)
+script = ExtResource("wb")
+rise = -280.0
+kind = 2
+tint = Color(0.5, 0.62, 1.0, 1)
+
+[node name="ShortIn" type="Node2D" parent="."]
+position = Vector2(430, 600)
+script = ExtResource("wd")
+to = Vector2(5960, 38)
+view = Vector2(0, 16140)
+needs = "seed_letter"
+says = "الطريق المختصر"
+
+[node name="ShortOut" type="Node2D" parent="."]
+position = Vector2(5960, 40)
+script = ExtResource("wd")
+to = Vector2(430, 598)
+view = Vector2(0, 16140)
+needs = "seed_letter"
+says = "الطريق المختصر"
 
 [node name="Wanderer" parent="." instance=ExtResource("2")]
 position = Vector2(200, 598)
@@ -266,7 +320,7 @@ position = Vector2(200, 598)
 process_callback = 0
 position = Vector2(0, -60)
 limit_left = 0
-limit_top = -340
+limit_top = -1180
 limit_bottom = 1000
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0

@@ -194,6 +194,22 @@ script = ExtResource("wd")
 to = Vector2(290, -2902)
 view = Vector2(0, 2800)
 
+[node name="ShortIn" type="Node2D" parent="."]
+position = Vector2(190, 600)
+script = ExtResource("wd")
+to = Vector2(225, -2202)
+view = Vector2(0, 2800)
+needs = "ice"
+says = "الطريق المختصر"
+
+[node name="ShortOut" type="Node2D" parent="."]
+position = Vector2(225, -2200)
+script = ExtResource("wd")
+to = Vector2(190, 598)
+view = Vector2(0, 2800)
+needs = "ice"
+says = "الطريق المختصر"
+
 [node name="Wanderer" parent="." instance=ExtResource("2")]
 position = Vector2(200, 598)
 

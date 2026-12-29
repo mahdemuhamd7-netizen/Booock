@@ -1,5 +1,6 @@
 [gd_scene load_steps=12 format=3]
 
+[ext_resource type="Script" path="res://worlds/books/way_between.gd" id="wb"]
 [ext_resource type="Script" path="res://worlds/books/glass_kingdom/glass_kingdom.gd" id="1"]
 [ext_resource type="Script" path="res://effects/fx.gd" id="3"]
 [ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
@@ -14,9 +15,11 @@
 [node name="GlassKingdom" type="Node2D"]
 script = ExtResource("1")
 book_id = &"wing4_book1"
-ground = Array[Rect2]([Rect2(-60, -900, 60, 1900), Rect2(11720, -900, 60, 1900), Rect2(0, 600, 11720, 400), Rect2(11800, -400, 60, 1400), Rect2(11860, 600, 1280, 400), Rect2(13140, -400, 140, 1400), Rect2(13280, 600, 1360, 400), Rect2(14640, -400, 60, 1400)])
+ground = Array[Rect2]([Rect2(-60, -1400, 60, 2400), Rect2(13220, -1400, 60, 2400), Rect2(0, 600, 2300, 400), Rect2(2300, 360, 3320, 640), Rect2(5620, 120, 3420, 880), Rect2(9040, -120, 3320, 1120), Rect2(12360, -360, 860, 1360), Rect2(13300, -400, 60, 1400), Rect2(13360, 600, 1280, 400), Rect2(14640, -400, 140, 1400), Rect2(14780, 600, 1360, 400), Rect2(16140, -400, 60, 1400)])
 sky_colour = Color(0.07, 0.17, 0.26, 1)
-width = 11720.0
+width = 13220.0
+landmark = "palace"
+landmark_tint = Color(0.3, 0.5, 0.56, 1)
 
 [node name="Entry" type="Marker2D" parent="."]
 position = Vector2(200, 598)
@@ -26,15 +29,15 @@ position = Vector2(80, 600)
 script = ExtResource("6")
 
 [node name="LastExit" type="Node2D" parent="."]
-position = Vector2(11650, 600)
+position = Vector2(13150, -360)
 script = ExtResource("6")
 
 [node name="QueensPalace" type="Node2D" parent="."]
-position = Vector2(11320, 600)
+position = Vector2(12820, -360)
 script = ExtResource("10")
 
 [node name="Hall0" type="Node2D" parent="."]
-position = Vector2(420, 600)
+position = Vector2(540, 600)
 script = ExtResource("9")
 key = "one_light"
 title = "ضوء واحد"
@@ -52,7 +55,7 @@ step 1 11 0
 crank 2 2 0"
 
 [node name="Hall1" type="Node2D" parent="."]
-position = Vector2(1920, 600)
+position = Vector2(2360, 360)
 script = ExtResource("9")
 key = "two_lights"
 title = "ضوءان"
@@ -73,7 +76,7 @@ record 2 6 2
 crank 2 11 1"
 
 [node name="Hall2" type="Node2D" parent="."]
-position = Vector2(3420, 600)
+position = Vector2(3860, 360)
 script = ExtResource("9")
 key = "barrier"
 title = "حاجز من ضوء"
@@ -98,7 +101,7 @@ page_key = "glass_bridge_page"
 page_column = 6
 
 [node name="Hall3" type="Node2D" parent="."]
-position = Vector2(4920, 600)
+position = Vector2(5780, 120)
 script = ExtResource("9")
 key = "mixed_light"
 title = "لون من لونين"
@@ -121,7 +124,7 @@ record 2 3 2
 crank 2 11 1"
 
 [node name="Hall4" type="Node2D" parent="."]
-position = Vector2(6420, 600)
+position = Vector2(7280, 120)
 script = ExtResource("9")
 key = "under_glass"
 title = "زجاج تحت زجاج"
@@ -145,7 +148,7 @@ crank 2 1 1
 crank 2 10 0"
 
 [node name="Hall5" type="Node2D" parent="."]
-position = Vector2(7920, 600)
+position = Vector2(9100, -120)
 script = ExtResource("9")
 key = "records"
 title = "السجلات"
@@ -171,7 +174,7 @@ record 2 10 2
 crank 2 11 0"
 
 [node name="Hall6" type="Node2D" parent="."]
-position = Vector2(9420, 600)
+position = Vector2(10600, -120)
 script = ExtResource("9")
 key = "throne"
 title = "قاعة العرش"
@@ -200,7 +203,7 @@ page_key = "glass_last_page"
 page_column = 8
 
 [node name="SecretRoom" type="Node2D" parent="."]
-position = Vector2(13280, 600)
+position = Vector2(14780, 600)
 script = ExtResource("alt")
 key = "shadow_crown"
 title = "تاج يُرى بظله"
@@ -214,7 +217,7 @@ levers = [[-1, 1, -1], [1, 0, 1], [-1, 1, 0]]
 asked = [2, 0, 3]
 
 [node name="Aside" type="Node2D" parent="."]
-position = Vector2(11860, 600)
+position = Vector2(13360, 600)
 script = ExtResource("alt")
 key = "rose"
 title = "وردة من ثلاثة أقراص"
@@ -225,43 +228,83 @@ levers = [[1, 1, -1], [0, 2, 1], [1, 2, 0]]
 asked = [7, 1, 4]
 
 [node name="AsideDoor" type="Node2D" parent="."]
-position = Vector2(7870, 600)
+position = Vector2(9050, -120)
 script = ExtResource("wd")
-to = Vector2(11920, 598)
-view = Vector2(11860, 13140)
+to = Vector2(13420, 598)
+view = Vector2(13360, 14640)
 
 [node name="AsideBack" type="Node2D" parent="."]
-position = Vector2(11920, 600)
+position = Vector2(13420, 600)
 script = ExtResource("wd")
-to = Vector2(7870, 598)
-view = Vector2(0, 11720)
+to = Vector2(9050, -122)
+view = Vector2(0, 13220)
 
 [node name="AsideOut" type="Node2D" parent="."]
-position = Vector2(13080, 600)
+position = Vector2(14580, 600)
 script = ExtResource("wd")
-to = Vector2(9370, 598)
-view = Vector2(0, 11720)
+to = Vector2(10550, -122)
+view = Vector2(0, 13220)
 needs = "rose"
 
 [node name="AsideIn" type="Node2D" parent="."]
-position = Vector2(9370, 600)
+position = Vector2(10550, -120)
 script = ExtResource("wd")
-to = Vector2(13080, 598)
-view = Vector2(11860, 13140)
+to = Vector2(14580, 598)
+view = Vector2(13360, 14640)
 needs = "rose"
 
 [node name="SealedDoor" type="Node2D" parent="."]
 position = Vector2(330, 600)
 script = ExtResource("wd")
-to = Vector2(13330, 598)
-view = Vector2(13280, 14640)
+to = Vector2(14830, 598)
+view = Vector2(14780, 16140)
 items = PackedStringArray("glass_bridge_page", "glass_last_page")
 
 [node name="SealedBack" type="Node2D" parent="."]
-position = Vector2(13330, 600)
+position = Vector2(14830, 600)
 script = ExtResource("wd")
 to = Vector2(330, 598)
-view = Vector2(0, 11720)
+view = Vector2(0, 13220)
+
+[node name="Way0" type="Node2D" parent="."]
+position = Vector2(1980, 600)
+script = ExtResource("wb")
+rise = -240.0
+kind = 0
+
+[node name="Way1" type="Node2D" parent="."]
+position = Vector2(5300, 360)
+script = ExtResource("wb")
+rise = -240.0
+kind = 0
+
+[node name="Way2" type="Node2D" parent="."]
+position = Vector2(8720, 120)
+script = ExtResource("wb")
+rise = -240.0
+kind = 0
+
+[node name="Way3" type="Node2D" parent="."]
+position = Vector2(12040, -120)
+script = ExtResource("wb")
+rise = -240.0
+kind = 0
+
+[node name="ShortIn" type="Node2D" parent="."]
+position = Vector2(430, 600)
+script = ExtResource("wd")
+to = Vector2(5660, 118)
+view = Vector2(0, 13220)
+needs = "barrier"
+says = "الطريق المختصر"
+
+[node name="ShortOut" type="Node2D" parent="."]
+position = Vector2(5660, 120)
+script = ExtResource("wd")
+to = Vector2(430, 598)
+view = Vector2(0, 13220)
+needs = "barrier"
+says = "الطريق المختصر"
 
 [node name="Wanderer" parent="." instance=ExtResource("2")]
 position = Vector2(200, 598)
@@ -270,7 +313,7 @@ position = Vector2(200, 598)
 process_callback = 0
 position = Vector2(0, -60)
 limit_left = 0
-limit_top = -340
+limit_top = -1300
 limit_bottom = 1000
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
