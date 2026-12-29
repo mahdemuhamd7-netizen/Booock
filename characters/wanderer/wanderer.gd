@@ -18,6 +18,9 @@ const JUMP_CUT := 0.45
 const MAX_FALL := 900.0
 const COYOTE_TIME := 0.10
 const JUMP_BUFFER := 0.12
+const ACT_BUFFER := 0.15         # a slash or a dash asked for a moment too soon waits this long for its turn
+const CORNER := 8.0              # a ceiling's edge no further over him than this lets his jump by
+const AHEAD_PX := 80.0           # how far before him the view runs
 const DASH_SPEED := 620.0
 const POGO_SPEED := 560.0        # bounce when the downward slash hits something
 const DASH_COOLDOWN := 0.45
@@ -45,6 +48,8 @@ var frozen := false:
 		frozen = v
 		if v:
 			_buffer = 0.0
+			_slash_in = 0.0
+			_dash_in = 0.0
 var facing := 1
 ## the dash is an earned ability; worlds set this from the Ability Manager (scenes without one keep it)
 var dash_unlocked := true
@@ -54,6 +59,9 @@ var pogo_at := Vector2.ZERO   # where the last downward slash met what it bounce
 
 var _coyote := 0.0
 var _buffer := 0.0
+var _slash_in := 0.0          # a slash and a dash asked for, and how long they still wait
+var _dash_in := 0.0
+var _leapt := false           # rising by his own jump, so letting go of it cuts it short
 var _was_on_floor := false
 var _timer := 0.0
 var _dash_cool := 0.0
@@ -97,7 +105,8 @@ const LOOK_DOWN_PX := 240.0
 var looking_down := false
 var _down_for := 0.0
 var look_px := 0.0            ## how far below his eyes the camera is looking now
-var _cam_y := NAN
+var _cam_at := Vector2(NAN, 0)
+var _ahead := 0.0
 
 func _look_below(delta: float, dir: float, on_floor: bool) -> void:
 	var want := not frozen and on_floor and dir == 0.0 and Input.is_action_pressed("move_down") \
@@ -108,9 +117,14 @@ func _look_below(delta: float, dir: float, on_floor: bool) -> void:
 	# the camera rides lower on its arm; its own offset stays free for the places that set it
 	var cam := get_node_or_null("Camera") as Camera2D
 	if cam:
-		if is_nan(_cam_y):
-			_cam_y = cam.position.y
-		cam.position.y = _cam_y + look_px
+		if is_nan(_cam_at.x):
+			_cam_at = cam.position
+		# it runs on before him to show what he is coming to, stays there when he stops, and comes back for a talk
+		if frozen:
+			_ahead = move_toward(_ahead, 0.0, delta * 160.0)
+		elif dir != 0.0:
+			_ahead = move_toward(_ahead, signf(dir) * AHEAD_PX, delta * 160.0)
+		cam.position = _cam_at + Vector2(_ahead, look_px)
 
 @onready var hitbox: Area2D = $Hitbox
 @onready var hit_shape: CollisionShape2D = $Hitbox/Shape
@@ -149,23 +163,33 @@ func _physics_process(delta: float) -> void:
 		_air_dash = true
 
 	_coyote = COYOTE_TIME if on_floor else _coyote - delta
-	_buffer -= delta
+	if state != State.DASH:       # what is asked for during a dash waits for its end
+		_buffer -= delta
+		_slash_in -= delta
+	_dash_in -= delta
 	if not frozen and Input.is_action_just_pressed("jump"):
 		if on_floor and Input.is_action_pressed("move_down") and _drop_through():
 			_coyote = 0.0
 		else:
 			_buffer = JUMP_BUFFER
+	if not frozen:
+		if Input.is_action_just_pressed("attack"):
+			_slash_in = ACT_BUFFER
+		if Input.is_action_just_pressed("dash"):
+			_dash_in = ACT_BUFFER
 
 	# actions that take over movement for a moment
 	if not frozen and state != State.DASH and state != State.INTERACT:
-		if dash_unlocked and Input.is_action_just_pressed("dash") and _dash_cool <= 0.0 and (on_floor or _air_dash):
+		if dash_unlocked and _dash_in > 0.0 and _dash_cool <= 0.0 and (on_floor or _air_dash):
 			if dir != 0.0:
 				_face(signf(dir))
 			_air_dash = on_floor
+			_dash_in = 0.0
+			_leapt = false
 			_dash_cool = DASH_COOLDOWN
 			_timer = DASH_TIME
 			_set_state(State.DASH)
-		elif Input.is_action_just_pressed("attack") and state != State.ATTACK:
+		elif _slash_in > 0.0 and state != State.ATTACK:
 			# a slash goes the way the stick is held, not the way he happened to face
 			if dir != 0.0:
 				_face(signf(dir))
@@ -176,6 +200,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				attack_aim = Aim.SIDE
 			_pogo_done = false
+			_slash_in = 0.0
 			_timer = ATTACK_TIME if attack_aim != Aim.DOWN else ATTACK_DOWN_TIME
 			_set_state(State.ATTACK)
 
@@ -195,9 +220,13 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -JUMP_SPEED * leap
 		_buffer = 0.0
 		_coyote = 0.0
+		_leapt = true
 		jumped.emit()
-	elif velocity.y < 0.0 and not frozen and Input.is_action_just_released("jump"):
+	elif velocity.y >= 0.0:
+		_leapt = false
+	elif _leapt and not frozen and Input.is_action_just_released("jump"):
 		velocity.y *= JUMP_CUT
+		_leapt = false
 
 	# always the running speed, on the ground and in the air (the player asked for running, not walking)
 	var top := RUN_SPEED
@@ -215,6 +244,8 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, dir * top, rate * delta)
 
 	var fall_speed := velocity.y
+	if velocity.y < 0.0:
+		_round_corner(delta)
 	_go()
 	if is_on_floor() and not _was_on_floor:
 		landed.emit(fall_speed)
@@ -234,6 +265,7 @@ func _physics_process(delta: float) -> void:
 			if a.is_in_group("pogo"):
 				_pogo_done = true
 				velocity.y = -POGO_SPEED
+				_leapt = false
 				_air_dash = true
 				_dash_cool = 0.0
 				pogo_at = a.global_position if a is PogoTarget else global_position
@@ -252,6 +284,18 @@ func on_thin_floor() -> bool:
 			return shape.one_way_collision
 	return false
 
+## Rising under the very edge of a ceiling, he slips to the open side of it instead of losing his jump.
+func _round_corner(delta: float) -> void:
+	var up := Vector2(0, velocity.y * fall * delta)
+	if not test_move(global_transform, up):
+		return
+	for k in range(2, int(CORNER) + 1, 2):
+		for side: float in [-1.0, 1.0]:
+			var by := Vector2(k * side, 0)
+			if not test_move(global_transform, by) and not test_move(global_transform.translated(by), up):
+				global_position += by
+				return
+
 ## Down and jump on a one-way floor drops through it. True if there was one to drop through.
 func _drop_through() -> bool:
 	for i in get_slide_collision_count():
@@ -261,7 +305,8 @@ func _drop_through() -> bool:
 			var body := c.get_collider() as PhysicsBody2D
 			add_collision_exception_with(body)
 			position.y += 2.0 * fall
-			get_tree().create_timer(0.3, true, true).timeout.connect(func(): if is_instance_valid(body): remove_collision_exception_with(body))
+			# only until he is under this board: the next one down may belong to the same body
+			get_tree().create_timer(0.15, true, true).timeout.connect(func(): if is_instance_valid(body): remove_collision_exception_with(body))
 			return true
 	return false
 

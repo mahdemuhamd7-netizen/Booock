@@ -105,7 +105,9 @@ func _in_stick_area(p: Vector2) -> bool:
 	return p.x < s.x * STICK_AREA.x and p.y > s.y * STICK_AREA.y
 
 func _move_stick(p: Vector2) -> void:
-	_stick_vec = ((p - _stick_base) / (STICK_R * size_by)).limit_length(1.0)
+	# the circle comes along with a thumb that goes past its edge, so turning back is always a short way
+	_stick_base = p - (p - _stick_base).limit_length(STICK_R * size_by)
+	_stick_vec = (p - _stick_base) / (STICK_R * size_by)
 	_sync()
 
 func _hit(pos: Vector2) -> String:
@@ -145,7 +147,13 @@ func _input(event: InputEvent) -> void:
 			_sync()
 	elif event is InputEventScreenDrag and event.index == _stick_id:
 		_move_stick(event.position)
+	elif event is InputEventScreenDrag and _touches.get(event.index, "") in SLIDES:
+		var b := _hit(event.position)
+		if b in SLIDES and b != _touches[event.index]:
+			_touches[event.index] = b
+			_sync()
 
+const SLIDES := ["jump", "attack", "dash"]      # a thumb may slide from one of these to another
 const ACTIONS := {"left": "move_left", "right": "move_right", "up": "move_up", "down": "move_down", "jump": "jump", "talk": "interact", "attack": "attack", "dash": "dash", "stop": "time_stop"}
 
 ## Presses exactly the actions whose buttons have at least one finger on them.

@@ -153,6 +153,8 @@ static func finery(what: Node, level: int) -> void:
 func shake(px: float) -> void:
 	if not shake_on:
 		return
+	if px >= 2.5 and px > _shake:
+		Input.vibrate_handheld(int(10.0 + px * 4.0))      # felt in the hand too, on a phone
 	_shake = maxf(_shake, px)
 
 func _shake_camera(delta: float) -> void:

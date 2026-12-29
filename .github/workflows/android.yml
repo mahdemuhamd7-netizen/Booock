@@ -41,6 +41,7 @@ jobs:
           godot --headless -s tests/test_restart_a.gd
           godot --headless -s tests/test_restart_b.gd
           godot --headless --fixed-fps 60 -s tests/test_resume.gd
+          godot --headless --fixed-fps 60 -s tests/test_feel.gd
       - name: Export APK
         shell: bash
         env:

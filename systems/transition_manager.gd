@@ -41,22 +41,22 @@ func open_book(screen_pos: Vector2, colour: Color) -> void:
 	_from = screen_pos
 	_colour = colour
 	Sound.play(&"book_open", null, 0.0)
-	await _run("rise", 0.7)
-	await _run("open", 0.9)
-	await _run("fill", 0.6)
+	await _run("rise", 0.5)
+	await _run("open", 0.7)
+	await _run("fill", 0.45)
 	_mode = "black"
 
 func reveal() -> void:
 	Sound.play(&"reveal", null, 0.0)
-	await _run("reveal", 0.8)
+	await _run("reveal", 0.6)
 	_mode = ""
 	_canvas.queue_redraw()
 
 func close_book(colour: Color) -> void:
 	_colour = colour
 	Sound.play(&"book_shut", null, 0.0)
-	await _run("close_ink", 0.6)
-	await _run("shut", 0.7)
+	await _run("close_ink", 0.45)
+	await _run("shut", 0.55)
 	_mode = "black"
 
 func _process(_delta: float) -> void:
