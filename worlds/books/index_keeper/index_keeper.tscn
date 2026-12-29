@@ -1,0 +1,62 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/index_keeper/index_keeper.gd" id="1"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://worlds/books/index_keeper/keeper_room.gd" id="9"]
+[ext_resource type="Script" path="res://worlds/books/index_keeper/three_places.gd" id="10"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+
+[node name="KeeperHall" type="Node2D"]
+script = ExtResource("1")
+book_id = &"wing6_book3"
+ground = Array[Rect2]([Rect2(-60, -900, 60, 1900), Rect2(2960, -900, 60, 1900), Rect2(0, 600, 2960, 400)])
+sky_colour = Color(0.09, 0.065, 0.07, 1)
+width = 2960.0
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(150, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+position = Vector2(70, 600)
+script = ExtResource("6")
+
+[node name="Hall" type="Node2D" parent="."]
+position = Vector2(160, 600)
+script = ExtResource("9")
+key = "index_keeper"
+title = "حارس الفهرس"
+length = 1500.0
+topics = PackedStringArray("keeper_laws", "keeper_blows")
+rounds = PackedStringArray("row ..###..###.#\nrow .#..##....#.\nrow ............\nrow #...#..#.#..\nbed 0 0\nbed 4 10\nbud 0 3\nbud 0 5\nseeds 1234567\nbase 0", "row .#.......##.\nrow ............\nrow ..#####.....\nrow ....##..#...\nbed 0 5\nbed 3 0\nbud 1 4\nbud 0 9\nseeds 0234567\nbase 1", "row .......##...\nrow ...#.#...#..\nrow ...........#\nrow ....#..##...\nbed 0 8\nbed 0 3\nbed 3 8\nbud 0 5\nbud 0 7\nseeds 013467\nbase 25", "row ..###.......\nrow #.#......###\nrow ............\nrow ##..#.......\nbed 0 3\nbed 2 5\nbed 4 3\nbud 4 11\nbud 0 7\nseeds 02457\nbase 316")
+
+[node name="Places" type="Node2D" parent="."]
+position = Vector2(1680, 600)
+script = ExtResource("10")
+key = "seed_planted"
+title = "قلب المكتبة"
+length = 1260.0
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(200, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = -340
+limit_bottom = 1000
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")

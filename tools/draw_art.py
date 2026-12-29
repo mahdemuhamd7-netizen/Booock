@@ -3880,10 +3880,30 @@ def ink_seed():
     for k, (col, mark) in enumerate((((0.40, 0.38, 0.50), mirrors), ((0.16, 0.42, 0.66), sea), ((0.44, 0.27, 0.62), shadow), ((0.66, 0.24, 0.24), letter), ((0.60, 0.42, 0.18), wheel), ((0.20, 0.50, 0.28), sprout), ((0.72, 0.50, 0.14), yesterday), ((0.15, 0.27, 0.48), sleep))):
         seed(k, col, mark)
 
+    p = Pic(96, 96, 1848)                                               # the seed of ink itself
+    p.shape([(48, 3), (66, 24), (82, 46), (80, 70), (64, 88), (48, 92), (32, 88), (16, 70), (14, 46), (30, 24)], (0.10, 0.11, 0.24), side=11)
+    p.line([(48, 84), (47, 60), (50, 34)], GOLD, 5)
+    for s in (-1, 1):
+        p.line([(48, 62), (48 + s * 12, 50), (48 + s * 18, 38)], GOLD, 4)
+        p.line([(48, 78), (48 + s * 14, 70), (48 + s * 22, 60)], GOLD, 4)
+    p.done(B18 + "seed_ink.png")
+    p = Pic(160, 200, 1849)                                             # a page with nothing on it yet
+    p.shape([(14, 12), (118, 8), (146, 38), (150, 188), (90, 192), (12, 186)], PAGE, side=9)
+    p.shape([(118, 8), (146, 38), (116, 40)], (0.74, 0.68, 0.58), side=0)
+    p.done(B18 + "page_bare.png")
+
     for k in range(3):
         p = Pic(96, 96, 1840 + k)
         p.shape([[(12, 16), (54, 4), (88, 24), (80, 78), (44, 92), (8, 66)], [(20, 6), (78, 10), (90, 56), (60, 90), (14, 82), (6, 40)], [(8, 28), (44, 6), (86, 16), (88, 66), (52, 90), (16, 80)]][k], c3(PAGE, 0.98), side=10)
         p.done(B18 + "shard%d.png" % k)
+
+    for k, (disc, mark) in enumerate((((0.30, 0.24, 0.22), (0.62, 0.46, 0.24)), ((0.98, 0.78, 0.38), (1.0, 0.97, 0.86)))):      # a seal of the index, shut and broken open
+        p = Pic(96, 110, 1850 + k)
+        p.shape([(28, 108), (34, 90), (62, 90), (68, 108)], (0.34, 0.26, 0.22), side=5)
+        p.shape(ring(48, 50, 40), disc, side=9)
+        p.line([(48 + 30 * np.cos(a), 50 + 30 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 40)], mark, 4)
+        p.shape([(48, 30), (62, 50), (48, 70), (34, 50)], mark, side=4)
+        p.done(B18 + ("seal_open.png" if k else "seal.png"))
 
     p = Pic(260, 300, 1845)                                             # the way to the heart of the library, grown over with roots
     p.shape([(20, 298), (20, 120)] + [(130 - 110 * np.cos(a), 120 - 108 * np.sin(a)) for a in np.linspace(0, np.pi, 24)] + [(240, 120), (240, 298)], (0.30, 0.25, 0.36), side=20)

@@ -40,7 +40,12 @@ func _ready() -> void:
 		wanderer.global_position = back
 		wanderer.reset_physics_interpolation()
 		wanderer.get_node("Camera").reset_smoothing.call_deferred()
-	$Dark.color = $Room.ambient_at(wanderer.global_position)
+	if AfterEnding.chosen() > 0:
+		var a := AfterEnding.new()
+		a.which = AfterEnding.chosen()
+		add_child(a)
+		move_child(a, $Props.get_index() + 1)
+	$Dark.color = $Room.ambient_at(wanderer.global_position) * AfterEnding.air()
 	_enter_zone()
 	wanderer.get_node("Camera").zoom = Vector2.ONE * $Room.zoom_at(wanderer.global_position)
 	if WorldManager.busy:
@@ -86,7 +91,7 @@ func _enter_zone() -> void:
 
 func _process(delta: float) -> void:
 	_enter_zone()
-	$Dark.color = $Dark.color.lerp($Room.ambient_at(wanderer.global_position), 1.0 - exp(-2.5 * delta))
+	$Dark.color = $Dark.color.lerp($Room.ambient_at(wanderer.global_position) * AfterEnding.air(), 1.0 - exp(-2.5 * delta))
 	# the camera stands back in the great hall and comes in close in the wings, gently
 	if not wanderer.frozen and not WorldManager.busy:
 		var cam: Camera2D = wanderer.get_node("Camera")
@@ -161,7 +166,7 @@ func start_talk() -> void:
 	_frame_talk(true)
 	keeper.face(wanderer.global_position.x)
 	keeper.talking = true
-	dialogue.open(DialogueLines.CHAPTER_1)
+	dialogue.open(DialogueLines.EPILOGUE if AfterEnding.chosen() > 0 else DialogueLines.CHAPTER_1)
 
 func _on_talk_finished() -> void:
 	# a short pause so the tap that closed the talk does not also jump or reopen it

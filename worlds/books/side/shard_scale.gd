@@ -93,6 +93,6 @@ func _shard(i: int, p: Vector2, k: float) -> void:
 		return
 	var n := weights[i]
 	for f in n / 5:
-		draw_line(p + Vector2(-17, 13 - f * 8), p + Vector2(17, 13 - f * 8), INK, 4.0)
+		draw_line(p + Vector2(-20 + f * 9, -15), p + Vector2(-20 + f * 9, 17), INK, 4.0)
 	for d in n % 5:
-		draw_circle(p + Vector2((d - (n % 5 - 1) * 0.5) * 10.0, -14), 3.6, INK)
+		draw_circle(p + Vector2(14, -14 + d * 10.0), 3.6, INK)

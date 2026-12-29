@@ -49,32 +49,7 @@ func _draw() -> void:
 	var nod := sin(_t * 0.7) * 0.6 + (1.0 if talking else 0.0) * sin(_t * 5.0) * 0.5
 	# turning narrows him for a moment instead of snapping
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(lerpf(0.6, 1.0, _turn), 1.0))
-	SoftGlow.paint(self, Vector2(0, -46), 92.0, Color(GOLD, 0.15))
-
-	# index marks drifting around him
-	for i in 4:
-		var a := _t * 0.35 + i * TAU / 4.0
-		var p := Vector2(cos(a) * 30.0, -58.0 + sin(a) * 9.0 + sin(_t + i) * 3.0)
-		var al := 0.35 + 0.35 * sin(_t * 1.3 + i * 2.0)
-		draw_line(p - Vector2(3, 0), p + Vector2(3, 0), GOLD * Color(1, 1, 1, al), 1.6, true)
-		draw_line(p + Vector2(-1, 3), p + Vector2(2, 3), GOLD * Color(1, 1, 1, al * 0.7), 1.2, true)
-
-	Painted.body(self, Painted.of("res://characters/people/art/%s.png", "keeper"), Vector2(0, 3), 105.0, f, func(u: float) -> Vector2:
-		return Vector2(0, (b + nod) * clampf((0.6 - u) / 0.3, 0.0, 1.0)))
-
-	# deep hood and the eyes inside it
-	var face := Vector2(8 * f, -69 + b + nod)
-	draw_circle(face, 5.6, Color(0.015, 0.013, 0.012))
-	draw_circle(face + Vector2(0.8 * f, -0.5), 3.4, Color(1.0, 0.86, 0.6, 0.1 + 0.04 * sin(_t * 2.0)))
-	draw_circle(face + Vector2(2.2 * f, -0.4), 1.0, Color(1.0, 0.86, 0.6, 0.9))
-	draw_circle(face + Vector2(-0.6 * f, -0.6), 0.8, Color(1.0, 0.86, 0.6, 0.6))
-
-	# closed book held to the chest
-	var bk := Vector2(13 * f, -44 + b * 0.6)
-	Painted.book(self, Rect2(bk - Vector2(5, 8), Vector2(10, 16)), BOOK)
-	for q: Vector2 in [Vector2(-6 * f, 4), Vector2(6 * f, -2)]:
-		Ink.diamond(self, bk + q, 3.4, Painted.LINE)
-		Ink.diamond(self, bk + q, 2.2, GOLD.lightened(0.4))
+	figure(self, f, _t, b, nod)
 	draw_set_transform(Vector2.ZERO)
 
 	if _prompt > 0.01:
@@ -84,3 +59,32 @@ func _draw() -> void:
 		draw_arc(Vector2(0, y), 13.0, 0, TAU, 24, Color(1, 1, 1, 0.85 * a), 1.5, true)
 		for i in 3:
 			draw_circle(Vector2(-5 + i * 5, y), 1.6, Color(1, 1, 1, a))
+
+## him, standing at the canvas's own middle, so that a larger hall can show him larger
+static func figure(c: CanvasItem, f: float, t: float, b: float, nod: float) -> void:
+	SoftGlow.paint(c, Vector2(0, -46), 92.0, Color(GOLD, 0.15))
+
+	# index marks drifting around him
+	for i in 4:
+		var a := t * 0.35 + i * TAU / 4.0
+		var p := Vector2(cos(a) * 30.0, -58.0 + sin(a) * 9.0 + sin(t + i) * 3.0)
+		var al := 0.35 + 0.35 * sin(t * 1.3 + i * 2.0)
+		c.draw_line(p - Vector2(3, 0), p + Vector2(3, 0), GOLD * Color(1, 1, 1, al), 1.6, true)
+		c.draw_line(p + Vector2(-1, 3), p + Vector2(2, 3), GOLD * Color(1, 1, 1, al * 0.7), 1.2, true)
+
+	Painted.body(c, Painted.of("res://characters/people/art/%s.png", "keeper"), Vector2(0, 3), 105.0, f, func(u: float) -> Vector2:
+		return Vector2(0, (b + nod) * clampf((0.6 - u) / 0.3, 0.0, 1.0)))
+
+	# deep hood and the eyes inside it
+	var face := Vector2(8 * f, -69 + b + nod)
+	c.draw_circle(face, 5.6, Color(0.015, 0.013, 0.012))
+	c.draw_circle(face + Vector2(0.8 * f, -0.5), 3.4, Color(1.0, 0.86, 0.6, 0.1 + 0.04 * sin(t * 2.0)))
+	c.draw_circle(face + Vector2(2.2 * f, -0.4), 1.0, Color(1.0, 0.86, 0.6, 0.9))
+	c.draw_circle(face + Vector2(-0.6 * f, -0.6), 0.8, Color(1.0, 0.86, 0.6, 0.6))
+
+	# closed book held to the chest
+	var bk := Vector2(13 * f, -44 + b * 0.6)
+	Painted.book(c, Rect2(bk - Vector2(5, 8), Vector2(10, 16)), BOOK)
+	for q: Vector2 in [Vector2(-6 * f, 4), Vector2(6 * f, -2)]:
+		Ink.diamond(c, bk + q, 3.4, Painted.LINE)
+		Ink.diamond(c, bk + q, 2.2, GOLD.lightened(0.4))

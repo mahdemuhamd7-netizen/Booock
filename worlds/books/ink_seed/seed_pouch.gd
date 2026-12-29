@@ -11,6 +11,7 @@ var at := 0
 var _face := Control.new()
 var _font: Font
 var _close := Rect2()
+var _wait := 0
 
 func _init() -> void:
 	layer = 20
@@ -27,26 +28,27 @@ func open(which: Array[int]) -> void:
 	laws = which
 	at = clampi(at, 0, maxi(0, laws.size() - 1))
 	visible = true
+	_wait = 3
 	_face.queue_redraw()
 
 func done(law: int) -> void:
 	visible = false
 	chosen.emit(law)
 
-func _unhandled_input(event: InputEvent) -> void:
+func _physics_process(_delta: float) -> void:
 	if not visible:
 		return
-	var step := int(event.is_action_pressed("move_right")) - int(event.is_action_pressed("move_left"))
+	_wait -= 1                            # the press that opened it is not the one that plants
+	if _wait > 0:
+		return
+	var step := int(Input.is_action_just_pressed("move_right")) - int(Input.is_action_just_pressed("move_left"))
 	if step != 0 and not laws.is_empty():
 		at = posmod(at + step, laws.size())
 		_face.queue_redraw()
-	elif event.is_action_pressed("interact"):
+	elif Input.is_action_just_pressed("interact"):
 		done(laws[at] if not laws.is_empty() else -1)
-	elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("move_down"):
+	elif Input.is_action_just_pressed("ui_cancel") or Input.is_action_just_pressed("move_down"):
 		done(-1)
-	else:
-		return
-	get_viewport().set_input_as_handled()
 
 func _tapped(event: InputEvent) -> void:
 	var down: bool = (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed

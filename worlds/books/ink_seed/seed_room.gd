@@ -38,6 +38,8 @@ var _gate: CollisionShape2D
 var _new := 1.0
 var _here := 0.0
 var _bloom: Array[float] = []
+var shut_art := "bud"
+var open_art := "bud_open"
 
 func _build() -> void:
 	gaze = 128.0
@@ -221,6 +223,7 @@ func _tick(delta: float) -> void:
 				Sound.play(&"bell_c", global_position + foot(buds[i]), 0.1)
 				if open.all(func(o): return o):
 					_opened()
+					break
 	_here += delta
 	if _here > 0.6:
 		var cam := world.wanderer.get_node("Camera") as Camera2D
@@ -230,6 +233,7 @@ func _tick(delta: float) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(LEFT, -640, COLS * CELL, 640), Color(0.05, 0.07, 0.17, 0.72))
+	_behind()
 	for i in buds.size():                         # the moon's light, as far down as it comes
 		var x := foot(buds[i]).x
 		var y := -640.0
@@ -261,10 +265,14 @@ func _draw() -> void:
 		if _bloom[i] > 0.0:
 			SoftGlow.paint(self, p + Vector2(0, -34), 90.0, Color(GOLD_INK, 0.6 * _bloom[i]))
 		var dim := Color.WHITE if lit(buds[i]) else Color(0.5, 0.54, 0.72)
-		Painted.stand(self, Painted.of(InkSeed.ART, "bud_open" if _bloom[i] > 0.5 else "bud"), p + Vector2(0, 2), 50.0 + 12.0 * _bloom[i], dim)
+		Painted.stand(self, Painted.of(InkSeed.ART, open_art if _bloom[i] > 0.5 else shut_art), p + Vector2(0, 2), 50.0 + 12.0 * _bloom[i], dim)
 	_frame()
 	if _inside and not is_solved():
 		_order()
+
+## what stands behind the ledges
+func _behind() -> void:
+	pass
 
 func _frame() -> void:
 	Painted.slab(self, Rect2(LEFT - 14, -800, 14, 800 - 130), Color(0.2, 0.22, 0.36))

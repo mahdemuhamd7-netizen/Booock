@@ -14,12 +14,18 @@ var pouch := SeedPouch.new()
 
 func _ready() -> void:
 	super()
-	_behind(-30, 0.05, func(n: Node2D): Painted.sky(n, Painted.of(ART, "sky"), Color(0.045, 0.06, 0.15), -330.0))
-	_behind(-29, 0.4, func(n: Node2D): _row(n, 1.25, Color(0.4, 0.46, 0.72), width * 0.4 + 1300.0, 5))
-	_behind(-28, 0.7, func(n: Node2D): _row(n, 1.0, Color(0.68, 0.72, 0.92), width * 0.7 + 1300.0, 9))
+	_backdrop()
 	wanderer.get_node("Camera").zoom = Vector2.ONE
 	add_child(pouch)
 	$UI/DialogueBox.finished.connect(_on_talk_finished)
+	if has_node("HeartDoor") and ProgressManager.has(book_id, "puzzles", "index_keeper"):    # the garden is behind him: he comes in by the last door
+		wanderer.global_position = $HeartDoor.global_position + Vector2(330, -2)
+		wanderer.reset_physics_interpolation()
+
+func _backdrop() -> void:
+	_behind(-30, 0.05, func(n: Node2D): Painted.sky(n, Painted.of(ART, "sky"), Color(0.045, 0.06, 0.15), -330.0))
+	_behind(-29, 0.4, func(n: Node2D): _row(n, 1.25, Color(0.4, 0.46, 0.72), width * 0.4 + 1300.0, 5))
+	_behind(-28, 0.7, func(n: Node2D): _row(n, 1.0, Color(0.68, 0.72, 0.92), width * 0.7 + 1300.0, 9))
 
 func _behind(z: int, slide: float, paint: Callable) -> void:
 	var p := Parallax2D.new()
