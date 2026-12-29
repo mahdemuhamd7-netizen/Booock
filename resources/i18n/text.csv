@@ -367,9 +367,6 @@ keys,en,ar
 الشطبة الفاتحة خانة لا تدخلها الفاتحة، والبنفسجية لا تدخلها الداكنة.,"A pale stroke marks a square the pale piece cannot enter; a violet one, a square the dark piece cannot.",الشطبة الفاتحة خانة لا تدخلها الفاتحة، والبنفسجية لا تدخلها الداكنة.
 قف بكل قطعة على دائرتها في الوقت نفسه.,Bring each piece onto its own circle at the same time.,قف بكل قطعة على دائرتها في الوقت نفسه.
 الحكاية المقطوعة,The Severed Tale,الحكاية المقطوعة
-ساحة لتجربة الزعيم وحده.,An arena for trying the boss alone.,ساحة لتجربة الزعيم وحده.
-تجربة الزعيم,Try the Boss,تجربة الزعيم
-اكتملت التجربة,Trial complete,اكتملت التجربة
 تفادَ ضربات الكتاب. حين ينفتح شقه تضيء أطراف خيوطه واحداً بعد آخر.,"Keep clear of the book's blows. When its cut opens, the ends of its threads light one after another.",تفادَ ضربات الكتاب. حين ينفتح شقه تضيء أطراف خيوطه واحداً بعد آخر.
 اضرب الأطراف بالترتيب الذي أضاءت به فترتبط من جديد. إذا اختلف الترتيب انغلق الشق.,Slash the ends in the order they lit and they are tied again. In any other order the cut shuts.,اضرب الأطراف بالترتيب الذي أضاءت به فترتبط من جديد. إذا اختلف الترتيب انغلق الشق.
 الاندفاع يمرّ من خلال الضربات.,The dash passes through blows.,الاندفاع يمرّ من خلال الضربات.
@@ -705,3 +702,51 @@ keys,en,ar
 السرير,The Bed,السرير
 المكعب,The Cube,المكعب
 مكعب بستة وجوه,A Cube of Six Faces,مكعب بستة وجوه
+في هذا الكتاب سبعة أبواب، وكل باب يختبر طريقة مختلفة لفهم الحكاية: ما يُقال، وما يُخفى، وما يتذكره الشاهد، وما يراه الغريب.,"In this book there are seven doors, and each one tests a different way of understanding the tale: what is said, what is hidden, what the witness recalls, and what the stranger sees.",في هذا الكتاب سبعة أبواب، وكل باب يختبر طريقة مختلفة لفهم الحكاية: ما يُقال، وما يُخفى، وما يتذكره الشاهد، وما يراه الغريب.
+لم يكن هناك باب صحيح وحده، بل كان على الرحّال مقارنة الأدلة.,No one door was right alone; the Wanderer had to compare the evidence.,لم يكن هناك باب صحيح وحده، بل كان على الرحّال مقارنة الأدلة.
+خلف الباب السابع وجد مخطوطة تصف الكاتب المجهول بأنه لم يكن حارساً محايداً.,Behind the seventh door lay a manuscript that said the Unknown Writer had not been a neutral keeper.,خلف الباب السابع وجد مخطوطة تصف الكاتب المجهول بأنه لم يكن حارساً محايداً.
+اتخذ قراراً بعزل العوالم لحمايتها من البياض، لكنه أغلق معها حكايات كاملة ومنعها من التغير.,"The Writer had chosen to set the worlds apart, to protect them from the Whiteness, but shut whole tales in with them and kept them from changing.",اتخذ قراراً بعزل العوالم لحمايتها من البياض، لكنه أغلق معها حكايات كاملة ومنعها من التغير.
+أدرك الرحّال أن النية وحدها لا تجعل القرار عادلاً.,The Wanderer understood that a good intention alone does not make a decision just.,أدرك الرحّال أن النية وحدها لا تجعل القرار عادلاً.
+ما يُقال: شيء واحد فقط صحيح في مكانه، والباقي خاطئ كله، شكله ولونه.,"What is said: only one thing is right in its place; all the others are wholly wrong, shape and colour.",ما يُقال: شيء واحد فقط صحيح في مكانه، والباقي خاطئ كله، شكله ولونه.
+ما يُخفى: يغطّي كل الأشياء التي لها شكل واحد في أماكنها، ولا يقول أي شكل.,"What is hidden: it covers, in their places, all the things of one shape, and does not say which shape.",ما يُخفى: يغطّي كل الأشياء التي لها شكل واحد في أماكنها، ولا يقول أي شكل.
+ما يتذكره الشاهد: ترتيب الطويل والقصير صحيح، لكنه يبدأ من مكان آخر، وما زاد في آخر الصف يعود إلى أوله.,"What the witness recalls: the order of tall and short is right, but it begins at another place, and what runs past the row's end comes back to its beginning.",ما يتذكره الشاهد: ترتيب الطويل والقصير صحيح، لكنه يبدأ من مكان آخر، وما زاد في آخر الصف يعود إلى أوله.
+ما يراه الغريب: يقف في الجهة المقابلة، فالصف عنده معكوس، ولا يعرف إلا الأحمر من غير الأحمر.,"What the stranger sees: from the opposite side, so the row is reversed, and only red is told from not red.",ما يراه الغريب: يقف في الجهة المقابلة، فالصف عنده معكوس، ولا يعرف إلا الأحمر من غير الأحمر.
+ما يُكتب: خيط يصل كل جارين لونهما واحد. إذا لا خيط بينهما فلوناهما مختلفان.,"What is written: a thread joins every two neighbours of one colour. No thread between them, and their colours differ.",ما يُكتب: خيط يصل كل جارين لونهما واحد. إذا لا خيط بينهما فلوناهما مختلفان.
+ما يُمحى: يُظهر في كل مكان شيئاً لم يكن فيه، لا شكله ولا لونه.,"What is erased: in each place it shows something that was not there, neither its shape nor its colour.",ما يُمحى: يُظهر في كل مكان شيئاً لم يكن فيه، لا شكله ولا لونه.
+ما يُنسى: كل نوع كان في الغرفة، بلا مكان وبلا عدد. النوع شكل ولون معاً.,"What is forgotten: every kind there was in the room, with no place and no number. A kind is a shape and a colour together.",ما يُنسى: كل نوع كان في الغرفة، بلا مكان وبلا عدد. النوع شكل ولون معاً.
+رتّب الأشياء كما كانت، ثم جرّب القفل. لا أحد يتذكرها كما هي، وكل باب يدخلك إلى الغرفة نفسها كما ترويها حكايته.,"Set the things as they were, then try the lock. Nobody remembers them as they are, and each door leads into this same room as its own tale tells it.",رتّب الأشياء كما كانت، ثم جرّب القفل. لا أحد يتذكرها كما هي، وكل باب يدخلك إلى الغرفة نفسها كما ترويها حكايته.
+داخل الباب تتغير الألواح أيضاً، فقد لا يوصلك إلى باب إلا باب آخر. الباب الذي دخلت منه يعيدك.,"Inside a door the boards change too, so one door may be reached only through another. The door you came in by leads back.",داخل الباب تتغير الألواح أيضاً، فقد لا يوصلك إلى باب إلا باب آخر. الباب الذي دخلت منه يعيدك.
+كل شيء له شكل ولون: قف عند الشيء لتبدّل شكله، وعند وعاء الصبغ لتبدّل لونه.,"Everything has a shape and a colour: stand at the thing to change its shape, and at the pot of dye to change its colour.",كل شيء له شكل ولون: قف عند الشيء لتبدّل شكله، وعند وعاء الصبغ لتبدّل لونه.
+السجل قرب القفل يحفظ كل حكاية دخلتها، واحدة تحت الأخرى.,"The ledger by the lock keeps every tale you have been in, one under another.",السجل قرب القفل يحفظ كل حكاية دخلتها، واحدة تحت الأخرى.
+إذا أخطأت يبقى ترتيبك، وينغلق القفل حتى تدخل باباً مرة أخرى.,"If you are wrong your order stays, and the lock is barred until you go through a door again.",إذا أخطأت يبقى ترتيبك، وينغلق القفل حتى تدخل باباً مرة أخرى.
+الساعة والمصباح طويلان. الجرة والصندوق قصيران.,The clock and the lamp are tall. The jar and the chest are short.,الساعة والمصباح طويلان. الجرة والصندوق قصيران.
+كل مفتاح يفتح قفله، ويغلق الأقفال التي تصله بها الخطوط الحمراء من تحت.,"Each key opens its own lock, and shuts the locks that the red lines beneath lead to.",كل مفتاح يفتح قفله، ويغلق الأقفال التي تصله بها الخطوط الحمراء من تحت.
+الخط الذهبي من فوق: المفتاح لا يدور إلا إذا كان ذلك القفل مفتوحاً. والمفتاح لا يدور في قفل مفتوح.,The golden line above: the key turns only while that lock is open. A key does not turn in an open lock.,الخط الذهبي من فوق: المفتاح لا يدور إلا إذا كان ذلك القفل مفتوحاً. والمفتاح لا يدور في قفل مفتوح.
+افتحها كلها معاً.,Have them all open at once.,افتحها كلها معاً.
+ما يُقال,What Is Said,ما يُقال
+ما يُخفى,What Is Hidden,ما يُخفى
+ما يتذكره الشاهد,What the Witness Recalls,ما يتذكره الشاهد
+ما يراه الغريب,What the Stranger Sees,ما يراه الغريب
+ما يُكتب,What Is Written,ما يُكتب
+ما يُمحى,What Is Erased,ما يُمحى
+ما يُنسى,What Is Forgotten,ما يُنسى
+بدّل الشيء,Change the thing,بدّل الشيء
+بدّل لونه,Change its colour,بدّل لونه
+افتح السجل,Open the ledger,افتح السجل
+جرّب القفل,Try the lock,جرّب القفل
+ارجع للغرفة,Back to the room,ارجع للغرفة
+السجل,The Ledger,السجل
+لم تدخل باباً بعد,You have been through no door yet,لم تدخل باباً بعد
+اقرأ المخطوطة,Read the manuscript,اقرأ المخطوطة
+أدر المفتاح,Turn the key,أدر المفتاح
+سبعة أبواب لغرفة واحدة، ولا باب صحيح وحده.,"Seven doors to one room, and none right alone.",سبعة أبواب لغرفة واحدة، ولا باب صحيح وحده.
+بابان,Two Doors,بابان
+من الجهة المقابلة,From the Other Side,من الجهة المقابلة
+ذاكرة تبدأ من غير مكانها,A Memory Out of Place,ذاكرة تبدأ من غير مكانها
+تحت الغطاء,Under the Cover,تحت الغطاء
+كلام كثير,Much Is Said,كلام كثير
+خيط الحبر,The Ink Thread,خيط الحبر
+مقارنة الأدلة,Comparing the Evidence,مقارنة الأدلة
+خلف الباب السابع,Behind the Seventh Door,خلف الباب السابع
+صف المفاتيح,The Row of Keys,صف المفاتيح
+سبعة مفاتيح,Seven Keys,سبعة مفاتيح

@@ -50,6 +50,5 @@ func _initialize() -> void:
 		book.world_scene = "res://worlds/books/test_book_%d/test_book_%d.tscn" % [t + 1, t + 1]
 		ResourceSaver.save(book, "res://resources/books/test/%s.tres" % book.id)
 		cat.test_books.append(load("res://resources/books/test/%s.tres" % book.id))
-	cat.test_books.append(load("res://resources/books/test/severed_tale.tres"))
 	print("catalogue: ", ResourceSaver.save(cat, "res://resources/books/catalogue.tres"))
 	quit()

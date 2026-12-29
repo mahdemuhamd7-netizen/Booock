@@ -10,7 +10,7 @@
 
 [node name="SeveredTale" type="Node2D"]
 script = ExtResource("1")
-book_id = &"severed_tale"
+book_id = &"wing5_book3"
 ground = Array[Rect2]([Rect2(-400, 600, 2200, 500), Rect2(-90, -400, 90, 1000), Rect2(-180, -400, 90, 1000), Rect2(-270, -400, 90, 1000), Rect2(1400, -400, 90, 1000), Rect2(1490, -400, 90, 1000), Rect2(1580, -400, 90, 1000)])
 width = 1400
 

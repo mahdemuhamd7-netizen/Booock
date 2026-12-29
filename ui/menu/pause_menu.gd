@@ -77,19 +77,12 @@ func _show(p: InkPanel) -> void:
 func _main() -> void:
 	var p := InkPanel.new("استراحة")
 	var all := [InkButton.make("متابعة", close), InkButton.make("الخريطة", _open_map), InkButton.make("الدفتر", _open_journal), InkButton.make("الإعدادات", _open_settings), InkButton.make("القائمة الرئيسية", _go_title), InkButton.make("خروج من اللعبة", _ask_exit)]
-	if WorldManager.current_book == null:           # shortcut: until the end of book 15 holds the boss, then take this away
-		all.insert(1, InkButton.make("تجربة الزعيم", _try_boss))
 	for b in all:
 		b.custom_minimum_size.x = 380
 		p.rows.add_child(b)
 		if p.first == null:
 			p.first = b
 	_show(p)
-
-func _try_boss() -> void:
-	close()
-	var at: Vector2 = SceneManager.current_world().get_node("Wanderer").global_position
-	WorldManager.enter_book(&"severed_tale", at, get_viewport().get_visible_rect().get_center())
 
 func _open_map() -> void:
 	var map := LibraryMap.new()

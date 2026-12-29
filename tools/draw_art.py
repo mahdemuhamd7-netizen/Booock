@@ -3053,7 +3053,279 @@ def sleepless_child():
         star(p, x, y, 7, HONEY, rim=0.3)
     p.done(B14 + "bed.png")
 
-ALL = {"sleepless_child": sleepless_child, "last_garden": last_garden, "turned_sea": turned_sea, "mechanical_city": mechanical_city, "glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
+# --- book 15: the seven doors ----------------------------------------------------------------------------------
+
+B15 = "worlds/books/seven_doors/art/"
+MAHOGANY = (0.44, 0.24, 0.18)
+BRASS = (0.90, 0.68, 0.36)
+CARPET = (0.62, 0.17, 0.18)
+IVORY = (0.93, 0.87, 0.75)
+DYES = ((0.84, 0.30, 0.26), (0.34, 0.52, 0.86), (0.38, 0.68, 0.40))
+
+
+def seven_doors():
+    def rect(x, y, w, h):
+        return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+
+    def earth(p):                                                       # parquet laid in herringbone, one floor over another
+        p.lay(np.ones(p.a.shape, np.float32), (0.16, 0.10, 0.09))
+        rng = np.random.default_rng(15)
+        for r in range(-1, 9):
+            for k in range(-1, 5):
+                x, y = k * 64, r * 32
+                for s, q in ((0, [(x + 1, y + 32), (x + 32, y + 1), (x + 32, y + 31), (x + 1, y + 62)]), (1, [(x + 33, y + 1), (x + 63, y + 32), (x + 63, y + 62), (x + 33, y + 31)])):
+                    t = np.random.default_rng((r % 8) * 40 + (k % 4) * 3 + s).uniform(0.85, 1.12)
+                    p.lay(p.mask(q), c3((0.29, 0.18, 0.15) if s else (0.25, 0.155, 0.13), t))
+    tile(256, 256, B15 + "earth.png", earth, 1501)
+
+    def slab(p):                                                        # panelled wood under dark damask
+        p.lay(np.ones(p.a.shape, np.float32), (0.27, 0.15, 0.14))
+        for r in range(4):
+            for k in range(4):
+                x, y = k * 64 + (32 if r % 2 else 0), r * 64 + 32
+                for d in (0, -256):
+                    for a in (0, np.pi / 2, np.pi, -np.pi / 2):
+                        q = [(x + d + 17 * np.cos(a), y + 21 * np.sin(a)), (x + d + 7 * np.cos(a + 0.8), y + 8 * np.sin(a + 0.8)), (x + d, y), (x + d + 7 * np.cos(a - 0.8), y + 8 * np.sin(a - 0.8))]
+                        p.lay(p.mask(q), (0.33, 0.19, 0.17))
+                    p.lay(p.mask(ring(x + d, y, 3)), (0.44, 0.29, 0.21))
+        for x in (0, 128):
+            p.lay(p.mask(rect(x, 0, 9, 256)), (0.21, 0.12, 0.11))
+            p.line([(x + 9, 0), (x + 9, 256)], (0.42, 0.26, 0.20), 1.6)
+    tile(256, 256, B15 + "slab.png", slab, 1502)
+
+    def ground(p):                                                      # the red runner with its woven border
+        p.lay(np.ones(p.a.shape, np.float32), CARPET)
+        p.line([(0, 1), (256, 1)], (0.98, 0.72, 0.46), 2.4)
+        p.line([(0, 5), (256, 5)], BRASS, 1.8)
+        p.line([(0, 14), (256, 14)], (0.24, 0.08, 0.09), 4)
+        for k in range(16):
+            x = 8 + k * 16
+            p.lay(p.mask([(x, 7), (x + 5, 10), (x, 13), (x - 5, 10)]), (0.88, 0.62, 0.36) if k % 2 else (0.36, 0.09, 0.11))
+    tile(256, 16, B15 + "ground.png", ground, 1503)
+
+    def deck(p):                                                        # a polished shelf edge
+        p.lay(np.ones(p.a.shape, np.float32), (0.72, 0.47, 0.32))
+        p.lay(p.mask(rect(0, 9, 100, 7)), (0.48, 0.28, 0.21))
+        for x in (0, 50):
+            p.line([(x + 1, 0), (x + 1, 16)], (0.30, 0.17, 0.14), 2)
+            p.lay(p.mask(ring(x + 25, 6, 2.6)), BRASS)
+        p.line([(0, 1), (100, 1)], (1.0, 0.86, 0.60), 1.8)
+        p.line([(0, 15), (100, 15)], (0.20, 0.11, 0.11), 2)
+    tile(100, 16, B15 + "deck.png", deck, 1504)
+
+    def far(put, fill, rng, W, H):                                      # a corridor running away, frame within frame, each its own light
+        def frame(cx, cy, w, h, col):
+            top = [(cx + w / 2 * np.cos(a), cy - h * 0.62 - h * 0.38 * np.sin(a)) for a in np.linspace(0, np.pi, 26)]
+            put(fill([(x * W, y * H) for x, y in [(cx + w / 2, cy), *top, (cx - w / 2, cy)]]), np.array(col))
+        for cx, k in ((0.24, 0.8), (0.70, 1.0)):
+            n = 8
+            for i in range(n):
+                f = (1 - i / n) ** 1.25
+                a = i / (n - 1)
+                dark = np.array((0.30, 0.15, 0.14)) * (1 - a) + np.array((0.86, 0.56, 0.36)) * a
+                frame(cx, 0.60 + 0.24 * f, 0.36 * k * f + 0.012, 0.84 * k * f + 0.03, dark * 0.72)
+                frame(cx, 0.60 + 0.24 * f, 0.33 * k * f + 0.010, 0.80 * k * f + 0.03, dark)
+            put(fill([((cx - 0.075 * k) * W, 0.84 * H), ((cx + 0.075 * k) * W, 0.84 * H), ((cx + 0.004) * W, 0.61 * H), ((cx - 0.004) * W, 0.61 * H)]), np.array((0.62, 0.20, 0.18)))
+            for i in range(4):                                          # chandeliers, smaller and smaller
+                f = (1 - i / 4.6) ** 1.6
+                x, y, r = cx, 0.56 - 0.40 * k * f, 0.036 * k * f
+                put(fill([((x - 0.0008) * W, (y - 0.12 * f) * H), ((x + 0.0008) * W, (y - 0.12 * f) * H), ((x + 0.0008) * W, y * H), ((x - 0.0008) * W, y * H)]), np.array((0.82, 0.60, 0.36)))
+                put(fill([((x - r) * W, y * H), ((x + r) * W, y * H), ((x + r * 0.5) * W, (y + r * 0.9) * H), ((x - r * 0.5) * W, (y + r * 0.9) * H)]), np.array((0.90, 0.66, 0.36)))
+                for j in range(5):
+                    put(fill(ring((x + (j - 2) * r * 0.45) * W, (y - r * 0.35) * H, r * W * 0.15, ry=r * W * 0.28)), np.array((1.0, 0.93, 0.70)))
+        put(fill([(0, 0.84 * H), (W, 0.84 * H), (W, H), (0, H)]), np.array((0.26, 0.13, 0.12)))
+        for x in (0.02, 0.47, 0.93):                                    # tall pillars between
+            put(fill([((x - 0.016) * W, 0), ((x + 0.016) * W, 0), ((x + 0.016) * W, H), ((x - 0.016) * W, H)]), np.array((0.40, 0.22, 0.18)))
+            put(fill([((x - 0.012) * W, 0), ((x - 0.006) * W, 0), ((x - 0.006) * W, H), ((x - 0.012) * W, H)]), np.array((0.58, 0.36, 0.27)))
+    sky(B15 + "sky.png", [(0.20, 0.10, 0.10), (0.27, 0.14, 0.13), (0.36, 0.19, 0.16)], (-900, 0, 10), (0.4, 0.2, 0.2), (0.27, 0.14, 0.13), (0.28, 0.145, 0.135), 1506, far)
+
+    def leaf(p, x, y, w, h, col, knob=1):                               # a panelled door
+        p.shape(rect(x, y, w, h), col, side=w * 0.12, rough=0.02)
+        for a, b, c, d in ((0.16, 0.08, 0.68, 0.38), (0.16, 0.54, 0.68, 0.36)):
+            q = rect(x + w * a, y + h * b, w * c, h * d)
+            p.line(q + q[:1], c3(col, 0.62), max(1.6, w * 0.04))
+        p.shape(ring(x + w * (0.86 if knob else 0.14), y + h * 0.52, w * 0.055), BRASS, rim=0.3)
+
+    p = Pic(280, 330, 1510)                                             # an arch, and a corridor going away in it
+    p.shape([(8, 330), (8, 60), (140, 6), (272, 60), (272, 330)], MAHOGANY, side=20, rough=0.02)
+    for i, (w, col) in enumerate(((104, (0.24, 0.12, 0.12)), (80, (0.40, 0.21, 0.17)), (56, (0.60, 0.33, 0.22)), (32, (0.95, 0.70, 0.42)))):
+        f = 330 - i * 26
+        p.lay(p.mask([(140 - w, f)] + [(140 + w * np.cos(a), f - w * 1.35 - w * 0.75 * np.sin(a)) for a in np.linspace(np.pi, 0, 24)] + [(140 + w, f)]), col)
+    p.lay(p.mask([(100, 330), (180, 330), (148, 252), (132, 252)]), CARPET)
+    p.line([(140, 54), (140, 104)], BRASS, 3)
+    p.shape([(112, 104), (168, 104), (154, 122), (126, 122)], BRASS, side=5)
+    for x in (118, 133, 148, 163):
+        p.shape(ring(x, 97, 3.4, ry=7), (1.0, 0.94, 0.70), rim=0)
+    for x in (24, 256):
+        p.shape(rect(x - 11, 74, 22, 256), c3(MAHOGANY, 1.25), side=7)
+    p.done(B15 + "house0.png")
+    p = Pic(300, 400, 1511)                                             # galleries one on another, a door in every bay
+    p.shape(rect(6, 20, 288, 380), c3(MAHOGANY, 0.9), side=18, rough=0.02)
+    for r in range(4):
+        y = 34 + r * 92
+        for k in range(3):
+            x = 24 + k * 92
+            p.lay(p.mask([(x, y + 78), (x, y + 24)] + [(x + 34 - 34 * np.cos(a), y + 24 - 20 * np.sin(a)) for a in np.linspace(0, np.pi, 14)] + [(x + 68, y + 78)]), (0.22, 0.12, 0.12))
+            col = [(0.62, 0.26, 0.24), (0.30, 0.40, 0.56), (0.72, 0.52, 0.30), (0.34, 0.48, 0.38), (0.50, 0.36, 0.54)][(r * 3 + k * 2) % 5]
+            leaf(p, x + 17, y + 24, 34, 54, col, k % 2)
+        p.shape(rect(0, y + 78, 300, 9), c3(MAHOGANY, 1.5), side=3)
+        for x in range(8, 296, 12):
+            p.line([(x, y + 62), (x, y + 78)], BRASS, 2)
+        p.line([(4, y + 62), (296, y + 62)], BRASS, 3)
+    p.shape([(0, 22), (20, 4), (280, 4), (300, 22)], c3(MAHOGANY, 1.3), side=6)
+    p.done(B15 + "house1.png")
+    p = Pic(320, 300, 1512)                                             # a wide stair with the carpet down it, a clock over it
+    p.shape(rect(20, 30, 280, 270), c3(MAHOGANY, 0.82), side=18, rough=0.02)
+    p.shape([(160 + 62 * np.cos(a), 124 - 82 * np.sin(a)) for a in np.linspace(0, np.pi, 20)] + [(98, 200), (222, 200)], (0.98, 0.76, 0.46), rim=0.6)
+    for x in (129, 160, 191):
+        p.line([(x, 200), (x, 50)], MAHOGANY, 5)
+    p.line([(100, 126), (220, 126)], MAHOGANY, 5)
+    for i in range(7):
+        y, w = 190 + i * 16, 70 + i * 22
+        p.shape(rect(160 - w / 2 - 20, y, w + 40, 17), c3(IVORY, 0.72 + 0.03 * i), side=3)
+        p.lay(p.mask(rect(160 - w * 0.30, y + 1, w * 0.60, 15)), c3(CARPET, 0.86 + 0.04 * i))
+    for s in (-1, 1):
+        p.line([(160 + s * 52, 170), (160 + s * 146, 276)], BRASS, 6)
+        p.shape(ring(160 + s * 148, 268, 10), BRASS, side=3)
+    p.done(B15 + "house2.png")
+    p = Pic(300, 260, 1513)                                             # a curtain over a door, portraits with nothing in them
+    p.shape(rect(6, 10, 288, 250), c3(MAHOGANY, 1.02), side=18, rough=0.02)
+    leaf(p, 104, 76, 92, 184, (0.52, 0.36, 0.26))
+    for s in (-1, 1):
+        p.shape([(150, 26), (150 + s * 92, 26), (150 + s * 86, 150), (150 + s * 92, 260), (150 + s * 56, 260), (150 + s * 60, 140)], CARPET, side=10, rough=0.04)
+        for k in (64, 76):
+            p.line([(150 + s * k, 30), (150 + s * k, 256)], c3(CARPET, 0.66), 2.5, 0.8)
+    p.shape(rect(44, 18, 212, 14), BRASS, side=4)
+    for x, y in ((20, 60), (254, 60), (20, 130), (254, 130)):
+        p.shape(rect(x, y, 28, 40), BRASS, side=3)
+        p.lay(p.mask(rect(x + 5, y + 5, 18, 30)), IVORY)
+    p.done(B15 + "house3.png")
+
+    for name in ("door", "door_open"):                                  # pale, so that each telling colours its own
+        p = Pic(100, 156, 1520)
+        p.shape([(4, 156), (4, 36)] + [(50 - 46 * np.cos(a), 36 - 32 * np.sin(a)) for a in np.linspace(0, np.pi, 18)] + [(96, 156)], (0.70, 0.66, 0.62), side=8, rough=0.02)
+        p.lay(p.mask([(16, 156), (16, 42)] + [(50 - 34 * np.cos(a), 42 - 24 * np.sin(a)) for a in np.linspace(0, np.pi, 18)] + [(84, 156)]), (1.0, 0.96, 0.84) if name == "door_open" else (0.16, 0.13, 0.14))
+        if name == "door":
+            leaf(p, 20, 48, 60, 108, (0.93, 0.90, 0.86))
+        else:
+            p.shape([(16, 156), (16, 44), (36, 56), (36, 150)], (0.86, 0.82, 0.78), side=5)
+        p.done(B15 + name + ".png")
+
+    p = Pic(80, 24, 1522)
+    p.shape([(4, 0), (76, 0), (72, 9), (78, 24), (2, 24), (8, 9)], (0.80, 0.70, 0.60), side=8)
+    p.done(B15 + "plinth.png")
+
+    def mark(p, x, y, r, n):                                            # each dye has its mark too: a disc, a square, a triangle
+        p.lay(p.mask([ring(x, y, r), rect(x - r, y - r, 2 * r, 2 * r), [(x, y - r * 1.2), (x + r * 1.15, y + r), (x - r * 1.15, y + r)]][n]), IVORY)
+    for n, col in enumerate(DYES):
+        p = Pic(56, 124, 1530)                                          # a standing clock
+        p.shape([(6, 34), (28, 4), (50, 34)], c3(col, 0.84), side=6)
+        p.shape(rect(8, 32, 40, 84), col, side=8, rough=0.02)
+        p.shape(ring(28, 50, 14), IVORY, side=3)
+        p.line([(28, 41), (28, 50), (35, 54)], (0.2, 0.14, 0.16), 2.6)
+        p.shape(rect(2, 114, 52, 10), c3(col, 0.76), side=5)
+        mark(p, 28, 90, 9, n)
+        p.done(B15 + "clock_%d.png" % n)
+        p = Pic(60, 124, 1531)                                          # a standing lamp
+        p.line([(30, 50), (30, 116)], BRASS, 6)
+        p.shape([(16, 6), (44, 6), (58, 56), (2, 56)], col, side=9, rough=0.02)
+        p.shape([(12, 124), (18, 112), (42, 112), (48, 124)], BRASS, side=5)
+        mark(p, 30, 34, 9, n)
+        p.done(B15 + "lamp_%d.png" % n)
+        p = Pic(76, 80, 1532)                                           # a round jar
+        p.shape([(26, 4), (50, 4), (50, 18), (26, 18)], c3(col, 0.8), side=4)
+        p.shape([(26, 16), (50, 16), (70, 36), (70, 56), (54, 80), (22, 80), (6, 56), (6, 36)], col, side=12, rough=0.02)
+        mark(p, 38, 48, 11, n)
+        p.done(B15 + "jar_%d.png" % n)
+        p = Pic(100, 80, 1533)                                          # a chest
+        p.shape([(8, 34), (14, 14), (30, 6), (70, 6), (86, 14), (92, 34)], c3(col, 0.86), side=9, rough=0.02)
+        p.shape(rect(6, 32, 88, 48), col, side=11, rough=0.02)
+        p.line([(6, 34), (94, 34)], BRASS, 5)
+        for x in (18, 82):
+            p.line([(x, 14), (x, 78)], BRASS, 4)
+        mark(p, 50, 56, 11, n)
+        p.done(B15 + "chest_%d.png" % n)
+    GREY = (0.56, 0.52, 0.52)
+    p = Pic(84, 104, 1540)                                              # something under a sheet, and nobody says what
+    p.shape([(8, 104), (14, 40), (30, 10), (52, 6), (68, 30), (78, 104), (64, 98), (52, 104), (38, 97), (24, 104)], (0.80, 0.76, 0.86), side=14, rough=0.05)
+    for a, b in ((30, 26), (46, 44), (60, 62)):
+        p.line([(a, 24), (b, 92)], (0.60, 0.55, 0.68), 3)
+    p.done(B15 + "covered.png")
+    p = Pic(70, 20, 1541)
+    p.shape(ring(35, 11, 28, ry=6), (0.36, 0.31, 0.36), rim=0.3)
+    p.done(B15 + "nothing.png")
+    p = Pic(48, 124, 1542)
+    p.shape([(6, 124), (4, 30), (24, 4), (44, 30), (42, 124)], GREY, side=8, rough=0.05)
+    p.done(B15 + "shade_tall.png")
+    p = Pic(96, 68, 1543)
+    p.shape([(4, 68), (8, 22), (30, 8), (66, 8), (88, 22), (92, 68)], GREY, side=10, rough=0.05)
+    p.done(B15 + "shade_short.png")
+    for name, col in (("cloth_red", DYES[0]), ("cloth_grey", (0.50, 0.50, 0.54))):
+        p = Pic(80, 76, 1544)
+        p.shape([(6, 76), (12, 30), (40, 6), (68, 30), (74, 76), (58, 68), (40, 76), (22, 68)], col, side=11, rough=0.04)
+        p.line([(40, 12), (40, 68)], c3(col, 0.7), 3)
+        if name == "cloth_red":
+            mark(p, 40, 40, 9, 0)
+        else:
+            p.line([(30, 34), (50, 50)], IVORY, 4)
+            p.line([(50, 34), (30, 50)], IVORY, 4)
+        p.done(B15 + name + ".png")
+    p = Pic(50, 80, 1545)                                               # a pot of dye on a stand
+    p.line([(25, 44), (25, 74)], BRASS, 5)
+    p.shape([(8, 80), (14, 70), (36, 70), (42, 80)], BRASS, side=4)
+    p.shape([(4, 14), (46, 14), (40, 42), (10, 42)], IVORY, side=7)
+    p.done(B15 + "dye.png")
+    p = Pic(90, 124, 1546)                                              # the open book of what was told
+    p.shape([(38, 124), (40, 50), (50, 50), (52, 124)], MAHOGANY, side=4)
+    p.shape([(18, 124), (28, 112), (62, 112), (72, 124)], MAHOGANY, side=6)
+    p.shape([(4, 48), (86, 48), (80, 60), (10, 60)], c3(MAHOGANY, 1.3), side=6)
+    p.shape([(6, 46), (10, 18), (45, 26), (45, 50)], IVORY, side=3)
+    p.shape([(84, 46), (80, 18), (45, 26), (45, 50)], c3(IVORY, 0.92), side=5)
+    for k in range(3):
+        p.line([(15, 27 + k * 6), (38, 32 + k * 6)], (0.40, 0.30, 0.28), 2)
+        p.line([(52, 32 + k * 6), (75, 27 + k * 6)], (0.40, 0.30, 0.28), 2)
+    p.done(B15 + "ledger.png")
+    for name, col in (("lock", BRASS), ("lock_barred", (0.62, 0.34, 0.30))):
+        p = Pic(72, 124, 1547)
+        p.shape(rect(28, 78, 16, 46), MAHOGANY, side=5)
+        p.line([(18, 44), (18, 26), (26, 12), (46, 12), (54, 26), (54, 44)], c3(col, 0.8), 8)
+        p.shape([(6, 40), (66, 40), (62, 84), (10, 84)], col, side=10, rough=0.02)
+        p.lay(p.mask(ring(36, 56, 7)), (0.16, 0.10, 0.12))
+        p.lay(p.mask([(33, 58), (39, 58), (42, 76), (30, 76)]), (0.16, 0.10, 0.12))
+        if name == "lock_barred":
+            for a, b in (((2, 36), (70, 88)), ((70, 36), (2, 88))):
+                p.line([a, b], (0.28, 0.20, 0.22), 7)
+        p.done(B15 + name + ".png")
+    p = Pic(190, 150, 1548)                                             # the manuscript on its desk
+    p.shape(rect(20, 82, 150, 14), c3(MAHOGANY, 1.3), side=5)
+    for x in (32, 146):
+        p.shape(rect(x, 94, 14, 56), MAHOGANY, side=5)
+    p.shape([(40, 82), (52, 40), (112, 34), (124, 82)], IVORY, side=5, rough=0.04)
+    for k in range(5):
+        p.line([(60 - k, 48 + k * 7), (106 + k, 45 + k * 7)], (0.36, 0.26, 0.26), 2.2)
+    p.shape(rect(142, 60, 16, 22), (0.24, 0.20, 0.30), side=4)
+    p.line([(148, 62), (166, 14)], IVORY, 4)
+    p.shape(rect(26, 58, 7, 24), IVORY, side=2)
+    p.shape(ring(29.5, 50, 5, ry=9), (1.0, 0.86, 0.50), rim=0)
+    p.done(B15 + "script.png")
+    for name in ("bolt_shut", "bolt_open"):
+        p = Pic(92, 120, 1549)
+        up = 0 if name == "bolt_open" else 16
+        p.line([(24, 56), (24, 24 + up), (34, 10 + up), (58, 10 + up), (68, 24 + up)] + ([(68, 56)] if up else []), (0.66, 0.60, 0.60), 9)
+        p.shape([(6, 50), (86, 50), (82, 116), (10, 116)], (0.90, 0.72, 0.42) if name == "bolt_open" else (0.54, 0.40, 0.36), side=11, rough=0.02)
+        for x, y in ((16, 60), (76, 60), (18, 106), (74, 106)):
+            p.lay(p.mask(ring(x, y, 3)), (0.28, 0.18, 0.18))
+        p.lay(p.mask(ring(46, 80, 17)), (0.20, 0.13, 0.15))
+        p.done(B15 + name + ".png")
+    p = Pic(44, 60, 1550)
+    p.shape(ring(22, 14, 12), BRASS, side=4)
+    p.shape(ring(22, 14, 5), (0.20, 0.13, 0.15), rim=0)
+    p.line([(22, 26), (22, 56)], BRASS, 6)
+    for y in (44, 53):
+        p.line([(22, y), (34, y)], BRASS, 5)
+    p.done(B15 + "key.png")
+
+ALL = {"seven_doors": seven_doors, "sleepless_child": sleepless_child, "last_garden": last_garden, "turned_sea": turned_sea, "mechanical_city": mechanical_city, "glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:

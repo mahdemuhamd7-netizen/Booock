@@ -88,7 +88,7 @@ func _run() -> void:
 	var ids := {}
 	for b in BM.catalogue.all_books():
 		ids[b.id] = true
-	check(ids.size() == 22, "22 books with their own ids (18 + 3 test + the boss alone)")
+	check(ids.size() == 21, "21 books with their own ids (18 + 3 test)")
 	var worlds_ok := true
 	for b in BM.catalogue.test_books:
 		worlds_ok = worlds_ok and ResourceLoader.exists(b.world_scene)
@@ -101,7 +101,7 @@ func _run() -> void:
 	w = lib.get_node("Wanderer")
 	var library_path: String = lib.scene_file_path
 	var book_nodes := get_nodes_in_group("interactable").filter(func(n): return "data" in n)
-	check(book_nodes.size() == 22, "the library holds all 22 books (%d)" % book_nodes.size())
+	check(book_nodes.size() == 21, "the library holds all 21 books (%d)" % book_nodes.size())
 	var wing_of := true
 	for n in book_nodes:
 		var parent_name: String = n.get_parent().name

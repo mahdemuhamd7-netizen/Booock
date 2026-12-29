@@ -1,10 +1,10 @@
 class_name TaleArena
 extends BookWorld
-## Where the Severed Tale can be tried on its own, until the end of book 15 is built and it moves there. He has
-## the dash here whatever he has earned, because he will by then.
+## Behind the last of the seven doors, at the end of book 15: the Severed Tale. When it is calm, the book is done.
 
 var health: Health
 var tale: SeveredTale
+var _done := false
 
 func _ready() -> void:
 	var back := Parallax2D.new()
@@ -33,8 +33,14 @@ func _ready() -> void:
 	tale.position = Vector2(0, 600)
 	add_child(tale)
 	move_child(tale, wanderer.get_index())      # behind him
-	tale.calmed.connect(func(): $UI/HUD.show_title("اكتملت التجربة"))
+	tale.calmed.connect(_calmed)
 	$UI/DialogueBox.finished.connect(_talked)
+
+func _calmed() -> void:
+	ProgressManager.book(book_id).completed = true
+	ProgressManager.save_game()
+	_done = true
+	_say(DialogueLines.DOORS_END)
 
 func _say(lines: Array) -> void:
 	wanderer.frozen = true
@@ -47,6 +53,9 @@ func _talked() -> void:
 	wanderer.frozen = false
 	$Interactor.blocked = false
 	$UI/TouchControls.visible = true
+	if _done:
+		_done = false
+		$UI/HUD.show_title("اكتمل الكتاب")
 
 func _draw() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
