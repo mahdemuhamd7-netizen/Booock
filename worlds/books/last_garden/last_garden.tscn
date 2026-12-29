@@ -1,0 +1,248 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/last_garden/last_garden.gd" id="1"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://worlds/books/last_garden/shy_bed.gd" id="9"]
+[ext_resource type="Script" path="res://worlds/books/last_garden/waiting_seat.gd" id="10"]
+[ext_resource type="Script" path="res://worlds/books/side/way_door.gd" id="wd"]
+[ext_resource type="Script" path="res://worlds/books/side/garland.gd" id="alt"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+
+[node name="LastGarden" type="Node2D"]
+script = ExtResource("1")
+book_id = &"wing5_book1"
+ground = Array[Rect2]([Rect2(-60, -900, 60, 1900), Rect2(12420, -900, 60, 1900), Rect2(0, 600, 12420, 400), Rect2(12500, -400, 60, 1400), Rect2(12560, 600, 1280, 400), Rect2(13840, -400, 140, 1400), Rect2(13980, 600, 1360, 400), Rect2(15340, -400, 60, 1400)])
+sky_colour = Color(0.3, 0.5, 0.52, 1)
+width = 12420.0
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(200, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+position = Vector2(80, 600)
+script = ExtResource("6")
+
+[node name="LastExit" type="Node2D" parent="."]
+position = Vector2(12350, 600)
+script = ExtResource("6")
+
+[node name="WaitingSeat" type="Node2D" parent="."]
+position = Vector2(10980, 600)
+script = ExtResource("10")
+key = "waiting"
+title = "المقعد"
+length = 1180.0
+
+[node name="Hall0" type="Node2D" parent="."]
+position = Vector2(420, 600)
+script = ExtResource("9")
+key = "glance"
+title = "التفاتة"
+length = 1440.0
+topic = "shy"
+map = "row ............
+row ............
+row ............
+row .........#..
+row ............
+plant 0 8 4 1 1
+bud 2 8"
+
+[node name="Hall1" type="Node2D" parent="."]
+position = Vector2(1920, 600)
+script = ExtResource("9")
+key = "stair_trees"
+title = "أشجار من السلالم"
+length = 1440.0
+topic = ""
+map = "row ............
+row ............
+row ............
+row .........#..
+row ............
+plant 0 8 2 1 2
+bud 2 8"
+
+[node name="Hall2" type="Node2D" parent="."]
+position = Vector2(3420, 600)
+script = ExtResource("9")
+key = "behind_you"
+title = "ما وراء ظهرك"
+length = 1440.0
+topic = ""
+map = "row .....#......
+row ...##.......
+row ..#...#.....
+row ............
+row .##...##....
+plant 3 6 2 1 0
+plant 1 1 4 1 2
+plant 1 7 1 1 0
+bud 2 1
+bud 4 3"
+page_key = "shoot_page"
+page_column = 6
+
+[node name="Hall3" type="Node2D" parent="."]
+position = Vector2(4920, 600)
+script = ExtResource("9")
+key = "fleeing_dream"
+title = "حلم يهرب"
+length = 1440.0
+topic = "shy_flee"
+map = "row ............
+row ............
+row .......#.#.#
+row ............
+row ......#.....
+plant 0 8 4 1 2
+plant 0 10 2 -1 0
+plant 1 6 2 -1 1
+bud 1 8
+bud 2 10"
+
+[node name="Hall4" type="Node2D" parent="."]
+position = Vector2(6420, 600)
+script = ExtResource("9")
+key = "glass_house"
+title = "بيت الزجاج"
+length = 1440.0
+topic = ""
+map = "row .........##.
+row ........#..#
+row ........#...
+row ............
+row .......#....
+plant 0 6 4 1 4
+plant 1 7 4 -1 1
+bud 3 6
+bud 5 7"
+
+[node name="Hall5" type="Node2D" parent="."]
+position = Vector2(7920, 600)
+script = ExtResource("9")
+key = "telling_dream"
+title = "حلم يكشف"
+length = 1440.0
+topic = ""
+map = "row ............
+row ............
+row #....#......
+row .##.#.......
+row ...#..#.....
+plant 2 2 3 1 0
+plant 2 1 2 1 2
+plant 1 6 3 1 2
+bud 2 1
+bud 2 6
+bud 5 2"
+
+[node name="Hall6" type="Node2D" parent="."]
+position = Vector2(9420, 600)
+script = ExtResource("9")
+key = "garden_heart"
+title = "قلب الحديقة"
+length = 1440.0
+topic = "shy_all"
+map = "row ............
+row ............
+row ...#.#...#..
+row .....#....#.
+row ..#.......#.
+plant 0 8 4 1 4
+plant 1 2 4 1 4
+plant 0 6 3 -1 0
+plant 0 3 2 -1 0
+bud 2 5
+bud 4 2
+bud 3 8"
+page_key = "root_page"
+page_column = 6
+
+[node name="SecretRoom" type="Node2D" parent="."]
+position = Vector2(13980, 600)
+script = ExtResource("alt")
+key = "long_garland"
+title = "الإكليل الطويل"
+length = 1360.0
+pages = 2
+wall = Color(0.13, 0.2, 0.18, 1)
+start = "0"
+wanted = "1021102102"
+most = 11
+seasons = PackedStringArray("1>0", "0>12", "2>02", "2>1")
+
+[node name="Aside" type="Node2D" parent="."]
+position = Vector2(12560, 600)
+script = ExtResource("alt")
+key = "garland"
+title = "الإكليل"
+wall = Color(0.13, 0.2, 0.18, 1)
+start = "2"
+wanted = "012122012"
+most = 9
+seasons = PackedStringArray("2>0", "1>12", "0>01")
+
+[node name="AsideDoor" type="Node2D" parent="."]
+position = Vector2(7870, 600)
+script = ExtResource("wd")
+to = Vector2(12620, 598)
+view = Vector2(12560, 13840)
+
+[node name="AsideBack" type="Node2D" parent="."]
+position = Vector2(12620, 600)
+script = ExtResource("wd")
+to = Vector2(7870, 598)
+view = Vector2(0, 12420)
+
+[node name="AsideOut" type="Node2D" parent="."]
+position = Vector2(13780, 600)
+script = ExtResource("wd")
+to = Vector2(9370, 598)
+view = Vector2(0, 12420)
+needs = "garland"
+
+[node name="AsideIn" type="Node2D" parent="."]
+position = Vector2(9370, 600)
+script = ExtResource("wd")
+to = Vector2(13780, 598)
+view = Vector2(12560, 13840)
+needs = "garland"
+
+[node name="SealedDoor" type="Node2D" parent="."]
+position = Vector2(330, 600)
+script = ExtResource("wd")
+to = Vector2(14030, 598)
+view = Vector2(13980, 15340)
+items = PackedStringArray("shoot_page", "root_page")
+
+[node name="SealedBack" type="Node2D" parent="."]
+position = Vector2(14030, 600)
+script = ExtResource("wd")
+to = Vector2(330, 598)
+view = Vector2(0, 12420)
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(200, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = -340
+limit_bottom = 1000
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")
