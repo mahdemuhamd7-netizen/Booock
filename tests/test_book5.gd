@@ -254,7 +254,7 @@ func saw(f: Node2D) -> Array:
 
 func _run() -> void:
 	PM = root.get_node("ProgressManager")
-	PM.save_path = "user://test_book5.json"
+	PM.save_path = "user://test_book5_%s.json" % OS.get_environment("ONLY")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PM.save_path))
 	PM.reset()
 	await enter()

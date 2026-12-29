@@ -1606,7 +1606,177 @@ def black_mirrors():
         p.done(B6 + "shard%d.png" % n)
 
 
-ALL = {"black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
+# --- book 7: the field of wiped tablets ---------------------------------------------------------------
+
+B7 = "worlds/books/lost_names/art/"
+BONE = (0.80, 0.70, 0.60)
+ROSE = (0.62, 0.38, 0.36)
+CHALK = (0.95, 0.91, 0.85)
+DUSKY = (0.36, 0.25, 0.27)
+
+
+def ring(x, y, r, n=25, ry=None, a0=0.0, a1=6.2832):
+    return [(x + np.cos(a) * r, y + np.sin(a) * (ry or r)) for a in np.linspace(a0, a1, n)]
+
+
+def tablet(p, x, y, w, h, col, wiped=0.6, lean=0.0, **k):
+    """A standing tablet, its foot at y, its writing rubbed away."""
+    top = [(x + np.cos(a) * w / 2 + lean * h, y - h + w * 0.32 + np.sin(a) * w * 0.32) for a in np.linspace(np.pi, 2 * np.pi, 13)]
+    m = p.shape(top + [(x + w / 2, y), (x - w / 2, y)], col, **({"side": w * 0.13} | k))
+    for i in range(int((h - w * 0.5) / 9)):
+        yy = y - h + w * 0.5 + i * 9
+        a, b = x - w * 0.32 + lean * h, x + w * p.rng.uniform(0.05, 0.3) + lean * h
+        n = np.linspace(a, b, 14)
+        p.line([(q, yy + np.sin(q * 1.9 + i) * 1.4) for q in n], c3(col, 0.6), 1.3, p.rng.uniform(0.25, 0.8), m)
+        if p.rng.random() < wiped:
+            c = p.rng.uniform(a, b)
+            p.line([(c - w * 0.2, yy + 3), (c + w * 0.22, yy - 3)], c3(col, 1.18), 6.0, 0.75, m)
+    return m
+
+
+def thing(p, n):
+    """What an owner keeps by him, on a square of 48."""
+    B, D, L = (0.90, 0.68, 0.38), (0.45, 0.28, 0.24), (0.97, 0.86, 0.66)
+    if n == 0:                                                          # a key
+        p.shape(ring(16, 15, 9.5), B)
+        p.shape(ring(16, 15, 4.2), D, rim=0)
+        p.beam((22, 21), (41, 40), 5, B)
+        p.beam((33, 37), (39, 31), 4, B)
+        p.beam((38, 42), (43, 37), 4, B)
+    elif n == 1:                                                        # a bell
+        p.shape(ring(24, 40, 4), D)
+        p.shape([(10, 37), (14, 30), (15, 18), (20, 10), (28, 10), (33, 18), (34, 30), (38, 37)], B, side=5)
+        p.box(8, 35, 32, 4.5, B, rim=1.0)
+        p.shape(ring(24, 7, 3.5), B)
+    elif n == 2:                                                        # a cup
+        p.shape(ring(36, 21, 8), B)
+        p.shape(ring(36, 21, 4), D, rim=0)
+        p.shape([(9, 11), (36, 11), (34, 28), (28, 35), (17, 35), (11, 28)], L, side=5)
+        p.box(12, 36, 21, 5, B)
+    elif n == 3:                                                        # a star of tin
+        p.shape([(24 + np.cos(a) * (20 if k % 2 == 0 else 8), 25 + np.sin(a) * (20 if k % 2 == 0 else 8)) for k, a in enumerate(np.linspace(-np.pi / 2, 1.5 * np.pi, 11)[:-1])], B, side=3)
+    elif n == 4:                                                        # an hourglass
+        p.shape([(12, 9), (36, 9), (26, 24), (36, 40), (12, 40), (22, 24)], L, side=4)
+        p.shape([(15, 38), (33, 38), (24, 28)], B, rim=0, ink=0.8)
+        p.box(8, 4, 32, 5, D)
+        p.box(8, 39, 32, 5, D)
+    elif n == 5:                                                        # a ladder
+        for y in (13, 23, 33):
+            p.beam((14, y), (34, y), 4, L)
+        p.beam((14, 4), (12, 44), 5, B)
+        p.beam((34, 4), (36, 44), 5, B)
+    elif n == 6:                                                        # an umbrella
+        p.beam((24, 18), (24, 40), 3.5, D)
+        p.line(ring(28.5, 39, 4.5, a0=0.0, a1=np.pi), D, 3.4)
+        p.shape(ring(24, 24, 20, ry=18, a0=np.pi, a1=2 * np.pi) + [(37, 20), (30.5, 24.5), (24, 20), (17.5, 24.5), (11, 20)], B, side=6)
+    else:                                                               # a sail boat
+        p.beam((24, 4), (24, 34), 3, D)
+        p.shape([(26, 6), (41, 29), (26, 29)], L, side=3)
+        p.shape([(22, 11), (22, 29), (10, 29)], L)
+        p.shape([(5, 32), (43, 32), (35, 43), (13, 43)], B, under=3)
+
+
+def lost_names():
+    def earth(p):                                                       # tablets laid flat, one on another, all the way down
+        p.lay(np.ones(p.a.shape, np.float32), c3(DUSKY, 0.5))
+        for k in range(8):
+            y = k * 32
+            for x in range(-1, 3):
+                x0 = x * 96 + (k % 3) * 31 + p.rng.uniform(-6, 6)
+                tone = c3(DUSKY, p.rng.uniform(0.72, 1.05))
+                for off in (-256, 0, 256):
+                    m = p.mask([(x0 + off, y + 3), (x0 + off + 88, y + 2), (x0 + off + 90, y + 28), (x0 + off + 2, y + 30)])
+                    p.lay(m, tone)
+                    p.lay(m * (1 - moved(m, 1.0, 1.4)), c3(tone, 1.5))
+                    for i in range(6):
+                        p.line([(x0 + off + 12 + i * 11, y + 11), (x0 + off + 12 + i * 11 + 5, y + 21)], c3(tone, 0.68), 1.2, 0.5, m)
+    tile(256, 256, B7 + "earth.png", earth, 301)
+
+    def slab(p):                                                        # the great shelves: pigeonholes for names, most of them empty
+        p.lay(np.ones(p.a.shape, np.float32), c3(DUSKY, 0.62))
+        for y in range(4):
+            for x in range(4):
+                a, b = x * 64, y * 64
+                m = p.box(a + 6, b + 6, 52, 52, c3(DUSKY, 0.26), rim=0, ink=1.2, rough=0.08)
+                p.lay(m * (1 - moved(m, 5, 7)), c3(DUSKY, 0.12))
+                if p.rng.random() < 0.4:
+                    tablet(p, a + 32 + p.rng.uniform(-6, 6), b + 57, 24, p.rng.uniform(28, 40), c3(BONE, p.rng.uniform(0.34, 0.5)), 1.0, rim=0.7, ink=1.0)
+                p.lay(p.mask([(a + 2, b + 59), (a + 62, b + 59), (a + 62, b + 63), (a + 2, b + 63)]), c3(DUSKY, 0.95))
+    tile(256, 256, B7 + "slab.png", slab, 302)
+    curb(B7 + "ground.png", c3(BONE, 0.72), 54, 303)
+
+    def far(put, fill, rng, W, H):                                      # shelves as tall as cliffs, tablets standing out of the mist
+        for n, (y, tone, high) in enumerate(((0.86, 0.62, 0.5), (0.96, 0.40, 0.36))):
+            x = -0.05
+            while x < 1.05:
+                w = rng.uniform(0.05, 0.11)
+                h = high * rng.uniform(0.45, 1.0)
+                col = np.array((0.80, 0.52, 0.47)) * tone
+                a = np.linspace(np.pi, 2 * np.pi, 13)
+                top = [((x + w / 2 + np.cos(q) * w / 2) * W, (y - h) * H + np.sin(q) * w * W * 0.3) for q in a]
+                put(fill(top + [((x + w) * W, H * 1.1), (x * W, H * 1.1)]), col)
+                for r in range(int(h * 12)):
+                    for c in range(3):
+                        cx, cy = x + w * (0.18 + 0.27 * c), y - h + 0.05 + r * 0.075
+                        if cy > 1.0:
+                            continue
+                        put(fill([(cx * W, cy * H), ((cx + w * 0.17) * W, cy * H), ((cx + w * 0.17) * W, (cy + 0.045) * H), (cx * W, (cy + 0.045) * H)]), col * (0.72 if rng.random() < 0.75 else 1.25))
+                x += w * rng.uniform(1.05, 2.0)
+    sky(B7 + "sky.png", [(0.24, 0.15, 0.2), (0.52, 0.3, 0.3), (0.84, 0.56, 0.44)], (1430, 470, 120), (1.0, 0.86, 0.7), (0.7, 0.42, 0.38), (0.98, 0.78, 0.6), 304, far)
+
+    for n in range(8):
+        p = Pic(48, 48, 310 + n)
+        thing(p, n)
+        p.done(B7 + "thing%d.png" % n)
+
+    # an owner: a knot of paper strips round a hollow, taller than he is, no face of a man or a beast: two slits, shut or lit
+    for name, lit in (("asleep", False), ("awake", True)):
+        p = Pic(120, 160, 330)
+        for k, (x, y, r, ry) in enumerate(((60, 96, 40, 52), (60, 88, 33, 45))):
+            p.shape(ring(x, y, r, ry=ry), c3(ROSE, (0.72, 0.95)[k] if lit else (0.55, 0.7)[k]), side=12, rough=0.1)
+        for k in range(9):                                              # the strips, wound about it
+            y = 50 + k * 10.5
+            w = 40 * np.sqrt(max(0.05, 1 - ((y - 96) / 54) ** 2))
+            pts = [(60 + np.cos(a) * w, y + np.sin(a) * 6 + (a - 1.5) * (3 if k % 2 else -3)) for a in np.linspace(0.05, 3.09, 15)]
+            p.line(pts, INK, 6.4)
+            p.line(pts, c3(BONE, (1.08 if k % 2 else 0.92) if lit else (0.66 if k % 2 else 0.56)), 4.2)
+        for a, r in ((-2.2, 38), (-1.75, 50), (-1.25, 46), (-0.85, 34)):          # ends of them come loose at the top
+            q = np.linspace(0, 1, 10)
+            pts = [(60 + np.cos(a) * r * t + np.sin(t * 5 + r) * 5, 52 + np.sin(a) * r * t) for t in q]
+            p.line(pts, INK, 6.0)
+            p.line(pts, c3(BONE, 1.0 if lit else 0.6), 3.8)
+        p.shape(ring(60, 84, 20, ry=15), (0.09, 0.05, 0.07), rim=0, ink=2.0)
+        for x, tilt in ((52, 1.5), (68, -1.5)):
+            if lit:
+                p.shape([(x - 4, 80 + tilt), (x + 4, 80 - tilt), (x + 3, 90 - tilt), (x - 3, 90 + tilt)], (1.0, 0.84, 0.5), rim=0, ink=0, rough=0)
+            else:
+                p.line([(x - 4, 86 + tilt * 0.5), (x + 4, 86 - tilt * 0.5)], c3(BONE, 0.7), 1.6)
+        p.done(B7 + "%s.png" % name)
+
+    p = Pic(88, 150, 332)                                               # the niche it keeps
+    m = p.arch(44, 146, 66, 134, c3(DUSKY, 0.3), frame=c3(BONE, 0.62), thick=8, point=0.35)
+    p.done(B7 + "niche.png")
+    p = Pic(52, 62, 333)                                                # a name's tablet, bare: its sign is drawn on it in the game
+    tablet(p, 26, 58, 42, 54, BONE, 0.0, side=5)
+    m = p.mask(ring(26, 34, 17, ry=19))
+    p.lay(m, c3(BONE, 1.08))
+    p.done(B7 + "tablet.png")
+    for n, (w, h, lean) in enumerate(((70, 150, 0.03), (96, 210, -0.02), (54, 110, 0.06), (120, 260, 0.0))):      # those standing in the field
+        p = Pic(w + 40, h + 20, 334 + n)
+        tablet(p, w / 2 + 18, h + 14, w, h, c3(ROSE, 0.86), 0.9, lean, side=w * 0.16)
+        p.done(B7 + "stone%d.png" % n)
+
+    p = Pic(200, 250, 340)                                              # the page at the end: many names, each with its sign, none of them to be read
+    m = p.shape([(6, 10), (190, 4), (196, 240), (150, 246), (12, 243)], CHALK, side=8, rough=0.05)
+    for r in range(9):
+        for c in range(3):
+            x, y = 22 + c * 58, 30 + r * 23
+            q = np.linspace(0, 1, 16)
+            p.line([(x + t * p.rng.uniform(34, 44), y + np.sin(t * 17 + r * 2 + c) * 3.6) for t in q], (0.24, 0.16, 0.16), 1.7, 1.0 if (r * 3 + c) % 4 else 0.35, m)
+    p.done(B7 + "page.png")
+
+
+ALL = {"lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:

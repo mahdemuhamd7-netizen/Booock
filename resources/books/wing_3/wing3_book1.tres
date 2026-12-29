@@ -7,4 +7,6 @@ script = ExtResource("1_o222y")
 id = &"wing3_book1"
 title = "الأسماء المفقودة"
 wing_id = 3
+world_scene = "res://worlds/books/lost_names/lost_names.tscn"
+description = "حقل ألواح ممسوحة. كل اسم فيه فقد صاحبه، والسجل يعرف كيف يعودان."
 cover_colour = Color(0.387, 0.2475, 0.225, 1)

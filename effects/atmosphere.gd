@@ -26,6 +26,8 @@ const MOODS := {
 	&"wing2_book2": {"rim": Color(1.0, 0.7, 0.4), "from": Vector2(0.4, -1.0)},
 	# the halls of black glass: a cold light with a little of the reflections' rose
 	&"wing2_book3": {"rim": Color(0.9, 0.74, 0.82), "from": Vector2(-0.4, -1.0)},
+	# the field of names: a low rose sun, chalk in the air
+	&"wing3_book1": {"rim": Color(1.0, 0.78, 0.62), "from": Vector2(0.5, -1.0)},
 	# the library: lamp and window light, amber from above
 	&"library": {"rim": Color(1.0, 0.76, 0.44), "from": Vector2(-0.3, -1.0)},
 }
