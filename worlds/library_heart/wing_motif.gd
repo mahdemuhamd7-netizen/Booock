@@ -135,8 +135,13 @@ func _dreams(col: Color) -> void:
 		var bob := sin(_t * 0.9 + i) * 10.0
 		var m := p + Vector2(0, bob)
 		draw_line(Vector2(m.x, -wing_section.height + 26.0), m - Vector2(0, 34), col.darkened(0.5), 1.5)
-		draw_circle(m, 30.0, col.darkened(0.15))
-		draw_circle(m + Vector2(12, -6), 26.0, col.darkened(0.9).lerp(Color(0.04, 0.035, 0.03), 0.5))
+		var moon := PackedVector2Array()
+		for k in 17:
+			moon.append(m + Vector2.from_angle(0.68 + (TAU - 1.36) * k / 16.0) * 30.0)
+		for k in range(1, 12):
+			moon.append(m + Vector2(12, 0) + Vector2.from_angle(TAU - 1.03 - (TAU - 2.06) * k / 12.0) * 22.0)
+		draw_colored_polygon(moon, col.lightened(0.25))
+		draw_polyline(moon + PackedVector2Array([moon[0]]), col.darkened(0.6), 1.5, true)
 		for k in 4:
 			var s := p + Vector2(-120.0 + k * 70.0, 60.0 + sin(k * 2.3 + i) * 40.0)
 			var tw := 0.4 + 0.6 * absf(sin(_t * 1.5 + k + i))
@@ -148,9 +153,14 @@ func _blots(col: Color) -> void:
 	var i := 0
 	for p: Vector2 in _spots(240.0, 180.0):
 		var s := 1.0 + 0.12 * sin(_t * 0.6 + i)
-		for k in 7:
-			var off := Vector2(cos(k * 1.7 + i) * 26.0, sin(k * 2.3 + i) * 18.0) * s
-			draw_circle(p + off, (30.0 - k * 3.0) * s, col * Color(1, 1, 1, 0.16))
+		# where the paper shows through the wall: one torn patch, breathing
+		var torn := PackedVector2Array()
+		for k in 28:
+			var a := k * TAU / 28.0
+			torn.append(p + Vector2(cos(a) * 46.0, sin(a) * 27.0) * s * (1.0 + 0.16 * sin(a * 3.0 + i) + 0.07 * sin(a * 8.0 + i * 2.0)))
+		draw_colored_polygon(torn, Color(0.86, 0.84, 0.79, 0.5))
+		torn.append(torn[0])
+		draw_polyline(torn, Color(0.1, 0.09, 0.09, 0.7), 2.0, true)
 		# a line of writing half eaten away
 		draw_line(p + Vector2(-70, 50), p + Vector2(-10, 50), Color(0.3, 0.28, 0.26), 2.0)
 		draw_line(p + Vector2(-70, 60), p + Vector2(-40, 60), Color(0.3, 0.28, 0.26), 2.0)
@@ -269,11 +279,11 @@ func _dream_life(col: Color) -> void:
 	for lx in [620.0, 1780.0, 2180.0]:
 		var g := 0.5 + 0.5 * sin(_t * 1.4 + lx)
 		var b := _p(lx, -28.0)
-		draw_circle(b, 16.0 + 4.0 * g, col * Color(1, 1, 1, 0.12 + 0.1 * g))
+		SoftGlow.paint(self, b, 44.0, Color(col, 0.35 + 0.3 * g))
 		draw_circle(b, 4.0, col.lightened(0.4))
 	var crown := _p(WingArchitecture.SLOT_A + 100.0, -260.0)
 	var gc := 0.5 + 0.5 * sin(_t * 0.9)
-	draw_circle(crown, 120.0, col * Color(1, 1, 1, 0.05 + 0.04 * gc))
+	SoftGlow.paint(self, crown, 230.0, Color(col, 0.2 + 0.2 * gc))
 
 ## Deleted: pages torn loose, drifting up toward the white.
 func _loose_pages(col: Color) -> void:

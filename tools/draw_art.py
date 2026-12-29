@@ -28,8 +28,11 @@ def noise(h, w, size, seed, wrap=False):
     return cv2.resize(g, (w, h), interpolation=cv2.INTER_CUBIC)
 
 
+EDGE = cv2.BORDER_CONSTANT                 # a picture that runs on past its own edge has no lit rim there: opaque() sets it
+
+
 def moved(m, dx, dy):
-    return cv2.warpAffine(m, np.float32([[1, 0, dx * S], [0, 1, dy * S]]), (m.shape[1], m.shape[0]))
+    return cv2.warpAffine(m, np.float32([[1, 0, dx * S], [0, 1, dy * S]]), (m.shape[1], m.shape[0]), borderMode=EDGE)
 
 
 def c3(col, k=1.0):
@@ -182,20 +185,20 @@ class Pic:
             self.line([(x + w * i / n + 1.1, y), (x + w * i / n + 1.1, y + h)], c3(col, 1.4), 0.6, 0.6, m)
         return m
 
-    def done(self, path, wobble=0.55):
+    def done(self, path, wobble=0.55, by=S // 2):
         H, W = self.a.shape
         yy, xx = np.mgrid[:H, :W].astype(np.float32)
         dx = noise(H, W, 13 * S, self.seed + 7) * wobble * S
         dy = noise(H, W, 13 * S, self.seed + 8) * wobble * S
         pre = np.dstack([self.rgb * self.a[..., None], self.a])
         pre = cv2.remap(pre, xx + dx, yy + dy, cv2.INTER_LINEAR)
-        write(pre, path, S // 2)
+        write(pre, path, by)
 
 
 def write(pre, path, by):
     """Colour weighed by alpha comes in, shrunk `by`; a clear rim goes round, so a repeating canvas shows no far edge."""
     h, w = pre.shape[:2]
-    pre = cv2.resize(pre, (w // by, h // by), interpolation=cv2.INTER_AREA)
+    pre = cv2.resize(pre, (round(w / by), round(h / by)), interpolation=cv2.INTER_AREA)
     a = pre[..., 3:]
     out = np.where(a > 0.004, pre[..., :3] / np.maximum(a, 0.004), 0)
     img = np.clip(np.dstack([out, a]), 0, 1)
@@ -896,7 +899,7 @@ def furniture():
         p.shape([c - d * 12, c + o * 8, c + d * 12, c - o * 8], (0.72, 0.26, 0.16), rim=0, ink=1.4, rough=0, inside=r0)
     p.shape(ring(9), GOLD, rim=0, ink=1.6, rough=0)
     p.box(2, 454, 216, 15, STONE, side=18, rim=2)
-    p.done(LIB + "window.png")
+    p.done(LIB + "window.png", by=FINE)
 
     p = Pic(96, 160, 102)
     pts = [(12, 10), (84, 10), (84, 152), (72, 134), (60, 154), (48, 136), (36, 154), (24, 134), (12, 152)]
@@ -912,7 +915,7 @@ def furniture():
     p.beam((4, 10), (92, 10), 7, WOOD)
     for x in (4, 92):
         p.shape([(x + np.cos(v) * 4, 10 + np.sin(v) * 4) for v in a], GOLD, rim=0, ink=1.2, rough=0)
-    p.done(LIB + "banner.png")
+    p.done(LIB + "banner.png", by=FINE)
 
     def shaft(p):                                # the wall between the hall and a wing: 60 wide, repeating down
         m = np.ones(p.a.shape, np.float32)
@@ -943,7 +946,7 @@ def furniture():
     for x in (0, 146):
         p.box(x + 2, 322, 30, 17, c3(g, 1.15), side=6)
         p.box(x + 2, 84, 30, 9, c3(g, 1.15), side=6)
-    p.done(LIB + "door.png")
+    p.done(LIB + "door.png", by=FINE)
 
     p = Pic(350, 390, 106)                       # the stone index, its names left for the game to write
     p.box(5, 346, 340, 42, STONE, side=14, rim=2)
@@ -959,7 +962,7 @@ def furniture():
         p.line(c, wide=1.6, inside=m)
     for x in (175,):
         p.shape([(x, 26), (x + 8, 36), (x, 46), (x - 8, 36)], GOLD, rim=0, ink=1.6)
-    p.done(LIB + "index.png")
+    p.done(LIB + "index.png", by=FINE)
 
     p = Pic(130, 140, 105)
     p.box(8, 14, 114, 122, WOOD, side=10)
@@ -970,7 +973,7 @@ def furniture():
             p.box(x, y, 31, 19, c3(WOOD, p.rng.uniform(1.25, 1.6)), side=3, rim=1.0, ink=1.2)
             p.box(x + 9, y + 4, 13, 6, (0.88, 0.8, 0.64), rim=0, ink=0.8, rough=0)
             p.shape([(x + 15.5 + np.cos(v) * 2, y + 14 + np.sin(v) * 2) for v in np.linspace(0, 6.3, 10)], GOLD, rim=0, ink=0.8, rough=0)
-    p.done(LIB + "drawers.png")
+    p.done(LIB + "drawers.png", by=FINE)
 
 
 def beings():
@@ -3917,8 +3920,569 @@ def ink_seed():
         p.line(wave(x, 298, x + (8 if x < 130 else -8), 70 + 20 * (q % 2), q, 9), GOLD, 5, 0.5)
     p.done(B18 + "heart_door.png")
 
-ALL = {"ink_seed": ink_seed, "white_page": white_page, "unknown_writer": unknown_writer, "seven_doors": seven_doors, "sleepless_child": sleepless_child, "last_garden": last_garden, "turned_sea": turned_sea, "mechanical_city": mechanical_city, "glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
+# --- the library's depths: what is seen behind the hall, the archive and each wing ----------------------------
+
+FINE = S / 3           # these fill the whole screen, so they are kept at three times their size: LibraryHeart.FINE
+
+
+def opaque(w, h, col, seed, **k):
+    global EDGE
+    EDGE = cv2.BORDER_REPLICATE
+    p = Pic(w, h, seed, **k)
+    p.a[:] = 1
+    p.lay(p.a, col)
+    return p
+
+
+def fade(p, y0, y1, col, a0, a1, x0=None, x1=None):
+    """A colour thinning from one height to another (or, given x0 and x1, from side to side)."""
+    yy, xx = np.mgrid[:p.a.shape[0], :p.a.shape[1]] / S
+    t = np.clip((xx - x0) / (x1 - x0) if x0 is not None else (yy - y0) / (y1 - y0), 0, 1)
+    p.lay((a0 + (a1 - a0) * t).astype(np.float32), col)
+
+
+def haze(p, x, y, r, col, a, flat=1.0):
+    yy, xx = np.mgrid[:p.a.shape[0], :p.a.shape[1]] / S
+    d = np.hypot(xx - x, (yy - y) / flat) / r
+    p.lay((np.clip(1 - d, 0, 1) ** 2).astype(np.float32), col, a)
+
+
+def mix(a, b, t):
+    return np.array(a) * (1 - t) + np.array(b) * t
+
+
+def plate(p, path, wobble=0.5, hole=None):
+    """Laid beside its own mirror, so it runs on for ever sideways without a seam."""
+    H, W = p.a.shape
+    if hole is not None:
+        p.a = p.a * (1 - hole)
+    yy, xx = np.mgrid[:H, :W].astype(np.float32)
+    edge = np.minimum(1, np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy)) / (12 * S))
+    dx, dy = (noise(H, W, 13 * S, p.seed + k) * wobble * S * edge for k in (7, 8))
+    pre = cv2.remap(np.dstack([p.rgb * p.a[..., None], p.a]), xx + dx, yy + dy, cv2.INTER_LINEAR)
+    pre = cv2.resize(np.hstack([pre, pre[:, ::-1]]), (round(2 * W / FINE), round(H / FINE)), interpolation=cv2.INTER_AREA)
+    a = pre[..., 3:]
+    img = np.clip(np.dstack([np.where(a > 0.004, pre[..., :3] / np.maximum(a, 0.004), 0), a]), 0, 1)
+    pic = Image.fromarray((img * 255).round().astype(np.uint8), "RGBA")
+    (pic if hole is not None else pic.convert("RGB")).save(path)
+
+
+def aisle(p, cx, foot, w, h, wall, light, n=6, vy=0.62, step=0.74, book=None, sharp=0.8):
+    """A corridor of shelves running away from us, arch behind arch, to a light at its end."""
+    vp = np.array([cx, foot - h * (1 - vy)])
+    at = lambda q, s: vp + (np.array(q, float) - vp) * s
+    first = lancet(cx, w, foot - h, foot, sharp)
+    for i in range(n):
+        s, t = step ** i, i / (n - 1)
+        m = p.shape([at(q, s) for q in first], mix(wall, light, t ** 1.7), rim=0, ink=1.8 * s, rough=0.05)
+        if i == n - 1:
+            break
+        z = step ** (i + 1)
+        for side in (-1, 1):
+            for r in range(6):
+                y = foot - h * (0.07 + 0.115 * r)
+                a, b = at((cx + side * w / 2, y), s), at((cx + side * w / 2, y), z)
+                up = h * 0.082
+                for k in range(5):
+                    u, v = k / 5 + 0.02, (k + 1) / 5 - 0.03
+                    tall = up * p.rng.uniform(0.62, 0.98)
+                    c = c3(mix(book if book is not None else wall, light, t ** 1.5 * 0.8), p.rng.uniform(1.15, 2.1))
+                    if p.rng.uniform() < 0.07:
+                        c = mix((0.72, 0.68, 0.6), wall, 0.35)
+                    q0, q1 = mix(a, b, u), mix(a, b, v)
+                    p.lay(p.mask([q0, q1, q1 - (0, tall * (s + (z - s) * v)), q0 - (0, tall * (s + (z - s) * u))]) * m, c)
+                p.line([a, b], c3(mix(wall, light, t), 0.45), 2.6 * s, 1.0, m)
+        # the ribs of this arch catch the light that comes from behind
+        p.line([at(q, z * 1.04) for q in first], c3(mix(wall, light, min(1, t + 0.3)), 1.25), 2.4 * s, 0.9, m)
+        p.lay(m * p.mask([at((cx - w / 2, foot), s), at((cx + w / 2, foot), s), at((cx + w / 2, foot), z), at((cx - w / 2, foot), z)]), mix(wall, light, t * 0.7 + 0.16))
+    haze(p, *vp, w * 0.62, light, 0.5)
+
+
+def lamp_on(p, x, y, top, col, r=46, body=(0.07, 0.055, 0.05)):
+    p.line([(x, top), (x, y - 12)], body, 1.6)
+    haze(p, x, y, r, col, 0.55)
+    p.shape([(x - 5, y - 10), (x + 5, y - 10), (x + 7, y + 7), (x - 7, y + 7)], c3(col, 1.15), rim=0, ink=1.6, rough=0)
+    p.shape([(x - 8, y - 10), (x, y - 17), (x + 8, y - 10)], body, rim=0, ink=0.6)
+
+
+def pier(p, x, w, h, col, band=None, rib=3):
+    """A pillar from top to foot, its shafts bundled, a ring and a base."""
+    p.box(x - w / 2, -4, w, h + 8, col, side=w * 0.3, rim=1.4)
+    for k in range(1, rib):
+        u = x - w / 2 + w * k / rib
+        p.line([(u, 0), (u, h)], c3(col, 0.5), 1.8)
+        p.line([(u + 2, 0), (u + 2, h)], c3(col, 1.35), 0.9, 0.8)
+    for y in (h * 0.30, h * 0.34, h - 30):
+        p.box(x - w / 2 - 4, y, w + 8, 7, c3(col, 1.2), side=w * 0.3, rim=1.1)
+    p.box(x - w / 2 - 7, h - 22, w + 14, 24, c3(col, 1.1), side=w * 0.3, rim=1.4)
+    if band is not None:
+        p.box(x - w / 2 - 4, h * 0.30 + 8, w + 8, h * 0.04 - 9, band, rim=0, ink=0.8)
+
+
+def far_shelves(p, x0, x1, base, tall, col, seed, gap=0.06):
+    rng = np.random.default_rng(seed)
+    x = x0
+    while x < x1 - 4:
+        w = rng.uniform(4, 9)
+        if rng.uniform() > gap:
+            p.lay(p.mask([(x, base), (x + w - 1, base), (x + w - 1, base - tall * rng.uniform(0.65, 1)), (x, base - tall * rng.uniform(0.65, 1))]), c3(col, rng.uniform(0.7, 1.4)))
+        x += w
+    p.box(x0 - 2, base, x1 - x0 + 4, 4, c3(col, 0.6), rim=0, ink=0.7)
+
+
+def nave():
+    """The hall beyond the hall: storey over storey of arcades, pale with distance."""
+    air, far_ = (0.20, 0.135, 0.095), (0.30, 0.20, 0.135)
+    p = opaque(520, 560, air, 210)
+    haze(p, 260, 330, 420, (0.52, 0.33, 0.18), 0.55)
+    for k in range(5):                           # the furthest arcade, its windows small and lit
+        x = 52 + k * 104
+        p.shape(lancet(x, 70, 96, 330, 0.9), mix(air, (0.5, 0.31, 0.17), 0.62), rim=0, ink=0.8, rough=0.05)
+        p.shape(lancet(x, 38, 150, 330, 0.9), (0.62, 0.41, 0.23), rim=0, ink=0.6, rough=0.05)
+        p.line([(x, 150), (x, 330)], c3(far_, 0.8), 1.4)
+    for y in (330, 392, 454):
+        far_shelves(p, 0, 520, y + 44, 38, c3(far_, 0.72), y, 0.1)
+    p.box(-4, 326, 528, 9, far_, rim=1)
+    for x in range(8, 520, 16):
+        p.line([(x, 304), (x, 326)], c3(far_, 0.75), 1.8)
+    p.box(-4, 300, 528, 5, far_, rim=1)
+    for x in (0, 520):
+        pier(p, x, 74, 560, c3(far_, 0.72))
+    p.shape([(37, 96), (37, 60), (150, -4), (370, -4), (483, 60), (483, 96), (400, 34), (260, 14), (120, 34)], c3(far_, 0.7), rim=0.8, ink=1)
+    p.box(-4, 540, 528, 24, c3(far_, 0.62), rim=1)
+    for x, y in ((150, 236), (372, 262)):
+        lamp_on(p, x, y, 40, (1.0, 0.72, 0.4), 60, c3(far_, 0.4))
+    fade(p, 0, 170, (0.05, 0.034, 0.026), 0.75, 0.0)
+    plate(p, LIB + "nave.png")
+
+
+def bays():
+    """The near arcade of the round hall: one bay open on the nave beyond, one a corridor of books."""
+    st = (0.215, 0.15, 0.112)
+    p = opaque(680, 560, c3(st, 0.55), 211)
+    p.blocks(np.ones(p.a.shape, np.float32), c3(st, 0.72), 56, 31, wild=0.1)
+    hole = p.mask(lancet(170, 212, 92, 478, 0.8))
+    p.shape(lancet(170, 244, 66, 520, 0.8), c3(st, 1.15), side=9, rim=1.6)
+    p.shape(lancet(170, 224, 82, 520, 0.8), c3(st, 0.6), rim=0)
+    p.shape(lancet(510, 244, 66, 542, 0.8), c3(st, 1.15), side=9, rim=1.6)
+    aisle(p, 510, 540, 216, 454, c3(st, 0.55), (0.74, 0.46, 0.24), book=(0.2, 0.12, 0.085))
+    for x in (170, 510):                         # a carved keystone
+        p.shape([(x - 13, 58), (x + 13, 58), (x + 9, 96), (x - 9, 96)], c3(st, 1.5), side=6)
+        p.shape([(x, 66), (x + 5, 76), (x, 86), (x - 5, 76)], GOLD, rim=0, ink=0.8, rough=0)
+    keep = np.zeros(p.a.shape, np.float32)       # what stands in the open bay, in front of the far hall
+    def solid(m):
+        np.maximum(keep, m, out=keep)
+    solid(p.box(50, 470, 240, 10, c3(st, 1.3), side=0, rim=1.4))
+    for x in range(66, 290, 20):
+        solid(p.shape([(x - 3, 480), (x + 3, 480), (x + 5, 504), (x + 3, 536), (x - 3, 536), (x - 5, 504)], c3(st, 1.05), side=2, rim=0.9))
+    solid(p.box(46, 534, 248, 30, c3(st, 0.9), rim=1.2))
+    for x in (117, 223):                         # slim tracery dividing the arch
+        solid(p.box(x - 3, 176, 6, 300, c3(st, 1.0), side=2, rim=0.9))
+    for q in ([(66, 200), (92, 172), (117, 196), (143, 160), (170, 150), (197, 160), (223, 196), (248, 172), (274, 200)],):
+        m = p.a * 0
+        for a, b in zip(q, q[1:]):
+            m = np.maximum(m, p.beam(a, b, 6, c3(st, 1.05), rim=0.9))
+        solid(m)
+    for x in (0, 340, 680):
+        pier(p, x, 62, 560, c3(st, 1.05), GOLD if x == 340 else c3(GOLD, 0.6))
+    p.box(-4, 0, 688, 14, c3(st, 0.8), rim=1.2)
+    p.box(-4, 540, 688, 24, c3(st, 0.95), rim=1.4)
+    fade(p, 0, 150, (0.03, 0.02, 0.016), 0.72, 0.0)
+    plate(p, LIB + "bays.png", hole=np.clip(hole - cv2.dilate(keep, np.ones((9, 9))), 0, 1))
+
+
+def vault():
+    """The archive: cold aisles between the stacks, and a stair going further down."""
+    st, cold = (0.14, 0.155, 0.19), (0.42, 0.52, 0.68)
+    p = opaque(680, 520, c3(st, 0.5), 212, rim=(0.62, 0.72, 0.9))
+    p.blocks(np.ones(p.a.shape, np.float32), c3(st, 0.7), 60, 32, wild=0.1)
+    p.shape(lancet(170, 286, 44, 520, 0.55), c3(st, 1.2), side=8)
+    aisle(p, 170, 520, 262, 462, c3(st, 0.55), cold, n=7, step=0.76, book=(0.12, 0.15, 0.215), sharp=0.55)
+    p.shape(lancet(510, 286, 44, 520, 0.55), c3(st, 1.2), side=8)
+    m = p.shape(lancet(510, 262, 58, 520, 0.55), c3(st, 0.42), rim=0)
+    haze(p, 590, 210, 190, cold, 0.4)
+    for k in range(9):                           # steps winding down behind the wall
+        y, x = 250 + k * 30, 640 - k * 27
+        p.lay(p.mask([(x - 60, y), (x + 60, y), (x + 60, 520), (x - 60, 520)]) * m, mix(c3(st, 0.55), cold, 0.38 - k * 0.04))
+        p.line([(x - 60, y), (x + 60, y)], mix(st, cold, 0.75 - k * 0.07), 2.2, 1.0, m)
+    for r in range(3):
+        far_shelves(p, 386, 470 - r * 8, 200 + r * 62, 46, (0.16, 0.2, 0.28), 60 + r)
+    for x in (0, 340, 680):
+        pier(p, x, 46, 520, c3(st, 1.2), (0.52, 0.42, 0.26))
+    fade(p, 0, 130, (0.02, 0.022, 0.032), 0.7, 0.0)
+    plate(p, LIB + "vault.png")
+
+
+def buried():
+    """The stone under the library is an older library, pressed flat: arches filled in, shelves gone to rock."""
+    st = (0.15, 0.115, 0.098)
+    p = opaque(680, 560, c3(st, 0.62), 213, rim=(0.34, 0.25, 0.18))
+    p.blocks(np.ones(p.a.shape, np.float32), c3(st, 0.72), 68, 35, wild=0.12)
+    for x, w, top in ((130, 170, 150), (420, 230, 90)):
+        p.shape(lancet(x, w + 26, top - 16, 470, 0.7), c3(st, 1.05), side=6, rim=1)
+        m = p.shape(lancet(x, w, top, 470, 0.7), c3(st, 0.5), rim=0)
+        for r in range(4):
+            y = 468 - r * 66
+            rng = np.random.default_rng(x + r)
+            u = x - w / 2 + 4
+            while u < x + w / 2 - 6:
+                b = rng.uniform(6, 13)
+                if rng.uniform() > 0.3:
+                    lean = rng.uniform(-4, 4)
+                    t = rng.uniform(24, 48)
+                    p.lay(p.mask([(u, y), (u + b - 1.5, y), (u + b - 1.5 + lean, y - t), (u + lean, y - t)]) * m, c3(st, rng.uniform(0.62, 1.05)))
+                u += b
+            p.line([(x - w / 2, y + 2), (x + w / 2, y + 3)], c3(st, 0.95), 3, 1, m)
+    for k in range(7):                           # roots of old ink let down through it
+        x = 40 + k * 97
+        pts = [(x + 13 * np.sin(j * 0.9 + k) + j * (k % 3 - 1) * 4, j * 30) for j in range(6 + k % 4 * 3)]
+        p.line(pts, (0.05, 0.04, 0.05), 4.5 - k % 3)
+        p.line([(a + 1.5, b) for a, b in pts], (0.3, 0.21, 0.13), 0.8, 0.7)
+    plate(p, LIB + "buried.png")
+
+
+def abyss():
+    """The deep archive: a stair and arches going down past where any lamp reaches."""
+    st, blue = (0.10, 0.10, 0.135), (0.22, 0.27, 0.46)
+    p = opaque(500, 520, (0.018, 0.018, 0.028), 214, rim=(0.36, 0.4, 0.62))
+    haze(p, 290, 300, 300, blue, 0.55)
+    aisle(p, 300, 520, 330, 500, (0.03, 0.032, 0.05), (0.2, 0.25, 0.42), n=8, vy=0.72, step=0.8, book=(0.05, 0.052, 0.075), sharp=0.7)
+    for k, (x, w) in enumerate(((70, 44), (470, 40))):
+        pier(p, x, w, 520, st)
+    p.shape([(92, 0), (92, 70), (150, 34), (220, 56), (262, 20), (330, 44), (448, 60), (448, 0)], st, rim=1.2)
+    for k, x in enumerate((118, 166, 238, 320, 372, 430)):
+        pts = [(x + 9 * np.sin(j * 0.8 + k), 30 + j * 24) for j in range(5 + k * 5 % 9)]
+        p.line(pts, (0.02, 0.02, 0.03), 4)
+        p.line(pts, blue, 0.9, 0.7)
+    for x, y in ((250, 420), (350, 380), (300, 330), (210, 350)):
+        haze(p, x, y, 16, (0.6, 0.68, 1.0), 0.7)
+    fade(p, 0, 160, (0.0, 0.0, 0.008), 0.7, 0.0)
+    fade(p, 0, 0, (0.0, 0.0, 0.008), 0.95, 0.0, 0, 120)
+    write(np.dstack([p.rgb, np.ones(p.a.shape, np.float32)]), LIB + "abyss.png", FINE)
+
+
+def wing_time():
+    c, air = (0.36, 0.235, 0.115), (0.075, 0.052, 0.034)
+    p = opaque(650, 520, air, 221)
+    haze(p, 330, 190, 380, (0.62, 0.4, 0.17), 0.5)
+    for x, y, r, n, t in ((210, 210, 150, 26, 0.32), (452, 330, 118, 22, 0.4), (420, 96, 74, 16, 0.46), (92, 420, 92, 18, 0.42)):
+        col = mix(c, (0.62, 0.4, 0.17), t) * 0.62
+        wheel(p, x, y, r, n, col, 6, 0.2, hole=tuple(mix(air, (0.62, 0.4, 0.17), 0.22)))
+    for x, y in ((318, 300), (560, 210)):        # rods and weights that hang between them
+        p.line([(x, 0), (x, y)], c3(c, 0.5), 3)
+        p.box(x - 11, y, 22, 60, c3(c, 0.8), side=7)
+    for k in range(12):                          # a stair going up behind the wheels
+        p.box(300 + k * 24, 500 - k * 25, 30, 7, c3(c, 0.7), rim=1)
+    for x in (0, 650):
+        pier(p, x, 90, 520, c3(c, 0.62), c3(GOLD, 0.7))
+        rivets(p, x - 38 if x else 6, x - 6 if x else 40, 150, 16)
+    p.shape([(45, 70), (140, 22), (325, 6), (510, 22), (605, 70), (605, -4), (45, -4)], c3(c, 0.5), rim=1.2)
+    fade(p, 0, 140, (0.02, 0.013, 0.008), 0.7, 0.0)
+    fade(p, 330, 520, (0.02, 0.013, 0.008), 0.0, 0.5)
+    plate(p, LIB + "wing1.png")
+
+
+def wing_shadows():
+    v, dark = (0.34, 0.22, 0.56), (0.022, 0.017, 0.036)
+    p = opaque(650, 520, dark, 222, rim=(0.62, 0.46, 0.92))
+    haze(p, 325, 300, 330, v, 0.75)
+    p.shape(ring(325, 210, 84, 140), (0.55, 0.42, 0.82), rim=0, ink=0, rough=0)
+    p.shape(ring(346, 200, 76, 140), mix(dark, v, 0.55), rim=0, ink=0, rough=0)
+    for row, (s, t) in enumerate(((0.34, 0.5), (0.55, 0.3), (0.8, 0.12))):      # columns, nearer and darker
+        n = (9, 5, 3)[row]
+        for k in range(n):
+            x = 325 + (k - (n - 1) / 2) * (72, 128, 236)[row] + (6, -14, 10)[row]
+            if abs(x - 325) < (18, 50, 90)[row]:
+                continue
+            w, col = 26 * s, mix((0.03, 0.022, 0.045), v, t)
+            foot = 402 + 128 * s
+            p.box(x - w / 2, 0, w, foot, col, rim=1.3 * s, ink=0, side=w * 0.4)
+            p.box(x - w, foot - 12 * s, w * 2, 12 * s, col, rim=s, ink=0)
+            p.lay(p.mask([(x - w, foot), (x + w, foot), (x + w + (x - 325) * 0.7, 520), (x - w + (x - 325) * 0.7, 520)]), dark, 0.55)
+    for x0, w, d in ((60, 92, 330), (500, 96, 280)):     # cloths let down from the dark
+        pts = [(x0 + w * u, 0) for u in (0, 1)] + [(x0 + w * (1 - u) + 7 * np.sin(u * 9), d - 60 * abs(np.sin(u * 7))) for u in np.linspace(0, 1, 16)]
+        m = p.shape(pts, (0.075, 0.05, 0.12), rim=0.8, side=10)
+        for k in range(1, 5):
+            p.line([(x0 + w * k / 5, 0), (x0 + w * k / 5 + 5, d)], (0.03, 0.02, 0.05), 2, 0.8, m)
+    for x in (0, 650):
+        pier(p, x, 58, 520, (0.075, 0.056, 0.105), (0.3, 0.2, 0.48))
+    fade(p, 0, 170, (0.008, 0.006, 0.014), 0.85, 0.0)
+    plate(p, LIB + "wing2.png")
+
+
+def wing_memory():
+    r, air = (0.40, 0.21, 0.19), (0.085, 0.05, 0.05)
+    p = opaque(650, 520, air, 223, rim=(1.0, 0.72, 0.6))
+    p.blocks(p.a * 1, c3(r, 0.34), 62, 34, wild=0.08)
+    p.shape(lancet(325, 300, 40, 520, 0.6), c3(r, 0.66), side=8)
+    aisle(p, 325, 520, 272, 464, c3(r, 0.27), (0.84, 0.5, 0.4), n=7, step=0.76, book=(0.24, 0.12, 0.11), sharp=0.6)
+    for side in (0, 1):                          # walls of small drawers, one left open here and there
+        for row in range(9):
+            for k in range(4):
+                x, y = 38 + k * 31 + side * 452, 176 + row * 37
+                open_ = (row * 5 + k * 3 + side) % 11 == 0
+                p.box(x, y, 28, 33, c3(r, p.rng.uniform(0.44, 0.6)), side=3, rim=0.8, ink=1)
+                p.box(x + 8, y + 7, 12, 6, (0.6, 0.48, 0.4), rim=0, ink=0.6, rough=0)
+                if open_:
+                    p.box(x - 2, y + 15, 32, 21, c3(r, 0.8), side=4, rim=1)
+                    p.shape([(x + 5, y + 16), (x + 9, y - 4), (x + 20, y - 2), (x + 22, y + 16)], (0.68, 0.58, 0.5), rim=0, ink=0.8)
+    for y0, sag, n in ((74, 34, 13), (112, 26, 11)):     # letters hung along threads
+        q = [(30 + 590 * u, y0 + sag * np.sin(u * np.pi)) for u in np.linspace(0, 1, n + 2)]
+        p.line(q, (0.3, 0.2, 0.18), 1)
+        for k, (x, y) in enumerate(q[1:-1]):
+            a = 0.16 * np.sin(k * 2.1)
+            o = lambda dx, dy: (x + dx * np.cos(a) - dy * np.sin(a), y + dx * np.sin(a) + dy * np.cos(a))
+            p.shape([o(-9, 0), o(9, 0), o(9, 24), o(-9, 24)], c3((0.6, 0.42, 0.36), 0.78 + 0.1 * (k % 3)), side=3, rim=0.7, ink=0.9)
+    for x in (0, 650):
+        pier(p, x, 54, 520, c3(r, 0.5), c3(GOLD, 0.6))
+    fade(p, 0, 120, (0.025, 0.012, 0.012), 0.7, 0.0)
+    plate(p, LIB + "wing3.png")
+
+
+def wing_matter():
+    cu, gl, air = (0.42, 0.235, 0.13), (0.24, 0.62, 0.52), (0.04, 0.05, 0.048)
+    p = opaque(650, 520, air, 224)
+    haze(p, 325, 330, 360, (0.1, 0.36, 0.3), 0.7)
+    for x, h, w in ((120, 330, 74), (212, 250, 54), (430, 290, 66), (535, 390, 80)):      # far furnaces and stacks
+        col = mix(cu, (0.1, 0.36, 0.3), 0.55) * 0.55
+        p.shape([(x - w / 2, 520), (x - w * 0.42, 520 - h), (x + w * 0.42, 520 - h), (x + w / 2, 520)], col, side=w * 0.3, rim=1)
+        for k in range(1, 4):
+            p.box(x - w / 2, 520 - h * k / 4, w, 6, c3(col, 1.4), rim=0.8, ink=0.8)
+        p.arch(x, 506, w * 0.5, w * 0.62, (0.9, 0.5, 0.2), frame=c3(col, 1.5), thick=5, lit=(0.96, 0.56, 0.22), bars=3)
+        haze(p, x, 480, w, (1.0, 0.55, 0.2), 0.35)
+    for y, wide in ((112, 20), (150, 13), (238, 16)):    # pipes, elbowing down
+        p.beam((0, y), (650, y), wide, c3(cu, 0.62), under=wide * 0.55)
+        for x in range(40, 650, 122):
+            p.box(x, y - wide * 0.7, 9, wide * 1.4, c3(cu, 0.95), side=3)
+    for x, y0, y1 in ((292, 150, 520), (604, 112, 400)):
+        p.beam((x, y0), (x, y1), 15, c3(cu, 0.6), side=6)
+    for k, (x, h, a) in enumerate(((330, 150, -0.1), (352, 220, 0.08), (382, 168, 0.26), (306, 96, -0.4))):   # a great crystal under glass
+        d = np.array([np.sin(a), -np.cos(a)])
+        e = np.array([-d[1], d[0]]) * (17 - k)
+        b = np.array([x, 512.0])
+        p.shape([b - e, b - e * 0.8 + d * h * 0.8, b + d * h, b + e * 0.8 + d * h * 0.8, b + e], c3(gl, 0.72 + 0.1 * k), side=9, rim=1.6)
+    haze(p, 350, 420, 130, gl, 0.4)
+    for x in (0, 650):
+        pier(p, x, 76, 520, c3(cu, 0.5), c3(gl, 0.7))
+        for y in range(210, 480, 24):
+            q = 30 if x == 0 else 620
+            p.shape(ring(q, y, 2.6, 10), c3(cu, 1.2), rim=0, ink=0.8, rough=0)
+    p.shape([(38, 84), (160, 30), (325, 14), (490, 30), (612, 84), (612, -4), (38, -4)], c3(cu, 0.42), rim=1.2)
+    fade(p, 0, 120, (0.01, 0.014, 0.014), 0.6, 0.0)
+    plate(p, LIB + "wing4.png")
+
+
+def wing_dreams():
+    p = opaque(650, 520, (0.055, 0.05, 0.13), 225, rim=(0.8, 0.82, 1.0))
+    fade(p, 120, 520, (0.30, 0.21, 0.42), 0.0, 0.85)
+    for _ in range(90):
+        x, y, r = p.rng.uniform(0, 650), p.rng.uniform(0, 330), p.rng.choice([0.8, 1.1, 1.7])
+        p.lay(p.mask(ring(x, y, r, 9)), (0.86, 0.88, 1.0), p.rng.uniform(0.4, 0.95))
+    haze(p, 420, 176, 210, (0.5, 0.52, 0.86), 0.6)
+    m = p.shape(ring(420, 176, 92, 140), (0.70, 0.74, 0.95), rim=0, ink=0, rough=0.05)     # a moon too near
+    for x, y, r in ((392, 150, 18), (452, 200, 25), (440, 128, 10), (380, 214, 12)):
+        p.lay(p.mask(ring(x, y, r)) * m, (0.60, 0.64, 0.88))
+    for y, n, t in ((400, 7, 0.45), (446, 6, 0.7), (494, 6, 0.95)):       # beds of cloud
+        q = [(-20, 540)]
+        for k in range(n * 2 + 2):
+            u = -20 + k * 690 / (n * 2 + 1)
+            q.append((u, y - (26 if k % 2 else 0) - 8 * np.sin(k * 1.9)))
+        xs = np.linspace(-20, 670, 120)
+        ys = np.interp(xs, [a for a, _ in q[1:]], [b for _, b in q[1:]]) - 7 * np.abs(np.sin(xs * 0.05 + y))
+        p.shape(list(zip(xs, ys)) + [(670, 540), (-20, 540)], mix((0.17, 0.13, 0.29), (0.36, 0.3, 0.52), t * 0.6), rim=1.4, ink=0)
+    for x, y, w in ((150, 300, 120), (300, 392, 84), (556, 350, 104)):    # islands with a house, a door, a stair to nothing
+        p.shape([(x - w / 2, y), (x + w / 2, y), (x + w * 0.22, y + w * 0.34), (x + w * 0.04, y + w * 0.6), (x - w * 0.2, y + w * 0.3)], (0.19, 0.145, 0.29), side=w * 0.2, rim=1.2)
+        p.box(x - w / 2 - 3, y - 5, w + 6, 8, (0.27, 0.36, 0.44), rim=1.2)
+    p.box(120, 236, 42, 60, (0.27, 0.2, 0.38), side=12)
+    p.shape([(110, 240), (150, 190), (172, 240)], (0.36, 0.26, 0.5), side=12)
+    p.arch(142, 296, 15, 28, (1.0, 0.8, 0.5), lit=(1.0, 0.8, 0.5))
+    p.arch(300, 388, 26, 52, (0.98, 0.78, 0.55), frame=(0.36, 0.28, 0.5), thick=5, lit=(0.98, 0.78, 0.55))
+    for k in range(8):
+        p.box(530 + k * 13, 336 - k * 15, 18, 6, (0.38, 0.32, 0.55), rim=1)
+    for x in (0, 650):                           # the terrace we look out from
+        pier(p, x, 50, 520, (0.17, 0.125, 0.25), (0.46, 0.5, 0.76))
+    p.shape([(25, 120), (60, 58), (150, 22), (325, 8), (500, 22), (590, 58), (625, 120), (625, -4), (25, -4)], (0.13, 0.095, 0.2), rim=1.4)
+    plate(p, LIB + "wing5.png")
+
+
+def wing_deleted():
+    st, page = (0.33, 0.32, 0.31), (0.80, 0.785, 0.745)
+    p = opaque(650, 520, c3(st, 0.55), 226, rim=(0.95, 0.93, 0.88))
+    p.blocks(p.a * 1, c3(st, 0.66), 60, 34, wild=0.1)
+    a = np.linspace(0, 2 * np.pi, 70)[:-1]       # the wall is gone, and behind it there is only paper
+    torn = lambda g: [(350 + (228 + g) * np.cos(v) * (1 + 0.07 * np.sin(v * 5 + 1) + 0.035 * np.sin(v * 13)), 262 + (176 + g) * np.sin(v) * (1 + 0.09 * np.sin(v * 4) + 0.04 * np.sin(v * 11 + 2))) for v in a]
+    p.shape(torn(15), c3(st, 0.95), side=0, rim=1.6)
+    m = p.shape(torn(0), mix(page, st, 0.42), rim=0, ink=2)
+    haze(p, 350, 270, 190, page, 0.5)
+    ghost = (0.44, 0.42, 0.42)                   # halls somebody drew and never built, and began to rub out
+    for i, s in enumerate((1, 0.72, 0.52, 0.37)):
+        p.line([(350 + (x - 350) * s, 330 + (y - 330) * s) for x, y in lancet(350, 250, 118, 500, 0.8)], ghost, 1.8 - i * 0.3, 0.85 - 0.1 * i, m)
+    for side in (-1, 1):
+        for y in (230, 300, 370, 440):
+            p.line([(350 + side * 125, y), (350 + side * 46, 330 + (y - 330) * 0.37)], ghost, 1.1, 0.6, m)
+    for k in range(9):
+        x = 208 + k * 34
+        p.line([(x, 208 + 22 * (k % 3)), (x + 22, 206 + 22 * (k % 3))], page, 9, 0.75, m)      # the rubber's strokes
+    for k, (x, y, r) in enumerate(((92, 96, 0.3), (126, 176, -0.4), (580, 120, 0.5), (598, 300, -0.2), (60, 330, 0.7), (540, 440, 0.2))):
+        q = np.array([[-20, -12], [20, -12], [20, 12], [-20, 12]]) @ np.array([[np.cos(r), np.sin(r)], [-np.sin(r), np.cos(r)]])
+        p.shape(q + (x, y), c3(st, 0.98), side=5, rim=1.2)
+    for x, d in ((150, 210), (256, 120), (470, 160), (520, 90)):       # ink running down
+        p.line([(x, 0), (x + 2, d)], (0.05, 0.045, 0.055), 7)
+        p.shape(ring(x + 2, d, 6, 14, 9), (0.05, 0.045, 0.055), rim=0.6, ink=0)
+    for x in (0, 650):
+        pier(p, x, 56, 520, c3(st, 0.9))
+    fade(p, 0, 120, (0.04, 0.04, 0.042), 0.6, 0.0)
+    plate(p, LIB + "wing6.png")
+
+
+def crowns():
+    """What tops the bookcases, one row for each wing, in greys for the wing to colour. Each 220 by 56."""
+    global EDGE
+    EDGE = cv2.BORDER_CONSTANT
+    g = (0.56, 0.52, 0.48)
+    p = Pic(220, 336, 230, rim=(1, 0.95, 0.85))
+    row = lambda k: (k + 1) * 56 - 3
+    y = row(0)                                   # time: half a dial
+    p.shape([(20, y)] + [(110 - 60 * np.cos(v), y - 48 * np.sin(v)) for v in np.linspace(0, np.pi, 24)] + [(200, y)], g, side=12)
+    for v in np.linspace(0, np.pi, 7):
+        p.line([(110 - 38 * np.cos(v), y - 30 * np.sin(v)), (110 - 50 * np.cos(v), y - 40 * np.sin(v))], wide=2)
+    y = row(1)                                   # shadows: thorns
+    for x, h in ((22, 26), (54, 36), (110, 50), (166, 36), (198, 26)):
+        p.shape([(x - 13, y), (x - 3, y - h * 0.4), (x, y - h), (x + 3, y - h * 0.4), (x + 13, y)], c3(g, 0.8), side=5)
+    y = row(2)                                   # memory: an envelope's flap and its seal
+    p.shape([(12, y), (12, y - 16), (110, y - 46), (208, y - 16), (208, y)], g, side=12)
+    p.line([(14, y - 14), (110, y - 8), (206, y - 14)], wide=1.6)
+    p.shape(ring(110, y - 22, 11), c3(g, 1.45), side=4)
+    y = row(3)                                   # matter: a pipe and its valve
+    p.beam((10, y - 14), (210, y - 14), 16, g, under=8)
+    for x in (24, 74, 146, 196):
+        p.box(x - 6, y - 25, 12, 24, c3(g, 1.25), side=4)
+    wheel(p, 110, y - 28, 20, 10, c3(g, 1.3), 4)
+    y = row(4)                                   # dreams: a sleeping moon among curls
+    p.shape([(30, y)] + [(110 + 78 * np.cos(v), y - 6 - 16 * np.sin(v) - 6 * abs(np.sin(v * 3))) for v in np.linspace(np.pi, 0, 30)] + [(190, y)], g, side=12)
+    m = p.shape(ring(110, y - 28, 21), c3(g, 1.5), side=0)
+    p.lay(m * p.mask(ring(120, y - 33, 18)), c3(g, 0.6))
+    y = row(5)                                   # deleted: broken off
+    p.shape([(12, y), (12, y - 22), (58, y - 25), (66, y - 14), (74, y - 19), (82, y - 4), (150, y - 3), (158, y - 11), (170, y - 8), (208, y - 17), (208, y)], g, side=10)
+    p.done(LIB + "crowns.png", 0.3, FINE)
+
+
+def roses():
+    """The great window at the end of each wing, over its last book: six windows, no two alike. Each 300 by 300."""
+    global EDGE
+    EDGE = cv2.BORDER_CONSTANT
+    st = (0.36, 0.28, 0.23)
+    p = Pic(900, 600, 231)
+    at = lambda k: (150 + k % 3 * 300, 150 + k // 3 * 300)
+    pol = lambda c, r, a: (c[0] + r * np.cos(a), c[1] + r * np.sin(a))
+    def lead(pts, m, w=3.4):
+        p.line(pts, (0.09, 0.07, 0.065), w, 1.0, m)
+    def frame(outer, inner, col, glass):
+        p.shape(outer, col, side=16, rim=2.2, ink=2.2)
+        m = p.shape(inner, glass, rim=0, ink=2.6, rough=0.04)
+        yy, xx = np.mgrid[:p.a.shape[0], :p.a.shape[1]] / S
+        c = np.mean(np.array(inner), 0)
+        p.lay(m * np.clip(1 - np.hypot(xx - c[0], yy - c[1]) / 120, 0, 1).astype(np.float32), (1.0, 0.96, 0.9), 0.4)
+        return m
+    c = at(0)                                    # time: day and night on the same dial
+    m = frame(ring(*c, 142, 72), ring(*c, 118, 72), st, (0.94, 0.68, 0.32))
+    p.lay(m * p.mask([(c[0], 0), (c[0], 300), (0, 300), (0, 0)]), (0.13, 0.15, 0.34), 0.9)
+    p.shape(ring(c[0] + 52, c[1] - 34, 19), (1.0, 0.92, 0.66), rim=0, ink=1.4, rough=0, inside=m)
+    for k in range(9):
+        p.lay(p.mask(ring(c[0] - 20 - k * 37 % 86, c[1] - 70 + k * 53 % 140, 2.2, 8)) * m, (0.95, 0.95, 1.0))
+    for k in range(12):
+        a = k * np.pi / 6
+        lead([pol(c, 86, a), pol(c, 118, a)], m)
+    lead(ring(*c, 86, 60), m)
+    lead([(c[0], 30), (c[0], 270)], m, 5)
+    p.shape(ring(*c, 11), GOLD, rim=0, ink=1.6)
+    c = at(1)                                    # shadows: a keyhole nobody has the key to
+    leaf_ = lambda w, h: [(c[0] + s * w * np.cos(t) ** 1.3, c[1] + h * np.sin(t)) for s, ts in ((1, np.linspace(-np.pi / 2 + 1e-3, np.pi / 2 - 1e-3, 26)), (-1, np.linspace(np.pi / 2 - 1e-3, -np.pi / 2 + 1e-3, 26))) for t in ts]
+    m = frame(leaf_(96, 146), leaf_(72, 118), (0.2, 0.15, 0.26), (0.44, 0.29, 0.72))
+    p.shape(ring(*c, 46), (0.72, 0.58, 0.98), rim=0, ink=2, rough=0.04, inside=m)
+    p.shape([(c[0] - 6, c[1])] + ring(c[0], c[1] - 14, 14) + [(c[0] + 6, c[1]), (c[0] + 13, c[1] + 34), (c[0] - 13, c[1] + 34)], (0.05, 0.035, 0.09), rim=0, ink=0)
+    for k in range(10):
+        a = k * np.pi / 5 + 0.3
+        lead([pol(c, 48, a), pol(c, 150, a)], m)
+    c = at(2)                                    # memory: a flower of six petals, each a different day
+    pet = lambda r, d: [q for k in range(6) for q in [pol(pol(c, d, k * np.pi / 3), r, k * np.pi / 3 + t) for t in np.linspace(-1.2, 1.2, 12)]]
+    m = frame(pet(66, 80), pet(48, 76), c3((0.42, 0.26, 0.24)), (0.86, 0.46, 0.38))
+    for k in range(6):
+        a = k * np.pi / 3
+        q = p.mask(ring(*pol(c, 80, a), 40)) * m
+        p.lay(q, [(0.95, 0.62, 0.4), (0.74, 0.34, 0.34), (0.96, 0.76, 0.56), (0.62, 0.3, 0.38), (0.9, 0.5, 0.36), (0.8, 0.6, 0.6)][k], 0.75)
+        lead(ring(*pol(c, 80, a), 40), m)
+        lead([pol(c, 20, a + np.pi / 6), pol(c, 74, a + np.pi / 6)], m)
+    p.shape(ring(*c, 28), (1.0, 0.86, 0.68), rim=0, ink=2.4, rough=0.04)
+    c = at(3)                                    # matter: a cut stone, bolted into copper
+    hexa = lambda r, a0=np.pi / 6: [pol(c, r, a0 + k * np.pi / 3) for k in range(6)]
+    m = frame(hexa(146), hexa(118), (0.42, 0.25, 0.15), (0.26, 0.66, 0.56))
+    for k in range(6):
+        a = np.pi / 6 + k * np.pi / 3
+        t = p.mask([pol(c, 118, a), pol(c, 118, a + np.pi / 3), pol(c, 56, a + np.pi / 6)]) * m
+        p.lay(t, c3((0.26, 0.66, 0.56), (0.62, 1.3, 0.8, 1.45, 0.7, 1.12)[k]), 0.8)
+        for q in (pol(c, 56, a + np.pi / 6), pol(c, 56, a - np.pi / 6)):
+            lead([pol(c, 118, a), q], m)
+        p.shape(ring(*pol(c, 132, a), 6, 14), GOLD, rim=0, ink=1.4)
+    lead(hexa(56, 0) + [hexa(56, 0)[0]], m)
+    c = at(4)                                    # dreams: the moon asleep in its own window
+    moon = lambda r, d, r2: [pol((c[0], c[1]), r, t) for t in np.linspace(0.75, 2 * np.pi - 0.75, 50)] + [pol((c[0] + d, c[1]), r2, t) for t in np.linspace(2 * np.pi - 1.18, 1.18, 40)]
+    m = frame(ring(*c, 142, 72), ring(*c, 120, 72), (0.27, 0.22, 0.38), (0.24, 0.27, 0.58))
+    p.shape(moon(104, 40, 78), (0.80, 0.84, 1.0), rim=0, ink=2.4, rough=0.05, inside=m)
+    for x, y, r in ((44, -20, 9), (74, 26, 6), (30, 38, 5), (62, -58, 5)):
+        p.shape([pol((c[0] + x, c[1] + y), r if j % 2 else r * 0.4, j * np.pi / 4) for j in range(8)], (1.0, 0.92, 0.72), rim=0, ink=0.8, rough=0)
+    for k in range(3):
+        lead([pol((c[0] + 210, c[1] + 40 * k - 40), 120 + 26 * k, t) for t in np.linspace(2.2, 4.1, 20)], m, 2.2)
+    c = at(5)                                    # deleted: half of it was never finished, and what was is broken
+    m = frame(ring(*c, 142, 72), ring(*c, 118, 72), (0.40, 0.39, 0.37), (0.13, 0.13, 0.14))
+    p.lay(m * p.mask([(c[0] - 118, c[1] - 30), (c[0] - 66, c[1] + 12), (c[0] - 30, c[1] - 14), (c[0] + 14, c[1] + 34), (c[0] + 58, c[1] + 8), (c[0] + 120, c[1] + 46), (c[0] + 120, c[1] + 130), (c[0] - 120, c[1] + 130)]), (0.88, 0.87, 0.83), 0.95)
+    for k in range(8):
+        a = k * np.pi / 4
+        lead([pol(c, 0 if k % 3 else 40, a), pol(c, 118 if k < 5 else 78, a)], m)
+    for k in range(4):
+        x, y, a = c[0] - 40 + k * 33, c[1] - 62 + k * 47 % 60, k * 1.3
+        p.shape([pol((x, y), 13, a), pol((x, y), 9, a + 2.2), pol((x, y), 11, a + 4)], (0.80, 0.79, 0.76), rim=0.8, ink=1)
+    p.done(LIB + "roses.png", by=FINE)
+
+
+def dream_tree():
+    """The tree by the door of the wing of dreams: it grows round and round, and its leaves are small lamps."""
+    global EDGE
+    EDGE = cv2.BORDER_CONSTANT
+    p = Pic(300, 470, 232, rim=(0.8, 0.82, 1.0))
+    bark = (0.24, 0.16, 0.3)
+    def limb(pts, w0, w1):
+        pts = np.array(pts, float)
+        n = np.gradient(pts, axis=0)
+        n = np.stack([-n[:, 1], n[:, 0]], 1) / np.hypot(*n.T)[:, None]
+        w = np.linspace(w0, w1, len(pts))[:, None] / 2
+        p.shape(np.vstack([pts + n * w, (pts - n * w)[::-1]]), bark, side=5, rim=1.3)
+    spiral = lambda x, y, r, a0, turn, n=30: [(x + r * (1 - 0.86 * t) * np.cos(a0 + turn * t), y + r * (1 - 0.86 * t) * np.sin(a0 + turn * t)) for t in np.linspace(0, 1, n)]
+    trunk = [(150 + 30 * np.sin(t * 4.2) * t, 466 - 300 * t) for t in np.linspace(0, 1, 26)]
+    x, y = trunk[-1]
+    limb([(154, 256), (142, 246)] + spiral(78, 206, 58, 0.55, 7.5), 13, 2)
+    limb([(150, 276), (166, 264)] + spiral(222, 226, 48, 2.6, -7.2), 12, 2)
+    limb(trunk[:-1] + spiral(x + 62, y - 6, 62, np.pi, 8.4), 30, 2)
+    for s in (-1, 1):
+        limb([(150 + s * (6 + 52 * t), 452 + 14 * t ** 2) for t in np.linspace(0, 1, 8)], 16, 2)
+    rng = np.random.default_rng(5)
+    for k in range(46):
+        a, c = rng.uniform(0, 6.28), ((78, 206, 66), (222, 226, 56), (x + 62, y - 6, 74))[k % 3]
+        q = np.array([c[0] + c[2] * np.cos(a), c[1] + c[2] * 0.95 * np.sin(a)])
+        t = rng.uniform(0, 6.28)
+        d, e = np.array([np.cos(t), np.sin(t)]), np.array([-np.sin(t), np.cos(t)])
+        r = rng.uniform(7, 12)
+        p.shape([q - d * r, q + e * r * 0.45, q + d * r, q - e * r * 0.45], [(0.52, 0.6, 0.92), (0.40, 0.44, 0.76), (0.98, 0.84, 0.62)][0 if k % 7 else 2] if k % 2 else (0.40, 0.44, 0.76), rim=0.8, ink=0.9, rough=0)
+    p.done(LIB + "dream_tree.png", by=FINE)
+
+
+def library_depths():
+    for f in (nave, bays, vault, buried, abyss, wing_time, wing_shadows, wing_memory, wing_matter, wing_dreams, wing_deleted, crowns, roses, dream_tree):
+        f()
+
+
+ALL = {"library_depths": library_depths, "ink_seed": ink_seed, "white_page": white_page, "unknown_writer": unknown_writer, "seven_doors": seven_doors, "sleepless_child": sleepless_child, "last_garden": last_garden, "turned_sea": turned_sea, "mechanical_city": mechanical_city, "glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
-        ALL[name]()
+        (ALL.get(name) or globals()[name])()

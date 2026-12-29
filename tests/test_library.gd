@@ -112,6 +112,16 @@ func _run() -> void:
 	var touch: Node = lib.get_node("UI/TouchControls")
 	var hud: Node = lib.get_node("UI/HUD")
 
+	# what ties the wings to the index: a vein to every last book, dull until its wing opens
+	var life: Node = lib.get_children().filter(func(n: Node) -> bool: return "paths" in n)[0]
+	check(life.paths.size() == 6 and life.is_open(1) and range(2, 7).all(func(i: int) -> bool: return not life.is_open(i)), "only the first wing's vein is alight at the start")
+	var ends_ok := true
+	for id in life.paths:
+		var plan: Array = L.WINGS[id]
+		ends_ok = ends_ok and absf(life.paths[id][-1].x - (plan[2] + plan[1] * room.wings[id].STATIONS[2][0])) < 1.0 and absf(life.paths[id][-1].y - L.storey_y(plan[0])) < 40.0
+	check(ends_ok, "every vein ends under its wing's last book")
+	life.wing_opened(2)
+	check(life.is_open(2), "a vein lights when its wing opens")
 	# layout, from the plan's data
 	check(room.wings.size() == 6, "six wings around the hall")
 	var slots_ok := true

@@ -12,12 +12,15 @@ extends Node2D
 @onready var interactor: Interactor = $Interactor
 
 var _area := ""
+var _life := LibraryLife.new()
 var _title_hold := 0.0   # seconds the "wing opened" title stays before the place name returns
 
 func _ready() -> void:
 	# the darkest back of the library is the screen's clear colour, not a giant painted rect
 	RenderingServer.set_default_clear_color(Color(0.045, 0.04, 0.035))
 	$Room.get_node("AstralIndex").light = $IndexLight
+	add_child(_life)
+	move_child(_life, $Props.get_index() + 1)
 	Fx.finery($Pages, 2)
 	add_child(Grade.new())
 	Atmosphere.lay(self, wanderer, &"library")
@@ -147,6 +150,7 @@ func _on_place_found(_key: String) -> void:
 	_title_hold = 3.0
 
 func _on_seal_broke(id: int) -> void:
+	_life.wing_opened(id)
 	hud.show_title(tr("انفتح %s") % BookManager.wing(id).display_name())
 	_area = ""
 	_title_hold = 3.5

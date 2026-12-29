@@ -50,6 +50,8 @@ const STONE_DARK := Color(0.2, 0.15, 0.125)
 const WOOD := Color(0.2, 0.135, 0.095)
 const GOLD := Color(0.95, 0.72, 0.42)
 const LIT := Color(0.3, 0.2, 0.14)       # wood that is stood on or used
+const DOOR_RING := 270.0                 # how high over the floor the ring of a wing's door is centred
+const FINE := 3.0                         # pixels of the big painted walls to one of the world (tools/draw_art.py)
 const ART := "res://worlds/library_heart/art/%s.png"
 const EDGE := Painted.GOLD     # the lit lip on everything that can be stood on, and only on that
 const ARCHIVE_LAMPS := [3480.0, 3880.0, 4280.0, 4680.0]
@@ -297,27 +299,21 @@ static func ring_y(level_y: float, x: float) -> float:
 	return level_y - 150.0 * sqrt(maxf(0.0, 1.0 - t * t))
 
 func _make_rings(rng: RandomNumberGenerator) -> void:
-	# two bands of books on the far wall of every storey, following the curve
-	for l in 3:
-		for band in 2:
-			var x := HALL_X0 + 60.0
-			while x < HALL_X1 - 60.0:
-				var w := rng.randf_range(7, 13)
-				var base := ring_y(LEVELS[l], x) - 40.0 - band * 120.0
-				var h := rng.randf_range(30, 44)
-				var c := Color.from_hsv(rng.randf_range(0.03, 0.1), rng.randf_range(0.25, 0.5), rng.randf_range(0.11, 0.2))
-				var behind_window := false
-				if l == 2:
-					for wx in WINDOWS:
-						if absf(x - wx) < 115.0:
-							behind_window = true
-				if behind_window:
-					x += w + 1.0
-					continue
-				if rng.randf() < 0.08:
-					c = Color(0.62, 0.6, 0.56)   # a pale, emptied spine
-				_rings.append([Rect2(x, base - h, w, h), c])
-				x += w + rng.randf_range(0.5, 2.5)
+	# two bands of books on the far wall under the dome, following the curve
+	for band in 2:
+		var x := HALL_X0 + 60.0
+		while x < HALL_X1 - 60.0:
+			var w := rng.randf_range(7, 13)
+			if WINDOWS.any(func(wx: float) -> bool: return absf(x - wx) < 115.0):
+				x += w + 1.0
+				continue
+			var base := ring_y(LEVELS[2], x) - 40.0 - band * 120.0
+			var h := rng.randf_range(30, 44)
+			var c := Color.from_hsv(rng.randf_range(0.03, 0.1), rng.randf_range(0.25, 0.5), rng.randf_range(0.11, 0.2))
+			if rng.randf() < 0.08:
+				c = Color(0.62, 0.6, 0.56)   # a pale, emptied spine
+			_rings.append([Rect2(x, base - h, w, h), c])
+			x += w + rng.randf_range(0.5, 2.5)
 
 ## The stone between the hall and its wings, by its left x: spans of [top, bottom], open at each door
 ## and at the hidden reading room. Drawn by the hall and solid too, so nothing slips through above a door.
@@ -381,19 +377,14 @@ func _draw_hall_shell() -> void:
 	_rect(Rect2(HALL_X0, TOP_Y, HALL_W, LEVELS[2] - TOP_Y), Color(0.13, 0.094, 0.072))
 	for wx in WINDOWS:
 		_window(wx, 190.0 if wx == CENTER_X else 150.0)
-	for l in 3:
-		var y: float = LEVELS[l]
-		# the far gallery rim of this storey, bowing away
-		var rim := PackedVector2Array()
-		for k in 41:
-			var x := HALL_X0 + HALL_W * k / 40.0
-			rim.append(Vector2(x, ring_y(y, x)))
-		_pline(rim, STONE.darkened(0.25), 5.0)
-		for k in range(2, 40, 2):
-			var x := HALL_X0 + HALL_W * k / 40.0
-			var ry := ring_y(y, x)
-			_line(Vector2(x, ry), Vector2(x, ry - 26.0), STONE.darkened(0.4), 2.0)
-		_pline(rim + PackedVector2Array(), STONE.darkened(0.25), 2.0)
+	# the far gallery rim under the dome, bowing away; below it the arcades stand (Backdrop)
+	var rim := PackedVector2Array()
+	for k in 41:
+		var x := HALL_X0 + HALL_W * k / 40.0
+		rim.append(Vector2(x, ring_y(LEVELS[2], x)))
+		if k % 2 == 0 and k > 0 and k < 40:
+			_line(rim[k], rim[k] - Vector2(0, 26.0), STONE.darkened(0.4), 2.0)
+	_pline(rim, STONE.darkened(0.25), 5.0)
 	for sp in _rings:
 		_book(sp[0], sp[1])
 	# the dome: ribs rising from the top storey's walls to a round opening of light
@@ -418,6 +409,11 @@ func _draw_hall_shell() -> void:
 		var len := 104.0 if k % 2 == 0 else 86.0
 		_line(crown + Vector2(cos(a), sin(a)) * 74.0, crown + Vector2(cos(a), sin(a)) * len, GOLD.darkened(0.35), 4.0 if k % 2 == 0 else 2.0)
 	_arcd(crown, 104.0, 0.0, TAU, 48, GOLD.darkened(0.55), 2.0)
+	# the galleries and the bridge throw their shadow down the wall behind them
+	for l in [1, 2]:
+		for x in [HALL_X0, HALL_X1 - GALLERY_W]:
+			_shade(Rect2(x, LEVELS[l] + 14.0, GALLERY_W, 190.0), 0.6)
+	_shade(Rect2(HALL_X0 + GALLERY_W, LEVELS[2] + 14.0, HALL_W - GALLERY_W * 2.0, 130.0), 0.5)
 	# walls between the hall and its wings: solid stone, open where a door or the hidden room is
 	var walls := hall_walls()
 	for x in walls:
@@ -439,43 +435,23 @@ func _draw_hall_shell() -> void:
 
 ## Solid stone, the archive hall and the deep archive's passage.
 func _draw_below() -> void:
-	var rock := Color(0.12, 0.09, 0.08)
+	# the stone round it is an older library still, pressed flat
 	var room: Rect2 = L.HIDDEN.top_reading_room[0]
 	var rocks := [
 		Rect2(-200, TOP_Y - 300, HALL_X0 + 200, LEVELS[2] - TOP_Y + 300),
 		Rect2(room.end.x, TOP_Y - 300, WIDTH + 200 - room.end.x, LEVELS[2] - TOP_Y + 300),
 		Rect2(HALL_X1, TOP_Y - 300, room.size.x, room.position.y - TOP_Y + 300),
-		Rect2(HALL_X1, FLOOR_Y + SLAB, 8000 - HALL_X1, LOWER_Y + SLAB - FLOOR_Y - SLAB),
+		Rect2(HALL_X1, FLOOR_Y + SLAB, WIDTH + 200 - HALL_X1, LOWER_Y + SLAB - FLOOR_Y - SLAB),
 		Rect2(-200, LOWER_Y + SLAB, DEEP_X0 + 200, DEEP_Y - LOWER_Y - SLAB),
 		Rect2(-200, DEEP_Y, WIDTH + 400, 400),
 	]
 	for r: Rect2 in rocks:
-		_rect(r, rock)
-		var k := 0
-		var y := r.position.y + 30.0
-		while y < r.end.y:
-			var x := r.position.x + fmod(k * 97.0, 140.0)
-			while x < r.end.x - 60.0:
-				_line(Vector2(x, y), Vector2(x + 50.0, y), rock.lightened(0.06), 2.0)
-				x += 140.0
-			y += 46.0
-			k += 1
+		_wall("buried", r, Vector2(r.position.x, r.end.y - 560.0))
 	# the hidden reading room behind its wall of pages
 	_rect(room, Color(0.1, 0.085, 0.07))
 	# the archive hall: cold, orderly, long low shelves and reading tables
 	var arch := Rect2(HALL_X0, FLOOR_Y + SLAB, HALL_W, LOWER_Y - FLOOR_Y - SLAB)
-	_rect(arch, Color(0.1, 0.1, 0.115))
-	for row in 3:
-		var y := FLOOR_Y + SLAB + 90.0 + row * 130.0
-		_rect(Rect2(HALL_X0 + 340, y, HALL_W - 700, 8), Color(0.16, 0.17, 0.2))
-		var x := HALL_X0 + 350.0
-		var i := 0
-		while x < HALL_X1 - 370.0:
-			var bw := 7.0 + fmod(x * 0.31 + row, 7.0)
-			var c := Color(0.2, 0.24, 0.32).lerp(Color(0.5, 0.55, 0.62), fmod(i * 0.37, 1.0) * 0.5)
-			_book(Rect2(x, y - 36.0, bw, 36.0), c)
-			x += bw + 2.0
-			i += 1
+	_wall("vault", arch, Vector2(HALL_X0 + 160.0, arch.position.y))
 	_draw_archive_furniture()
 	for tx in [HALL_X0 + 700.0, HALL_X0 + 1300.0, HALL_X0 + 1800.0]:
 		_rect(Rect2(tx, LOWER_Y - 46.0, 160, 8), Color(0.2, 0.17, 0.14))
@@ -494,17 +470,8 @@ func _draw_below() -> void:
 	for r: Rect2 in well_ledges:
 		_rect(r, STONE)
 		_edge(r)
-	# the deep archive's passage: almost black
-	_rect(Rect2(DEEP_X0, LOWER_Y + SLAB, HALL_X1 - DEEP_X0, DEEP_Y - LOWER_Y - SLAB), Color(0.02, 0.02, 0.025))
-	# its walls fade into the dark instead of stopping on a hard edge, with faint courses of stone
-	var deep_top := LOWER_Y + SLAB
-	for k in 6:
-		var a := 0.5 - k * 0.08
-		_rect(Rect2(DEEP_X0 + k * 14.0, deep_top, 14, DEEP_Y - deep_top), Color(0.07, 0.06, 0.055, a))
-	var cy := deep_top + 40.0
-	while cy < DEEP_Y - 20.0:
-		_rect(Rect2(DEEP_X0 + 90.0, cy, HALL_X1 - DEEP_X0 - 120.0, 2), Color(0.06, 0.055, 0.06, 0.6))
-		cy += 64.0
+	# the deep archive's passage, going on down where no lamp reaches
+	_pic("abyss", Rect2(DEEP_X0, LOWER_Y + SLAB, HALL_X1 - DEEP_X0, DEEP_Y - LOWER_Y - SLAB))
 	_edge(Rect2(DEEP_X0, DEEP_Y, 8000 - DEEP_X0, 0))
 
 ## The page merchant's stall: a counter with pages laid out, and a lamp hung from a crooked post.
@@ -559,21 +526,9 @@ func _spent_lantern(p: Vector2, lit: bool) -> void:
 	for x in [-5.0, 0.0, 5.0]:
 		_line(p + Vector2(x, -14), p + Vector2(x, -2), iron, 1.2)
 
-## What the archive is furnished with: stone piers and arches between the stacks, ladders, hanging
-## lamps, and books and papers left on the reading tables.
+## What the archive is furnished with, before its painted aisles: ladders, hanging lamps, and books and papers left on the reading tables.
 func _draw_archive_furniture() -> void:
-	var pier := Color(0.11, 0.12, 0.145)
 	var top := FLOOR_Y + SLAB
-	for i in 6:
-		var x := HALL_X0 + 330.0 + i * 340.0
-		_rect(Rect2(x, top, 26, LOWER_Y - top), pier)
-		_rect(Rect2(x + 20, top, 6, LOWER_Y - top), pier.lightened(0.08))
-		_rect(Rect2(x - 8, LOWER_Y - 22, 42, 22), pier.lightened(0.04))
-		_rect(Rect2(x - 8, top + 74, 42, 10), pier.lightened(0.06))
-		for row in 3:   # brass labels for the rows
-			_rect(Rect2(x + 4, top + 106.0 + row * 130.0, 18, 9), Color(0.55, 0.42, 0.22))
-		if i < 5:
-			_arcd(Vector2(x + 183, top + 160), 172.0, PI * 1.16, PI * 1.84, 24, pier, 12.0)
 	for x in [HALL_X0 + 880.0, HALL_X0 + 1560.0]:   # clear of the scribe's walk from the drawers to the table
 		for side in [0.0, 26.0]:
 			_line(Vector2(x + side, LOWER_Y), Vector2(x + 34 + side, top + 70), Color(0.3, 0.22, 0.14), 4.0)
@@ -835,6 +790,20 @@ func _rect(r: Rect2, col: Color) -> void:
 func _pic(name: String, r: Rect2) -> void:
 	if _owns(r.get_center()):
 		_canvas.draw_texture_rect(Painted.of(ART, name), r, false)
+
+## a painted wall over `r`, its picture's corner at `from`, cut to the tile like everything big
+func _wall(name: String, r: Rect2, from: Vector2) -> void:
+	var k := r.intersection(_clip)
+	if k.has_area():
+		_canvas.draw_texture_rect_region(Painted.of(ART, name), k, Rect2((k.position - from) * FINE, k.size * FINE))
+
+## a shadow thinning downward from under a floor or a gallery
+func _shade(r: Rect2, a: float) -> void:
+	var k := r.intersection(_clip)
+	if k.has_area():
+		var top := Color(0, 0, 0, a * (1.0 - (k.position.y - r.position.y) / r.size.y))
+		var low := Color(0, 0, 0, a * (1.0 - (k.end.y - r.position.y) / r.size.y))
+		_canvas.draw_polygon(PackedVector2Array([k.position, Vector2(k.end.x, k.position.y), k.end, Vector2(k.position.x, k.end.y)]), PackedColorArray([top, top, low, low]))
 
 func _beam(r: Rect2, col: Color) -> void:
 	if _owns(r.get_center()):
