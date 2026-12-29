@@ -410,3 +410,13 @@ keys,en,ar
 على كل طابق رسم من الوعد. لا يُقرأ الرسم إلا وهو مضاء، وما قُرئ يبقى مقروءاً.,"On each storey is a drawing of the promise. It can be read only while it is lit, and once read it stays read.",على كل طابق رسم من الوعد. لا يُقرأ الرسم إلا وهو مضاء، وما قُرئ يبقى مقروءاً.
 يضيء المصباح الكبير حين تُقرأ الرسوم الأربعة ويشتعل الفانوسان في الأعلى.,The great lamp lights when all four drawings are read and both lanterns at the top burn.,يضيء المصباح الكبير حين تُقرأ الرسوم الأربعة ويشتعل الفانوسان في الأعلى.
 ضوء الشعلة يصل إلى الطابق الذي فوقها والذي تحتها أيضاً.,A flame's light reaches the storey above it and the one below it too.,ضوء الشعلة يصل إلى الطابق الذي فوقها والذي تحتها أيضاً.
+مرايا الشعاع,Mirrors of the Beam,مرايا الشعاع
+أطفئ كل شيء,Put Everything Out,أطفئ كل شيء
+أرجع المرايا,Reset the mirrors,أرجع المرايا
+المرآة التالية,Next mirror,المرآة التالية
+أدر المرآة,Turn the mirror,أدر المرآة
+الفانوس,The lamp,الفانوس
+أوصل الشعاع إلى المنارة المرسومة. لا تُدار إلا مرآة يصلها الشعاع.,Bring the beam to the lighthouse drawn on the wall. Only a mirror the beam reaches can be turned.,أوصل الشعاع إلى المنارة المرسومة. لا تُدار إلا مرآة يصلها الشعاع.
+كل مرآة تديرها تدير معها المرآة التي تليها على الشعاع، وهي التي حولها دائرة متقطعة.,Each mirror you turn turns the next one on the beam with it: the one in the broken ring.,كل مرآة تديرها تدير معها المرآة التي تليها على الشعاع، وهي التي حولها دائرة متقطعة.
+كل فانوس يكشف نصف الأحجار ويخفي النصف الآخر.,Each lamp shows half of the stones and hides the other half.,كل فانوس يكشف نصف الأحجار ويخفي النصف الآخر.
+الأحجار لا تحملك إلا والفانوسان مطفآن.,The stones hold you only while both lamps are out.,الأحجار لا تحملك إلا والفانوسان مطفآن.

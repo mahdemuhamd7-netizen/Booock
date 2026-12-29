@@ -124,6 +124,9 @@ func back(to: Vector2) -> void:
 	Sound.play(&"shuffle", to, 0.05, -2.0)
 
 func _process(_delta: float) -> void:
+	if wanderer.global_position.x > width:          # in a room off the way: it names itself (SideRoom)
+		_place = -1
+		return
 	if place() == _place or not wanderer.is_on_floor():
 		return
 	_place = place()

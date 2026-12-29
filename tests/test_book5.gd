@@ -297,6 +297,8 @@ func _run() -> void:
 		f = floor_of(k)
 		check(f.is_solved() and f.stones.all(func(s): return s.shape.disabled == s.wall), "floor %d: still open after a new start" % k)
 		check(f.holders.all(func(h): return not h.enabled), "floor %d: and its holders ask for nothing" % k)
+	if only in ["", "side"]:
+		await _side()
 	if only in ["", "6"]:
 		await _ending(floor_of(6))
 	print("book 5: %d passed, %d failed" % [passed, failed])
@@ -318,6 +320,133 @@ func _ending(f: Node2D) -> void:
 	var i: Node = W.get_node("Interactor")
 	await frames(3)
 	check(i.current == W.get_node("LastExit"), "the way back to the library is beside the lamp")
+
+func put(at: Vector2) -> void:
+	w.global_position = at
+	w.velocity = Vector2.ZERO
+	w.reset_physics_interpolation()
+	await frames(24)
+	await talk()
+
+## a jump to the middle of a stone, steering for it
+func hop(x: float) -> void:
+	var s := signf(x - w.global_position.x)
+	Input.action_press("jump")
+	Input.action_press("move_right" if s > 0 else "move_left")
+	for i in 90:
+		await physics_frame
+		if (x - w.global_position.x) * s < 12.0:
+			let_go()
+		if i > 8 and w.is_on_floor():
+			break
+	let_go()
+	await frames(8)
+
+## the rooms off the way
+func _side() -> void:
+	PM.reset()
+	await enter()
+	# the mirrors, in place of the statue's floor
+	await put(Vector2(2755, -2902))
+	await press("interact")
+	await frames(20)
+	var a: Node2D = W.get_node("Aside")
+	check(a.inside() and w.is_on_floor(), "the door by the statue's floor leads to the mirrors")
+	check(not W.get_node("AsideOut").is_open(), "whose far door is shut")
+	# every board he can come to still has a way out
+	var seen := {"": 0}
+	var q := [{}]
+	var back := {}
+	var homes := []
+	while not q.is_empty():
+		var t: Dictionary = q.pop_front()
+		a.turned = t.duplicate()
+		var id := _name(t)
+		if a.run().home:
+			homes.append(id)
+			continue
+		for c: int in a.reached():
+			a.turned = t.duplicate()
+			a._flip(c)
+			var n := _name(a.turned)
+			back.get_or_add(n, []).append(id)
+			if not seen.has(n):
+				seen[n] = seen[id] + 1
+				q.append(a.turned.duplicate())
+	var good := {}
+	for h in homes:
+		good[h] = true
+	var stack := homes.duplicate()
+	while not stack.is_empty():
+		for b in back.get(stack.pop_back(), []):
+			if not good.has(b):
+				good[b] = true
+				stack.append(b)
+	check(good.size() == seen.size(), "from each of its %d boards the beam can still be brought home" % seen.size())
+	check(homes.map(func(h): return seen[h]).min() == a.ANSWER.size(), "in %d turns at the fewest" % a.ANSWER.size())
+	a.turned = {}
+	a.chosen = a.reached()[0]
+	for c: int in a.ANSWER:
+		await walk(a.global_position.x + a.SPOTS[1])
+		for k in 12:
+			if a.chosen == c:
+				break
+			await press("interact")
+		await walk(a.global_position.x + a.SPOTS[2])
+		await press("interact")
+	check(a.is_solved(), "turned with the buttons, the beam comes to the lighthouse")
+	await walk(4210)
+	await press("interact")
+	await frames(20)
+	await talk()
+	check(absf(w.global_position.x - 45) < 40 and w.global_position.y < -2890 and not W.solved(5), "and its door comes out behind the statue's gate, whose floor still waits")
+	# the hidden pages, and the room they open
+	var d: Node2D = W.get_node("SealedDoor")
+	check(not d.is_open(), "the sealed door waits for its pages")
+	for k in [["WallPage", 2], ["TowerPage", 6]]:
+		var f := floor_of(k[1])
+		PM.mark(B, "puzzles", W.PLACES[k[1]][1])
+		f.settle()
+		await frames(4)
+		var p: Vector2 = W.get_node(k[0]).global_position
+		await put(f.global_position + (Vector2(1575, -212) if k[1] == 2 else Vector2(735, -632)))
+		check(await go(f, cell_of(f, p - f.global_position + Vector2(0, 40))), "%s can be walked to" % k[0])
+		await frames(10)
+	check(d.is_open(), "both found, it opens")
+	await put(Vector2(290, -2902))
+	await press("interact")
+	await frames(20)
+	var r: Node2D = W.get_node("SecretRoom")
+	check(r.inside(), "and leads to the secret room")
+	var o := r.global_position
+	await put(o + Vector2(300, -2))
+	await hop(o.x + 435.0)
+	await frames(60)
+	check(w.global_position.x < o.x + 330.0, "with a lamp burning the stones hold nobody")
+	await walk(o.x + r.LAMPS[1])
+	await press("interact")
+	check(r.lit == 1, "one lamp puts out the other")
+	await press("interact")
+	check(r.lit == -1, "and can be put out itself")
+	await walk(o.x + 318.0, 3.0)
+	for s: Array in r.STONES:
+		var m: Vector2 = o + r.stone(s).get_center()
+		await hop(m.x)
+		if absf(w.global_position.x - m.x) > 45.0 or absf(w.global_position.y - (o.y - s[1] * 70.0)) > 6.0:
+			print("  fell short of ", s, " at ", w.global_position - o)
+			break
+	await hop(o.x + 1290.0)
+	await walk(o.x + 1330.0)
+	check(r.is_solved(), "in the dark, by heart, he comes across")
+	await enter()
+	check(W.get_node("Aside").is_solved() and W.get_node("Aside").run().home and W.get_node("SecretRoom").is_solved(), "both rooms stay settled after a new start")
+	PM.reset()
+	await enter()
+
+func _name(t: Dictionary) -> String:
+	var k := t.keys()
+	k.sort()
+	return str(k) if not k.is_empty() else ""
 
 func _rules(f: Node2D) -> void:
 	var first: Node2D = f.holders[1]
