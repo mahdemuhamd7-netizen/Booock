@@ -3489,7 +3489,232 @@ def unknown_writer():
     p.shape(rect(54, 66, 12, 15), IVORY, side=3)
     p.done(B16 + "desk.png")
 
-ALL = {"unknown_writer": unknown_writer, "seven_doors": seven_doors, "sleepless_child": sleepless_child, "last_garden": last_garden, "turned_sea": turned_sea, "mechanical_city": mechanical_city, "glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
+# --- book 17: the white page -----------------------------------------------------------------------------------
+
+B17 = "worlds/books/white_page/art/"
+MIST = (0.93, 0.95, 0.98)
+HAZE = (0.78, 0.82, 0.89)
+
+
+def white_page():
+    def rect(x, y, w, h):
+        return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+
+    def curl(p, x, y, r, col, w=2.0):
+        p.line([(x + r * (1 - k / 26) * np.cos(k * 0.42), y + r * 0.6 * (1 - k / 26) * np.sin(k * 0.42)) for k in range(22)], col, w, 0.8)
+
+    def earth(p):                                                       # mist lying on mist
+        p.lay(np.ones(p.a.shape, np.float32), (0.86, 0.89, 0.94))
+        for r in range(8):
+            y = r * 32
+            pts = [(x, y + 9 * np.sin(x / 256 * 2 * np.pi * (1 + r % 2) + r * 1.7)) for x in range(0, 257, 8)]
+            for d in (0, 256):
+                p.lay(p.mask([(a, b + d - (256 if d else 0) + (0 if not d else 256)) for a, b in pts] + [(256, y + 24), (0, y + 24)]), (0.90, 0.92, 0.96) if r % 2 else (0.83, 0.87, 0.93))
+            p.line(pts, (0.97, 0.98, 1.0), 2.4)
+        for x, y in ((60, 50), (180, 116), (90, 190)):
+            curl(p, x, y, 26, (0.74, 0.79, 0.88))
+    tile(256, 256, B17 + "earth.png", earth, 1701)
+
+    def slab(p):                                                        # where records were: their marks on the wall, paler
+        p.lay(np.ones(p.a.shape, np.float32), (0.80, 0.84, 0.90))
+        for r in range(3):
+            for k in range(2):
+                x, y = 14 + k * 128 + (r % 2) * 22, 12 + r * 85
+                p.lay(p.mask(rect(x, y, 78, 58)), (0.86, 0.89, 0.94))
+                p.line(rect(x, y, 78, 58) + [(x, y)], (0.72, 0.77, 0.86), 1.4)
+    tile(256, 256, B17 + "slab.png", slab, 1702)
+
+    def ground(p):
+        p.lay(np.ones(p.a.shape, np.float32), (0.98, 0.99, 1.0))
+        p.line([(0, 1.5), (256, 1.5)], (0.40, 0.46, 0.62), 2.6)
+        for k in range(8):
+            p.line([(k * 32 + j * 2, 9 + 2.4 * np.sin(j * 0.7)) for j in range(12)], (0.74, 0.79, 0.88), 1.6)
+    tile(256, 16, B17 + "ground.png", ground, 1703)
+
+    def cloud(p):
+        p.lay(np.ones(p.a.shape, np.float32), (0.99, 0.99, 1.0))
+        p.lay(p.mask(rect(0, 9, 100, 7)), (0.80, 0.84, 0.92))
+        p.line([(0, 1), (100, 1)], (0.34, 0.40, 0.56), 2.4)
+        p.line([(0, 15), (100, 15)], (0.62, 0.68, 0.80), 2)
+    tile(100, 16, B17 + "cloud.png", cloud, 1704)
+
+    def plank(p):                                                       # pale, each world colours its own
+        p.lay(np.ones(p.a.shape, np.float32), (0.92, 0.92, 0.92))
+        p.lay(p.mask(rect(0, 9, 100, 7)), (0.62, 0.62, 0.64))
+        p.line([(0, 1), (100, 1)], (1.0, 1.0, 1.0), 2)
+        p.line([(0, 15), (100, 15)], (0.20, 0.20, 0.25), 2)
+        for x in (2, 50, 98):
+            p.line([(x, 1), (x, 15)], (0.36, 0.36, 0.40), 1.8)
+    tile(100, 16, B17 + "plank.png", plank, 1705)
+
+    def far(put, fill, rng, W, H):                                      # long folds of mist, and nothing behind them
+        for k in range(5):
+            y, q = (0.62 + 0.06 * k) * H, rng.uniform(0, 6)
+            top = [(x, y + 16 * np.sin(x / W * 2 * np.pi * (2 + k % 3) + q)) for x in range(0, W + 1, 32)]
+            put(fill(top + [(W, H), (0, H)]), np.array((0.955, 0.968, 0.985)) - 0.012 * k)
+    sky(B17 + "sky.png", [(0.97, 0.98, 1.0), (0.94, 0.96, 0.985), (0.90, 0.925, 0.965)], (-900, 0, 10), (0.95, 0.96, 0.98), (1.05, 1.07, 1.12), (0.99, 0.995, 1.0), 1706, far)
+
+    GOLD, NIGHT, POST, GLASS, GREEN = (0.88, 0.66, 0.28), (0.44, 0.34, 0.62), (0.34, 0.54, 0.82), (0.36, 0.74, 0.76), (0.42, 0.66, 0.32)
+    CREAM = (0.96, 0.93, 0.85)
+    WAX = (0.78, 0.24, 0.22)
+    DARK = (0.18, 0.15, 0.22)
+
+    def clock(p):
+        p.shape(ring(48, 54, 42), GOLD, side=9)
+        p.shape(ring(48, 54, 32), CREAM, side=5)
+        p.line([(48, 54), (48, 32)], DARK, 5)
+        p.line([(48, 54), (64, 62)], DARK, 5)
+
+    def hourglass(p):
+        for y in (4, 90):
+            p.shape(rect(14, y, 68, 12), GOLD, side=7)
+        p.shape([(22, 16), (74, 16), (52, 53), (74, 90), (22, 90), (44, 53)], CREAM, side=8)
+        p.lay(p.mask([(30, 32), (66, 32), (49, 52)]), GOLD)
+        p.lay(p.mask([(30, 88), (66, 88), (48, 70)]), GOLD)
+
+    def pendulum(p):
+        p.shape([(18, 6), (78, 6), (70, 22), (26, 22)], GOLD, side=7)
+        p.line([(48, 22), (62, 74)], DARK, 5)
+        p.shape(ring(64, 82, 18), GOLD, side=6)
+
+    def bell(p):
+        for x in (28, 68):
+            p.shape(ring(x, 22, 15), GOLD, side=5)
+        p.shape(ring(48, 58, 34), GOLD, side=9)
+        p.shape(ring(48, 58, 24), CREAM, side=4)
+        p.line([(48, 58), (36, 46)], DARK, 5)
+        p.line([(48, 58), (48, 76)], DARK, 5)
+        for x in (24, 72):
+            p.line([(x, 86), (x - 6 if x < 48 else x + 6, 102)], DARK, 6)
+
+    def candle(p):
+        p.shape(ring(48, 20, 9, ry=17), (1.0, 0.80, 0.38), rim=0.4)
+        p.shape(rect(36, 40, 24, 46), CREAM, side=7)
+        p.shape([(16, 84), (80, 84), (68, 102), (28, 102)], NIGHT, side=8)
+
+    def lantern(p):
+        p.line([(32, 20), (48, 4), (64, 20)], DARK, 5)
+        p.shape([(24, 34), (36, 18), (60, 18), (72, 34)], NIGHT, side=7)
+        p.shape(rect(26, 34, 44, 52), (1.0, 0.84, 0.46), side=6)
+        for x in (28, 48, 68):
+            p.line([(x, 34), (x, 86)], NIGHT, 5)
+        p.shape(rect(18, 86, 60, 15), NIGHT, side=7)
+
+    def lighthouse(p):
+        p.shape([(32, 102), (38, 34), (58, 34), (64, 102)], CREAM, side=8)
+        for y in (48, 74):
+            p.shape([(35, y + 12), (37, y), (59, y), (61, y + 12)], NIGHT, side=5)
+        p.shape(rect(34, 16, 28, 18), (1.0, 0.84, 0.46), side=4)
+        p.shape([(30, 17), (48, 3), (66, 17)], NIGHT, side=5)
+        p.line([(66, 24), (92, 16)], (1.0, 0.84, 0.46), 5)
+
+    def moonlamp(p):
+        p.shape([(60 + 0, 8)] + [(50 + 38 * np.cos(a), 46 + 38 * np.sin(a)) for a in np.linspace(-1.2, -5.1, 24)] + [(62 + 26 * np.cos(a), 42 + 27 * np.sin(a)) for a in np.linspace(-4.5, -1.8, 18)], (1.0, 0.84, 0.46), side=6)
+        p.shape(rect(38, 84, 26, 17), NIGHT, side=6)
+
+    def envelope(p):
+        p.shape(rect(4, 34, 88, 62), CREAM, side=9)
+        p.line([(6, 36), (48, 70), (90, 36)], POST, 5)
+        p.shape(ring(48, 70, 11), WAX, side=4)
+
+    def stamp(p):
+        p.shape([(12 + k * 9, 14 + (k % 2) * 5) for k in range(9)] + [(84, 98)] + [(84 - k * 9, 98 - (k % 2) * 5) for k in range(9)], CREAM, side=6)
+        p.shape(rect(24, 30, 48, 54), POST, side=7)
+        p.shape(ring(48, 56, 12), CREAM, side=3)
+
+    def mailbox(p):
+        p.shape(rect(42, 62, 13, 40), DARK, side=4)
+        p.shape([(10, 66), (10, 34)] + [(32 - 22 * np.cos(a), 34 - 24 * np.sin(a)) for a in np.linspace(0, np.pi, 14)] + [(88, 34), (88, 66)], POST, side=9)
+        p.line([(22, 42), (44, 42)], DARK, 5)
+        p.shape([(66, 34), (66, 8), (86, 8), (86, 20), (71, 20), (71, 34)], WAX, side=3)
+
+    def quill(p):
+        p.shape([(30, 78), (36, 40), (80, 4), (76, 40), (46, 74)], CREAM, side=8)
+        p.line([(26, 92), (74, 14)], POST, 4)
+        p.shape([(12, 78), (44, 78), (48, 102), (8, 102)], POST, side=7)
+
+    def crown(p):
+        p.shape([(8, 92), (4, 30), (28, 56), (48, 14), (68, 56), (92, 30), (88, 92)], GLASS, side=11)
+        for x, y in ((4, 28), (48, 12), (92, 28)):
+            p.shape(ring(min(max(x, 8), 88), y, 7), CREAM, side=2)
+        p.line([(12, 78), (86, 78)], CREAM, 6)
+
+    def castle(p):
+        p.shape(rect(26, 54, 46, 48), GLASS, side=8)
+        for x in (8, 66):
+            p.shape(rect(x, 38, 22, 64), GLASS, side=6)
+            p.shape([(x - 4, 40), (x + 11, 8), (x + 26, 40)], c3(GLASS, 0.72), side=6)
+        p.lay(p.mask([(40, 102), (40, 80), (48, 70), (58, 80), (58, 102)]), DARK)
+
+    def goblet(p):
+        p.shape([(16, 8), (80, 8), (72, 46), (54, 60), (42, 60), (24, 46)], GLASS, side=11)
+        p.shape(rect(43, 58, 10, 32), c3(GLASS, 0.8), side=4)
+        p.shape([(22, 102), (34, 88), (62, 88), (74, 102)], GLASS, side=8)
+        p.line([(26, 20), (70, 20)], CREAM, 4)
+
+    def gem(p):
+        p.shape([(6, 42), (26, 14), (70, 14), (90, 42), (48, 102)], GLASS, side=14)
+        p.line([(6, 42), (90, 42)], CREAM, 4)
+        p.line([(26, 14), (34, 42), (48, 100), (62, 42), (70, 14)], CREAM, 3)
+
+    def flower(p):
+        p.line([(48, 48), (46, 102)], GREEN, 7)
+        p.shape([(46, 88), (72, 70), (82, 78), (62, 94)], GREEN, side=5)
+        for k in range(6):
+            a = k * np.pi / 3
+            p.shape(ring(48 + 20 * np.cos(a), 32 + 20 * np.sin(a), 13), (0.92, 0.52, 0.58), side=4)
+        p.shape(ring(48, 32, 11), GOLD, side=3)
+
+    def leafy(p):
+        p.shape([(48, 4), (80, 34), (80, 64), (48, 92), (16, 64), (16, 34)], GREEN, side=13)
+        p.line([(48, 14), (48, 104)], c3(GREEN, 0.5), 5)
+        for y in (38, 58):
+            p.line([(26, y - 8), (48, y + 6), (70, y - 8)], c3(GREEN, 0.5), 4)
+
+    def potted(p):
+        p.line([(48, 70), (48, 34)], c3(GREEN, 0.6), 6)
+        p.shape([(48, 40), (14, 34), (18, 10), (46, 24)], GREEN, side=7)
+        p.shape([(48, 40), (82, 32), (80, 6), (50, 24)], GREEN, side=7)
+        p.shape([(16, 64), (80, 64), (70, 102), (26, 102)], (0.78, 0.44, 0.30), side=9)
+
+    def can(p):
+        p.shape(rect(26, 44, 46, 56), GREEN, side=9)
+        p.line([(28, 84), (6, 40)], c3(GREEN, 0.8), 9)
+        p.shape([(0, 42), (6, 28), (18, 34), (14, 46)], c3(GREEN, 0.8), side=3)
+        p.line([(34, 44), (40, 18), (64, 18), (72, 44), (90, 58), (72, 84)], c3(GREEN, 0.7), 7)
+
+    from PIL import Image
+    for w, things in enumerate(((clock, hourglass, pendulum, bell), (candle, lantern, lighthouse, moonlamp), (envelope, stamp, mailbox, quill), (crown, castle, goblet, gem), (flower, leafy, potted, can))):
+        for k, draw in enumerate(things):
+            p = Pic(96, 104, 1720 + w * 4 + k)
+            draw(p)
+            f = B17 + "t%d%d.png" % (w, k)
+            p.done(f)
+            q = Image.open(f).convert("RGBA")       # what is left of it before it is joined: its shape, no colour
+            a = np.asarray(q).astype(np.float32)
+            g = a[..., :3].mean(-1, keepdims=True)
+            a[..., :3] = (g * 0.62 + 92) * np.array((0.97, 0.99, 1.04))
+            Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(f.replace(".png", "g.png"))
+
+    p = Pic(110, 100, 1760)                                             # the plate of a name
+    p.shape(rect(5, 6, 100, 88), (0.97, 0.97, 0.98), side=7, rough=0.03)
+    for x in (14, 96):
+        p.shape(ring(x, 14, 4), HAZE, side=1)
+    p.done(B17 + "plate.png")
+    p = Pic(240, 300, 1761)                                             # the page, and on it a seed of ink that sends out threads
+    p.shape([(14, 12), (218, 6), (230, 286), (8, 294)], (0.99, 0.99, 0.98), side=12, rough=0.02)
+    for k, col in enumerate((GOLD, NIGHT, POST, GLASS, GREEN)):
+        a = -np.pi / 2 + (k - 2) * 0.62
+        e = (118 + 88 * np.cos(a), 170 + 118 * np.sin(a))
+        p.line([(118 + (e[0] - 118) * t + 12 * np.sin(t * 6 + k), 170 + (e[1] - 170) * t) for t in np.linspace(0, 1, 16)], col, 5)
+        p.shape(ring(e[0] + 12 * np.sin(6 + k), e[1], 11), col, side=4)
+    p.shape([(118, 128), (142, 166), (144, 190), (118, 212), (92, 190), (94, 166)], DARK, side=8)
+    p.line([(112, 158), (104, 180)], (0.98, 0.80, 0.46), 4)
+    for k in range(3):
+        p.line([(58, 236 + k * 14), (178 - k * 22, 235 + k * 14)], (0.55, 0.57, 0.66), 3)
+    p.done(B17 + "page.png")
+
+ALL = {"white_page": white_page, "unknown_writer": unknown_writer, "seven_doors": seven_doors, "sleepless_child": sleepless_child, "last_garden": last_garden, "turned_sea": turned_sea, "mechanical_city": mechanical_city, "glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
