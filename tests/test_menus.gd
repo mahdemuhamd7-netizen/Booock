@@ -181,6 +181,18 @@ func _run() -> void:
 	await wait(2.8)
 	check(PM.library.get("found", []).is_empty(), "a fresh start forgets")
 	check(not boot.has_node("Title") and not SM.current_world().get_node("Wanderer").frozen, "and begins")
+	# the boss alone: in from the pause, not offered there again, and back to where he stood
+	var stood: Vector2 = SM.current_world().get_node("Wanderer").global_position
+	boot.pause.open()
+	await press("تجربة الزعيم")
+	await wait(5.0)
+	check(SM.current_world().name == "SeveredTale" and not paused, "the pause leads to the boss: %s" % SM.current_world().name)
+	boot.pause.open()
+	check(not "تجربة الزعيم" in labels() and "متابعة" in labels(), "and does not offer it there")
+	await press("متابعة")
+	await root.get_node("WorldManager").return_to_library()
+	await wait(0.5)
+	check(SM.current_world().get_node("Wanderer").global_position.distance_to(stood) < 60.0, "and he comes back to where he stood")
 	ST.change("language", "en")
 	check(tr("ابدأ") == "Start" and tr("الإعدادات") == "Settings", "in English the menu reads Start, Settings")
 	check(journal.summary().begins_with("Books finished: "), "and the journal speaks English: " + journal.summary())

@@ -1088,7 +1088,96 @@ def beings():
     p.done(D + "keeper.png")
 
 
-ALL = {"yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings}
+# --- the boss: a book cut through, its ending gone white ------------------------------------------------------
+
+B15 = "worlds/books/severed_tale/art/"
+
+
+def severed_tale():
+    PAGE, RED, TEXT = (0.86, 0.79, 0.66), (0.46, 0.15, 0.13), (0.38, 0.27, 0.24)
+
+    def blank(p, x0, wide):
+        """from x0 on it is bare paper, and `wide` further on nothing, by torn steps"""
+        H, W = p.a.shape
+        yy, xx = np.mgrid[:H, :W] / S
+        d = (xx + 0.18 * (yy - 150) + noise(H, W, 22 * S, 77) * 13 + noise(H, W, 7 * S, 78) * 5 - x0) / wide
+        a = p.a.copy()
+        p.lay((d > 0) * a, (0.93, 0.91, 0.87))
+        p.lay(((d > 0) & (d < 0.07)) * a, INK, 0.8)
+        p.lay(((d > 0.07) & (p.grit < -0.5)) * a, (0.75, 0.72, 0.68), 0.5)
+        p.a = a * np.where(d > 1, 0, np.where(d > 0.45, (noise(H, W, 6 * S, 79) > (d - 0.45) * 3.2 - 0.9) * 1.0, 1))
+
+    # it stands open on its hem at (150, 270); each picture is less written than the one before, the last is whole
+    for n, (x0, wide) in enumerate(((236, 74), (204, 92), (166, 116), (0, 0))):
+        p = Pic(300, 276, 303)
+        r = p.rng
+        p.shape([(150, 34), (26, 14), (10, 250), (60, 268), (150, 276)], RED, under=8, rim=2.6, ink=2.6)
+        p.shape([(150, 34), (274, 14), (290, 250), (240, 268), (150, 276)], c3(RED, 0.75), side=20, rim=0, ink=2.6)
+        for k in range(6):
+            d = k * 5
+            m = p.shape([(148, 42 + d * .5), (36 + d * 1.6, 26 + d), (24 + d * 1.7, 238 - d * .7), (66 + d, 250 - d), (148, 262 - d)], c3(PAGE, .72 + k * .055), rim=1.2, ink=1.5)
+            q = p.shape([(152, 42 + d * .5), (264 - d * 1.6, 26 + d), (276 - d * 1.7, 238 - d * .7), (234 - d, 250 - d), (152, 262 - d)], c3(PAGE, .62 + k * .05), rim=.6, ink=1.5)
+        for k in range(13):
+            y = 66 + k * 13
+            p.line([(68, y), (68 + r.uniform(45, 68), y + 3)], TEXT, 2, .8, m)
+            p.line([(166, y + 3), (166 + r.uniform(30, 58), y)], TEXT, 2, .7, q)
+        if wide:
+            blank(p, x0, wide)
+        else:
+            p.line([(150, 40), (150, 262)], wide=2.4)
+        p.done(B15 + "tale_%d.png" % n)
+
+    p = Pic(300, 276, 304)                                     # the cut, and the dark it looks out of
+    p.shape([(152, 40), (160, 80), (146, 112), (166, 142), (148, 176), (160, 214), (150, 262), (140, 214), (128, 178), (136, 140), (118, 112), (138, 78)], (0.05, 0.03, 0.05), rim=0, ink=2.6)
+    p.shape([(74, 120), (136, 108), (150, 140), (132, 166), (82, 158)], (0.05, 0.03, 0.05), rim=0, ink=2.4)
+    p.done(B15 + "cut.png")
+
+    p = Pic(46, 50, 305)                                       # a leaf torn out of it
+    m = p.shape([(6, 7), (39, 4), (41, 40), (34, 36), (28, 43), (21, 38), (13, 45), (7, 40)], PAGE, side=6, rim=1.4, ink=1.8)
+    for k in range(5):
+        p.line([(12, 12 + k * 5.5), (24 + (k * 7) % 11, 12 + k * 5.5)], TEXT, 1.4, 0.8, m)
+    p.done(B15 + "leaf.png")
+
+    def leaves(p):                                             # the ground is leaves, pressed by their own weight
+        p.lay(np.ones(p.a.shape, np.float32), c3(PAGE, 0.5))
+        for k in range(32):
+            y = k * 8
+            p.box(-2, y, 260, 8, c3(PAGE, p.rng.uniform(0.46, 0.72)), rim=0, ink=0.7, rough=0.1)
+            if k % 9 == 4:
+                p.box(-2, y, 260, 8, c3(RED, 0.8), rim=0, ink=1.2)
+            x = p.rng.uniform(20, 230)
+            p.line([(x, y + 1), (x + p.rng.uniform(-3, 3), y + 7)], wide=1.0)
+    tile(256, 256, B15 + "leaves.png", leaves, 306)
+    curb(B15 + "ground.png", c3(PAGE, 0.86), 42, 307)
+
+    def spines(p):                                             # the walls are books, shelved to the roof
+        p.lay(np.ones(p.a.shape, np.float32), (0.05, 0.03, 0.04))
+        for row in range(2):
+            x, k = 0, row * 3
+            for w in (30, 38, 26, 34, 42, 28, 32, 26):
+                col = [RED, (0.2, 0.25, 0.42), (0.18, 0.33, 0.28), (0.42, 0.27, 0.18)][(k * 7 + row) % 4]
+                h = 104 + (k * 5) % 14
+                p.box(x + 1, row * 128 + 122 - h, w - 2, h, c3(col, 0.8), side=w * 0.25, rim=1.4)
+                for q in (16, h - 14):
+                    p.line([(x + 4, row * 128 + 122 - h + q), (x + w - 5, row * 128 + 122 - h + q)], GOLD, 1.6, 0.7)
+                x, k = x + w, k + 1
+            p.box(-2, row * 128 + 121, 260, 8, (0.3, 0.18, 0.12), rim=1.0)
+    tile(256, 256, B15 + "spines.png", spines, 308)
+
+    def far(put, fill, rng, W, H):                             # stacks of books as high as towers, and lone leaves standing
+        for y, col, k in ((860, (0.27, 0.12, 0.12), 1.0), (960, (0.17, 0.075, 0.085), 1.5)):
+            put(fill([(-20, y), (W + 40, y), (W + 40, H), (-20, H)]), col)
+            for _ in range(11):
+                x, top = rng.uniform(0, W), y
+                for _ in range(rng.integers(4, 11)):
+                    w, h, dx = rng.uniform(70, 110) * k, rng.uniform(18, 30) * k, rng.uniform(-9, 9) * k
+                    put(fill([(x + dx - w / 2, top - h), (x + dx + w / 2, top - h + rng.uniform(-4, 4)), (x + dx + w / 2, top), (x + dx - w / 2, top)]), c3(col, rng.uniform(0.86, 1.14)))
+                    top -= h
+    sky(B15 + "sky.webp", [(0.07, 0.028, 0.045), (0.12, 0.045, 0.06), (0.2, 0.075, 0.085), (0.31, 0.12, 0.11), (0.45, 0.2, 0.15), (0.6, 0.32, 0.2)],
+        (1040, 400, 110), (0.98, 0.9, 0.76), (0.18, 0.07, 0.08), (0.62, 0.34, 0.24), 15, far, stars=0)
+
+
+ALL = {"yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:

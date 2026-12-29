@@ -1,0 +1,49 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/severed_tale/tale_arena.gd" id="1"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://systems/world/guide_note.gd" id="7"]
+
+[node name="SeveredTale" type="Node2D"]
+script = ExtResource("1")
+book_id = &"severed_tale"
+ground = Array[Rect2]([Rect2(-400, 600, 2200, 500), Rect2(-90, -400, 90, 1000), Rect2(-180, -400, 90, 1000), Rect2(-270, -400, 90, 1000), Rect2(1400, -400, 90, 1000), Rect2(1490, -400, 90, 1000), Rect2(1580, -400, 90, 1000)])
+width = 1400
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(170, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+script = ExtResource("6")
+position = Vector2(80, 600)
+
+[node name="Guide" type="Node2D" parent="."]
+script = ExtResource("7")
+position = Vector2(270, 600)
+topic = "tale"
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(170, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = 0
+limit_bottom = 830
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")

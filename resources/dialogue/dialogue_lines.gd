@@ -94,6 +94,12 @@ const SHADOW_GIVEN := [
 ## how to play, on the pages pinned up in the first book where each thing is first needed (GuideNote)
 const GUIDE_TITLE := "طريقة اللعب"
 const GUIDE := {
+	"tale": [
+		{"who": GUIDE_TITLE, "text": "تفادَ ضربات الكتاب. حين ينفتح شقه تضيء أطراف خيوطه واحداً بعد آخر."},
+		{"who": GUIDE_TITLE, "text": "اضرب الأطراف بالترتيب الذي أضاءت به فترتبط من جديد. إذا اختلف الترتيب انغلق الشق."},
+		{"who": GUIDE_TITLE, "text": "الاندفاع يمرّ من خلال الضربات."},
+		{"who": GUIDE_TITLE, "text": "الأوراق في الأعلى هي ما تتحمّله من ضربات. إذا نفدت تعيد هذه المرحلة من أولها."},
+	],
 	"taller": [
 		{"who": GUIDE_TITLE, "text": "ظلال هذه البيوت تعلو وتهبط مع الضوء المتأرجح، والبيوت ثابتة. إنها أرض لظلك، لا لك."},
 		{"who": GUIDE_TITLE, "text": "ظلك يقفز بعد قفزتك بعدد خرزات الفانوس من الثواني."},

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BookData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/books/book_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"severed_tale"
+title = "الحكاية المقطوعة"
+world_scene = "res://worlds/books/severed_tale/severed_tale.tscn"
+description = "ساحة لتجربة الزعيم وحده."
+unlocked_at_start = true
+cover_colour = Color(0.46, 0.15, 0.13, 1)
