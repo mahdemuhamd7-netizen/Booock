@@ -24,6 +24,8 @@ const MOODS := {
 		"open": [Vector2(-200, 1000)]},
 	# inside the great lighthouse: sea haze, and the flames' own orange at his edge
 	&"wing2_book2": {"rim": Color(1.0, 0.7, 0.4), "from": Vector2(0.4, -1.0)},
+	# the halls of black glass: a cold light with a little of the reflections' rose
+	&"wing2_book3": {"rim": Color(0.9, 0.74, 0.82), "from": Vector2(-0.4, -1.0)},
 	# the library: lamp and window light, amber from above
 	&"library": {"rim": Color(1.0, 0.76, 0.44), "from": Vector2(-0.3, -1.0)},
 }

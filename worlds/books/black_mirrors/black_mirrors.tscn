@@ -1,0 +1,230 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/black_mirrors/black_mirrors.gd" id="1"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://worlds/books/black_mirrors/mirror_hall.gd" id="9"]
+[ext_resource type="Script" path="res://worlds/books/black_mirrors/vision.gd" id="10"]
+[ext_resource type="Script" path="res://worlds/books/black_mirrors/great_mirror.gd" id="11"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+[ext_resource type="Script" path="res://systems/world/pickup.gd" id="pg"]
+[ext_resource type="Script" path="res://worlds/books/side/way_door.gd" id="wd"]
+[ext_resource type="Script" path="res://worlds/books/side/turned_picture.gd" id="alt"]
+[ext_resource type="Script" path="res://worlds/books/side/twin_way.gd" id="sec"]
+
+[node name="BlackMirrors" type="Node2D"]
+script = ExtResource("1")
+book_id = &"wing2_book3"
+ground = Array[Rect2]([Rect2(-60, -900, 60, 1900), Rect2(18400, -900, 60, 1900), Rect2(0, 600, 500, 400), Rect2(2600, 600, 400, 400), Rect2(5100, 600, 400, 400), Rect2(7600, 600, 400, 400), Rect2(10100, 600, 400, 400), Rect2(12600, 600, 400, 400), Rect2(15100, 600, 400, 400), Rect2(17600, 600, 800, 400), Rect2(18480, -400, 60, 1400), Rect2(19820, -400, 140, 1400), Rect2(18540, 600, 1280, 400), Rect2(19960, 600, 1480, 400), Rect2(21440, -400, 60, 1400)])
+sky_colour = Color(0.02, 0.017, 0.03, 1)
+width = 18400.0
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(200, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+position = Vector2(80, 600)
+script = ExtResource("6")
+
+[node name="LastExit" type="Node2D" parent="."]
+position = Vector2(18330, 600)
+script = ExtResource("6")
+
+[node name="Road" type="Node2D" parent="."]
+position = Vector2(7785, 600)
+script = ExtResource("10")
+picture = "road"
+
+[node name="Page" type="Node2D" parent="."]
+position = Vector2(10285, 600)
+script = ExtResource("10")
+picture = "page"
+
+[node name="Nothing" type="Node2D" parent="."]
+position = Vector2(12785, 600)
+script = ExtResource("10")
+picture = "nothing"
+
+[node name="GreatMirror" type="Node2D" parent="."]
+position = Vector2(17980, 600)
+script = ExtResource("11")
+
+[node name="Hall0" type="Node2D" parent="."]
+position = Vector2(500, 600)
+script = ExtResource("9")
+place = 0
+topic = "before"
+map = "#####.###...#########.####..##
+             ||
+stand 3x0 15x0 6x0 18x0 8x0
+mirror 0<m
+shard 24x0 12x0"
+
+[node name="Hall1" type="Node2D" parent="."]
+position = Vector2(3000, 600)
+script = ExtResource("9")
+place = 1
+topic = "turning"
+map = "...##.####.######.......####..
+        |    |           |
+##..###.####..###.##.#########
+        +      +
+stand 26x0 14x0 16x0 4x0 21x0 9x0
+mirror 0<m
+shard 27x1 3x1 11x1"
+
+[node name="Hall2" type="Node2D" parent="."]
+position = Vector2(5500, 600)
+script = ExtResource("9")
+place = 2
+topic = ""
+map = "#####.###########..#####...###
+       |   |       |
+stand 12x0 2x0 16x0 6x0 20x0 23x0
+mirror 0>m 1<m
+shard 27x0 10x0"
+
+[node name="Hall3" type="Node2D" parent="."]
+position = Vector2(8000, 600)
+script = ExtResource("9")
+place = 3
+topic = ""
+map = "..##################.####.##..
+       |  |     |
+###.##.##....######.#..##.#.##
+       +         ++
+stand 15x0 14x1 24x1 18x1 9x1 13x0
+mirror 0>m 1>m
+shard 2x1 5x1"
+
+[node name="Hall4" type="Node2D" parent="."]
+position = Vector2(10500, 600)
+script = ExtResource("9")
+place = 4
+topic = "lying_mirror"
+map = "....###.######..###...######..
+
+..###.##..#####..#######......
+    +      +|    +
+##.#.#.####..#.#....####.#####
+          |  +      + +
+stand 22x1~ 3x0~ 8x0 14x1 17x2 15x0
+mirror 2<m 3>m
+shard 22x2 26x2"
+
+[node name="Hall5" type="Node2D" parent="."]
+position = Vector2(13000, 600)
+script = ExtResource("9")
+place = 5
+topic = "blank"
+map = "..##########.###.###########..
+      |      |     |
+####..######...#.#############
+        +  +     ||       +
+stand 7x0 11x1 23x0 19x0 14x1 4x1
+mirror 0<m 1<b
+shard 21x0 2x0"
+
+[node name="Hall6" type="Node2D" parent="."]
+position = Vector2(15500, 600)
+script = ExtResource("9")
+place = 6
+topic = "picture"
+map = "..####.###...#########.##.....
+
+...####..###.#####.####.####..
+   +         | +        |
+##..##.....##.####.#.#####..##
+     +     +       |     |
+stand 21x1~ 21x0 4x0 21x2 16x0 9x1 23x0
+mirror 1>m 2<m 3>b
+shard 5x2 23x2 14x1 12x0"
+
+[node name="FacePage" type="Area2D" parent="."]
+position = Vector2(10955, 140)
+script = ExtResource("pg")
+key = "mirror_face_page"
+
+[node name="PicturePage" type="Area2D" parent="."]
+position = Vector2(15675, 140)
+script = ExtResource("pg")
+key = "mirror_picture_page"
+
+[node name="Aside" type="Node2D" parent="."]
+position = Vector2(18540, 600)
+script = ExtResource("alt")
+key = "turned_picture"
+title = "الصورة المقلوبة"
+wall = Color(0.15, 0.13, 0.19, 1)
+
+[node name="SecretRoom" type="Node2D" parent="."]
+position = Vector2(19960, 600)
+script = ExtResource("sec")
+key = "twin_way"
+title = "حيث لا يقف"
+length = 1480.0
+pages = 2
+wall = Color(0.15, 0.13, 0.19, 1)
+
+[node name="AsideDoor" type="Node2D" parent="."]
+position = Vector2(12650, 600)
+script = ExtResource("wd")
+to = Vector2(18600, 598)
+view = Vector2(18540, 19820)
+
+[node name="AsideBack" type="Node2D" parent="."]
+position = Vector2(18600, 600)
+script = ExtResource("wd")
+to = Vector2(12650, 598)
+view = Vector2(0, 18400)
+
+[node name="AsideOut" type="Node2D" parent="."]
+position = Vector2(19750, 600)
+script = ExtResource("wd")
+to = Vector2(15190, 598)
+view = Vector2(0, 18400)
+needs = "turned_picture"
+
+[node name="AsideIn" type="Node2D" parent="."]
+position = Vector2(15190, 600)
+script = ExtResource("wd")
+to = Vector2(19750, 598)
+view = Vector2(18540, 19820)
+needs = "turned_picture"
+
+[node name="SealedDoor" type="Node2D" parent="."]
+position = Vector2(320, 600)
+script = ExtResource("wd")
+to = Vector2(20010, 598)
+view = Vector2(19960, 21440)
+items = PackedStringArray("mirror_face_page", "mirror_picture_page")
+
+[node name="SealedBack" type="Node2D" parent="."]
+position = Vector2(20010, 600)
+script = ExtResource("wd")
+to = Vector2(320, 598)
+view = Vector2(0, 18400)
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(200, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = -340
+limit_bottom = 1000
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")

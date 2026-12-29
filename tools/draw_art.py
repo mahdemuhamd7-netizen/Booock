@@ -1410,7 +1410,203 @@ def last_light():
     p.done(B5 + "scrap.png")
 
 
-ALL = {"yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
+# --- book 6: halls of black glass -----------------------------------------------------------------------
+
+B6 = "worlds/books/black_mirrors/art/"
+JET = (0.115, 0.105, 0.145)
+SILVER = (0.72, 0.76, 0.84)
+ROSE = (0.9, 0.36, 0.44)
+
+
+def black_mirrors():
+    v = {"rim": (0.86, 0.88, 0.96), "ink": (0.02, 0.017, 0.03)}
+
+    def sheen(p, m, n, k=0.5):                          # light lying across polished glass, in slanting bands
+        H, W = p.a.shape
+        for _ in range(n):
+            x, w = p.rng.uniform(0, W / S), p.rng.uniform(5, 20)
+            p.lay(p.mask([(x, 0), (x + w, 0), (x + w - H / S * 0.45, H / S), (x - H / S * 0.45, H / S)]) * m, (0.3, 0.29, 0.38), k * p.rng.uniform(0.25, 0.7))
+
+    def vein(p, m, n, col=SILVER):
+        for _ in range(n):
+            q = p.rng.uniform([10, 10], [p.w - 10, p.h - 10])
+            pts = [q]
+            d = p.rng.uniform(0, 6.3)
+            for _ in range(5):
+                d += p.rng.uniform(-0.7, 0.7)
+                pts.append(pts[-1] + np.array([np.cos(d), np.sin(d)]) * p.rng.uniform(5, 13))
+            p.line(np.clip(pts, 3, [p.w - 3, p.h - 3]), col, 0.8, 0.5, m)
+
+    def pane(p):                                        # the ground: big panes of black glass set in silver
+        one = np.ones(p.a.shape, np.float32)
+        p.lay(one, JET)
+        for y in (0, 128):
+            for x in (0, 128):
+                x0 = x + (64 if y else 0)
+                for off in (0, -256):
+                    k = p.rng.uniform(0.72, 1.1)
+                    m = p.mask([(x0 + off + 2, y + 2), (x0 + off + 126, y + 2), (x0 + off + 126, y + 126), (x0 + off + 2, y + 126)])
+                    p.lay(m, c3(JET, k))
+                    p.lay(p.mask([(x0 + off + 14, y + 2), (x0 + off + 46, y + 2), (x0 + off + 4, y + 92), (x0 + off + 2, y + 40)]) * m, (0.25, 0.235, 0.32), 0.55)
+                    p.lay(m * (1 - moved(m, 1.2, 1.2)), SILVER, 0.55)
+        vein(p, one, 9)
+    tile(256, 256, B6 + "pane.png", pane, 201)
+
+    def slab(p):                                        # its walls: narrow upright strips
+        one = np.ones(p.a.shape, np.float32)
+        for k in range(8):
+            m = p.mask([(k * 32 + 1, 0), (k * 32 + 31, 0), (k * 32 + 31, 256), (k * 32 + 1, 256)])
+            p.lay(m, c3(JET, 1.5 + 0.35 * np.sin(k * 2.1)))
+            p.lay(m * (1 - moved(m, 1.4, 0)), SILVER, 0.6)
+            p.lay(p.mask([(k * 32 + 9, 0), (k * 32 + 15, 0), (k * 32 + 15, 256), (k * 32 + 9, 256)]), (0.36, 0.34, 0.45), 0.45)
+        vein(p, one, 7)
+    tile(256, 256, B6 + "slab.png", slab, 202)
+
+    def back(p):                                        # the wall far behind: dark, quilted with thin silver
+        p.lay(np.ones(p.a.shape, np.float32), (0.05, 0.045, 0.068))
+        for y in range(-1, 3):
+            for x in range(-1, 3):
+                cx, cy = x * 128 + 64, y * 128 + 64
+                m = p.mask([(cx, cy - 62), (cx + 62, cy), (cx, cy + 62), (cx - 62, cy)])
+                p.lay(m, (0.066, 0.06, 0.09))
+                p.lay(p.mask([(cx, cy - 62), (cx, cy + 62), (cx - 62, cy)]), (0.082, 0.075, 0.11))
+        for x in range(-128, 385, 128):
+            p.line([(x, 0), (x + 256, 256)], SILVER, 0.7, 0.22)
+            p.line([(x, 256), (x + 256, 0)], SILVER, 0.7, 0.22)
+    tile(256, 256, B6 + "back.png", back, 203)
+    curb(B6 + "ground.png", c3(JET, 2.4), 64, 204)
+
+    for n, (w, h, head) in enumerate(((120, 360, 0.5), (96, 300, 1.1), (140, 330, 0.3))):      # the great mirrors along the walls: no two alike
+        p = Pic(w + 24, h + 80, 205 + n, **v)
+        x, y = (w + 24) / 2, h + 72
+        m = p.arch(x, y, w - 16, h - 16, (0.035, 0.03, 0.05), frame=c3(SILVER, 0.55), thick=8, point=head)
+        sheen(p, m, 6)
+        vein(p, m, 3)
+        q = p.rng.uniform([x - 20, y - h * 0.6], [x + 20, y - h * 0.35])      # where it was struck
+        for a in np.linspace(0, 6.28, 9)[:-1]:
+            d = np.array([np.cos(a + n), np.sin(a + n)])
+            p.line([q + d * 3, q + d * p.rng.uniform(22, 60) + p.rng.uniform(-5, 5, 2)], SILVER, 0.9, 0.7, m)
+        p.done(B6 + "tall%d.png" % n)
+
+    def leaf(p, x, y, k, way):                          # a thorn of silver on a frame
+        p.shape([(x, y), (x + way * 11 * k, y - 7 * k), (x + way * 5 * k, y + 8 * k)], c3(SILVER, 0.75), rough=0.05, rim=0.8, ink=1.0)
+
+    for name, glass, col in (("mirror", (0.05, 0.035, 0.06), SILVER), ("blank", (0.012, 0.01, 0.018), (0.4, 0.34, 0.36))):      # the mirrors he carries, seen a little from the side; they look right
+        p = Pic(78, 150, 210, **v)
+        p.shape([(39 + np.cos(a) * 25, 74 + np.sin(a) * 70) for a in np.linspace(0, 6.28, 41)], c3(col, 0.72), side=9, rough=0.08)
+        m = p.shape([(42 + np.cos(a) * 17, 74 + np.sin(a) * 60) for a in np.linspace(0, 6.28, 41)], glass, rim=0, rough=0.03)
+        if name == "mirror":
+            p.lay(p.mask([(36, 10), (48, 10), (30, 130), (20, 130)]) * m, (0.62, 0.3, 0.4), 0.55)
+            p.lay(p.mask([(53, 10), (57, 10), (39, 130), (35, 130)]) * m, (0.95, 0.7, 0.76), 0.6)
+        else:
+            for a in np.linspace(0, 6.28, 14)[:-1]:     # nothing in it: its own light goes inward
+                p.line([(42 + np.cos(a) * 14, 74 + np.sin(a) * 52), (42 + np.cos(a) * 8, 74 + np.sin(a) * 32)], (0.2, 0.17, 0.22), 1.0, 0.8, m)
+        for x, y, k, w in ((16, 40, 1, -1), (14, 74, 1.2, -1), (16, 108, 1, -1), (63, 40, 0.7, 1), (63, 108, 0.7, 1)):
+            leaf(p, x, y, k, w)
+        p.shape([(30, 8), (39, 0), (48, 8), (39, 14)], c3(col, 1.05), side=4, rough=0.05)
+        p.done(B6 + name + ".png")
+
+    p = Pic(74, 34, 212, **v)                           # what one stands in
+    p.shape([(6, 33), (12, 20), (62, 20), (68, 33)], c3(SILVER, 0.5), side=12)
+    p.box(14, 12, 46, 8, c3(SILVER, 0.75), side=10, rough=0.06)
+    for x in (16, 52):
+        p.shape([(x, 12), (x + 2, 1), (x + 6, 12)], c3(SILVER, 0.9), rough=0.05, ink=1.1)
+    p.done(B6 + "stand.png")
+
+    p = Pic(74, 34, 213, **v)                           # and what one lies on
+    for x in (10, 32, 54):
+        p.shape([(x, 33), (x + 3, 14), (x + 7, 14), (x + 10, 33)], c3(SILVER, 0.55), side=3)
+    p.box(3, 8, 68, 7, c3(SILVER, 0.8), side=14, rough=0.06)
+    p.done(B6 + "rest.png")
+
+    def hall_glass(name, seed, paint, w=170, h=290):    # a great mirror with something in it
+        p = Pic(w, h, seed, **v)
+        m = p.arch(w / 2, h - 6, w - 34, h - 78, (0.05, 0.04, 0.065), frame=c3(SILVER, 0.8), thick=11, point=0.5)
+        paint(p, m)
+        p.box(8, h - 10, w - 16, 10, c3(SILVER, 0.6), side=14)
+        p.done(B6 + name + ".png")
+
+    def road(p, m):                                     # another way up to the library's door, and one cloak on it
+        p.lay(p.mask([(0, 0), (170, 0), (170, 190), (0, 190)]) * m, (0.2, 0.09, 0.14))
+        for k, y in enumerate((206, 186, 170, 158, 149)):
+            x, w = 118 - k * 17, 66 - k * 9
+            p.shape([(x - w / 2, y), (x + w / 2, y), (x + w / 2 - 5, y + 9), (x - w / 2 + 5, y + 9)], c3(ROSE, 0.75 - k * 0.06), rough=0.05, ink=1.0, inside=m)
+        p.arch(48, 148, 26, 44, (0.98, 0.72, 0.62), frame=c3(ROSE, 0.7), thick=4, point=0.6)
+        p.shape([(126, 206), (131, 176), (140, 164), (149, 176), (155, 206)], (0.03, 0.02, 0.04), rough=0, inside=m)
+        for y in (226, 244, 262):
+            p.line([(20, y), (150, y)], (0.36, 0.2, 0.28), 1.2, 0.5, m)
+
+    def torn(p, m):                                     # a page, and what tears it: long fingers of ink, no hand of flesh
+        for off, a in ((-15, -0.12), (17, 0.16)):
+            j = [(0, -58), (5, -36), (-4, -14), (6, 8), (-3, 32), (3, 56)]
+            side = -1 if off < 0 else 1
+            q = [(85 + off + x, 170 + y) for x, y in j] + [(85 + off + side * 32, 170 + 52), (85 + off + side * 32 + side * 6, 170 - 54)]
+            p.shape(q, (0.86, 0.76, 0.72), side=4, rough=0.06, inside=m)
+            for y in range(-40, 48, 13):
+                p.line([(85 + off + side * 9, 170 + y), (85 + off + side * 27, 170 + y)], (0.3, 0.14, 0.18), 1.6, 0.8, m)
+        for k in range(5):
+            x = 116 + k * 7
+            p.shape([(x + 26, 60), (x + 34, 66), (x + 4 - k, 118 + k * 9), (x - 9, 134 + k * 11), (x - 1, 112 + k * 8)], (0.035, 0.02, 0.045), rough=0, rim=0.8, inside=m)
+
+    hall_glass("road", 220, road)
+    hall_glass("page", 221, torn)
+    hall_glass("nothing", 222, lambda p, m: p.lay(m, (0.004, 0.003, 0.006)))
+
+    p = Pic(236, 330, 223, **v)                         # the frame that waits for its picture
+    p.box(8, 12, 220, 306, c3(SILVER, 0.7), side=16)
+    p.box(24, 28, 188, 274, (0.012, 0.01, 0.018), rim=0, rough=0)
+    for x in (30, 118, 206):
+        for y in (0, 316):
+            p.shape([(x - 14, y + 7), (x, y - 2 if y else 0), (x + 14, y + 7), (x, y + 14)], c3(SILVER, 1.0), side=5, rough=0.05)
+    p.done(B6 + "frame.png")
+
+    p = Pic(188, 274, 224, **v)                         # the picture: the three mirrors' sights grown into one
+    m = p.box(1, 1, 186, 272, (0.13, 0.07, 0.11), rim=0, rough=0.05)
+    for k in range(7):                                  # shelves going up into the dark
+        y = 40 + k * 26
+        for x0, x1 in ((4, 62 - k * 3), (126 + k * 3, 184)):
+            p.box(x0, y, x1 - x0, 4, c3(ROSE, 0.4), rough=0.05, ink=0.9)
+            for x in np.arange(x0 + 2, x1 - 6, 7):
+                hh = p.rng.uniform(10, 19)
+                p.box(x, y - hh, 5.4, hh, c3(ROSE if p.rng.uniform() < 0.4 else SILVER, p.rng.uniform(0.25, 0.6)), rough=0.05, ink=0.7, rim=0.6)
+    p.arch(94, 214, 44, 110, (0.98, 0.76, 0.66), frame=c3(SILVER, 0.6), thick=6, point=0.7)
+    for a in np.linspace(-0.5, 0.5, 5):
+        p.lay(p.mask([(94, 170), (94 + np.sin(a) * 160 - 6, 170 + np.cos(a) * 160), (94 + np.sin(a) * 160 + 6, 170 + np.cos(a) * 160)]) * m, (0.98, 0.7, 0.6), 0.22)
+    p.shape([(80, 236), (85, 204), (94, 190), (103, 204), (109, 236)], (0.03, 0.02, 0.04), rough=0)
+    for q in ([(94, 2), (90, 60), (101, 120), (93, 190), (96, 272)], [(2, 137), (60, 141), (120, 132), (186, 138)]):
+        p.line(q, SILVER, 1.6, 0.9)                     # where its pieces meet
+    p.done(B6 + "picture.png")
+    t = np.linspace(0, 1, 70)                           # the same with one thread through every part of it, to put it together by
+    thread = [(94 + (18 + 74 * a) * np.cos(a * 11.2 - 1.2) * 0.98, 137 + (22 + 106 * a) * np.sin(a * 11.2 - 1.2)) for a in t]
+    p.line(thread, p.ink, 7.5)
+    p.line(thread, (0.97, 0.78, 0.46), 4.2)
+    for k, r in ((0, 8), (-1, 5)):
+        x, y = thread[k]
+        p.shape([(x + np.cos(q) * r, y + np.sin(q) * r) for q in np.linspace(0, 6.3, 13)], (0.97, 0.78, 0.46), side=3, rough=0.05)
+    p.done(B6 + "threaded.png")
+
+    p = Pic(188, 274, 225, **v)                         # and its back: old boards, a name signed there and rubbed out
+    m = p.box(1, 1, 186, 272, (0.3, 0.2, 0.2), rim=0, rough=0.12)
+    for x in (47, 94, 141):
+        p.line([(x, 1), (x + 1, 272)], wide=1.8)
+    t = np.linspace(0, 1, 90)
+    for x0, x1, y, amp in ((34, 150, 128, 12), (60, 138, 158, 7)):
+        p.line([(x0 + (x1 - x0) * a + 7 * np.sin(a * 34), y + amp * np.sin(a * 41) * (0.5 + 0.5 * np.sin(a * 9))) for a in t], (0.92, 0.72, 0.62), 2.2, 0.9, m)
+    for k in range(9):                                  # the rubbing
+        y = 108 + k * 8
+        p.line([(26 + p.rng.uniform(0, 30), y + 7), (166 - p.rng.uniform(0, 20), y - 6)], (0.3, 0.2, 0.2), 6.0, 0.62, m)
+    p.done(B6 + "back_name.png")
+
+    for n, pts in enumerate(([(20, 2), (38, 22), (30, 52), (8, 40), (4, 16)], [(8, 4), (36, 10), (40, 34), (20, 54), (4, 30)], [(22, 2), (42, 28), (26, 54), (6, 44), (12, 20)], [(6, 10), (30, 2), (40, 24), (32, 50), (10, 46)])):
+        p = Pic(46, 58, 214 + n, **v)                   # shards
+        m = p.shape(pts, (0.13, 0.1, 0.16), side=6, rough=0.05)
+        c = np.mean(pts, 0)
+        p.shape([pts[0], pts[1], c], (0.5, 0.42, 0.55), rough=0.04, ink=0.8, inside=m)
+        p.shape([pts[3], pts[4], c], (0.62, 0.3, 0.4), rough=0.04, ink=0.8, inside=m)
+        p.done(B6 + "shard%d.png" % n)
+
+
+ALL = {"black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
