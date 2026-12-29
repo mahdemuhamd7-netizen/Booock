@@ -3714,7 +3714,190 @@ def white_page():
         p.line([(58, 236 + k * 14), (178 - k * 22, 235 + k * 14)], (0.55, 0.57, 0.66), 3)
     p.done(B17 + "page.png")
 
-ALL = {"white_page": white_page, "unknown_writer": unknown_writer, "seven_doors": seven_doors, "sleepless_child": sleepless_child, "last_garden": last_garden, "turned_sea": turned_sea, "mechanical_city": mechanical_city, "glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
+# --- book 18: the garden of ink -------------------------------------------------------------------------------
+
+B18 = "worlds/books/ink_seed/art/"
+
+
+def ink_seed():
+    NAVY, GOLD, PAGE, DARK = (0.10, 0.13, 0.27), (0.94, 0.72, 0.32), (0.93, 0.88, 0.76), (0.05, 0.06, 0.13)
+
+    def rect(x, y, w, h):
+        return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+
+    def wave(x0, y0, x1, y1, q, by=8, n=20):
+        return [(x0 + (x1 - x0) * t + by * np.sin(t * 6.3 + q) * (y1 != y0), y0 + (y1 - y0) * t + by * np.sin(t * 6.3 + q) * (x1 != x0)) for t in np.linspace(0, 1, n)]
+
+    def earth(p):                                                       # dark earth, and the golden roots of writing in it
+        p.lay(np.ones(p.a.shape, np.float32), (0.09, 0.11, 0.22))
+        for k in range(12):
+            x, y = (k * 97) % 256, (k * 61) % 256
+            p.lay(p.mask(ring(x, y, 15 + k % 4 * 5, ry=8)), (0.12, 0.15, 0.29))
+        for k in range(3):
+            y = 44 + k * 84
+            line = [(x, y + 16 * np.sin(x / 256 * 2 * np.pi + k * 2)) for x in range(0, 257, 8)]
+            p.line(line, (0.42, 0.30, 0.14), 6.5)
+            p.line(line, GOLD, 2.6)
+            for j in (6, 17, 26):
+                x, y1 = line[j]
+                p.line(wave(x, y1, x + 12, y1 + 34, k, 4), GOLD, 1.8, 0.4)
+    tile(256, 256, B18 + "earth.png", earth, 1801)
+
+    def slab(p):                                                        # a wall of trunks grown together
+        p.lay(np.ones(p.a.shape, np.float32), (0.11, 0.13, 0.25))
+        for k in range(8):
+            for d in (0, 1):
+                p.line([(k * 32 + d * 256 + 6 * np.sin(y / 256 * 2 * np.pi + k), y) for y in range(0, 257, 8)], (0.07, 0.08, 0.17) if k % 2 else (0.16, 0.19, 0.34), 5)
+        for x, y in ((50, 70), (170, 190)):
+            p.line([(x + 14 * np.cos(a), y + 9 * np.sin(a)) for a in np.linspace(0, 5.4, 18)], (0.36, 0.28, 0.18), 2.4)
+    tile(256, 256, B18 + "slab.png", slab, 1802)
+
+    def ground(p):
+        p.lay(np.ones(p.a.shape, np.float32), (0.20, 0.25, 0.44))
+        p.line([(0, 1.5), (256, 1.5)], (0.62, 0.72, 0.96), 2.6)
+        for k in range(16):
+            p.line([(k * 16 + 4, 15), (k * 16 + 8 + (k % 3) * 2, 4)], (0.34, 0.43, 0.68), 2)
+    tile(256, 16, B18 + "ground.png", ground, 1803)
+
+    def ledge(p):
+        p.lay(np.ones(p.a.shape, np.float32), (0.36, 0.42, 0.66))
+        p.lay(p.mask(rect(0, 10, 100, 8)), (0.17, 0.20, 0.37))
+        p.line([(0, 1.5), (100, 1.5)], (0.86, 0.92, 1.0), 2.6)
+        p.line([(0, 17), (100, 17)], DARK, 2)
+        for x in (18, 52, 80):
+            p.line([(x, 4), (x + 9, 9)], (0.22, 0.26, 0.46), 1.6)
+    tile(100, 18, B18 + "ledge.png", ledge, 1804)
+
+    def own(p):
+        p.lay(np.ones(p.a.shape, np.float32), (0.66, 0.48, 0.22))
+        p.lay(p.mask(rect(0, 10, 100, 8)), (0.36, 0.25, 0.14))
+        p.line([(0, 1.5), (100, 1.5)], (1.0, 0.88, 0.58), 2.6)
+        p.line([(0, 17), (100, 17)], DARK, 2)
+    tile(100, 18, B18 + "own.png", own, 1805)
+
+    def far(put, fill, rng, W, H):                                      # hills of night, and the lake of ink under the moon
+        for k in range(3):
+            y = (0.60 + 0.055 * k) * H
+            put(fill([(x, y + 34 * np.sin(x / W * 2 * np.pi * (2 + k) + k * 2)) for x in range(0, W + 1, 16)] + [(W, H), (0, H)]), np.array((0.085, 0.115, 0.26)) * (1 - 0.2 * k))
+        put(fill(rect(0, 0.76 * H, W, 0.24 * H)), np.array((0.05, 0.065, 0.16)))
+        for k in range(26):
+            y = (0.775 + 0.0075 * k) * H
+            w = rng.uniform(40, 150)
+            x = 0.72 * W + rng.uniform(-70, 70)
+            put(fill(rect(x - w / 2, y, w, 3)), np.array((0.62, 0.74, 0.98)), 0.7 - 0.02 * k)
+    sky(B18 + "sky.png", [(0.035, 0.05, 0.14), (0.06, 0.09, 0.23), (0.12, 0.17, 0.36)], (1475, 210, 84), (0.90, 0.94, 1.0), (0.13, 0.17, 0.33), (0.24, 0.31, 0.54), 1819, far, stars=170)
+
+    for k in range(3):                                                  # trees whose leaves are pages
+        p = Pic(300, 380, 1810 + k)
+        rng = np.random.default_rng(1810 + k)
+        p.shape([(126, 378), (140, 240), (132, 150), (150, 140), (164, 150), (164, 250), (182, 378)], (0.20, 0.17, 0.30), side=13, rough=0.05)
+        p.line([(140, 370), (152, 250), (147, 160)], GOLD, 3, 0.5)
+        for a in (-1.1, -0.45, 0.3, 1.0):
+            p.line([(150 + 105 * t * np.sin(a), 190 - 120 * t * np.cos(a * 0.8)) for t in np.linspace(0, 1, 10)], (0.20, 0.17, 0.30), 11, 0.4)
+        n = 0
+        while n < 54:
+            x, y = rng.uniform(26, 274), rng.uniform(20, 208)
+            if ((x - 150) / 128) ** 2 + ((y - 114) / 96) ** 2 > 1:
+                continue
+            a, w = rng.uniform(-0.9, 0.9), rng.uniform(15, 22)
+            c, d = np.cos(a), np.sin(a)
+            p.shape([(x + u * c - v * d, y + u * d + v * c) for u, v in ((-w, -w * 0.62), (w, -w * 0.7), (w * 0.92, w * 0.66), (-w * 0.94, w * 0.62))], c3(PAGE, 0.66 + 0.34 * rng.random()), side=5, rough=0.05)
+            for v in (-3.5, 3):
+                p.line([(x - w * 0.55 * c - v * d, y - w * 0.55 * d + v * c), (x + w * 0.5 * c - v * d, y + w * 0.5 * d + v * c)], (0.34, 0.33, 0.44), 1.4)
+            n += 1
+        p.done(B18 + "tree%d.png" % k)
+
+    p = Pic(96, 46, 1820)
+    p.shape([(4, 12), (92, 12), (78, 45), (18, 45)], (0.52, 0.32, 0.20), side=9)
+    p.shape(ring(48, 12, 43, ry=9), (0.16, 0.12, 0.16), side=6)
+    p.line([(16, 27), (80, 27)], GOLD, 3)
+    p.done(B18 + "bed.png")
+
+    def stem(p):
+        p.line(wave(48, 108, 48, 52, 0, 4), (0.30, 0.52, 0.42), 6)
+        for s in (-1, 1):
+            p.shape([(48, 92), (48 + s * 32, 72), (48 + s * 36, 86), (48 + s * 14, 98)], (0.28, 0.50, 0.42), side=5)
+    p = Pic(96, 110, 1821)
+    stem(p)
+    p.shape([(48, 8), (66, 32), (62, 56), (48, 64), (34, 56), (30, 32)], (0.40, 0.44, 0.78), side=8)
+    p.line([(48, 14), (48, 60)], (0.22, 0.24, 0.50), 3)
+    p.done(B18 + "bud.png")
+    p = Pic(96, 110, 1822)
+    stem(p)
+    for a in np.linspace(-1.35, 1.35, 7):
+        p.shape([(48, 56), (48 + 34 * np.sin(a - 0.2), 52 - 40 * np.cos(a - 0.2)), (48 + 42 * np.sin(a), 52 - 48 * np.cos(a)), (48 + 34 * np.sin(a + 0.2), 52 - 40 * np.cos(a + 0.2))], PAGE, side=4)
+    p.shape(ring(48, 52, 13), GOLD, side=4)
+    p.done(B18 + "bud_open.png")
+
+    def seed(k, col, mark):                                             # each a drop of ink with its law's sign on it
+        p = Pic(96, 96, 1830 + k)
+        p.shape([(48, 3), (66, 24), (82, 46), (80, 70), (64, 88), (48, 92), (32, 88), (16, 70), (14, 46), (30, 24)], col, side=11)
+        mark(p)
+        p.done(B18 + "seed%d.png" % k)
+    W1 = (0.99, 0.97, 0.90)
+
+    def arrow(p, x0, y0, x1, y1, h=9):
+        a = np.arctan2(y1 - y0, x1 - x0)
+        p.line([(x0, y0), (x1, y1)], W1, 6)
+        p.shape([(x1 + h * np.cos(a), y1 + h * np.sin(a)), (x1 + h * np.cos(a + 2.2), y1 + h * np.sin(a + 2.2)), (x1 + h * np.cos(a - 2.2), y1 + h * np.sin(a - 2.2))], W1, side=0, rim=0, ink=0.6)
+
+    def mirrors(p):
+        p.line([(48, 32), (48, 80)], W1, 4)
+        for s in (-1, 1):
+            p.shape([(48 + s * 8, 42), (48 + s * 28, 57), (48 + s * 8, 72)], W1 if s > 0 else (0.62, 0.60, 0.66), side=0, rim=0, ink=0.6)
+
+    def sea(p):
+        p.line([(24 + x, 57 + 5 * np.sin(x / 48 * 12.5)) for x in range(0, 49, 3)], W1, 5)
+        arrow(p, 38, 48, 38, 32)
+        arrow(p, 58, 66, 58, 79)
+
+    def shadow(p):
+        p.shape(rect(22, 44, 26, 26), W1, side=0, rim=0, ink=0.6)
+        p.lay(p.mask(rect(49, 44, 26, 26)), (0.10, 0.08, 0.16))
+
+    def letter(p):
+        p.shape(rect(20, 40, 56, 36), W1, side=0, rim=0, ink=0.8)
+        p.line([(21, 41), (48, 62), (75, 41)], DARK, 4)
+
+    def wheel(p):
+        p.shape([(48 + (24 if k % 2 else 18) * np.cos(k * np.pi / 8 + 0.2), 58 + (24 if k % 2 else 18) * np.sin(k * np.pi / 8 + 0.2)) for k in range(16)], W1, side=0, rim=0, ink=0.8)
+        p.lay(p.mask(ring(48, 58, 8)), DARK)
+
+    def sprout(p):
+        p.line([(48, 82), (48, 46)], W1, 5)
+        for s in (-1, 1):
+            p.shape([(48, 56), (48 + s * 12, 34), (48 + s * 27, 34), (48 + s * 20, 52)], W1, side=0, rim=0, ink=0.6)
+
+    def yesterday(p):
+        p.line([(48 + 21 * np.cos(a), 58 + 21 * np.sin(a)) for a in np.linspace(-0.4, 4.6, 24)], W1, 6)
+        p.shape([(40, 28), (40, 48), (58, 37)][::-1], W1, side=0, rim=0, ink=0.6)
+        p.line([(48, 48), (48, 60), (56, 65)], W1, 4)
+
+    def sleep(p):
+        for y in (38, 54):
+            p.line([(28, y), (68, y)], W1, 5)
+        arrow(p, 48, 58, 48, 77, 10)
+    for k, (col, mark) in enumerate((((0.40, 0.38, 0.50), mirrors), ((0.16, 0.42, 0.66), sea), ((0.44, 0.27, 0.62), shadow), ((0.66, 0.24, 0.24), letter), ((0.60, 0.42, 0.18), wheel), ((0.20, 0.50, 0.28), sprout), ((0.72, 0.50, 0.14), yesterday), ((0.15, 0.27, 0.48), sleep))):
+        seed(k, col, mark)
+
+    for k in range(3):
+        p = Pic(96, 96, 1840 + k)
+        p.shape([[(12, 16), (54, 4), (88, 24), (80, 78), (44, 92), (8, 66)], [(20, 6), (78, 10), (90, 56), (60, 90), (14, 82), (6, 40)], [(8, 28), (44, 6), (86, 16), (88, 66), (52, 90), (16, 80)]][k], c3(PAGE, 0.98), side=10)
+        p.done(B18 + "shard%d.png" % k)
+
+    p = Pic(260, 300, 1845)                                             # the way to the heart of the library, grown over with roots
+    p.shape([(20, 298), (20, 120)] + [(130 - 110 * np.cos(a), 120 - 108 * np.sin(a)) for a in np.linspace(0, np.pi, 24)] + [(240, 120), (240, 298)], (0.30, 0.25, 0.36), side=20)
+    p.shape([(52, 298), (52, 126)] + [(130 - 78 * np.cos(a), 126 - 80 * np.sin(a)) for a in np.linspace(0, np.pi, 24)] + [(208, 126), (208, 298)], (1.0, 0.80, 0.44), rim=0.3)
+    for r in (56, 34):
+        p.line([(130 + r * np.cos(a), 150 + r * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 40)], (0.70, 0.44, 0.16), 5)
+    for k in range(8):
+        a = k * np.pi / 4
+        p.line([(130 + 12 * np.cos(a), 150 + 12 * np.sin(a)), (130 + 56 * np.cos(a), 150 + 56 * np.sin(a))], (0.70, 0.44, 0.16), 4)
+    for q, x in enumerate((14, 34, 226, 246)):
+        p.line(wave(x, 298, x + (8 if x < 130 else -8), 70 + 20 * (q % 2), q, 9), GOLD, 5, 0.5)
+    p.done(B18 + "heart_door.png")
+
+ALL = {"ink_seed": ink_seed, "white_page": white_page, "unknown_writer": unknown_writer, "seven_doors": seven_doors, "sleepless_child": sleepless_child, "last_garden": last_garden, "turned_sea": turned_sea, "mechanical_city": mechanical_city, "glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
