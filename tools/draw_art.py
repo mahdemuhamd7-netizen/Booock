@@ -1776,7 +1776,193 @@ def lost_names():
     p.done(B7 + "page.png")
 
 
-ALL = {"lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
+# --- book 8: the city asleep at noon ---------------------------------------------------------------------
+
+B8 = "worlds/books/sleeping_city/art/"
+LINEN = (0.93, 0.86, 0.74)
+CLOTHS = [(0.86, 0.56, 0.42), (0.44, 0.62, 0.62), (0.80, 0.68, 0.46), (0.62, 0.50, 0.64)]
+
+
+def drooped(x, y, w, h, sag=0.0, n=17):
+    """A roof like a quilt thrown over: round at its top, hanging past the walls at both ends."""
+    t = np.linspace(0, 1, n)
+    top = [(x + (q - 0.5) * w * 1.16, y - h * np.sin(np.pi * q) ** 0.62 + sag * np.sin(q * 6.3)) for q in t]
+    low = [(x + (0.5 - q) * w * 1.16, y + 9 + 6 * abs(np.sin(q * np.pi * 5))) for q in t]
+    return top + low
+
+
+def lid(p, x, y, r, open_=False):
+    """A window like an eye: shut under its lid, or lit."""
+    m = p.shape(ring(x, y, r, ry=r * 0.92), (1.0, 0.82, 0.46) if open_ else (0.30, 0.24, 0.30), rim=0, ink=2.0, rough=0.04)
+    if open_:
+        p.lay(m * p.mask(ring(x, y + r * 0.2, r * 0.5)), (1.0, 0.95, 0.74))
+        p.line([(x, y - r), (x, y + r)], wide=1.6, inside=m)
+    else:
+        p.shape(ring(x, y, r, ry=r * 0.92), LINEN, rim=0, ink=0, rough=0.05, inside=p.mask([(x - r, y - r), (x + r, y - r), (x + r, y + r * 0.35), (x - r, y + r * 0.35)]))
+        p.line([(x + np.cos(a) * r * 0.98, y + r * 0.3 + np.sin(a) * r * 0.24) for a in np.linspace(0, np.pi, 9)], wide=2.0)
+        for a in (0.7, 1.57, 2.44):
+            p.line([(x + np.cos(a) * r * 0.9, y + r * 0.52), (x + np.cos(a) * r * 1.15, y + r * 0.86)], wide=1.3)
+
+
+def quilted(p, m, x, y, w, h, col, step=22):
+    """Stitched squares over what `m` covers."""
+    for i in range(-int(h / step) - 1, int(w / step) + 2):
+        for way in (1, -1):
+            a = x + i * step if way > 0 else x + w - i * step
+            pts = [(a + way * t * h, y + t * h) for t in np.linspace(0, 1, 12)]
+            p.line(pts, c3(col, 0.66), 1.2, 0.7, m)
+
+
+def sleeping_city():
+    def earth(p):                                                       # cushions packed one on another
+        p.lay(np.ones(p.a.shape, np.float32), c3(LINEN, 0.24))
+        for r in range(4):
+            for c in range(-1, 4):
+                x, y = c * 85.33 + (r % 2) * 42.7, r * 64
+                col = c3(CLOTHS[(c % 3 + r * 2) % 4], 0.62)
+                for off in (-256, 0, 256):
+                    q = [(x + 42 + off + np.sign(np.cos(a)) * abs(np.cos(a)) ** 0.45 * 41, y + 32 + np.sign(np.sin(a)) * abs(np.sin(a)) ** 0.45 * 30) for a in np.linspace(0, 6.283, 33)]
+                    m = p.mask(q)
+                    p.lay(m, col)
+                    p.lay(m * (1 - moved(m, 2, 2)), c3(col, 1.35))
+                    p.lay(m * (1 - moved(m, -5, -6)), c3(col, 0.66))
+                    p.line([(x + 42 + off - 16, y + 32), (x + 42 + off, y + 35), (x + 42 + off + 16, y + 32)], c3(col, 0.6), 1.6, 0.9, m)
+                    p.line(ring(x + 42 + off, y + 32, 3), c3(col, 1.5), 2.2, 1, m)
+    tile(256, 256, B8 + "earth.png", earth, 401)
+
+    def slab(p):                                                        # inner walls: papered, with buttons of thread
+        p.lay(np.ones(p.a.shape, np.float32), c3(LINEN, 0.42))
+        for i in range(-4, 9):
+            for way in (1, -1):
+                p.line([(i * 64 + way * t * 256, t * 256) for t in np.linspace(0, 1, 9)], c3(LINEN, 0.32), 2.4)
+                p.line([(i * 64 + way * t * 256 + 1.5, t * 256) for t in np.linspace(0, 1, 9)], c3(LINEN, 0.5), 1.0)
+        for x in range(0, 257, 64):
+            for y in range(0, 257, 64):
+                p.line(ring(x, y, 3), (0.62, 0.46, 0.30), 3.0)
+    tile(256, 256, B8 + "slab.png", slab, 402)
+    curb(B8 + "ground.png", c3(LINEN, 0.92), 42, 403)
+
+    def board(p):
+        p.lay(np.ones(p.a.shape, np.float32), (0.60, 0.42, 0.30))
+        for x in (0, 50, 100):
+            p.line([(x, 0), (x, 16)], INK, 2.0)
+        for y in (6, 11):
+            p.line([(q, y + np.sin(q * 6.283 / 50) * 1.2) for q in np.linspace(0, 100, 40)], (0.44, 0.29, 0.22), 1.1)
+        p.lay((np.mgrid[:p.a.shape[0], :p.a.shape[1]][0] / S > 13.4).astype(np.float32), INK)
+    tile(100, 16, B8 + "board.png", board, 404)
+
+    def far(put, fill, rng, W, H):
+        for y, tone, high in ((0.84, 1.0, 0.34), (0.94, 0.84, 0.24)):
+            x = -0.04
+            while x < 1.04:
+                w, h = rng.uniform(0.05, 0.10), high * rng.uniform(0.4, 1.0)
+                col = np.array((0.62, 0.72, 0.72)) * tone
+                put(fill([((x + w * 0.1) * W, (y - h) * H), ((x + w * 0.9) * W, (y - h) * H), ((x + w * 0.9) * W, H * 1.1), (x * W + w * 0.1 * W, H * 1.1)]), col)
+                put(fill(drooped((x + w / 2) * W, (y - h) * H, w * W * 0.95, h * H * 0.3)), np.array((0.76, 0.70, 0.66)) * tone)
+                for k in range(int(h * 14)):
+                    cx, cy = (x + w * (0.34 if k % 2 else 0.64)) * W, (y - h + 0.06 + k * 0.05) * H
+                    put(fill(ring(cx, cy, 10, ry=4)), col * 0.78)
+                x += w * rng.uniform(0.9, 1.5)
+    sky(B8 + "sky.png", [(0.40, 0.60, 0.68), (0.62, 0.76, 0.76), (0.96, 0.89, 0.72)], (1100, 210, 84), (1.0, 0.97, 0.84), (0.80, 0.84, 0.82), (1.0, 0.97, 0.88), 405, far)
+
+    for n, (w, h, storeys_, lean) in enumerate(((150, 230, 2, 7), (190, 150, 1, -5), (120, 300, 3, -9), (170, 200, 2, 4))):    # the street's houses, leaning in their sleep
+        p = Pic(w + 70, h + 90, 410 + n)
+        x, foot = w / 2 + 35, h + 84
+        wall = [(x - w / 2 + lean, foot - h), (x + w / 2 + lean, foot - h), (x + w / 2, foot), (x - w / 2, foot)]
+        m = p.shape(wall, c3(LINEN, 0.95), side=w * 0.16, rough=0.08)
+        p.bare(m, (0.66, 0.42, 0.34), 0.08, 420 + n)
+        for r in range(storeys_):
+            for c in range(2):
+                q = lean * (1 - (r * 82 + 60) / h)
+                lid(p, x + (c - 0.5) * w * 0.5 + q, foot - h + 52 + r * 82, 17)
+        p.arch(x + (12 if n % 2 else -14), foot, 34, 58, (0.42, 0.28, 0.26), frame=c3(CLOTHS[n], 0.8), thick=5)
+        roof = p.shape(drooped(x + lean, foot - h + 6, w, 62, sag=4), CLOTHS[n], under=0, side=w * 0.12, rough=0.08)
+        quilted(p, roof, x - w * 0.6 + lean, foot - h - 62, w * 1.2, 84, CLOTHS[n])
+        p.done(B8 + "house%d.png" % n)
+
+    for name, up in (("asleep", False), ("awake", True)):               # the sign of one house: white, to be tinted in the game
+        p = Pic(110, 104, 430)
+        m = p.box(22, 40, 66, 60, LINEN, side=10, rough=0.05)
+        lid(p, 40, 74, 12, up)
+        lid(p, 70, 74, 12, up)
+        p.shape(drooped(55, 44, 70, 34, sag=0 if up else 3), (0.96, 0.92, 0.86), side=9, rough=0.05)
+        p.done(B8 + name + ".png")
+
+    p = Pic(76, 96, 432)                                                # a bell hung on a crooked post
+    p.beam((14, 94), (18, 10), 6, (0.52, 0.36, 0.28))
+    p.beam((12, 14), (60, 10), 6, (0.52, 0.36, 0.28))
+    p.line([(44, 12), (44, 26)], (0.3, 0.2, 0.2), 2.4)
+    t = np.linspace(0, 1, 12)
+    left = [(44 - 6 - 18 * q ** 2.2, 26 + 34 * q) for q in t]
+    p.shape(left + [(88 - x, y) for x, y in reversed(left)], (0.90, 0.64, 0.26), side=9, rough=0.1)
+    p.shape(ring(44, 64, 5), (0.62, 0.40, 0.2), rim=1, ink=1.4)
+    p.done(B8 + "bell.png")
+
+    p = Pic(84, 66, 433)                                                # the music box
+    p.box(8, 30, 62, 32, (0.50, 0.36, 0.50), side=10)
+    p.shape([(8, 30), (18, 8), (74, 8), (70, 30)], (0.64, 0.48, 0.62), side=6)
+    for k in range(7):
+        p.line([(20 + k * 7, 13), (18 + k * 7, 26)], GOLD, 2.0)
+    p.line([(70, 46), (79, 46), (79, 36)], (0.86, 0.62, 0.3), 3.2)
+    p.shape(ring(79, 34, 4), (0.86, 0.62, 0.3), rim=0)
+    for k in range(3):
+        p.line(ring(24 + k * 15, 46, 4), GOLD, 1.8)
+    p.done(B8 + "musicbox.png")
+
+    p = Pic(74, 96, 434)                                                # a window that opens on a moment
+    p.arch(37, 84, 48, 72, (0.24, 0.30, 0.42), frame=(0.70, 0.50, 0.36), thick=7)
+    p.box(6, 84, 62, 7, (0.80, 0.60, 0.42), rough=0.1)
+    p.done(B8 + "window.png")
+    for n in range(6):                                                  # and the moments: things only, nobody in them
+        p = Pic(56, 64, 440 + n)
+        p.shape(ring(28, 32, 25, ry=29), ((0.98, 0.84, 0.58), (0.66, 0.84, 0.84), (0.94, 0.70, 0.62), (0.80, 0.74, 0.90), (0.76, 0.86, 0.62), (0.98, 0.90, 0.72))[n], rim=0, ink=1.4, rough=0.06)
+        B, R = (0.44, 0.26, 0.26), (0.82, 0.36, 0.3)
+        if n == 0:                                                      # a table laid, its cup still warm
+            p.beam((12, 44), (44, 44), 4, B)
+            p.line([(18, 46), (16, 56)], B, 2.6)
+            p.line([(38, 46), (40, 56)], B, 2.6)
+            p.box(22, 32, 11, 10, R, rough=0)
+            p.line([(27, 28), (25, 23), (29, 18), (27, 13)], (1, 1, 1), 2.0)
+        elif n == 1:                                                    # a kite over a roof
+            p.shape([(30, 10), (42, 22), (30, 38), (20, 22)], R, side=4)
+            p.line([(30, 38), (26, 46), (32, 52), (27, 58)], B, 1.8)
+        elif n == 2:                                                    # a swing at rest
+            p.line([(18, 10), (18, 42)], B, 1.8)
+            p.line([(38, 10), (38, 42)], B, 1.8)
+            p.beam((13, 43), (43, 43), 5, (0.6, 0.4, 0.3))
+        elif n == 3:                                                    # washing on a line
+            p.line([(6, 20), (28, 25), (50, 20)], B, 1.6)
+            for x, c in ((13, (1, 0.96, 0.88)), (25, R), (37, (0.4, 0.58, 0.62))):
+                p.box(x, 24, 9, 18, c, rough=0, side=2)
+        elif n == 4:                                                    # a paper boat in a gutter
+            p.shape([(12, 38), (44, 38), (37, 48), (19, 48)], (1, 0.97, 0.9), side=4)
+            p.shape([(28, 18), (39, 37), (17, 37)], (1, 0.97, 0.9), side=5)
+            p.line([(8, 53), (20, 50), (32, 53), (46, 50)], (0.3, 0.5, 0.6), 2.2)
+        else:                                                           # a door left open, light on the step
+            p.box(20, 14, 18, 38, (0.36, 0.24, 0.28), rough=0)
+            p.shape([(20, 14), (12, 18), (12, 56), (20, 52)], R)
+            p.shape([(20, 52), (38, 52), (46, 60), (14, 60)], (1, 0.96, 0.7), rim=0, ink=0)
+        p.done(B8 + "moment%d.png" % n)
+
+    p = Pic(250, 330, 450)                                              # the city's gate
+    m = p.box(16, 90, 218, 236, c3(LINEN, 0.8), rim=2)
+    p.blocks(m, c3(LINEN, 0.8), 34, 19)
+    p.arch(125, 326, 118, 200, (0.34, 0.24, 0.26), frame=(0.72, 0.50, 0.38), thick=12)
+    for k in range(5):
+        p.line([(76 + k * 24, 150), (76 + k * 24, 326)], (0.22, 0.15, 0.18), 2.6)
+    roof = p.shape(drooped(125, 96, 214, 76, sag=5), CLOTHS[0], side=24)
+    quilted(p, roof, -6, 16, 262, 98, CLOTHS[0], 26)
+    lid(p, 125, 66, 19)
+    p.done(B8 + "gate.png")
+    p = Pic(110, 130, 451)                                              # the proof: worlds drawn as rings, a line ruled round each
+    m = p.shape([(6, 8), (102, 4), (105, 124), (9, 126)], (0.96, 0.92, 0.84), side=5, rough=0.05)
+    for k, (x, y) in enumerate(((32, 32), (78, 30), (55, 62), (30, 92), (80, 94))):
+        p.line(ring(x, y, 10), (0.30, 0.22, 0.26), 2.0, 1, m)
+        p.line([(x - 17, y - 16), (x + 17, y - 16), (x + 17, y + 16), (x - 17, y + 16), (x - 17, y - 16)], (0.72, 0.2, 0.18), 2.0, 1, m)
+    p.done(B8 + "proof.png")
+
+
+ALL = {"sleeping_city": sleeping_city, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:

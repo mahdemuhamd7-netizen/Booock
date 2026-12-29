@@ -7,4 +7,6 @@ script = ExtResource("1_2ohhc")
 id = &"wing3_book2"
 title = "المدينة النائمة"
 wing_id = 3
+world_scene = "res://worlds/books/sleeping_city/sleeping_city.tscn"
+description = "مدينة نامت في منتصف النهار. أحلامها جسور، وكل صوت يوقظ بيتاً."
 cover_colour = Color(0.387, 0.2475, 0.225, 1)
