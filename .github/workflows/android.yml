@@ -76,6 +76,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # the tag goes on the tip of the branch: GitHub refuses one on an older commit whose workflow has since changed
           gh release delete demo --cleanup-tag -y || true
-          gh release create demo forgotten-library-*.apk --prerelease --target "$GITHUB_SHA" \
+          gh release create demo forgotten-library-*.apk --prerelease --target "$GITHUB_REF_NAME" \
             --title "نسخة تجربة" --notes "آخر نسخة من فرع ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"
