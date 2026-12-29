@@ -4,13 +4,14 @@ extends RefCounted
 ## older streets, timbers that carry a town still being built, black stone with the town hanging head down in it.
 ## Painted tiles (tools/draw_art.py), laid at the canvas's own coordinates, so blocks that touch show one ground.
 
-enum Kind { EARTH, TIMBER, MIRROR }
+enum Kind { EARTH, TIMBER, MIRROR, TOWER }
 
 ## where a region's pictures are, what its ground and its walls are made of, and how the light falls on them
 const LOOK := {
 	Kind.EARTH: ["res://worlds/books/yesterday/art/%s.png", "earth", "clay", Color(0.62, 0.52, 0.5)],
 	Kind.TIMBER: ["res://worlds/books/tomorrow/art/%s.png", "timber", "panel", Color(0.74, 0.7, 0.74)],
 	Kind.MIRROR: ["res://worlds/books/living_shadow/art/%s.png", "mirror", "slab", Color(0.72, 0.68, 0.76)],
+	Kind.TOWER: ["res://worlds/books/last_light/art/%s.png", "course", "slab", Color(0.8, 0.84, 0.86)],
 }
 
 static func lay(c: CanvasItem, r: Rect2, kind: Kind) -> void:

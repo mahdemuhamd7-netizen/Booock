@@ -126,7 +126,7 @@ class Pic:
             for a, b in zip(edges, edges[1:]):
                 tone = c3(col, 1 + self.rng.uniform(-wild, wild))
                 j = self.rng.uniform(-0.7, 0.7, 8)
-                for off in ((0, -(x1 - x0)) if wrap else (0,)):
+                for off in ((0, x0 - x1, x1 - x0) if wrap else (0,)):
                     p = [(a + gap + off, y + gap + j[0]), (b - gap + off, y + gap + j[1]), (b - gap + j[2] + off, y + bh - gap + j[3]), (a + gap + j[4] + off, y + bh - gap + j[5])]
                     if b + off < x0 or a + off > x1:
                         continue
@@ -1177,7 +1177,100 @@ def severed_tale():
         (1040, 400, 110), (0.98, 0.9, 0.76), (0.18, 0.07, 0.08), (0.62, 0.34, 0.24), 15, far, stars=0)
 
 
-ALL = {"yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale}
+# --- book 5: inside the great lighthouse --------------------------------------------------------------
+
+B5 = "worlds/books/last_light/art/"
+WET = (0.17, 0.29, 0.33)
+BRONZE = (0.52, 0.36, 0.2)
+FOAM = (0.62, 0.82, 0.8)
+
+
+def lancet_window(p, x, y, w, h):
+    """A deep window in the tower's wall: the black sea, a line of dead lighthouses, one star."""
+    m = p.arch(x, y, w, h, (0.035, 0.07, 0.1), frame=c3(WET, 1.3), thick=11, point=0.35)
+    sea = p.mask([(x - w, y - h * 0.36), (x + w, y - h * 0.36), (x + w, y), (x - w, y)]) * m
+    p.lay(sea, (0.05, 0.13, 0.17))
+    for k in range(6):
+        yy = y - h * 0.34 + k * h * 0.06
+        p.line([(x - w * 0.45 + p.rng.uniform(0, w * 0.4), yy), (x + p.rng.uniform(0, w * 0.45), yy)], FOAM, 0.8, 0.35, m)
+    for dx, k in ((-0.26, 0.24), (0.18, 0.34)):
+        b = x + w * dx
+        p.lay(p.mask([(b - 5 * k * 3, y - h * 0.35), (b - 3 * k * 3, y - h * (0.35 + k)), (b + 3 * k * 3, y - h * (0.35 + k)), (b + 5 * k * 3, y - h * 0.35)]) * m, (0.02, 0.04, 0.06))
+    p.lay(m * (1 - moved(m, 7, 5)), c3(WET, 0.4))
+    p.box(x - w / 2 - 15, y - 3, w + 30, 11, c3(WET, 1.35), side=10)
+
+
+def last_light():
+    v = {"rim": (0.98, 0.7, 0.4), "ink": (0.02, 0.04, 0.055)}
+
+    def course(p):                                      # the tower's wall, dark and wet
+        p.ink = (0.02, 0.04, 0.055)
+        p.blocks(np.ones(p.a.shape, np.float32), c3(WET, 0.62), 85.3, 42.66, gap=0.9, wild=0.13, wrap=True)
+        for _ in range(26):                             # salt that ran down it
+            a = p.rng.uniform([6, 4], [250, 190])
+            p.line([a, a + (p.rng.uniform(-1, 1), p.rng.uniform(14, 50))], FOAM, 0.7, 0.13)
+    tile(256, 256, B5 + "course.png", course, 101)
+
+    def mural(p):                                       # the same wall where a flame falls on it: drawings
+        warm = (0.56, 0.38, 0.25)
+        p.blocks(np.ones(p.a.shape, np.float32), warm, 85.3, 42.66, gap=0.9, wild=0.1, wrap=True)
+        ink, red = (0.17, 0.08, 0.06), (0.62, 0.2, 0.11)
+        for y, amp in ((214, 6), (228, 5), (242, 4)):
+            p.line([(x, y + np.sin(x / 256 * 2 * np.pi * 6) * amp) for x in np.arange(0, 257, 4)], ink, 1.8, 0.75)
+        for x, k in ((52, 1.0), (178, 0.72)):          # towers, and the lines that go out of them
+            y = 206
+            for a, b in (((-15, 0), (-9, -88)), ((15, 0), (9, -88)), ((-13, -88), (13, -88)), ((-8, -88), (-8, -106)), ((8, -88), (8, -106)), ((-12, -106), (0, -120)), ((12, -106), (0, -120)), ((-13, -30), (13, -30)), ((-11, -58), (11, -58))):
+                p.line([(x + a[0] * k, y + a[1] * k), (x + b[0] * k, y + b[1] * k)], ink, 1.9, 0.75)
+            for q in np.linspace(-2.7, -0.45, 7):
+                c = np.array([x, y - 98 * k])
+                d = np.array([np.cos(q), np.sin(q)])
+                p.line([c + d * 22 * k, c + d * (38 + 9 * np.sin(q * 5)) * k], red, 2.0, 0.75)
+        for x, y in ((116, 150), (232, 122)):          # boats
+            p.line([(x - 20, y), (x - 12, y + 9), (x + 12, y + 9), (x + 20, y), (x - 20, y)], ink, 1.8, 0.7)
+            p.line([(x, y), (x, y - 26), (x + 15, y - 6), (x, y - 6)], ink, 1.6, 0.7)
+        for x, y in ((112, 52), (150, 30), (220, 58), (16, 40), (90, 24)):
+            for q in np.arange(0, np.pi, np.pi / 3):
+                p.line([(x - np.cos(q) * 5, y - np.sin(q) * 5), (x + np.cos(q) * 5, y + np.sin(q) * 5)], ink, 1.3, 0.65)
+    tile(256, 256, B5 + "mural.png", mural, 102)
+
+    def slab(p):
+        p.ink = (0.02, 0.04, 0.055)
+        p.blocks(np.ones(p.a.shape, np.float32), c3(WET, 0.95), 64, 32, gap=0.9, wild=0.15, wrap=True)
+        for _ in range(30):                             # barnacles
+            x, y = p.rng.uniform([8, 8], [248, 248])
+            r = p.rng.uniform(1.6, 3.2)
+            p.lay(p.mask([(x + np.cos(q) * r, y + np.sin(q) * r) for q in np.linspace(0, 6.3, 9)]), FOAM, 0.4)
+            p.lay(p.mask([(x + np.cos(q) * r * 0.45, y + np.sin(q) * r * 0.45) for q in np.linspace(0, 6.3, 9)]), p.ink)
+    tile(256, 256, B5 + "slab.png", slab, 103)
+    curb(B5 + "ground.png", c3(WET, 1.5), 42, 104)
+
+    p = Pic(150, 260, 105, **v)
+    lancet_window(p, 75, 236, 84, 196)
+    p.done(B5 + "window.png")
+
+    p = Pic(62, 92, 106, **v)                           # a holder: three bronze feet and a bowl
+    for a, b in (((31, 54), (12, 91)), ((31, 54), (50, 91)), ((31, 50), (31, 90))):
+        p.beam(a, b, 5, c3(BRONZE, 0.85))
+    p.box(17, 68, 28, 4, c3(BRONZE, 0.75), side=6)
+    p.shape([(8, 32), (54, 32), (46, 48), (37, 56), (25, 56), (16, 48)], BRONZE, side=13)
+    p.box(5, 27, 52, 7, c3(BRONZE, 1.25), side=12)
+    for x in (18, 31, 44):
+        p.line([(x, 38), (x, 46)], wide=1.8)
+    p.done(B5 + "holder.png")
+
+    p = Pic(96, 150, 107, **v)                          # the door's own lantern, a small lighthouse of bronze
+    p.shape([(18, 150), (26, 104), (70, 104), (78, 150)], c3(WET, 1.2), side=20)
+    p.box(14, 142, 68, 8, c3(WET, 1.5), side=16)
+    p.box(18, 98, 60, 8, c3(BRONZE, 1.2), side=16)
+    p.box(26, 46, 44, 52, (0.05, 0.09, 0.11), rim=0, rough=0.05)
+    for x in (24, 39, 54, 69):
+        p.beam((x, 46), (x, 98), 3.4, BRONZE)
+    p.shape([(14, 46), (30, 24), (66, 24), (82, 46)], BRONZE, side=16)
+    p.shape([(38, 24), (48, 6), (58, 24)], c3(BRONZE, 1.2), side=8)
+    p.done(B5 + "lantern.png")
+
+
+ALL = {"yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:

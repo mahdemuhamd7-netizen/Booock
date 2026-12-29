@@ -7,4 +7,6 @@ script = ExtResource("1_bddsb")
 id = &"wing2_book2"
 title = "الضوء الأخير"
 wing_id = 2
+world_scene = "res://worlds/books/last_light/last_light.tscn"
+description = "منارة عملاقة لا يوجد فيها إلا ما يصله الضوء."
 cover_colour = Color(0.252, 0.20249999, 0.35099998, 1)
