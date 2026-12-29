@@ -11,7 +11,8 @@ const INK := Color(0.02, 0.04, 0.055)
 const STOREY := 700.0          # from one floor to the next
 const WELL := 350.0            # the stair's width, at either side of the floors
 ## each floor's name, and the puzzle that settles it
-const PLACES := [["أول شعلة", "first"], ["شعلتان", "two"], ["الجدار الكذاب", "wall"]]
+const PLACES := [["أول شعلة", "first"], ["شعلتان", "two"], ["الجدار الكذاب", "wall"],
+	["الثلج والحبل", "ice"], ["الصحن النحاس", "dish"], ["الذي يمشي في الظلام", "statue"]]
 
 var _place := -1
 var _talking := false

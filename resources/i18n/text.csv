@@ -388,3 +388,14 @@ keys,en,ar
 ينفتح الباب حين تصل شعلة إلى فانوسه. إذا سقطت تعود إلى آخر حامل لمسته.,The door opens when a flame reaches its lantern. If you fall you return to the last holder you touched.,ينفتح الباب حين تصل شعلة إلى فانوسه. إذا سقطت تعود إلى آخر حامل لمسته.
 الجدار المتقطع يسد الطريق ما دام مضاءً، وأعلاه أرض تقف عليها.,"The wall in broken lines bars the way while it is lit, and its top is ground to stand on.",الجدار المتقطع يسد الطريق ما دام مضاءً، وأعلاه أرض تقف عليها.
 لهذا الباب فانوسان، ولا ينفتح إلا وفي كل واحد منهما شعلة.,"This door has two lanterns, and opens only with a flame in each.",لهذا الباب فانوسان، ولا ينفتح إلا وفي كل واحد منهما شعلة.
+الثلج والحبل,Ice and Rope,الثلج والحبل
+الشعلة على حاملها تذيب ما داخل الدائرة الحمراء من ثلج، ولا يعود بعدها.,"A flame in its holder melts the ice inside the red ring, and it does not come back.",الشعلة على حاملها تذيب ما داخل الدائرة الحمراء من ثلج، ولا يعود بعدها.
+الشعلة على الحامل الذي تحت الحبل تحرقه، فينزل الحمل المعلّق ويبقى أرضاً.,"A flame in the holder under the rope burns it, and the hanging load comes down and stays as ground.",الشعلة على الحامل الذي تحت الحبل تحرقه، فينزل الحمل المعلّق ويبقى أرضاً.
+من الثلج ما هو طريق، ومنه ما هو جدار. لكل ترتيب طريق يكمل.,"Some of the ice is a way and some is a wall. Whatever the order, there is a way on.",من الثلج ما هو طريق، ومنه ما هو جدار. لكل ترتيب طريق يكمل.
+الصحن النحاس,The Copper Dish,الصحن النحاس
+الذي يمشي في الظلام,The One That Walks in the Dark,الذي يمشي في الظلام
+أدر الصحن,Turn the dish,أدر الصحن
+الصحن النحاس يعكس الضوء الذي يصله إلى مكان آخر. كل استعمال يديره إلى الجهة التالية.,A copper dish throws the light that reaches it to another place. Each use turns it to the next side.,الصحن النحاس يعكس الضوء الذي يصله إلى مكان آخر. كل استعمال يديره إلى الجهة التالية.
+لا يضيء الصحن وحده: إذا انقطع عنه الضوء انطفأ ما كان يعكسه.,The dish has no light of its own: cut it off and what it threw goes dark.,لا يضيء الصحن وحده: إذا انقطع عنه الضوء انطفأ ما كان يعكسه.
+هذا التمثال يمشي في الظلام، ويقف في مكانه لحظة يصله الضوء.,"This statue walks in the dark, and stops where it is the moment light reaches it.",هذا التمثال يمشي في الظلام، ويقف في مكانه لحظة يصله الضوء.
+إذا وقف على بلاطته انفتحت البوابات الحديد، وتبقى مفتوحة ما دام مضاءً فوقها.,"Stopped on its stone, it opens the iron gates, for as long as it is lit there.",إذا وقف على بلاطته انفتحت البوابات الحديد، وتبقى مفتوحة ما دام مضاءً فوقها.

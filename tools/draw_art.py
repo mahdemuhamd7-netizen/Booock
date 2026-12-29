@@ -1242,6 +1242,18 @@ def last_light():
             p.lay(p.mask([(x + np.cos(q) * r, y + np.sin(q) * r) for q in np.linspace(0, 6.3, 9)]), FOAM, 0.4)
             p.lay(p.mask([(x + np.cos(q) * r * 0.45, y + np.sin(q) * r * 0.45) for q in np.linspace(0, 6.3, 9)]), p.ink)
     tile(256, 256, B5 + "slab.png", slab, 103)
+
+    def ice(p):
+        p.lay(np.ones(p.a.shape, np.float32), (0.5, 0.72, 0.8))
+        p.lay((p.blot > 0.2).astype(np.float32), (0.62, 0.82, 0.88), 0.8)
+        p.lay((p.blot < -0.25).astype(np.float32), (0.36, 0.58, 0.68), 0.8)
+        for _ in range(22):                             # cracks, each with its own glint
+            q = p.rng.uniform([10, 10], [220, 200])
+            d = p.rng.uniform([-26, 14], [26, 46])
+            r = q + d * 0.5 + p.rng.uniform(-6, 6, 2)
+            p.line([q, r, q + d], (0.2, 0.4, 0.5), 1.1, 0.7)
+            p.line([q + (1.5, 0), r + (1.5, 0), q + d + (1.5, 0)], (0.93, 0.98, 1.0), 0.8, 0.8)
+    tile(256, 256, B5 + "ice.png", ice, 108)
     curb(B5 + "ground.png", c3(WET, 1.5), 42, 104)
 
     p = Pic(150, 260, 105, **v)
@@ -1268,6 +1280,29 @@ def last_light():
     p.shape([(14, 46), (30, 24), (66, 24), (82, 46)], BRONZE, side=16)
     p.shape([(38, 24), (48, 6), (58, 24)], c3(BRONZE, 1.2), side=8)
     p.done(B5 + "lantern.png")
+
+    p = Pic(96, 100, 109, **v)                          # a copper dish, facing right; its post is drawn by the code, as only the dish turns
+    t = np.linspace(-1.25, 1.25, 17)
+    back = [(58 - np.cos(a) * 34, 34 + np.sin(a) * 32) for a in t]
+    p.shape(back + [(60, 34 + np.sin(1.25) * 32), (60, 34 - np.sin(1.25) * 32)], (0.72, 0.38, 0.22), side=0)
+    p.shape([(60 + np.cos(a) * 9, 34 + np.sin(a) * 31) for a in np.linspace(0, 6.28, 25)], (0.98, 0.66, 0.4), rim=0, rough=0.05)
+    p.shape([(60 + np.cos(a) * 4.5, 34 + np.sin(a) * 19) for a in np.linspace(0, 6.28, 21)], (0.8, 0.44, 0.26), rim=0, ink=0.8, rough=0.05)
+    p.done(B5 + "dish.png")
+
+    p = Pic(110, 150, 110, **v)                         # the statue: a small blind tower of stone
+    m = p.shape([(20, 126), (30, 48), (80, 48), (90, 126)], c3(WET, 1.25), side=22)
+    p.blocks(m * (p.blot > -0.1), c3(WET, 1.15), 20, 13, gap=0.8)
+    p.box(24, 40, 62, 9, c3(WET, 1.6), side=16)
+    p.box(36, 18, 38, 22, (0.05, 0.09, 0.11), rim=0, rough=0.05)
+    for x in (34, 47, 60, 73):
+        p.beam((x, 18), (x, 40), 3.4, c3(WET, 1.4))
+    p.shape([(26, 18), (55, 2), (84, 18)], c3(WET, 1.5), side=16)
+    p.arch(55, 104, 18, 34, INK, frame=c3(WET, 1.6), thick=4, point=0.4)
+    p.done(B5 + "statue.png")
+
+    p = Pic(30, 30, 111, **v)                           # one of its feet
+    p.shape([(5, 29), (7, 8), (23, 8), (27, 29)], c3(WET, 1.1), side=7)
+    p.done(B5 + "foot.png")
 
 
 ALL = {"yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}

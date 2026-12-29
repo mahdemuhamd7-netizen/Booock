@@ -4,8 +4,15 @@ extends SceneTree
 
 const B := &"wing2_book2"
 const N := 30
-## the finder's shortest answers: which holder each flame is taken from, and where it is set
-const WAYS := [[[0, 2], [1, 3], [2, 4], [3, 6]], [[0, 7], [1, 3], [7, 5], [3, 6], [5, 4], [6, 8]], [[0, 3], [2, 5], [3, 6], [5, 7], [1, 0], [6, 3], [0, 8]]]
+## the finder's shortest answers: a flame taken (-), set (+), a dish turned (d), the statue caught on its stone (*)
+const WAYS := [
+	"-0 +2 -1 +3 -2 +4 -3 +6",
+	"-0 +7 -1 +3 -7 +5 -3 +6 -5 +4 -6 +8",
+	"-0 +3 -2 +5 -3 +6 -5 +7 -1 +0 -6 +3 -0 +8",
+	"-0 +2 -1 +3 -2 +6 -3 +4 -4 +5 -5 +7",
+	"d0 d0 -1 +2 d0 d0 -2 +4 -0 d0 +2 -4 +1 -2 +5",
+	"-0 +0* -1 +5 -0 +2 -5 +3 -2 +4 -3 +0* -4 +6",
+]
 var passed := 0
 var failed := 0
 var PM: Node
@@ -86,7 +93,7 @@ func path(f: Node2D, from: int, to: int) -> Array:
 		var l := i / N
 		var c := i % N
 		var next := []
-		if l == 0 and c in f._steps:
+		if l == 0 and _hit(f.global_position + Vector2((c + 0.5) * 70.0, -150), f.global_position + Vector2((c + 0.5) * 70.0, -120)) and not blocked.call(c, 0):
 			next.append(c + N)
 		for s in [-1, 1]:
 			for k in range(1, 5):
@@ -188,14 +195,24 @@ func go(f: Node2D, to: int) -> bool:
 func holder(f: Node2D, i: int) -> int:
 	return int(f.holders[i].position.x / 70.0) + (N if f.holders[i].position.y < -100.0 else 0)
 
-func move(f: Node2D, from: int, to: int) -> bool:
-	if not await go(f, holder(f, from)) or not f.holders[from].lit:
+func act(f: Node2D, what: String) -> bool:
+	var i := int(what.substr(1))
+	if what[0] == "d":
+		var d: Node2D = f.dishes[i]
+		var was: int = d.turns
+		if not await go(f, int(d.position.x / 70.0) + (N if d.position.y < -100.0 else 0)):
+			return false
+		await press("interact")
+		return d.turns != was
+	if not await go(f, holder(f, i)):
 		return false
+	if what.ends_with("*"):                      # wait for the statue to come over its stone
+		for k in 2400:
+			if absf(f.statue.position.x - f.statue.plate) < 8.0:
+				break
+			await physics_frame
 	await press("interact")
-	if not f.hand or not await go(f, holder(f, to)):
-		return false
-	await press("interact")
-	return f.holders[to].lit
+	return f.holders[i].lit == (what[0] == "+") and (not what.ends_with("*") or f.statue.holds())
 
 ## up the side of the tower
 func climb(x: float) -> void:
@@ -241,20 +258,21 @@ func _run() -> void:
 		await talk()
 		var t0 := Engine.get_physics_frames()
 		var ok := true
-		for m: Array in WAYS[k]:
-			if not await move(f, m[0], m[1]):
+		var acts: PackedStringArray = WAYS[k].split(" ")
+		for m in acts:
+			if not await act(f, m):
 				ok = false
 				print("  stopped at ", m, " in cell ", cell(f), " lit ", saw(f), " hand ", f.hand)
 				for l in [1, 0]:
 					print("  ", "".join(range(N).map(func(c): return "#" if ground_at(f, c, l) else ".")))
 				break
-			if m != WAYS[k][-1] and f.is_solved():
+			if m != acts[-1] and f.is_solved():
 				ok = false
 		check(ok and f.is_solved(), "floor %d opens by its answer, on foot (%d s)" % [k, (Engine.get_physics_frames() - t0) / 60])
 		check(f.stones.all(func(s): return s.shape.disabled == s.wall), "floor %d: once open, every stone stays and every wall is gone" % k)
 		await walk(f.global_position.x + (-80.0 if f.mirrored else 2180.0))
 		check(absf(f.at().x - 1050.0) > 1100.0, "floor %d: he walks out through the door" % k)
-		if k < 2:
+		if k < WAYS.size() - 1:
 			var x := 0.0 if f.mirrored else 2450.0
 			await walk(x + 175.0)
 			await climb(x)
@@ -295,5 +313,73 @@ func _rules(f: Node2D) -> void:
 	g.hand = true
 	g.swap(g.holders[0] if not g.holders[0].lit else g.holders[4])
 	check(not g.is_solved(), "one lantern of two does not open the door")
+	# ice and rope
+	var g4 := floor_of(3)
+	var ice: Array = g4.stones.filter(func(s): return s.kind == "i")
+	var loads: Array = g4.stones.filter(func(s): return s.kind == "r")
+	check(ice.all(func(s): return g4.there(s)) and not loads.any(func(s): return g4.there(s)), "the ice is whole and the load hangs until he comes")
+	var from: Node2D = g4.holders.filter(func(h): return h.lit)[0]
+	for h: Node2D in g4.holders:
+		var near: Array = ice.filter(func(s): return s.heart.distance_to(h.position - Vector2(0, 70)) <= 170.0)
+		if near.is_empty():
+			continue
+		g4.swap(from)
+		g4.swap(h)
+		check(near.all(func(s): return not g4.there(s)), "a flame beside ice melts it")
+		g4.swap(h)
+		check(near.all(func(s): return not g4.there(s)), "and it does not come back when the flame is taken")
+		g4.swap(from)
+		break
+	if not g4.rope.lit:
+		g4.swap(from)
+		g4.swap(g4.rope)
+	g4.swap(g4.rope)
+	check(loads.all(func(s): return g4.there(s)), "the load comes down when its rope is burnt, and stays")
+	# the copper dish
+	var g5 := floor_of(4)
+	var dish: Node2D = g5.dishes[0]
+	var far: Vector2 = dish.head() + Vector2(490, 0)
+	check(g5.caught(dish) and not g5.lights(far), "a dish by a burning holder is lit, and throws nothing where it does not face")
+	g5.turn(dish)
+	check(g5.lights(dish.head() + Vector2(0, -210)), "one turn sends its light to the other level")
+	g5.turn(dish)
+	check(g5.lights(far), "the next sends it to the other side")
+	for h: Node2D in g5.holders:
+		h.lit = false
+	g5.settle()
+	check(not g5.caught(dish) and not g5.lights(far), "and with no light on it, it throws none")
+	# the statue
+	var g6 := floor_of(5)
+	var st: Node2D = g6.statue
+	var gates: Array = g6.stones.filter(func(s): return s.kind == "g")
+	for h: Node2D in g6.holders:
+		h.lit = false
+	g6.settle()
+	await frames(5)
+	var x0 := st.position.x
+	await frames(60)
+	check(st.position.x != x0 and gates.all(func(s): return g6.there(s)), "in the dark it walks, and the gates stay shut")
+	for k in 2400:
+		if absf(st.position.x - st.plate) > 100.0:
+			break
+		await physics_frame
+	g6.holders[0].lit = true
+	g6.settle()
+	await frames(5)
+	check(st.still and not st.holds() and gates.all(func(s): return g6.there(s)), "lit off its stone it stops, and opens nothing")
+	g6.holders[0].lit = false
+	g6.settle()
+	for k in 2400:
+		if absf(st.position.x - st.plate) < 8.0:
+			break
+		await physics_frame
+	g6.holders[0].lit = true
+	g6.settle()
+	await frames(5)
+	check(st.holds() and not gates.any(func(s): return g6.there(s)), "lit on its stone it opens the gates")
+	g6.holders[0].lit = false
+	g6.settle()
+	await frames(60)
+	check(gates.all(func(s): return g6.there(s)), "and they shut when the light goes")
 	PM.reset()
 	await enter()

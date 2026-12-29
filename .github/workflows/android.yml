@@ -34,7 +34,7 @@ jobs:
           godot --headless -s tests/test_library.gd
           godot --headless --fixed-fps 60 -s tests/test_side_rooms.gd
           godot --headless --fixed-fps 60 -s tests/test_book4.gd
-          for k in rules 0 1 2; do ONLY=$k godot --headless --fixed-fps 60 -s tests/test_book5.gd; done
+          for k in rules 0 1 2 3 4 5; do ONLY=$k godot --headless --fixed-fps 60 -s tests/test_book5.gd; done
           godot --headless --fixed-fps 60 -s tests/test_boss.gd
           godot --headless -s tests/test_menus.gd
           godot --headless -s tests/test_restart_a.gd
