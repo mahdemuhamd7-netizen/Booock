@@ -17,7 +17,6 @@ const IRON := Color(0.22, 0.21, 0.24)
 @export var ramp_to := Vector2.ZERO               ## ...to here (both local); none if equal
 
 @export var ride := Rect2()                       ## it rolls between its two places, bearing whoever stands on this
-@export var footing := false                      ## within reach only of someone standing, not in passing
 
 const RIDE_SPEED := 230.0
 
@@ -55,10 +54,6 @@ func _ready() -> void:
 		add_child(_cart)
 		_box(_cart, ride).one_way_collision = true     # it bears him, and never shoves him
 	_apply()
-
-func in_reach(pos: Vector2) -> bool:
-	var w := get_tree().get_first_node_in_group("wanderer") as Wanderer
-	return super(pos) and (not footing or (w and w.is_on_floor()))
 
 func _box(body: PhysicsBody2D, r: Rect2) -> CollisionShape2D:
 	var c := CollisionShape2D.new()

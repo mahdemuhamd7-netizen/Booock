@@ -7,4 +7,6 @@ script = ExtResource("1_15cnb")
 id = &"wing5_book2"
 title = "الطفل الذي ينسى النوم"
 wing_id = 5
+world_scene = "res://worlds/books/sleepless_child/sleepless_child.tscn"
+description = "غرفة تتغير كلما حُكيت الحكاية من جديد."
 cover_colour = Color(0.27, 0.315, 0.42749998, 1)

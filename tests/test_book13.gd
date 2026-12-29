@@ -171,6 +171,18 @@ func _rules() -> void:
 	await put(f.global_position + Vector2(100, -2))
 	await walk(f.global_position.x + 1470.0)
 	check(at(f).x < f.gate_x, "no way past the bed along the ground")
+	var used := [0]
+	await walk(f.global_position.x + 300.0)
+	for up: float in [f.ROW, 120.0]:         # the rows of this book, and of those before it
+		var s: Node2D = f.spot(Vector2(300, -up), "", func(): used[0] += 1)
+		s.reach_up = 50.0
+		Input.action_press("jump")
+		for i in 40:
+			await press("interact", 1)
+		Input.action_release("jump")
+		await frames(20)
+		s.free()
+	check(used[0] == 0, "what is a storey up is not reached by a jump from under it (%d)" % used[0])
 	await enter()
 	var good := 0
 	var stays := 0

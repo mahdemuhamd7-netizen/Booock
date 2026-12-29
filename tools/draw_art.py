@@ -2842,7 +2842,218 @@ def last_garden():
     p.line([(36, 36), (36, 44), (42, 47)], (0.20, 0.18, 0.22), 2.6)
     p.done(B13 + "watch.png")
 
-ALL = {"last_garden": last_garden, "turned_sea": turned_sea, "mechanical_city": mechanical_city, "glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
+# --- book 14: the child who does not sleep ----------------------------------------------------------------------
+
+B14 = "worlds/books/sleepless_child/art/"
+HONEY = (0.96, 0.76, 0.42)
+CORAL = (0.90, 0.46, 0.42)
+DUSKY = (0.42, 0.40, 0.66)
+MINT = (0.52, 0.76, 0.66)
+MAPLE = (0.70, 0.48, 0.36)
+CREAM = (0.96, 0.90, 0.78)
+
+
+def sleepless_child():
+    def earth(p):                                                       # a chest of toy blocks, packed to its brim
+        p.lay(np.ones(p.a.shape, np.float32), (0.13, 0.11, 0.19))
+        rng = np.random.default_rng(14)
+        cols = [(0.34, 0.24, 0.30), (0.26, 0.26, 0.40), (0.38, 0.29, 0.27), (0.24, 0.31, 0.36), (0.33, 0.25, 0.38)]
+        for r in range(4):
+            for k in range(4):
+                x, y = k * 64 + (r % 2) * 32, r * 64
+                col = c3(cols[(r * 3 + k * 2) % 5], rng.uniform(0.92, 1.08))
+                for d in (0, -256):
+                    q = [(x + d + 3, y + 3), (x + d + 61, y + 3), (x + d + 61, y + 61), (x + d + 3, y + 61)]
+                    p.lay(p.mask(q), col)
+                    p.line(q + q[:1], c3(col, 0.62), 2.4)
+                    p.line([(x + d + 6, y + 6), (x + d + 58, y + 6)], c3(col, 1.4), 1.8)
+                    cx, cy = x + d + 32, y + 32
+                    n = (r + k) % 4                                      # a shape cut in each
+                    m = [ring(cx, cy, 13), [(cx, cy - 15), (cx + 15, cy + 11), (cx - 15, cy + 11)], [(cx - 12, cy - 12), (cx + 12, cy - 12), (cx + 12, cy + 12), (cx - 12, cy + 12)],
+                         [(cx + (16 if j % 2 == 0 else 7) * np.sin(j * np.pi / 5), cy - (16 if j % 2 == 0 else 7) * np.cos(j * np.pi / 5)) for j in range(10)]][n]
+                    p.lay(p.mask(m), c3(col, 0.76))
+    tile(256, 256, B14 + "earth.png", earth, 1401)
+
+    def slab(p):                                                        # night wallpaper: stripes, small moons and stars
+        p.lay(np.ones(p.a.shape, np.float32), (0.20, 0.18, 0.31))
+        for k in range(0, 256, 64):
+            p.lay(p.mask([(k, 0), (k + 32, 0), (k + 32, 256), (k, 256)]), (0.23, 0.21, 0.35))
+            p.line([(k, 0), (k, 256)], (0.32, 0.28, 0.42), 1.4)
+        for r in range(4):
+            for k in range(4):
+                x, y = k * 64 + 16, r * 64 + (32 if k % 2 else 0) + 16
+                if (r + k) % 3 == 0:
+                    p.lay(p.mask(ring(x, y, 8)), (0.46, 0.40, 0.44))
+                    p.lay(p.mask(ring(x + 4, y - 2, 7)), (0.23, 0.21, 0.35))
+                else:
+                    p.lay(p.mask([(x + (6 if j % 2 == 0 else 2.4) * np.sin(j * np.pi / 4), y - (6 if j % 2 == 0 else 2.4) * np.cos(j * np.pi / 4)) for j in range(8)]), (0.44, 0.38, 0.44))
+    tile(256, 256, B14 + "slab.png", slab, 1402)
+    curb(B14 + "ground.png", (0.72, 0.42, 0.42), 64, 1403)
+
+    def deck(p):                                                        # a long pale block, its ends rounded by hands
+        p.lay(np.ones(p.a.shape, np.float32), (0.86, 0.80, 0.74))
+        p.lay(p.mask([(0, 10), (100, 10), (100, 16), (0, 16)]), (0.58, 0.52, 0.52))
+        for x in (25, 50, 75):
+            p.lay(p.mask(ring(x, 6, 2.4)), (0.56, 0.50, 0.50))
+        p.line([(0, 1), (100, 1)], (1.0, 0.97, 0.88), 1.8)
+        p.line([(0, 15), (100, 15)], (0.20, 0.17, 0.24), 2)
+        for x in (0.6, 99.4):
+            p.line([(x, 0), (x, 16)], (0.30, 0.25, 0.32), 2)
+    tile(100, 16, B14 + "deck.png", deck, 1404)
+
+    def far(put, fill, rng, W, H):                                      # a window as wide as a town, hills of blanket under it
+        x0, x1, y0, y1 = 0.10, 0.42, 0.10, 0.74
+        put(fill([(x0 * W, y1 * H), (x0 * W, y0 * H), (x1 * W, y0 * H), (x1 * W, y1 * H)]), np.array((0.30, 0.34, 0.58)))
+        for k in range(26):
+            x, y, r = rng.uniform(x0 + 0.01, x1 - 0.01), rng.uniform(y0 + 0.03, y1 - 0.2), rng.uniform(1.2, 3.0)
+            put(fill(ring(x * W, y * H, r)), np.array((0.95, 0.90, 0.78)))
+        for q in ((x0 - 0.008, x0 + 0.004), (x1 - 0.004, x1 + 0.008), ((x0 + x1) / 2 - 0.004, (x0 + x1) / 2 + 0.004)):
+            put(fill([(q[0] * W, (y1 + 0.02) * H), (q[0] * W, y0 * H), (q[1] * W, y0 * H), (q[1] * W, (y1 + 0.02) * H)]), np.array((0.42, 0.32, 0.44)))
+        for y in (y0, 0.42, y1):
+            put(fill([((x0 - 0.012) * W, y * H), ((x1 + 0.012) * W, y * H), ((x1 + 0.012) * W, (y + 0.02) * H), ((x0 - 0.012) * W, (y + 0.02) * H)]), np.array((0.42, 0.32, 0.44)))
+        for s, e in ((x0 - 0.05, x0 + 0.03), (x1 - 0.03, x1 + 0.05)):      # its curtains
+            put(fill([(s * W, 0), (e * W, 0), ((e - 0.012) * W, 0.4 * H), (e * W, 0.84 * H), (s * W, 0.84 * H)]), np.array((0.46, 0.27, 0.40)))
+            for k in range(1, 4):
+                x = s + (e - s) * k / 4
+                put(fill([(x * W, 0), (x * W + 4, 0), (x * W + 3, 0.84 * H), (x * W, 0.84 * H)]), np.array((0.36, 0.21, 0.34)))
+        for x, d, r in ((0.54, 0.20, 0.016), (0.72, 0.36, 0.012), (0.86, 0.16, 0.014), (0.95, 0.30, 0.018)):  # stars hung by threads
+            put(fill([(x * W - 1, 0), (x * W + 1, 0), (x * W + 1, d * H), (x * W - 1, d * H)]), np.array((0.62, 0.52, 0.58)))
+            put(fill([(x * W + (r if j % 2 == 0 else r * 0.45) * W * np.sin(j * np.pi / 5), d * H - (r if j % 2 == 0 else r * 0.45) * W * np.cos(j * np.pi / 5)) for j in range(10)]), np.array((0.98, 0.82, 0.52)))
+        for y, col, seed in ((0.80, (0.42, 0.33, 0.52), 1), (0.90, (0.33, 0.27, 0.45), 2)):
+            r2 = np.random.default_rng(seed)
+            xs = np.linspace(0, 1, 60)
+            hs = y - 0.05 * np.abs(np.sin(xs * np.pi * (4 + seed))) - 0.015 * np.sin(xs * 2 * np.pi * 3)
+            put(fill([(0, H), *[(x * W, h * H) for x, h in zip(xs, hs)], (W, H)]), np.array(col))
+            for k in range(24):
+                x = r2.uniform(0.01, 0.98)
+                h = np.interp(x, xs, hs) + r2.uniform(0.02, 0.09)
+                put(fill([(x * W, h * H), ((x + 0.012) * W, (h + 0.004) * H), ((x + 0.012) * W, (h + 0.010) * H), (x * W, (h + 0.006) * H)]), np.array(col) * 1.22)
+    sky(B14 + "sky.png", [(0.17, 0.16, 0.35), (0.42, 0.32, 0.50), (0.94, 0.66, 0.50)], (1240, 230, 78), (1.0, 0.93, 0.74), (0.36, 0.30, 0.50), (0.72, 0.54, 0.62), 1406, far)
+
+    def star(p, x, y, r, col, **k):
+        return p.shape([(x + (r if j % 2 == 0 else r * 0.46) * np.sin(j * np.pi / 5), y - (r if j % 2 == 0 else r * 0.46) * np.cos(j * np.pi / 5)) for j in range(10)], col, **k)
+
+    p = Pic(280, 330, 1410)                                             # a tower of blocks nobody has knocked over yet
+    for x, y, w, h, col in ((20, 236, 116, 94, CORAL), (144, 244, 112, 86, DUSKY), (46, 150, 100, 86, HONEY), (150, 168, 84, 76, MINT), (84, 74, 92, 76, DUSKY)):
+        m = p.shape([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], col, side=16, rough=0.02)
+        p.line([(x + 9, y + 9), (x + w - 9, y + 9), (x + w - 9, y + h - 9), (x + 9, y + h - 9), (x + 9, y + 9)], c3(col, 0.72), 3, 0.9, m)
+    p.shape(ring(78, 284, 22), c3(CORAL, 1.25), side=6)
+    p.shape([(200, 262), (226, 306), (174, 306)], c3(DUSKY, 1.35), side=6)
+    p.arch(96, 236, 34, 50, (0.24, 0.17, 0.22), frame=c3(HONEY, 0.7), thick=4)
+    star(p, 192, 206, 22, CREAM, side=5)
+    p.shape(ring(130, 112, 22), (1.0, 0.86, 0.52), side=6)
+    p.shape([(76, 76), (130, 14), (184, 76)], CORAL, side=12, rough=0.03)
+    p.done(B14 + "house0.png")
+    p = Pic(290, 400, 1411)                                             # books stood on end, a ladder and small lit windows
+    for k, (x, w, h, col) in enumerate(((10, 58, 300, DUSKY), (70, 46, 356, CORAL), (118, 66, 324, MINT), (186, 40, 380, HONEY), (228, 54, 286, MAPLE))):
+        m = p.shape([(x, 400), (x, 400 - h), (x + w, 400 - h), (x + w, 400)], col, side=12, rough=0.02)
+        for y in (400 - h + 22, 400 - h + 34, 366):
+            p.line([(x + 3, y), (x + w - 3, y)], c3(col, 1.4), 4, 0.9, m)
+        p.arch(x + w / 2, 400 - h + 110, w * 0.42, 40, (1.0, 0.84, 0.50), frame=c3(col, 0.6), thick=4)
+    for x in (132, 168):
+        p.line([(x, 400), (x + 6, 200)], MAPLE, 6)
+    for y in range(218, 396, 24):
+        p.line([(134 + (400 - y) * 0.03, y), (168 + (400 - y) * 0.03, y)], MAPLE, 5)
+    p.done(B14 + "house1.png")
+    p = Pic(320, 290, 1412)                                             # a tent of bed sheets, a lamp lit in it
+    m = p.shape([(12, 290), (150, 26), (168, 26), (308, 290)], (0.62, 0.50, 0.72), side=26, rough=0.03)
+    for a, b in ((56, 118), (106, 140), (214, 178), (264, 200)):
+        p.line([(a, 290), (b, 80)], (0.48, 0.38, 0.60), 4, 0.9, m)
+    p.shape([(108, 290), (156, 92), (164, 92), (214, 290)], (1.0, 0.78, 0.46), rim=0.6)
+    p.shape([(108, 290), (154, 100), (140, 214), (132, 290)], (0.78, 0.66, 0.84), side=8)
+    p.shape(ring(166, 250, 15), (1.0, 0.95, 0.74), rim=0)
+    p.line([(159, 28), (159, 4)], MAPLE, 6)
+    p.shape([(160, 4), (194, 12), (160, 22)], CORAL, side=4)
+    for x, y, r in ((64, 236, 10), (92, 180, 9), (246, 220, 10), (222, 160, 8), (278, 266, 9)):
+        star(p, x, y, r, HONEY, rim=0.4)
+    p.done(B14 + "house2.png")
+    p = Pic(280, 280, 1413)                                             # a house for dolls, its front open and nobody in
+    p.shape([(26, 280), (26, 104), (254, 104), (254, 280)], c3(CREAM, 0.86), side=16, rough=0.02)
+    p.shape([(8, 108), (140, 10), (272, 108)], CORAL, side=18, rough=0.03)
+    p.shape(ring(140, 70, 17), (1.0, 0.86, 0.52), side=4)
+    for x, y, col in ((40, 118, DUSKY), (146, 118, MINT), (40, 200, HONEY), (146, 200, (0.56, 0.42, 0.62))):
+        p.shape([(x, y), (x + 94, y), (x + 94, y + 70), (x, y + 70)], c3(col, 0.62), side=5)
+    p.shape([(54, 176), (110, 176), (110, 188), (54, 188)], CREAM, side=3)
+    p.shape([(176, 188), (180, 150), (212, 150), (216, 188)], MAPLE, side=5)
+    p.line([(88, 200), (88, 222)], (0.2, 0.16, 0.22), 2.5)
+    p.shape([(74, 236), (82, 222), (94, 222), (102, 236)], (1.0, 0.90, 0.60), side=3)
+    p.arch(194, 270, 32, 52, (0.24, 0.17, 0.22), frame=MAPLE, thick=4)
+    p.done(B14 + "house3.png")
+
+    for name in ("child", "child_asleep"):                              # a small light with a blanket round it, awake or not
+        p = Pic(84, 96, 1420)
+        for r, a in ((40, 0.16), (33, 0.22)):
+            p.glow(42, 44, r, (1.0, 0.86, 0.55), a)
+        p.shape([(42, 6), (50, 18), (62, 30), (66, 48), (62, 74), (42, 84), (22, 74), (18, 48), (24, 32), (38, 22)], (1.0, 0.91, 0.62), side=9, rough=0.03)
+        p.shape([(16, 56), (30, 62), (42, 64), (56, 62), (68, 55), (76, 92), (58, 96), (42, 93), (24, 96), (8, 92)], (0.44, 0.50, 0.78), side=10, rough=0.04)
+        for x, y in ((24, 78), (42, 80), (60, 77)):
+            star(p, x, y, 5, HONEY, rim=0, ink=0.6)
+        if name == "child":
+            for x in (33, 51):
+                p.shape(ring(x, 45, 5.4, ry=7), (0.16, 0.12, 0.22), rim=0)
+                p.lay(p.mask(ring(x + 1.6, 42, 1.9)), (1, 1, 1))
+        else:
+            for x in (33, 51):
+                p.line([(x - 6, 45), (x, 49), (x + 6, 45)], (0.30, 0.20, 0.26), 2.8)
+        p.done(B14 + name + ".png")
+
+    p = Pic(64, 64, 1430)                                               # the six toys
+    m = p.shape(ring(32, 32, 28), CORAL, side=9, rough=0.02)
+    p.lay(p.mask([(4, 24), (60, 18), (62, 32), (4, 38)]) * m, CREAM)
+    star(p, 32, 29, 11, HONEY, side=2)
+    p.done(B14 + "ball.png")
+    p = Pic(70, 70, 1431)
+    p.line([(35, 48), (35, 5)], MAPLE, 4)
+    p.shape([(38, 8), (62, 42), (38, 42)], (0.48, 0.72, 0.92), side=6)
+    p.shape([(32, 14), (32, 42), (14, 42)], CREAM, side=4)
+    p.shape([(5, 47), (65, 47), (54, 66), (16, 66)], MAPLE, side=8)
+    p.done(B14 + "boat.png")
+    p = Pic(64, 76, 1432)
+    p.shape([(32, 2), (56, 26), (32, 54), (8, 26)], (0.56, 0.80, 0.46), side=8, rough=0.02)
+    p.line([(32, 4), (32, 52)], (0.30, 0.44, 0.28), 2.5)
+    p.line([(10, 26), (54, 26)], (0.30, 0.44, 0.28), 2.5)
+    p.line([(32, 54), (40, 62), (30, 68), (36, 75)], CREAM, 2.5)
+    p.shape([(28, 60), (38, 66), (30, 71)], CORAL, rim=0.3)
+    p.done(B14 + "kite.png")
+    p = Pic(70, 66, 1433)
+    p.shape([(8, 20), (62, 20), (58, 62), (12, 62)], HONEY, side=9)
+    for a, b in ((12, 24), (24, 36), (36, 48), (48, 60)):
+        p.line([(a, 24), (b, 58), (b, 24)], (0.56, 0.34, 0.28), 2.4)
+    p.shape(ring(35, 19, 28, ry=8), CREAM, side=3)
+    p.line([(20, 14), (44, 2)], MAPLE, 4)
+    p.line([(52, 14), (30, 4)], MAPLE, 4)
+    p.done(B14 + "drum.png")
+    p = Pic(66, 66, 1434)
+    star(p, 33, 35, 30, (0.78, 0.62, 0.94), side=7, rough=0.02)
+    p.line([(33, 6), (33, 0)], CREAM, 2.5)
+    p.shape(ring(33, 35, 7), CREAM, rim=0.3)
+    p.done(B14 + "star.png")
+    p = Pic(62, 70, 1435)
+    p.line(ring(31, 9, 6), MAPLE, 3.5)
+    p.shape([(24, 14), (38, 14), (48, 30), (50, 48), (58, 57), (4, 57), (12, 48), (14, 30)], (0.46, 0.82, 0.78), side=9, rough=0.02)
+    p.line([(13, 46), (49, 46)], CREAM, 3)
+    p.shape(ring(31, 61, 6), HONEY, side=2)
+    p.done(B14 + "bell.png")
+
+    p = Pic(64, 70, 1436)                                               # a wind-up key on its box
+    p.shape([(12, 40), (52, 40), (56, 70), (8, 70)], DUSKY, side=8)
+    p.line([(32, 42), (32, 24)], HONEY, 6)
+    for x in (20, 44):
+        p.shape(ring(x, 15, 12, ry=10), HONEY, side=4)
+        p.shape(ring(x, 15, 5), (0.20, 0.16, 0.26), rim=0)
+    p.done(B14 + "crank.png")
+    p = Pic(250, 130, 1437)                                             # the bed, its blanket turned back
+    p.shape([(8, 130), (8, 22), (20, 10), (32, 22), (32, 130)], MAPLE, side=8)
+    p.shape([(218, 130), (218, 50), (230, 40), (242, 50), (242, 130)], MAPLE, side=8)
+    p.shape([(30, 84), (222, 84), (222, 112), (30, 112)], c3(MAPLE, 0.9), side=8)
+    p.shape([(34, 60), (90, 56), (96, 84), (34, 86)], CREAM, side=8, rough=0.05)
+    m = p.shape([(86, 66), (128, 56), (176, 62), (220, 58), (226, 104), (84, 104)], (0.40, 0.46, 0.74), side=12, rough=0.04)
+    p.line([(88, 74), (130, 66), (176, 71), (220, 67)], CREAM, 5, 1.0, m)
+    for x, y in ((112, 88), (146, 84), (180, 90), (208, 84)):
+        star(p, x, y, 7, HONEY, rim=0.3)
+    p.done(B14 + "bed.png")
+
+ALL = {"sleepless_child": sleepless_child, "last_garden": last_garden, "turned_sea": turned_sea, "mechanical_city": mechanical_city, "glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:

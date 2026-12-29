@@ -59,6 +59,7 @@ func spot(pos: Vector2, prompt: String, fn: Callable, reach := 40.0) -> Interact
 	var i := Interactable.new()
 	i.prompt = prompt
 	i.reach = reach
+	i.footing = true          # or a jump would take what is a storey up
 	i.position = pos
 	add_child(i)
 	i.used.connect(func(_by): fn.call())
