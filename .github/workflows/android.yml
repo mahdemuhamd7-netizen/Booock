@@ -35,7 +35,7 @@ jobs:
           godot --headless --fixed-fps 60 -s tests/test_side_rooms.gd
           godot --headless --fixed-fps 60 -s tests/test_book4.gd
           # the long ones hall by hall, four at a time; one that fails fails the build
-          for b in 5 6 7 8; do for k in rules side ending 0 1 2 3 4 5 6; do echo "$b $k"; done; done | xargs -P 4 -L 1 sh -c 'ONLY=$1 godot --headless --fixed-fps 60 -s tests/test_book$0.gd'
+          for b in 5 6 7 8 9; do for k in rules side ending 0 1 2 3 4 5 6; do echo "$b $k"; done; done | xargs -P 4 -L 1 sh -c 'ONLY=$1 godot --headless --fixed-fps 60 -s tests/test_book$0.gd'
           godot --headless --fixed-fps 60 -s tests/test_boss.gd
           godot --headless -s tests/test_menus.gd
           godot --headless -s tests/test_restart_a.gd

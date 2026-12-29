@@ -30,6 +30,8 @@ const MOODS := {
 	&"wing3_book1": {"rim": Color(1.0, 0.78, 0.62), "from": Vector2(0.5, -1.0)},
 	# the city asleep at noon: a high pale sun
 	&"wing3_book2": {"rim": Color(1.0, 0.94, 0.74), "from": Vector2(0.2, -1.0)},
+	# the post office at dusk: the low sun behind the envelopes
+	&"wing3_book3": {"rim": Color(1.0, 0.74, 0.5), "from": Vector2(0.9, -0.5)},
 	# the library: lamp and window light, amber from above
 	&"library": {"rim": Color(1.0, 0.76, 0.44), "from": Vector2(-0.3, -1.0)},
 }

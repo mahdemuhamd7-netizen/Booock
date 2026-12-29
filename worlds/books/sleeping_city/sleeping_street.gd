@@ -199,7 +199,7 @@ func _paint() -> void:
 			var k: String = boards[r][c]
 			var at_ := Vector2(LEFT + c * CELL, -ROW * r)
 			if k == "#":
-				Painted.tile(self, Painted.of(SleepingCity.ART, "board"), Rect2(at_, Vector2(CELL, 16)))
+				draw_texture_rect(Painted.of(SleepingCity.ART, "board"), Rect2(at_, Vector2(CELL, 16)), false)
 				Painted.edge(self, at_, CELL)
 			elif k != ".":
 				_dream(at_, k.unicode_at(0) - 97)

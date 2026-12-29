@@ -1962,7 +1962,155 @@ def sleeping_city():
     p.done(B8 + "proof.png")
 
 
-ALL = {"sleeping_city": sleeping_city, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
+# --- book 9: the post office no messenger leaves -----------------------------------------------------------
+
+B9 = "worlds/books/last_letter/art/"
+VELLUM = (0.90, 0.78, 0.60)
+POST = ((0.80, 0.46, 0.36), (0.90, 0.72, 0.48), (0.62, 0.50, 0.56), (0.86, 0.62, 0.52))
+WAX = (0.72, 0.16, 0.16)
+
+
+def seal(p, x, y, r, col=WAX):
+    """Wax pressed on paper: an uneven ring, and a feather's stroke in its middle."""
+    m = p.shape([(x + np.cos(a) * r * (1 + 0.09 * np.sin(a * 5 + x)), y + np.sin(a) * r * (1 + 0.09 * np.cos(a * 4 + y))) for a in np.linspace(0, 6.283, 40)], col, side=r * 0.35, rim=0.8, ink=1.2)
+    p.line(ring(x, y, r * 0.66), c3(col, 0.62), max(1.0, r * 0.12), 1, m)
+    p.line([(x - r * 0.3, y + r * 0.34), (x + r * 0.3, y - r * 0.36)], c3(col, 1.5), max(1.0, r * 0.14), 1, m)
+
+
+def envelope(p, x, y, w, h, col, open_=0.0, flap=0.55, wax=True):
+    """The back of an envelope; `open_` is how high its flap stands over it."""
+    if open_:
+        p.shape([(x, y), (x + w / 2, y - open_), (x + w, y)], c3(col, 0.86), side=w * 0.1, rough=0.06)
+    m = p.box(x, y, w, h, col, side=w * 0.06, rough=0.08)
+    mid = (x + w / 2, y + h * flap)
+    for a in ((x, y + h), (x + w, y + h)):
+        p.line([a, mid], c3(col, 0.55), 1.6, 0.9, m)
+    if not open_:
+        f = p.shape([(x, y), mid, (x + w, y)], c3(col, 1.08), under=0, rim=1.0, rough=0.06, inside=m)
+        p.line([(x, y), mid, (x + w, y)], INK, 1.5, 0.9, m)
+        if wax:
+            seal(p, mid[0], mid[1] - 2, min(w, h) * 0.12)
+    return m
+
+
+def last_letter():
+    def earth(p):                                                       # bundles of letters, edges out, each tied with string
+        p.lay(np.ones(p.a.shape, np.float32), (0.20, 0.12, 0.12))
+        rng = np.random.default_rng(5)
+        for r in range(4):
+            for c in range(-1, 4):
+                x, y = c * 85.33 + (r % 2) * 42.7, r * 64
+                col = c3(POST[(c % 3 + r * 2) % 4], 0.72)
+                edges = [rng.uniform(0.86, 1.1) for _ in range(9)]
+                for off in (-256, 0, 256):
+                    m = p.mask([(x + off + 2, y + 2), (x + off + 83, y + 2), (x + off + 83, y + 62), (x + off + 2, y + 62)])
+                    p.lay(m, col)
+                    for k, e in enumerate(edges):
+                        s = p.mask([(x + off + 2, y + 2 + k * 6.7), (x + off + 83, y + 2 + k * 6.7), (x + off + 83, y + 7.6 + k * 6.7), (x + off + 2, y + 7.6 + k * 6.7)])
+                        p.lay(s, c3(col, e))
+                        p.line([(x + off + 2, y + 2 + k * 6.7), (x + off + 83, y + 2 + k * 6.7)], c3(col, 0.55), 1.0, 0.9)
+                    p.lay(m * (1 - moved(m, -5, -5)), c3(col, 0.6))
+                    p.line([(x + off + 42, y + 2), (x + off + 42, y + 62)], (0.80, 0.60, 0.38), 3.0)
+                    p.line([(x + off + 34, y + 24), (x + off + 42, y + 30), (x + off + 51, y + 23)], (0.80, 0.60, 0.38), 2.2)
+    tile(256, 256, B9 + "earth.png", earth, 501)
+
+    def slab(p):                                                        # a sorting rack, a letter leaning in some of its slots
+        p.lay(np.ones(p.a.shape, np.float32), (0.34, 0.20, 0.19))
+        rng = np.random.default_rng(8)
+        for r in range(4):
+            for c in range(4):
+                x, y = c * 64, r * 64
+                p.lay(p.mask([(x + 5, y + 5), (x + 59, y + 5), (x + 59, y + 59), (x + 5, y + 59)]), (0.17, 0.10, 0.12))
+                if rng.random() < 0.6:
+                    a = rng.uniform(-5, 5)
+                    col = c3(POST[rng.integers(4)], 0.72)
+                    m = p.mask([(x + 14 + a, y + 22), (x + 48 + a, y + 20), (x + 50, y + 59), (x + 14, y + 59)])
+                    p.lay(m, col)
+                    p.line([(x + 14 + a, y + 22), (x + 32 + a, y + 40), (x + 48 + a, y + 20)], c3(col, 0.6), 1.5, 1, m)
+                p.line([(x + 5, y + 59), (x + 59, y + 59)], (0.56, 0.34, 0.26), 2.0)
+    tile(256, 256, B9 + "slab.png", slab, 502)
+    curb(B9 + "ground.png", (0.84, 0.62, 0.46), 52, 503)
+
+    def board(p):                                                       # the airmail edge of a long envelope
+        p.lay(np.ones(p.a.shape, np.float32), VELLUM)
+        for k in range(-1, 11):
+            for col, a in (((0.76, 0.28, 0.24), 0), ((0.26, 0.42, 0.52), 10)):
+                x = k * 20 + a
+                p.lay(p.mask([(x, 5), (x + 6, 5), (x + 1, 13), (x - 5, 13)]), col)
+        p.lay((np.mgrid[:p.a.shape[0], :p.a.shape[1]][0] / S > 13.4).astype(np.float32), INK)
+    tile(100, 16, B9 + "board.png", board, 504)
+
+    def far(put, fill, rng, W, H):                                      # envelopes standing as hills and towers, and letters adrift over them
+        for y, tone, high in ((0.84, 1.0, 0.30), (0.95, 0.80, 0.22)):
+            x = -0.04
+            while x < 1.04:
+                w, h = rng.uniform(0.06, 0.13), high * rng.uniform(0.4, 1.0)
+                col = np.array((0.74, 0.48, 0.46)) * tone
+                put(fill([(x * W, (y - h) * H), ((x + w) * W, (y - h) * H), ((x + w) * W, H * 1.1), (x * W, H * 1.1)]), col)
+                put(fill([(x * W, (y - h) * H), ((x + w / 2) * W, (y - h - w * 0.75) * H), ((x + w) * W, (y - h) * H)]), col * 0.9)
+                put(fill([((x + w * 0.46) * W, (y - h + 0.045) * H), ((x + w * 0.54) * W, (y - h + 0.045) * H), ((x + w * 0.54) * W, (y - h + 0.045 + w * 0.13) * H), ((x + w * 0.46) * W, (y - h + 0.045 + w * 0.13) * H)]), (0.98, 0.80, 0.52))
+                x += w * rng.uniform(0.95, 1.4)
+        for k in range(16):
+            x, y, r, a = rng.uniform(0, W), rng.uniform(0.12, 0.55) * H, rng.uniform(7, 16), rng.uniform(-0.6, 0.6)
+            put(fill([(x + (u * np.cos(a) - v * np.sin(a)) * r, y + (u * np.sin(a) + v * np.cos(a)) * r) for u, v in ((-1.5, -1), (1.5, -1), (1.5, 1), (-1.5, 1))]), (0.99, 0.88, 0.70))
+    sky(B9 + "sky.png", [(0.36, 0.24, 0.40), (0.72, 0.38, 0.40), (0.98, 0.70, 0.44)], (1450, 640, 96), (1.0, 0.86, 0.60), (0.66, 0.36, 0.42), (1.0, 0.72, 0.56), 505, far)
+
+    for n, (w, h) in enumerate(((150, 210), (210, 130), (130, 270), (180, 180))):       # houses that are envelopes, their flaps for roofs
+        top = w * (0.42 if n != 2 else 0.7)
+        p = Pic(w + 40, h + top + 24, 510 + n)
+        x, foot = 20, h + top + 18
+        col = POST[n]
+        envelope(p, x, foot - h, w, h, col, open_=top, flap=0.5 if h < 200 else 0.34)
+        p.shape([(x - 7, foot - h + 4), (x + w / 2, foot - h - top - 6), (x + w + 7, foot - h + 4), (x + w / 2, foot - h - top + 14)], c3(col, 0.62), rough=0.08)
+        for r in range(max(1, int(h // 95))):                            # stamps for windows, some lit
+            for c in (0.24, 0.76):
+                wx, wy = x + w * c, foot - h + 44 + r * 84
+                lit = (r + n + (c > 0.5)) % 2
+                p.box(wx - 15, wy - 18, 30, 36, (0.98, 0.93, 0.82), rough=0.04, ink=1.2)
+                for k in range(5):
+                    for q in (-18, 18):
+                        p.line(ring(wx - 13 + k * 6.5, wy + q, 1.4), c3(col, 0.8), 1.8)
+                p.box(wx - 10, wy - 13, 20, 26, (1.0, 0.78, 0.42) if lit else (0.32, 0.24, 0.36), rough=0.05, rim=0, ink=1.0)
+        p.arch(x + w / 2, foot, 34, 56, (0.30, 0.17, 0.18), frame=c3(col, 1.2), thick=5)
+        seal(p, x + w / 2, foot - h - top * 0.34, 13)
+        p.done(B9 + "house%d.png" % n)
+
+    p = Pic(60, 92, 520)                                                # the ribbon that folds the sheet
+    p.beam((30, 90), (30, 24), 6, (0.50, 0.30, 0.24))
+    p.shape([(30, 18), (54, 12), (47, 24), (56, 36), (30, 32)], (0.98, 0.95, 0.88), side=5)
+    seal(p, 30, 24, 11, (0.80, 0.56, 0.26))
+    p.shape([(14, 84), (46, 84), (50, 91), (10, 91)], (0.40, 0.24, 0.22))
+    p.done(B9 + "ribbon.png")
+
+    p = Pic(330, 330, 530)                                              # the post office
+    m = p.box(18, 132, 294, 194, c3(POST[0], 0.96), side=26)
+    p.blocks(m, c3(POST[0], 0.96), 36, 18)
+    p.shape([(4, 136), (165, 22), (326, 136), (165, 92)], c3(POST[1], 0.95), side=30)
+    p.shape([(4, 136), (165, 92), (326, 136), (316, 148), (14, 148)], c3(POST[1], 0.7), rough=0.08)
+    seal(p, 165, 66, 24)
+    for x in (62, 268):                                                 # slots for letters, stuffed
+        p.box(x - 32, 190, 64, 42, (0.24, 0.13, 0.15), rough=0.05)
+        for k in range(4):
+            p.shape([(x - 24 + k * 11, 226), (x - 28 + k * 13, 196 + k % 2 * 6), (x - 12 + k * 13, 194 + k % 2 * 5), (x - 8 + k * 11, 226)], POST[(k + 1) % 4], rough=0.06, ink=1.1)
+        p.box(x - 36, 230, 72, 9, (0.92, 0.70, 0.42), rough=0.06)
+        p.box(x - 32, 258, 64, 42, (0.24, 0.13, 0.15), rough=0.05)
+        p.box(x - 36, 298, 72, 9, (0.92, 0.70, 0.42), rough=0.06)
+    p.arch(165, 326, 108, 172, (0.26, 0.14, 0.17), frame=(0.92, 0.72, 0.46), thick=11)
+    p.done(B9 + "office.png")
+
+    p = Pic(110, 140, 531)                                              # the last letter, whole again, no name on it
+    m = p.box(10, 8, 90, 124, (0.98, 0.93, 0.80), side=8)
+    for y in (48, 90):
+        p.line([(10, y), (100, y)], (0.80, 0.70, 0.54), 2.0, 1, m)
+    for k in range(6):
+        y = 34 + k * 14
+        p.line([(20 + q * 6, y + (q % 3 - 1) * 1.3) for q in range(12 - (k * 5) % 4)], (0.24, 0.15, 0.20), 1.9, 1, m)
+    p.line([(20, 20), (58, 20)], (0.72, 0.60, 0.48), 1.5, 1, m)
+    seal(p, 78, 118, 11)
+    p.done(B9 + "letter.png")
+
+
+ALL = {"sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:

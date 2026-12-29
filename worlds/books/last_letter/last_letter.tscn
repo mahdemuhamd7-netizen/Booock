@@ -1,0 +1,297 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/last_letter/last_letter.gd" id="1"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://worlds/books/last_letter/folding_letter.gd" id="9"]
+[ext_resource type="Script" path="res://worlds/books/last_letter/post_office.gd" id="10"]
+[ext_resource type="Script" path="res://worlds/books/side/way_door.gd" id="wd"]
+[ext_resource type="Script" path="res://worlds/books/side/paper_strip.gd" id="alt"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+
+[node name="LastLetter" type="Node2D"]
+script = ExtResource("1")
+book_id = &"wing3_book3"
+ground = Array[Rect2]([Rect2(-60, -900, 60, 1900), Rect2(13120, -900, 60, 1900), Rect2(0, 600, 13120, 400), Rect2(13200, -400, 60, 1400), Rect2(13260, 600, 1280, 400), Rect2(14540, -400, 140, 1400), Rect2(14680, 600, 1360, 400), Rect2(16040, -400, 60, 1400)])
+sky_colour = Color(0.36, 0.24, 0.4, 1)
+width = 13120.0
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(200, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+position = Vector2(80, 600)
+script = ExtResource("6")
+
+[node name="LastExit" type="Node2D" parent="."]
+position = Vector2(13050, 600)
+script = ExtResource("6")
+
+[node name="PostOffice" type="Node2D" parent="."]
+position = Vector2(12720, 600)
+script = ExtResource("10")
+
+[node name="Hall0" type="Node2D" parent="."]
+position = Vector2(420, 600)
+script = ExtResource("9")
+key = "one_fold"
+title = "طية واحدة"
+length = 1440.0
+topic = "letter"
+map = "grid 14
+pleat 3 5
+row .##.##.##.#.##
+row .#.#...#.##.##
+row ##############
+step 0 7 0
+step 1 1 0
+step 1 13 0
+tab 2 1 0
+left 2 2 0
+right 2 5 0"
+
+[node name="Hall1" type="Node2D" parent="."]
+position = Vector2(2120, 600)
+script = ExtResource("9")
+key = "two_folds"
+title = "طيتان"
+length = 1440.0
+topic = "letter_two"
+map = "grid 14
+pleat 7 13
+pleat 2 4
+row .#..#.##.##.#.
+row ...###...##.##
+row ##############
+tab 0 1 0
+step 0 3 0
+step 0 4 0
+wall 1 10 0
+tab 1 10 1
+step 1 12 0
+tab 1 13 0
+left 2 1 0
+right 2 4 0"
+
+[node name="Hall2" type="Node2D" parent="."]
+position = Vector2(3820, 600)
+script = ExtResource("9")
+key = "missing_line"
+title = "السطر الناقص"
+length = 1440.0
+topic = "letter_lines"
+map = "grid 14
+pleat 8 10
+pleat 2 4
+pleat 5 11
+row .#####..#.#.##
+row .#.##...#...##
+row ##############
+step 0 1 0
+left 0 7 0
+right 0 10 0
+tab 0 13 2
+wall 1 8 0
+tab 1 8 1
+step 1 13 0
+left 2 1 1
+tab 2 2 0
+right 2 4 1
+tab 2 13 2"
+page_key = "letter_line_page"
+page_column = 12
+
+[node name="Hall3" type="Node2D" parent="."]
+position = Vector2(5520, 600)
+script = ExtResource("9")
+key = "wet_ink"
+title = "الحبر الرطب"
+length = 1440.0
+topic = "letter_ink"
+map = "grid 14
+pleat 10 12
+pleat 7 11
+pleat 4 8
+row .##.####.#.##.
+row .#.#....#..~##
+row ##############
+tab 0 1 2
+left 0 6 0
+tab 0 7 0
+right 0 11 0
+step 0 13 0
+step 1 1 0
+tab 2 2 2
+left 2 9 1
+tab 2 11 1
+right 2 12 1"
+
+[node name="Hall4" type="Node2D" parent="."]
+position = Vector2(7220, 600)
+script = ExtResource("9")
+key = "envelope"
+title = "الظرف"
+length = 1440.0
+topic = ""
+map = "grid 14
+pleat 4 8
+pleat 3 7
+pleat 6 10
+row .#.#.##.#.#.##
+row .##..###...###
+row ##############
+step 0 1 0
+left 0 2 0
+right 0 7 0
+step 0 12 0
+tab 0 13 2
+left 1 2 2
+tab 1 5 2
+step 1 6 0
+right 1 7 2
+tab 1 13 1
+tab 2 1 2
+left 2 3 1
+wall 2 6 0
+right 2 8 1
+tab 2 13 0"
+
+[node name="Hall5" type="Node2D" parent="."]
+position = Vector2(8920, 600)
+script = ExtResource("9")
+key = "crowded_folds"
+title = "طيات متزاحمة"
+length = 1440.0
+topic = ""
+map = "grid 14
+pleat 7 9
+pleat 4 6
+pleat 8 10
+row .#.#.##..~.#.#
+row .#.#.##.###.##
+row ##############
+left 0 7 1
+right 0 10 1
+step 0 13 0
+step 1 1 0
+wall 1 5 0
+tab 1 5 2
+left 1 6 0
+right 1 9 0
+tab 1 13 1
+tab 2 1 1
+tab 2 13 0"
+
+[node name="Hall6" type="Node2D" parent="."]
+position = Vector2(10620, 600)
+script = ExtResource("9")
+key = "whole_letter"
+title = "الرسالة كاملة"
+length = 1440.0
+topic = "letter_all"
+map = "grid 14
+pleat 2 4
+pleat 7 9
+pleat 3 5
+pleat 10 12
+row #...#.##.#....
+row .##.###..##.##
+row ##############
+left 0 1 2
+tab 0 2 1
+right 0 4 2
+tab 0 7 2
+left 0 9 0
+right 0 12 0
+step 0 13 0
+left 1 2 1
+step 1 4 0
+right 1 5 1
+wall 1 7 0
+tab 1 9 3
+tab 2 9 0"
+page_key = "letter_last_page"
+page_column = 6
+
+[node name="SecretRoom" type="Node2D" parent="."]
+position = Vector2(14680, 600)
+script = ExtResource("alt")
+key = "letter_pile"
+title = "رسالة في راحة اليد"
+length = 1360.0
+pages = 2
+wall = Color(0.21, 0.17, 0.17, 1)
+squares = 8
+pile = [6, 2, 0, 1, 3, 7, 4, 5]
+
+[node name="Aside" type="Node2D" parent="."]
+position = Vector2(13260, 600)
+script = ExtResource("alt")
+key = "pierced"
+title = "الثقب"
+wall = Color(0.21, 0.17, 0.17, 1)
+squares = 9
+holes = "o.oo.ooo."
+
+[node name="AsideDoor" type="Node2D" parent="."]
+position = Vector2(8870, 600)
+script = ExtResource("wd")
+to = Vector2(13320, 598)
+view = Vector2(13260, 14540)
+
+[node name="AsideBack" type="Node2D" parent="."]
+position = Vector2(13320, 600)
+script = ExtResource("wd")
+to = Vector2(8870, 598)
+view = Vector2(0, 13120)
+
+[node name="AsideOut" type="Node2D" parent="."]
+position = Vector2(14480, 600)
+script = ExtResource("wd")
+to = Vector2(10570, 598)
+view = Vector2(0, 13120)
+needs = "pierced"
+
+[node name="AsideIn" type="Node2D" parent="."]
+position = Vector2(10570, 600)
+script = ExtResource("wd")
+to = Vector2(14480, 598)
+view = Vector2(13260, 14540)
+needs = "pierced"
+
+[node name="SealedDoor" type="Node2D" parent="."]
+position = Vector2(330, 600)
+script = ExtResource("wd")
+to = Vector2(14730, 598)
+view = Vector2(14680, 16040)
+items = PackedStringArray("letter_line_page", "letter_last_page")
+
+[node name="SealedBack" type="Node2D" parent="."]
+position = Vector2(14730, 600)
+script = ExtResource("wd")
+to = Vector2(330, 598)
+view = Vector2(0, 13120)
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(200, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = -340
+limit_bottom = 1000
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")
