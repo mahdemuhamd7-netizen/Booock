@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://characters/wanderer/wanderer.gd" id="1"]
 [ext_resource type="Script" path="res://characters/wanderer/wanderer_animator.gd" id="2"]
@@ -6,6 +6,7 @@
 
 [ext_resource type="Script" path="res://characters/wanderer/slash.gd" id="4"]
 [ext_resource type="Script" path="res://characters/wanderer/ground_shadow.gd" id="5"]
+[ext_resource type="Script" path="res://characters/wanderer/wanderer_rig.gd" id="6"]
 
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(18, 44)
@@ -30,6 +31,9 @@ sprite_frames = ExtResource("3")
 animation = &"idle"
 offset = Vector2(0, -90)
 script = ExtResource("2")
+
+[node name="Rig" type="Node2D" parent="."]
+script = ExtResource("6")
 
 [node name="Slash" type="Node2D" parent="."]
 script = ExtResource("4")

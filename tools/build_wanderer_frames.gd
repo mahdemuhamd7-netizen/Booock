@@ -1,5 +1,5 @@
 extends SceneTree
-## Builds characters/wanderer/wanderer_frames.tres from the sheets that tools/build_hero.py paints (run after
+## Builds characters/wanderer/wanderer_frames.tres from the sheets that tools/render_wanderer.gd draws (run after
 ## --import). Every frame is a window on its animation's sheet, so the empty air round him costs no memory.
 
 const ART := "res://characters/wanderer/art/"
