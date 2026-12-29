@@ -2110,7 +2110,136 @@ def last_letter():
     p.done(B9 + "letter.png")
 
 
-ALL = {"sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
+
+# --- book 10: the glass kingdom ------------------------------------------------------------------------------
+
+B10 = "worlds/books/glass_kingdom/art/"
+AQUA = (0.36, 0.66, 0.68)
+ICE = (0.80, 0.94, 0.92)
+GLASSES = ((0.34, 0.62, 0.66), (0.44, 0.56, 0.72), (0.40, 0.70, 0.62), (0.56, 0.54, 0.72))
+LEAD = (0.70, 0.76, 0.74)
+
+
+def spire_of_glass(p, x, foot, w, h, col, seed, tip=1.1):
+    """A tower like a cut crystal, a paler face to the light."""
+    top = foot - h
+    pts = [(x - w / 2, foot), (x - w / 2, top + w * tip), (x - w * 0.12, top), (x + w * 0.16, top + w * 0.1), (x + w / 2, top + w * tip * 0.9), (x + w / 2, foot)]
+    m = p.shape(pts, col, rough=0.04, rim=2.0, ink=1.8)
+    p.lay(p.mask([(x - w / 2, foot), (x - w / 2, top + w * tip), (x - w * 0.12, top), (x - w * 0.12, foot)]) * m, c3(col, 1.34))
+    p.lay(p.mask([(x + w * 0.2, foot), (x + w * 0.16, top + w * 0.1), (x + w / 2, top + w * tip * 0.9), (x + w / 2, foot)]) * m, c3(col, 0.62))
+    rng = np.random.default_rng(seed)
+    for a, b in ((-0.12, -0.12), (0.18, 0.2)):
+        p.line([(x + w * a, top + 6), (x + w * b, foot)], c3(LEAD, 0.95), 1.6, 0.8, m)
+    y = top + w * tip + 14
+    while y < foot - 20:
+        p.line([(x - w / 2, y), (x - w * 0.12, y + 9), (x + w * 0.19, y + 5), (x + w / 2, y - 6)], c3(LEAD, 0.85), 1.4, 0.65, m)
+        if rng.random() < 0.5:
+            p.line([(x - w * 0.42, y + 16), (x - w * 0.24, y + 34)], (0.97, 1.0, 0.98), 2.4, 0.8, m)
+        y += rng.uniform(36, 58)
+    return m
+
+
+def glass_kingdom():
+    def earth(p):                                                       # thick blocks of sea glass, a bubble here and there
+        p.lay(np.ones(p.a.shape, np.float32), (0.05, 0.13, 0.16))
+        rng = np.random.default_rng(3)
+        for r in range(4):
+            for c in range(-1, 4):
+                x, y = c * 85.33 + (r % 2) * 42.7, r * 64
+                col = c3(GLASSES[(c % 3 + r * 2) % 4], 0.52)
+                cut, bub = rng.uniform(18, 60), [(rng.uniform(8, 76), rng.uniform(8, 56), rng.uniform(1.5, 4)) for _ in range(4)]
+                for off in (-256, 0, 256):
+                    q = lambda a, b: (x + off + a, y + b)
+                    m = p.mask([q(2, 2), q(83, 2), q(83, 62), q(2, 62)])
+                    p.lay(m, col)
+                    p.lay(p.mask([q(2, 2), q(cut, 2), q(cut - 14, 62), q(2, 62)]), c3(col, 1.3))
+                    p.lay(p.mask([q(cut + 18, 2), q(83, 2), q(83, 62), q(cut + 2, 62)]), c3(col, 0.76))
+                    p.lay(m * (1 - moved(m, 2, 2)), c3(col, 1.9))
+                    p.lay(m * (1 - moved(m, -3, -3)), c3(col, 0.45))
+                    for a, b, k in bub:
+                        p.line(ring(x + off + a, y + b, k), c3(col, 1.8), 1.1, 0.8, m)
+    tile(256, 256, B10 + "earth.png", earth, 601)
+
+    def slab(p):                                                        # leaded diamonds, dark behind
+        p.lay(np.ones(p.a.shape, np.float32), (0.10, 0.22, 0.26))
+        rng = np.random.default_rng(6)
+        for i in range(-1, 5):
+            for j in range(-1, 5):
+                for k in range(2):
+                    x, y = i * 64 + k * 32, j * 64 + k * 32
+                    t = np.random.default_rng((i % 4) * 7 + (j % 4) * 31 + k * 101).uniform(0.7, 1.35)
+                    p.lay(p.mask([(x, y - 32), (x + 32, y), (x, y + 32), (x - 32, y)]), c3((0.16, 0.32, 0.36), t))
+        for i in range(-4, 9):
+            for way in (1, -1):
+                p.line([(i * 64 + way * t * 256, t * 256 + 32) for t in np.linspace(-0.2, 1.1, 9)], (0.40, 0.52, 0.52), 2.2)
+    tile(256, 256, B10 + "slab.png", slab, 602)
+    curb(B10 + "ground.png", (0.66, 0.84, 0.82), 64, 603)
+
+    def grate(p):                                                       # a silver grating: light falls through it
+        p.lay(np.ones(p.a.shape, np.float32), (0.13, 0.20, 0.24))
+        for k in range(0, 101, 10):
+            p.line([(k, 3), (k, 14)], (0.66, 0.74, 0.74), 2.4)
+        p.lay((np.mgrid[:p.a.shape[0], :p.a.shape[1]][0] / S < 5).astype(np.float32), (0.80, 0.88, 0.86))
+        p.lay((np.mgrid[:p.a.shape[0], :p.a.shape[1]][0] / S > 13.0).astype(np.float32), (0.46, 0.56, 0.58))
+    tile(100, 16, B10 + "grate.png", grate, 604)
+
+    def far(put, fill, rng, W, H):                                      # crystals on the skyline, and the same head down in the sea
+        for y, tone, high in ((0.80, 1.0, 0.42), (0.86, 0.72, 0.26)):
+            x = -0.02
+            while x < 1.03:
+                w, h = rng.uniform(0.018, 0.045), high * rng.uniform(0.3, 1.0)
+                col = np.array(((0.30, 0.52, 0.58), (0.36, 0.46, 0.60), (0.32, 0.58, 0.56))[int(rng.integers(3))]) * tone
+                for way, k in ((-1, 1.0), (1, 0.5)):
+                    q = lambda a, b: ((x + w * a) * W, (y + way * h * b) * H)
+                    put(fill([q(0, 0), q(0, 0.8), q(0.42, 1), q(1, 0.78), q(1, 0)]), col * k)
+                    put(fill([q(0, 0), q(0, 0.8), q(0.42, 1), q(0.42, 0)]), col * 1.3 * k)
+                x += w * rng.uniform(0.9, 1.7)
+    sky(B10 + "sky.png", [(0.07, 0.17, 0.26), (0.15, 0.38, 0.44), (0.62, 0.80, 0.72)], (700, 760, 60), (0.96, 1.0, 0.92), (0.20, 0.42, 0.48), (0.66, 0.88, 0.84), 605, far, stars=60)
+
+    for n, parts in enumerate((((60, 40, 300), (105, 56, 220), (30, 34, 170)), ((90, 70, 200), (160, 46, 150), (40, 40, 120)), ((50, 46, 390), (90, 34, 250)), ((40, 40, 230), (92, 60, 290), (150, 50, 180)))):
+        wide = max(x + w / 2 for x, w, h in parts) + 24                  # towers of cut glass, grown together
+        tall = max(h for x, w, h in parts) + 14
+        p = Pic(wide, tall, 610 + n)
+        for k, (x, w, h) in enumerate(sorted(parts, key=lambda q: -q[2])):
+            spire_of_glass(p, x + 8, tall - 4, w, h, GLASSES[(n + k) % 4], 620 + n * 5 + k)
+        p.done(B10 + "house%d.png" % n)
+
+    p = Pic(96, 70, 630)                                                # a lamp on its rail, white: tinted in the game
+    p.box(30, 4, 36, 12, (0.62, 0.68, 0.68), rough=0.06)
+    for x in (36, 60):
+        p.shape(ring(x, 6, 5), (0.44, 0.50, 0.52), rim=0.8)
+    p.shape([(26, 18), (70, 18), (86, 50), (10, 50)], (0.92, 0.95, 0.94), side=12, rough=0.06)
+    p.shape(ring(48, 52, 36, ry=9), (1.0, 1.0, 1.0), rim=0, rough=0.02)
+    p.done(B10 + "lamp.png")
+
+    p = Pic(74, 88, 631)                                                # the crank that sends it on
+    p.shape([(20, 86), (26, 34), (48, 34), (54, 86)], (0.50, 0.60, 0.62), side=7)
+    p.shape(ring(37, 34, 17), (0.74, 0.82, 0.82), side=6)
+    p.shape(ring(37, 34, 6), (0.40, 0.48, 0.50), rim=0)
+    p.beam((37, 34), (58, 12), 5, (0.80, 0.62, 0.36))
+    p.shape(ring(60, 10, 6), (0.86, 0.68, 0.40), rim=0.8)
+    p.done(B10 + "crank.png")
+
+    p = Pic(74, 84, 632)                                                # a record lying open on a stand of glass
+    p.shape([(30, 82), (34, 46), (42, 46), (46, 82)], GLASSES[0], side=4)
+    p.shape([(18, 82), (56, 82), (60, 78), (14, 78)], c3(GLASSES[0], 0.8))
+    p.shape([(4, 34), (37, 46), (37, 54), (4, 44)], (0.46, 0.34, 0.30), rough=0.05)
+    p.shape([(70, 34), (37, 46), (37, 54), (70, 44)], (0.36, 0.26, 0.24), rough=0.05)
+    p.shape([(6, 24), (37, 38), (37, 48), (6, 36)], (0.97, 0.96, 0.90), rough=0.04)
+    p.shape([(68, 24), (37, 38), (37, 48), (68, 36)], (0.88, 0.88, 0.84), rough=0.04)
+    p.done(B10 + "record.png")
+
+    p = Pic(430, 420, 640)                                              # the queen's palace
+    for k, (x, w, h) in enumerate(((60, 62, 250), (370, 62, 262), (110, 60, 330), (322, 60, 318), (216, 120, 404))):
+        spire_of_glass(p, x, 414, w, h, GLASSES[k % 4], 650 + k, tip=0.9)
+    p.arch(216, 414, 112, 176, (0.08, 0.16, 0.20), frame=(0.82, 0.92, 0.90), thick=11, point=0.5)
+    m = p.shape(ring(216, 150, 32), (0.10, 0.18, 0.22), rim=0)
+    for k, col in enumerate(((0.86, 0.34, 0.34), (0.92, 0.78, 0.36), (0.40, 0.74, 0.44), (0.36, 0.72, 0.80), (0.40, 0.46, 0.84), (0.78, 0.42, 0.76))):
+        a = k * np.pi / 3
+        p.shape([(216 + np.cos(a) * 7, 150 + np.sin(a) * 7)] + [(216 + np.cos(a + t) * 27, 150 + np.sin(a + t) * 27) for t in np.linspace(-0.44, 0.44, 7)], col, rim=0, ink=1.0, rough=0.06)
+    p.done(B10 + "palace.png")
+
+ALL = {"glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:

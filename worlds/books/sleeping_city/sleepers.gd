@@ -42,7 +42,7 @@ func rest() -> void:
 	lit.fill(0)
 
 ## a house's own mark: told by its shape as well as its colour
-static func mark(c: CanvasItem, h: int, at: Vector2, r: float, strong := 1.0) -> void:
+static func mark(c: CanvasItem, h: int, at: Vector2, r: float, strong := 1.0, hue := Color.TRANSPARENT) -> void:
 	var pts := PackedVector2Array()
 	match h:
 		0:
@@ -54,7 +54,7 @@ static func mark(c: CanvasItem, h: int, at: Vector2, r: float, strong := 1.0) ->
 		_:
 			for i in 10:
 				pts.append(at + Vector2.from_angle(-PI / 2 + i * TAU / 10) * (r * 1.25 if i % 2 == 0 else r * 0.6))
-	c.draw_colored_polygon(pts, Color(HUES[h], strong))
+	c.draw_colored_polygon(pts, Color(hue if hue.a > 0.0 else HUES[h], strong))
 	pts.append(pts[0])
 	c.draw_polyline(pts, Color(INK, strong), maxf(1.5, r * 0.2), true)
 

@@ -552,3 +552,34 @@ keys,en,ar
 لك ثقبان فقط. اجعل الشريط بعد فرده مثل الشريط المعلّق فوقه.,"You have two holes only. Make the strip, once unfolded, like the one hung above it.",لك ثقبان فقط. اجعل الشريط بعد فرده مثل الشريط المعلّق فوقه.
 اطوِ الشريط حتى يصير مربعاً واحداً. الجانب الأقصر ينقلب دائماً فوق الأطول، وإن تساويا فالأيمن.,"Fold the strip until it is a single square. The shorter side always turns over the longer, and if they are equal, the right one.",اطوِ الشريط حتى يصير مربعاً واحداً. الجانب الأقصر ينقلب دائماً فوق الأطول، وإن تساويا فالأيمن.
 يجب أن تترتب المربعات كالكومة المعلّقة عند الصفحة، من الأعلى إلى الأسفل.,"The squares must lie like the pile hung by the page, from the top down.",يجب أن تترتب المربعات كالكومة المعلّقة عند الصفحة، من الأعلى إلى الأسفل.
+ضوء واحد,One Light,ضوء واحد
+ضوءان,Two Lights,ضوءان
+حاجز من ضوء,A Barrier of Light,حاجز من ضوء
+لون من لونين,One Colour of Two,لون من لونين
+زجاج تحت زجاج,Glass Under Glass,زجاج تحت زجاج
+السجلات,The Records,السجلات
+قاعة العرش,The Throne Hall,قاعة العرش
+وردة من ثلاثة أقراص,A Rose of Three Discs,وردة من ثلاثة أقراص
+تاج يُرى بظله,A Crown Seen by Its Shadow,تاج يُرى بظله
+حرّك المصباح,Move the lamp,حرّك المصباح
+اقرأ السجل,Read the record,اقرأ السجل
+اقرأ السجلات,Read the records,اقرأ السجلات
+أدر الأقراص,Turn the discs,أدر الأقراص
+مملكة من زجاج شفاف. الزجاج جسر حين يصله لونه، وصورة جسر حين لا يصله.,"A kingdom of clear glass. Glass is a bridge when its colour reaches it, and the picture of one when it does not.",مملكة من زجاج شفاف. الزجاج جسر حين يصله لونه، وصورة جسر حين لا يصله.
+كانت المملكة مبنية من زجاج شفاف يعكس السماء والبحر والطرقات في آن واحد.,"The kingdom was built of clear glass that mirrors the sky, the sea and the roads all at once.",كانت المملكة مبنية من زجاج شفاف يعكس السماء والبحر والطرقات في آن واحد.
+كل جسر يبدو ثابتاً من زاوية، لكنه ينكسر بصرياً من زاوية أخرى.,"Every bridge looks firm from one angle, yet to the eye it breaks from another.",كل جسر يبدو ثابتاً من زاوية، لكنه ينكسر بصرياً من زاوية أخرى.
+احتاج الرحّال إلى فهم الانعكاس والوزن والشفافية كي يميز الطريق الحقيقي من صورته.,"The Wanderer had to understand reflection, weight and transparency to tell the true road from its image.",احتاج الرحّال إلى فهم الانعكاس والوزن والشفافية كي يميز الطريق الحقيقي من صورته.
+في قصر الملكة الخالي وجد سجلات صناعة الحواجز التي تفصل الكتب عن بعضها.,In the queen's empty palace were the records of how the barriers that part the books from one another were made.,في قصر الملكة الخالي وجد سجلات صناعة الحواجز التي تفصل الكتب عن بعضها.
+لم تكن الحواجز مصممة لحبس العوالم، بل لمنع انتقال البياض بينها.,"The barriers were not designed to imprison the worlds, but to keep the whiteness from passing between them.",لم تكن الحواجز مصممة لحبس العوالم، بل لمنع انتقال البياض بينها.
+لكن السجلات أظهرت أن العزل صار مع الوقت سبباً في هشاشة الروابط.,"But the records showed that isolation had become, with time, a cause of the bonds' frailty.",لكن السجلات أظهرت أن العزل صار مع الوقت سبباً في هشاشة الروابط.
+الزجاج موجود ما دام يصله كل ألوانه من فوق، فتقف عليه. وإن نقص منها لون بقيت صورته فقط، وتسقط من خلالها.,"Glass is there while all its colours reach it from above, and you can stand on it. If one is missing only its image is left, and you fall through.",الزجاج موجود ما دام يصله كل ألوانه من فوق، فتقف عليه. وإن نقص منها لون بقيت صورته فقط، وتسقط من خلالها.
+المقبض ينقل المصباح الذي يحمل لونه إلى محطته التالية: النقطة المضيئة على السكة.,A crank sends the lamp of its colour to its next stop: the lit dot on the rail.,المقبض ينقل المصباح الذي يحمل لونه إلى محطته التالية: النقطة المضيئة على السكة.
+السجل لا يُقرأ إلا بضوء من لونه وحده. تُفتح البوابة حين تقرأ كل السجلات.,A record can be read only in light of its own colour alone. The gate opens once every record is read.,السجل لا يُقرأ إلا بضوء من لونه وحده. تُفتح البوابة حين تقرأ كل السجلات.
+لكل لون شكل: الأحمر دائرة، والأخضر مثلث، والأزرق مربع.,"Each colour has a shape: red a circle, green a triangle, blue a square.",لكل لون شكل: الأحمر دائرة، والأخضر مثلث، والأزرق مربع.
+الزجاج الواقف حاجز ما دام لونه يصله. أبعد عنه الضوء تعبر.,Upright glass is a barrier while its colour reaches it. Take the light away and you pass.,الزجاج الواقف حاجز ما دام لونه يصله. أبعد عنه الضوء تعبر.
+زجاج عليه علامتان يحتاج اللونين معاً. أما السجل فلا يقبل لوناً زائداً على لونه.,Glass with two marks needs both colours together. But a record allows no colour beyond its own.,زجاج عليه علامتان يحتاج اللونين معاً. أما السجل فلا يقبل لوناً زائداً على لونه.
+اللوح الموجود لا يمرّر إلا ألوانه، فما تحته لا يصله غيرها. واللوح الغائب يمرّ الضوء من خلاله كما هو.,"A pane that is there lets through its own colours alone, so nothing else reaches what is beneath it. Light passes a missing pane as it is.",اللوح الموجود لا يمرّر إلا ألوانه، فما تحته لا يصله غيرها. واللوح الغائب يمرّ الضوء من خلاله كما هو.
+كل السجلات، وبأي ترتيب.,"Every record, in any order.",كل السجلات، وبأي ترتيب.
+ثلاثة أقراص فوق بعضها: أحمر وأخضر وأزرق. حيث يجتمع زجاجان يختلط لونهما.,"Three discs one on another: red, green and blue. Where two panes meet, their colours mix.",ثلاثة أقراص فوق بعضها: أحمر وأخضر وأزرق. حيث يجتمع زجاجان يختلط لونهما.
+كل مقبض يدير الأقراص المرسومة فوقه معاً، والأسهم تُظهر الجهة وعدد الخطوات. اجعل النافذة الكبيرة مثل الصغيرة.,"Each crank turns the discs drawn above it together, and the arrows show which way and how many steps. Make the large window like the small one.",كل مقبض يدير الأقراص المرسومة فوقه معاً، والأسهم تُظهر الجهة وعدد الخطوات. اجعل النافذة الكبيرة مثل الصغيرة.
+الدائرة الصغيرة ليست النافذة، بل ظلها: في كل قطعة منها الألوان التي لا تمرّ من النافذة.,The small circle is not the window but its shadow: each part of it holds the colours that do not pass the window.,الدائرة الصغيرة ليست النافذة، بل ظلها: في كل قطعة منها الألوان التي لا تمرّ من النافذة.
