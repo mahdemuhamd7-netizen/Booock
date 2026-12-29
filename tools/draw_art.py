@@ -3325,7 +3325,171 @@ def seven_doors():
         p.line([(22, y), (34, y)], BRASS, 5)
     p.done(B15 + "key.png")
 
-ALL = {"seven_doors": seven_doors, "sleepless_child": sleepless_child, "last_garden": last_garden, "turned_sea": turned_sea, "mechanical_city": mechanical_city, "glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
+# --- book 16: the deleted wing ------------------------------------------------------------------------------------
+
+B16 = "worlds/books/unknown_writer/art/"
+LEAF = (0.95, 0.94, 0.90)
+SHADE = (0.82, 0.81, 0.79)
+WET = (0.14, 0.13, 0.19)
+
+
+def unknown_writer():
+    def rect(x, y, w, h):
+        return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+
+    def scrawl(p, x, y, w, rows, gap, rng, col=(0.45, 0.45, 0.52), wide=2.0):   # lines of writing nobody can read
+        for r in range(rows):
+            e = x
+            while e < x + w * rng.uniform(0.7, 1.0):
+                n = rng.uniform(8, 26)
+                p.line([(e + k * n / 4, y + r * gap + rng.uniform(-1.6, 1.6)) for k in range(5)], col, wide, 0.85)
+                e += n + 6
+
+    def earth(p):                                                       # leaves pressed on leaves, edge on
+        p.lay(np.ones(p.a.shape, np.float32), (0.74, 0.73, 0.72))
+        for r in range(16):
+            t = np.random.default_rng(r).uniform(0.90, 1.08)
+            y = r * 16
+            pts = [(x, y + 2.4 * np.sin(x / 256 * 2 * np.pi * (1 + r % 3) + r)) for x in range(0, 257, 8)]
+            p.lay(p.mask(pts + [(256, y + 13), (0, y + 13)]), c3((0.80, 0.79, 0.77), t))
+            p.line(pts, (0.92, 0.91, 0.88), 1.6)
+            p.line([(a, b + 14) for a, b in pts], (0.58, 0.57, 0.60), 1.6)
+    tile(256, 256, B16 + "earth.png", earth, 1601)
+
+    def slab(p):                                                        # walls of blank sheets pinned edge to edge
+        p.lay(np.ones(p.a.shape, np.float32), (0.80, 0.79, 0.77))
+        for r in range(2):
+            for k in range(2):
+                x, y = k * 128, r * 128
+                p.lay(p.mask(rect(x + 3, y + 3, 121, 121)), c3((0.86, 0.85, 0.82), (1.0, 0.97, 0.98, 1.02)[r * 2 + k]))
+                for q in range(6):
+                    p.line([(x + 14, y + 24 + q * 16), (x + 112, y + 24 + q * 16)], (0.74, 0.79, 0.85), 1.4)
+                p.lay(p.mask(ring(x + 64, y + 9, 3)), (0.45, 0.42, 0.48))
+    tile(256, 256, B16 + "slab.png", slab, 1602)
+
+    def ground(p):
+        p.lay(np.ones(p.a.shape, np.float32), (0.97, 0.96, 0.93))
+        p.line([(0, 1.5), (256, 1.5)], WET, 3)
+        p.line([(0, 14.5), (256, 14.5)], (0.55, 0.54, 0.58), 2)
+        for k in range(16):
+            p.line([(k * 16 + 4, 5), (k * 16 + 4 + (5, 8, 3, 9)[k % 4], 11)], (0.60, 0.60, 0.66), 1.4)
+    tile(256, 16, B16 + "ground.png", ground, 1603)
+
+    def ledge(p):                                                       # a line of writing one can stand on
+        p.lay(np.ones(p.a.shape, np.float32), (0.30, 0.29, 0.36))
+        p.lay(p.mask(rect(0, 0, 100, 5)), WET)
+        p.line([(0, 1), (100, 1)], (0.98, 0.80, 0.46), 1.6)
+        for k in range(10):
+            p.line([(k * 10 + 2, 13), (k * 10 + 7, 8)], (0.72, 0.71, 0.74), 1.5)
+    tile(100, 16, B16 + "ledge.png", ledge, 1604)
+
+    def board(p):                                                       # pale, so that each thing colours its own
+        p.lay(np.ones(p.a.shape, np.float32), (0.86, 0.86, 0.86))
+        p.lay(p.mask(rect(0, 9, 100, 7)), (0.58, 0.58, 0.60))
+        p.line([(0, 1), (100, 1)], (1.0, 1.0, 1.0), 2)
+        p.line([(0, 15), (100, 15)], (0.22, 0.22, 0.26), 2)
+        for x in (1, 99):
+            p.line([(x, 0), (x, 16)], (0.30, 0.30, 0.34), 2)
+    tile(100, 16, B16 + "board.png", board, 1605)
+
+    def far(put, fill, rng, W, H):                                      # shelves drawn in outline that thin out into blank paper
+        ink = np.array((0.66, 0.66, 0.70))
+        def stroke(x0, y0, x1, y1, w, col=ink):
+            d = np.hypot((x1 - x0) * W, (y1 - y0) * H) + 1e-6
+            a, b = -(y1 - y0) * H / d * w, (x1 - x0) * W / d * w
+            put(fill([(x0 * W + a, y0 * H + b), (x1 * W + a, y1 * H + b), (x1 * W - a, y1 * H - b), (x0 * W - a, y0 * H - b)]), col)
+        for cx in (0.13, 0.39, 0.64, 0.89):
+            half, top = 0.085, rng.uniform(0.10, 0.26)
+            for s in (-1, 1):
+                stroke(cx + s * half, 0.84, cx + s * half, top + 0.10 * (s > 0), 2.6)
+            y = 0.80
+            while y > top + 0.05:
+                n = 1.0 if y > 0.5 else rng.uniform(0.35, 0.9)          # the higher, the less of it was drawn
+                stroke(cx - half, y, cx - half + 2 * half * n, y, 2.2)
+                x = cx - half + 0.008
+                while x < cx - half + 2 * half * n - 0.012:
+                    h = rng.uniform(0.045, 0.082)
+                    put(fill([(x * W, (y - h) * H), ((x + 0.009) * W, (y - h) * H), ((x + 0.009) * W, y * H), (x * W, y * H)]), np.array((0.80, 0.80, 0.81)) * rng.uniform(0.94, 1.04))
+                    x += rng.uniform(0.011, 0.021)
+                y -= 0.105
+        for k in range(16):                                             # leaves adrift
+            x, y, r, a = rng.uniform(0, 1), rng.uniform(0.04, 0.75), rng.uniform(9, 22), rng.uniform(0, 3)
+            put(fill([(x * W + r * np.cos(a + d) * 1.2, y * H + r * np.sin(a + d)) for d in (0.6, 2.5, 3.8, 5.7)]), np.array((1.0, 1.0, 0.98)))
+        put(fill([(0, 0.84 * H), (W, 0.84 * H), (W, H), (0, H)]), np.array((0.84, 0.83, 0.81)))
+        stroke(0, 0.84, 1, 0.84, 2.6)
+    sky(B16 + "sky.png", [(0.95, 0.94, 0.91), (0.91, 0.90, 0.88), (0.87, 0.86, 0.84)], (-900, 0, 10), (0.9, 0.9, 0.9), (0.93, 0.92, 0.89), (0.90, 0.89, 0.87), 1606, far)
+
+    rng = np.random.default_rng(16)
+    p = Pic(230, 380, 1610)                                             # a tall shelf; its upper boards were only begun
+    for x in (8, 204):
+        p.shape(rect(x, 40 if x < 100 else 120, 18, 340), LEAF, side=6)
+    for r, y in enumerate((60, 124, 188, 252, 316, 366)):
+        w = (90, 140, 196, 196, 196, 196)[r]
+        p.shape(rect(20, y, w, 9), SHADE, side=3)
+        x = 28
+        while r and x < 16 + w - 16:
+            h, t = rng.uniform(30, 50), rng.uniform(9, 17)
+            col = [(0.90, 0.89, 0.86), (0.97, 0.96, 0.93), (0.74, 0.76, 0.80), (0.30, 0.30, 0.38)][int(rng.integers(0, 4))]
+            p.shape(rect(x, y - h, t, h), col, side=3)
+            x += t + rng.uniform(1, 9)
+    p.line([(212, 114), (212, 84), (210, 70)], (0.6, 0.6, 0.66), 2, 0.6)
+    p.line([(112, 60), (190, 60)], (0.6, 0.6, 0.66), 2, 0.5)
+    p.done(B16 + "house0.png")
+    p = Pic(300, 330, 1611)                                             # a stair whose steps are lines of a page, and it stops
+    for i in range(8):
+        x, y = 14 + i * 30, 300 - i * 34
+        p.shape(rect(x, y, 66, 13), LEAF, side=4)
+        p.line([(x + 6, y + 6), (x + 50, y + 6)], (0.45, 0.45, 0.52), 2, 0.8)
+        p.line([(x + 33, y + 13), (x + 33, 328)], SHADE, 5)
+    p.shape([(232, 20), (292, 6), (296, 66), (240, 74)], (0.98, 0.97, 0.94), side=5, rough=0.03)
+    scrawl(p, 244, 28, 40, 4, 10, rng)
+    p.done(B16 + "house1.png")
+    p = Pic(260, 300, 1612)                                             # an arch, and in it the same arch, and in it the same
+    for k in range(5):
+        m = 26 * k
+        top = [(130 - (118 - m) * np.cos(a), 118 + m * 0.35 - (104 - m * 0.72) * np.sin(a)) for a in np.linspace(0, np.pi, 22)]
+        p.shape([(12 + m, 300)] + top + [(248 - m, 300)], c3(LEAF, 1.0 - 0.1 * k) if k < 4 else WET, side=8 - k)
+    p.done(B16 + "house2.png")
+    p = Pic(220, 340, 1613)                                             # great leaves hung on a cord, not yet written
+    p.line([(4, 22), (110, 34), (216, 20)], WET, 4)
+    for x, y, w, h, n in ((14, 26, 58, 128, 5), (82, 34, 62, 190, 0), (154, 26, 54, 96, 3)):
+        p.shape([(x, y), (x + w, y + 2), (x + w - 3, y + h), (x + w * 0.5, y + h - 8), (x + 4, y + h + 3)], (0.98, 0.97, 0.94), side=9, rough=0.03)
+        scrawl(p, x + 9, y + 20, w - 20, n, 14, rng)
+        p.shape(rect(x + w / 2 - 4, y - 8, 8, 17), (0.72, 0.55, 0.30), side=3)
+    for x in (6, 206):
+        p.shape(rect(x, 14, 9, 326), LEAF, side=4)
+    p.done(B16 + "house3.png")
+
+    p = Pic(80, 84, 1620)                                               # the well of ink that puts the laws back
+    p.shape([(26, 26), (54, 26), (56, 36), (74, 50), (74, 84), (6, 84), (6, 50), (24, 36)], (0.40, 0.48, 0.66), side=12, rough=0.02)
+    p.lay(p.mask([(12, 56), (68, 56), (68, 78), (12, 78)]), WET)
+    p.shape(rect(22, 16, 36, 12), (0.84, 0.66, 0.36), side=5)
+    p.line([(42, 20), (66, 0)], LEAF, 6)
+    p.done(B16 + "inkpot.png")
+    p = Pic(120, 200, 1621)                                             # the door
+    p.shape([(6, 200), (6, 50)] + [(60 - 54 * np.cos(a), 50 - 44 * np.sin(a)) for a in np.linspace(0, np.pi, 20)] + [(114, 200)], LEAF, side=12, rough=0.02)
+    p.shape([(20, 200), (20, 56)] + [(60 - 40 * np.cos(a), 56 - 32 * np.sin(a)) for a in np.linspace(0, np.pi, 20)] + [(100, 200)], (0.86, 0.66, 0.34), side=10, rough=0.02)
+    for x in (46, 74):
+        p.line([(x, 40), (x, 196)], (0.55, 0.38, 0.20), 2.5)
+    p.shape(ring(88, 124, 6), WET, rim=0.2)
+    p.done(B16 + "gate.png")
+    p = Pic(320, 220, 1622)                                             # the desk of whoever made the library; the chair stands empty
+    p.shape([(212, 60), (268, 52), (274, 150), (268, 220), (258, 220), (256, 160), (222, 160), (220, 220), (210, 220)], (0.42, 0.40, 0.50), side=9)
+    p.shape(rect(14, 112, 214, 16), LEAF, side=6)
+    for x in (24, 196):
+        p.shape(rect(x, 126, 18, 94), SHADE, side=6)
+    for k, (x, y) in enumerate(((34, 104), (40, 96), (30, 88), (38, 80))):
+        p.shape(rect(x, y, 62, 9), c3((0.98, 0.97, 0.94), 1 - 0.03 * k), side=4)
+    p.shape([(112, 112), (120, 74), (180, 70), (188, 112)], (0.99, 0.98, 0.95), side=5, rough=0.03)
+    scrawl(p, 124, 82, 52, 4, 8, rng, WET)
+    p.shape(rect(196, 90, 18, 22), (0.24, 0.30, 0.46), side=5)
+    p.line([(204, 92), (232, 30)], (0.99, 0.98, 0.95), 7)
+    p.line([(210, 80), (230, 36)], (0.6, 0.6, 0.66), 2)
+    p.shape(ring(60, 58, 7, ry=13), (1.0, 0.82, 0.42), rim=0)
+    p.shape(rect(54, 66, 12, 15), IVORY, side=3)
+    p.done(B16 + "desk.png")
+
+ALL = {"unknown_writer": unknown_writer, "seven_doors": seven_doors, "sleepless_child": sleepless_child, "last_garden": last_garden, "turned_sea": turned_sea, "mechanical_city": mechanical_city, "glass_kingdom": glass_kingdom, "sleeping_city": sleeping_city, "last_letter": last_letter, "lost_names": lost_names, "black_mirrors": black_mirrors, "yesterday": yesterday, "tomorrow": tomorrow, "living_shadow": living_shadow, "library": library, "beings": beings, "severed_tale": severed_tale, "last_light": last_light}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:

@@ -33,6 +33,8 @@ const INTERACT_TIME := 30.0 / WandererPoses.FPS
 enum Aim { SIDE, UP, DOWN }
 
 signal jumped
+
+var leap := 1.0        ## a law of book 16 may give him a higher one
 signal pogo
 signal landed(impact: float)
 signal turned
@@ -190,7 +192,7 @@ func _physics_process(delta: float) -> void:
 	velocity.y = minf(velocity.y + (GRAVITY_UP if velocity.y < 0.0 else GRAVITY_DOWN) * delta, MAX_FALL)
 	var can_jump := state != State.INTERACT and not frozen
 	if can_jump and _buffer > 0.0 and _coyote > 0.0:
-		velocity.y = -JUMP_SPEED
+		velocity.y = -JUMP_SPEED * leap
 		_buffer = 0.0
 		_coyote = 0.0
 		jumped.emit()

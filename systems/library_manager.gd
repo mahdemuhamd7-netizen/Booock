@@ -32,6 +32,8 @@ func wing_complete(id: int) -> bool:
 	return true
 
 func wing_open(id: int) -> bool:
+	if id == 6:                  # the deleted wing: only when the fifteen books before it are all finished
+		return seal_broken(id) or range(1, 6).all(wing_complete)
 	return id <= 1 or seal_broken(id) or wing_complete(id - 1)
 
 func seal_broken(id: int) -> bool:

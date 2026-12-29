@@ -53,6 +53,8 @@ func _draw() -> void:
 
 func _wing(c: Vector2, wing: WingData) -> void:
 	var open := LibraryManager.wing_open(wing.id)
+	if wing.id == 6 and not open:       # the index does not own to the deleted wing
+		return
 	var a := deg_to_rad(ANGLE[wing.id])
 	var pts := PackedVector2Array()
 	for i in 13:

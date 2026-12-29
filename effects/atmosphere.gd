@@ -32,6 +32,8 @@ const MOODS := {
 	&"wing3_book2": {"rim": Color(1.0, 0.94, 0.74), "from": Vector2(0.2, -1.0)},
 	# the palace of doors: chandeliers from above, and the light at each corridor's end
 	&"wing5_book3": {"rim": Color(1.0, 0.82, 0.55), "from": Vector2(0.2, -1.0)},
+	# the deleted wing: blank paper gives back the light from everywhere, and he is the one dark thing in it
+	&"wing6_book1": {"rim": Color(0.62, 0.7, 0.9), "from": Vector2(0.4, -1.0)},
 	# the child's room: the moon through the window, warm as a night lamp
 	&"wing5_book2": {"rim": Color(1.0, 0.86, 0.58), "from": Vector2(0.4, -0.9)},
 	# the last garden: green light through glass, from high behind him
