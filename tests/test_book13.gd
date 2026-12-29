@@ -5,8 +5,8 @@ extends SceneTree
 const B := &"wing5_book1"
 const SHOPS := 7
 ## l r: to the next cell. L R: a hop up to it. u: up by a jump. d: down through the floor. w: a bud.
-const WAYS := ["rrrrrrrrrrrllLRlw", "rrrlrrrlrrrrrrrllLRlw", "rrrrlllrrrrRRLuLlRlllRrlwllrLw", "rrrrrrrLuRrrrRlLlrrRlLLrrRlwllrLw", "rrrrrrrrrlllrrrrllLuRuRrrLllRrllLwrllw", "rrrlrrrlllrrrlllRRRrwllllRLlwLRRw", "rrrlrrrlrrrlllrrrlrrrRuLlwllrLLwlrllLRuLw"]
-const TURNS := [2, 4, 6, 7, 7, 8, 9]            # how many turns
+const WAYS := ["rrrrrrrrrrrllLRlw", "rrrlrrrlrrrrrrrllLRlw", "rrrrlllrrrrRRLuLlRlllRrlwllrLw", "rrrrrrrLuRrrrRlLlrrRlLLrrRlwllrLw", "rrrlllrrrlrrrRRLuLlRrrwllllRlw", "rrrlrrrlllrrrlllRRRrwllllRLlwLRRw", "rrrlllrrrlllrrrllLRRuRlwrrrrrRwlrrrrLLlrLw"]
+const TURNS := [2, 4, 6, 7, 7, 8, 10]            # how many turns
 var passed := 0
 var failed := 0
 var PM: Node
@@ -193,14 +193,14 @@ func _rules() -> void:
 		var was: Array = f.tall.duplicate()
 		await walk(x + 400.0)
 		await walk(x + 300.0)
-		var want: Array = range(f.plants.size()).map(func(i): return posmod(was[i] + f.plants[i][3], f.plants[i][2] + 1) if f.plants[i][0] > 3 else was[i])
+		var want: Array = range(f.plants.size()).map(func(i): return posmod(was[i] + signi(f.plants[i][3]), f.plants[i][2] + 1) if (f.plants[i][0] < 3 if f.plants[i][3] == f.GILT else f.plants[i][0] > 3) else was[i])
 		good += 1 if Array(f.tall) == want else 0
 		was = f.tall.duplicate()
 		await walk(x + 400.0)
 		await walk(x + 500.0)
 		await walk(x + 400.0)
 		stays += 1 if Array(f.tall) == was else 0
-	check(good == SHOPS, "three steps and a turn, and what is behind him takes its step (%d)" % good)
+	check(good == SHOPS, "three steps and a turn, what is behind him takes its step, and what is gold and before him (%d)" % good)
 	check(stays == SHOPS, "a turn made sooner changes nothing (%d)" % stays)
 	f = shop_of(0)
 	var i := 0

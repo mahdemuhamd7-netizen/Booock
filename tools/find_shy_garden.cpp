@@ -1,9 +1,9 @@
 // Finds the beds of book 13 (docs/BOOK13_LAST_GARDEN.md). What he turns his back on changes. A plant has a crown to
 // stand on, at one of the heights from its soil up to its top. Whenever he turns after FAR cells or more one way, every
 // plant now behind him takes a step: a growing one up, and from its top to the soil; a fleeing one down, and from the
-// soil to its top. A turn made sooner changes nothing. What is before him, or in his own column, stays. Buds are opened by hand.
+// soil to its top. A gold one (way 2) grows too, but only when he turns to face it. A turn made sooner changes nothing. What is before him, or in his own column, stays. Buds are opened by hand.
 // g++ -O2 -std=c++17 -o find tools/find_shy_garden.cpp
-// find SEED SECONDS PLANTS BUDS MOST_TURNS KINDS      KINDS 1 growing only, 2 fleeing too; prints the best garden found
+// find SEED SECONDS PLANTS BUDS MOST_TURNS KINDS [from < garden]      from: each climb starts from it; KINDS 1 growing only, 2 fleeing too, 3 gold too; prints the best garden found
 // find check < garden
 // "Sure" moves are those anyone can make; "wide" ones all that a skilled player might, steering, turning and dashing in the air.
 // A garden is good when both need as many heeded turns at the least, no state the wide ones reach is shut in, and the
@@ -13,7 +13,7 @@ using namespace std;
 const int R = 6, C = 12, FAR = 3;                       // rows one can stand on, 0 the ground
 mt19937 rng;
 int rnd(int n) { return rng() % n; }
-struct Plant { int c, b, top, way, at; };      // column, the row of its soil, how high it gets, 1 or -1, its height now
+struct Plant { int c, b, top, way, at; };      // column, the row of its soil, how high it gets, 1 or -1 (2: gold), its height now
 struct Garden { int L = 1; char bo[R][C]; vector<Plant> p; vector<array<int, 2>> bud; };   // bud: row, column
 struct Play {
 	const Garden &g; int nm = 1; vector<int> mul; vector<array<unsigned short, R>> top;
@@ -26,7 +26,7 @@ struct Play {
 			for (size_t i = 0; i < g.p.size(); i++) top[m][g.p[i].b + h(m, i)] |= 1 << g.p[i].c;
 			for (int c = 0; c < C; c++) for (int f = 0; f < 2; f++) {
 				int n = m;
-				for (size_t i = 0; i < g.p.size(); i++) if (f ? g.p[i].c < c : g.p[i].c > c) { int k = g.p[i].top + 1, a = h(m, i); n += ((a + g.p[i].way + k) % k - a) * mul[i]; }
+				for (size_t i = 0; i < g.p.size(); i++) if (g.p[i].way == 2 ? (f ? g.p[i].c > c : g.p[i].c < c) : (f ? g.p[i].c < c : g.p[i].c > c)) { int k = g.p[i].top + 1, a = h(m, i); n += ((a + (g.p[i].way == 2 ? 1 : g.p[i].way) + k) % k - a) * mul[i]; }
 				turned[m][c][f] = n;
 			}
 		}
@@ -111,7 +111,8 @@ Walk shortest(const Garden &g) {
 	}
 	return k;
 }
-double worth(const Garden &g, int cap) { Walk k = shortest(g); return 10.0 * min(k.turns, cap) - 12.0 * max(0, k.turns - cap) + 3.0 * k.where.size() + 2.0 * k.high - 5.0 * k.idle + 0.2 * min<int>(k.way.size(), 70); }
+int GOLD = 0;                                           // how many gold ones the room is to have
+double worth(const Garden &g, int cap) { Walk k = shortest(g); int gold = 0; for (auto &p : g.p) gold += p.way == 2; return -15.0 * max(0, GOLD - gold) + 10.0 * min(k.turns, cap) - 12.0 * max(0, k.turns - cap) + 3.0 * k.where.size() + 2.0 * k.high - 5.0 * k.idle + 0.2 * min<int>(k.way.size(), 70); }
 void report(const Garden &g) {
 	Play p(g); int a = p.best(false), b = p.best(true); Walk k = shortest(g);
 	printf("# sure %d turns %d moves | fewest turns: sure %d, wide %d | turns that change nothing %d | shut in %d\n# way %s\n", k.turns, (int)k.way.size(), a / 200, b / 200, k.idle, p.dead(), k.way.c_str());
@@ -123,7 +124,8 @@ void print(const Garden &g) {
 }
 int main(int n, char **v) {
 	Garden g; memset(g.bo, '.', sizeof g.bo);
-	if (n > 1 && string(v[1]) == "check") {
+	bool check = n > 1 && string(v[1]) == "check", from = n > 7 && string(v[7]) == "from";
+	if (check || from) {
 		string l, k; int row = R - 1;
 		while (getline(cin, l)) {
 			istringstream i(l); if (!(i >> k) || k[0] == '#') continue;
@@ -132,12 +134,13 @@ int main(int n, char **v) {
 			if (k == "bud") { int r, c; i >> r >> c; g.bud.push_back({r, c}); }
 		}
 		g.L = g.bud.size(); if (!sound(g)) puts("# not sound");
-		report(g); return 0;
+		if (check) { report(g); return 0; }
 	}
-	rng.seed(atoi(v[1])); double secs = atof(v[2]); int np = atoi(v[3]), L = atoi(v[4]), cap = atoi(v[5]), kinds = atoi(v[6]);
+	rng.seed(atoi(v[1])); double secs = atof(v[2]); int np = atoi(v[3]), L = atoi(v[4]), cap = atoi(v[5]), kinds = atoi(v[6]); GOLD = kinds > 2;
 	auto t0 = chrono::steady_clock::now(); auto gone = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
 	auto fix = [&](Garden &g) { for (auto &p : g.p) { p.top = min(p.top, R - 1 - p.b); p.at = min(p.at, p.top); if (p.b) g.bo[p.b][p.c] = '#'; for (int r = p.b + 1; r <= p.b + p.top; r++) g.bo[r][p.c] = '.'; } };
-	auto plant = [&] { Plant p; p.c = 1 + rnd(C - 1); p.b = rnd(3) ? 0 : 1 + rnd(3); p.top = 1 + rnd(4); p.way = kinds > 1 && rnd(2) ? -1 : 1; p.at = rnd(p.top + 1); return p; };
+	auto way = [&] { int k = rnd(kinds); return k == 2 ? 2 : k ? -1 : 1; };
+	auto plant = [&] { Plant p; p.c = 1 + rnd(C - 1); p.b = rnd(3) ? 0 : 1 + rnd(3); p.top = 1 + rnd(4); p.way = way(); p.at = rnd(p.top + 1); return p; };
 	double tops = -1; Garden top = g;
 	// the sure moves first, as they are quick to try: the wide ones only when it could be better than what there is
 	auto score = [&](const Garden &g, double now) -> double {
@@ -150,9 +153,10 @@ int main(int n, char **v) {
 		return p.dead() ? x * 0.7 : x;
 	};
 	while (gone() < secs) {
-		Garden s = g; s.L = L; for (int r = 1; r < R; r++) for (int c = 0; c < C; c++) s.bo[r][c] = rnd(10) < 2 ? '#' : '.';
-		for (int i = 0; i < np; i++) s.p.push_back(plant());
-		for (int i = 0; i < L; i++) { int r = 2 + rnd(R - 2), c = 1 + rnd(C - 1); s.bud.push_back({r, c}); s.bo[r][c] = '#'; }
+		Garden s = g; s.L = L; if (!from) for (int r = 1; r < R; r++) for (int c = 0; c < C; c++) s.bo[r][c] = rnd(10) < 2 ? '#' : '.';
+		for (int i = from ? np : 0; i < np; i++) s.p.push_back(plant());
+		if (from && GOLD) s.p[rnd(np)].way = 2;
+		for (int i = from ? L : 0; i < L; i++) { int r = 2 + rnd(R - 2), c = 1 + rnd(C - 1); s.bud.push_back({r, c}); s.bo[r][c] = '#'; }
 		fix(s); double now = score(s, 0); int still = 0;
 		while (still < 3000 && gone() < secs) {
 			Garden q = s;
@@ -163,7 +167,7 @@ int main(int n, char **v) {
 				case 2: q.p[i] = plant(); break;
 				case 3: q.p[i].at = rnd(q.p[i].top + 1); break;
 				case 4: q.p[i].top = 1 + rnd(4); break;
-				case 5: if (kinds > 1) q.p[i].way *= -1; break;
+				case 5: q.p[i].way = way(); break;
 				case 6: q.p[i].c = 1 + rnd(C - 1); break;
 				case 7: { int k = rnd(L), y = 1 + rnd(R - 1), x = 1 + rnd(C - 1); q.bud[k] = {y, x}; if (rnd(2)) q.bo[y][x] = '#'; break; }
 				}

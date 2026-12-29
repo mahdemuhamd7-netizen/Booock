@@ -14,7 +14,7 @@ mt19937 rng;
 int rnd(int n) { return rng() % n; }
 struct Hall {
 	int C = 13, K = 2, L = 1;
-	char fl[R][MC];                 // '#' a grating, '.' none, 'a'.. glass made of the colours 1..7
+	char fl[R][MC];                 // '#' a grating, '.' none, 'a'.. glass made of the colours 1..7, 'o' dark glass, there while no light is on it
 	char wall[R][MC];               // a pane upright at the right edge of the column: its colours, or 0
 	char it[R][MC];                 // ' ', '^' step, 't' crank, '<' record
 	int arg[R][MC];                 // the crank's lamp, the record's colours
@@ -39,8 +39,8 @@ struct Play {
 				sp[m][r][c] = l;
 				bar[m][r][c] = s.wall[r][c] && (l & s.wall[r][c]) == s.wall[r][c];
 				int p = s.fl[r][c] == '#' ? 7 : s.fl[r][c] == '.' ? 0 : s.fl[r][c] - 96;
-				on[m][r][c] = p == 7 && s.fl[r][c] == '#' ? 1 : p && (l & p) == p;
-				if (on[m][r][c] && s.fl[r][c] != '#') l &= p;
+				on[m][r][c] = p == 7 && s.fl[r][c] == '#' ? 1 : s.fl[r][c] == 'o' ? !l : p && (l & p) == p;
+				if (on[m][r][c] && s.fl[r][c] != '#' && s.fl[r][c] != 'o') l &= p;
 			}
 		}
 	}
@@ -127,16 +127,18 @@ struct Play {
 	}
 };
 // every lamp turned, from many places; glass walked on; not the same crank three times running
+int DARK = 0;                      // whether the hall is to have dark glass
 double worth(const Hall &s) {
 	Play p(s); string way; vector<int> st; if (p.best(false, &way, nullptr, &st) < 0) return 0;
 	reverse(st.begin(), st.end());
-	set<int> tabs, lamps, glass; int again = 0, last = -1, run = 0, at = 0;
+	set<int> tabs, lamps, glass, dark; int again = 0, last = -1, run = 0, at = 0;
 	for (size_t i = 0; i < st.size(); i++) {
 		if (way[i] == '*') { run = last == at ? run + 1 : 0; again += run > 0; last = at; tabs.insert(at); lamps.insert(s.arg[at / s.C][at % s.C]); }
 		at = (st[i] >> s.L) / p.nm;
 		if (s.fl[at / s.C][at % s.C] != '#') glass.insert(at);
+		if (s.fl[at / s.C][at % s.C] == 'o') dark.insert(at);
 	}
-	return 5.0 * tabs.size() + 6.0 * lamps.size() + 2.0 * min<int>(glass.size(), 9) - 5.0 * again;
+	return 5.0 * tabs.size() + 6.0 * lamps.size() + 2.0 * min<int>(glass.size(), 9) - 5.0 * again + (DARK ? 6.0 * min<int>(dark.size(), 4) : 0);
 }
 bool sound(const Hall &s) {
 	int n = 0;
@@ -183,10 +185,11 @@ int main(int n, char **v) {
 		report(s); return 0;
 	}
 	rng.seed(atoi(v[1])); double secs = atof(v[2]);
-	int C = atoi(v[3]), K = atoi(v[4]), nt = atoi(v[5]), L = atoi(v[6]), nd = atoi(v[7]), mixed = atoi(v[8]), cap = atoi(v[9]);
+	int C = atoi(v[3]), K = atoi(v[4]), nt = atoi(v[5]), L = atoi(v[6]), nd = atoi(v[7]), mixed = atoi(v[8]), cap = atoi(v[9]); DARK = n > 10;
 	auto t0 = chrono::steady_clock::now(); auto gone = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
 	Hall top; bare(top); top.C = C; top.K = 0; top.L = 0; double tops = -1;
 	auto colour = [&]() { int c = 1 << rnd(min(K, 3)); if (mixed && rnd(100) < mixed) c |= 1 << rnd(min(K, 3)); if (mixed > 40 && rnd(6) == 0) c = 7; return c; };
+	auto pane = [&]() { return DARK && rnd(3) == 0 ? 'o' : char(96 + colour()); };
 	auto place = [&](Hall &s, char k, int arg) { for (int i = 0; i < 40; i++) { int r = rnd(R), c = 1 + rnd(C - 1); if (s.it[r][c] != ' ' || (k == '^' && r == R - 1)) continue; s.it[r][c] = k; if (k != '<' || s.fl[r][c] == '.') s.fl[r][c] = '#'; if (k == '^' && s.fl[r + 1][c] == '.') s.fl[r + 1][c] = '#'; s.arg[r][c] = arg; return; } };
 	auto lamp = [&](Hall &s, int k) { s.hue[k] = 1 << k % 3; s.wide[k] = 2 + rnd(4); s.n[k] = 2 + rnd(3); for (int j = 0; j < 4; j++) s.stop[k][j] = rnd(C - s.wide[k] + 1); };
 	auto score = [&](const Hall &s) -> double {
@@ -205,7 +208,7 @@ int main(int n, char **v) {
 	while (gone() < secs) {
 		Hall s; s.C = C; s.K = K; s.L = L; bare(s);
 		for (int k = 0; k < K; k++) lamp(s, k);
-		for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) { int q = rnd(10); s.fl[r][c] = r == 0 || q < 3 ? '#' : q < 7 ? '.' : 96 + colour(); }
+		for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) { int q = rnd(10); s.fl[r][c] = r == 0 || q < 3 ? '#' : q < 7 ? '.' : pane(); }
 		for (int i = 0; i < nt; i++) place(s, 't', i % K);
 		for (int i = 0; i < 3; i++) place(s, '^', 0);
 		for (int l = 0; l < L; l++) place(s, '<', colour());
@@ -217,7 +220,7 @@ int main(int n, char **v) {
 				int r = rnd(R), c = rnd(C);
 				auto pick = [&](auto ok) { int a = -1, k = 0; for (int i = 0; i < R * MC; i++) if (i % MC < C && ok(i / MC, i % MC) && rnd(++k) == 0) a = i; return a; };
 				switch (rnd(7)) {
-				case 0: case 1: if (r) { int z = rnd(10); q.fl[r][c] = z < 3 ? '#' : z < 6 ? '.' : 96 + colour(); } break;
+				case 0: case 1: if (r) { int z = rnd(10); q.fl[r][c] = z < 3 ? '#' : z < 6 ? '.' : pane(); } break;
 				case 2: { int a = pick([&](int r, int c) { return q.wall[r][c] != 0; }); if (a >= 0) q.wall[a / MC][a % MC] = 0; int x = 1 + rnd(C - 2); if (nd) { q.wall[r][x] = colour(); if (r + 1 < R) q.fl[r + 1][x] = '#'; } break; }
 				case 3: case 4: { int a = pick([&](int r, int c) { return q.it[r][c] != ' '; }); if (a < 0) break; char w = q.it[a / MC][a % MC]; int g = q.arg[a / MC][a % MC]; q.it[a / MC][a % MC] = ' '; place(q, w, w == '<' && rnd(3) == 0 ? colour() : g); break; }
 				case 5: { int k = rnd(K); if (rnd(3) == 0) lamp(q, k); else if (rnd(3) == 0) q.n[k] = 2 + rnd(3); else q.stop[k][rnd(4)] = rnd(C - q.wide[k] + 1); break; }

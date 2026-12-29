@@ -231,6 +231,7 @@ func _run() -> void:
 	await frames(180)
 	await walk(o.x + m.PLATE_A.x)
 	await frames(70)
+	check(not m.plate_a_pressed() and m._press_a > 0.2, "the gate's plate gives a little under him, and no more: it waits for his trace")
 	check(not m.take.is_empty() and m.prints.size() > 2, "his footprints keep the walk, with both the places he stood")
 	await walk(o.x + 170.0)
 	check(m.bars == 0.0, "the shutter stands again when he leaves")

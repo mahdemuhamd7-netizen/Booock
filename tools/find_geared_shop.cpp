@@ -2,9 +2,9 @@
 // machine hangs from it by a gear: a lift, that is the floor of its column at the row where it stands, or a shutter,
 // that bars its own edge at the row where it stands. A handle slides the bar one tooth to its side, and each machine
 // that is engaged goes one row up or down, by its gear. If only one of them is at its end the bar jams and nothing
-// moves at all. A clutch takes one machine off the bar or puts it back. A lift can carry a handle or a clutch.
+// moves at all. A lift on a ring (way 2 and 3) has no end: from the top it comes to the bottom. A clutch takes one machine off the bar or puts it back. A lift can carry a handle or a clutch.
 // g++ -O2 -std=c++17 -o find tools/find_geared_shop.cpp
-// find SEED SECONDS COLS LIFTS SHUTTERS HANDLES CLUTCHES NOTES MOST_PULLS      prints the best workshop found
+// find SEED SECONDS COLS LIFTS SHUTTERS HANDLES CLUTCHES NOTES MOST_PULLS [RINGS]      prints the best workshop found
 // find check < workshop
 // As in find_sleeping_street.cpp there are two sets of moves, "sure" and "wide", and a workshop is good when both
 // need as many pulls, and no state the wide ones reach is without a sure way out.
@@ -43,7 +43,7 @@ struct Play {
 	}
 	int slide(int m, int side) const {             // the bar one tooth to a side; jammed, it stays
 		auto a = cfg[m]; bool any = false;
-		for (int k = 0; k < s.K; k++) if (a[MK + k]) { a[k] += side == s.way[k] ? 1 : -1; any = true; if (a[k] < 0 || a[k] >= R) return m; }
+		for (int k = 0; k < s.K; k++) if (a[MK + k]) { a[k] += side == (s.way[k] & 1) ? 1 : -1; any = true; if (s.way[k] > 1) a[k] = (a[k] + R) % R; if (a[k] < 0 || a[k] >= R) return m; }
 		return any ? code(a) : m;
 	}
 	int size() const { return ((R * C) * nm) << s.L; }
@@ -196,14 +196,14 @@ int main(int n, char **v) {
 		report(s); return 0;
 	}
 	rng.seed(atoi(v[1])); double secs = atof(v[2]);
-	int C = atoi(v[3]), nl = atoi(v[4]), K = nl + atoi(v[5]), nh = atoi(v[6]), nc = atoi(v[7]), L = atoi(v[8]), cap = atoi(v[9]);
+	int C = atoi(v[3]), nl = atoi(v[4]), K = nl + atoi(v[5]), nh = atoi(v[6]), nc = atoi(v[7]), L = atoi(v[8]), cap = atoi(v[9]), rings = n > 10 ? atoi(v[10]) : 0;
 	auto t0 = chrono::steady_clock::now(); auto gone = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
 	Shop top; bare(top); top.C = C; top.K = 0; top.L = 0; double tops = -1;
 	auto shaft = [&](const Shop &s, int c) { for (int k = 0; k < s.K; k++) if (!s.shut[k] && s.col[k] == c) return true; return false; };
 	auto place = [&](Shop &s, char k, int arg) { for (int i = 0; i < 40; i++) { int r = rnd(R), c = 1 + rnd(C - 1); if (shaft(s, c) || s.it[r][c] != ' ' || (k == '^' && r == R - 1)) continue; s.it[r][c] = k; s.fl[r][c] = '#'; if (k == '^' && s.fl[r + 1][c] == '.') s.fl[r + 1][c] = '#'; s.arg[r][c] = arg; return; } };
 	auto machine = [&](Shop &s, int k) {
 		for (int i = 0; i < 30; i++) { s.col[k] = 1 + rnd(C - 2); bool ok = true; for (int q = 0; q < s.K; q++) if (q != k && s.shut[q] == s.shut[k] && abs(s.col[q] - s.col[k]) < 2 - s.shut[k]) ok = false; if (ok) break; }
-		s.way[k] = rnd(2); s.at[k] = rnd(R); s.on[k] = nc ? rnd(3) > 0 : 1;
+		s.way[k] = rnd(2) | (k < rings ? 2 : 0); s.at[k] = rnd(R); s.on[k] = nc ? rnd(3) > 0 : 1;
 		if (!s.shut[k]) for (int r = 0; r < R; r++) { s.it[r][s.col[k]] = ' '; if (r) s.fl[r][s.col[k]] = '.'; }
 	};
 	auto score = [&](const Shop &s) -> double {

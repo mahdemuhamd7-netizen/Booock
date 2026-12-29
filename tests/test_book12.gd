@@ -5,8 +5,8 @@ extends SceneTree
 const B := &"wing4_book3"
 const SHOPS := 7
 ## l r: to the next cell. j: a jump across the face of the water. *: a tap. w: a light.
-const WAYS := ["rrrrrrrlll*ljrrrjrrrrr**llllllllllljrrrrrrjlw", "rrrrrrrrrrr**llllllllllljr*rrrrjrjrr**lllllllrrrrrjrrjw", "rrrrr**lljrrrrrr*rr*lllllllljrrrrrr*lllwljrrrrrr**llllllllrlrrrrrrw", "rrrrrrrrrjl**jllllll*rrjrrrr*llljlll*rrrrrrrlllwlll***l*lrrrw", "r*rrjrjrr*rr*ll*rr*ll*rr*llllll**llrrrrrrrrrrjwllll**llllllrrrrrrrw", "rrrrrrrrrlll**rr*ll**rr**rlllllljrrrrrrrrwllllj**rrrwlllllllrrrrrrr*ljlll***rrrl*llllw", "rrrrrrrrr**jlllll*lll*rrrrrrrrj**lllll*lll***rrrrrrrrlllllljrwr**r**rrrlllll*lljwllrw"]
-const POURS := [3, 5, 7, 9, 11, 14, 15]            # how many pours
+const WAYS := ["rrrrrrrlll*ljrrrjrrrrr**llllllllllljrrrrrrjlw", "rrrrrrrrrrr**llllllllllljr*rrrrjrjrr**lllllllrrrrrjrrjw", "rrrrr**lljrrrrrr*rr*lllllllljrrrrrr*lllwljrrrrrr**llllllllrlrrrrrrw", "rrrrrrrrrjl**jllllll*rrjrrrr*llljlll*rrrrrrrlllwlll***l*lrrrw", "rrrrjrr*rjrwlllll**rrrrr*ll*rr*ll*rr*ll*llllj*lrrrrrrrrrrw", "rrrrrrrrrlll**rr*ll**rr**rlllllljrrrrrrrrwllllj**rrrwlllllllrrrrrrr*ljlll***rrrl*llllw", "rrrrrrrrrrrjll*rwll*r*l*r*l*llll*lljrrwrrrr**lllllljrrrrrr*r*l*r*l*lllllr**llrrrrrrjw"]
+const POURS := [3, 5, 7, 9, 10, 14, 16]            # how many pours
 var passed := 0
 var failed := 0
 var PM: Node
@@ -197,6 +197,19 @@ func _rules() -> void:
 	await enter()
 	check(not w.dash_unlocked, "the dash is not for these halls, on a second reading either")
 	PM.abilities.erase("dash")
+	var gates := 0
+	var right := 0
+	for k in SHOPS:                          # each gate on a float, with its basin's water at every height
+		f = shop_of(k)
+		for c: Vector2i in f.floats:
+			gates += 1
+			for l in f.ROWS + 1:
+				f.level[f.floats[c]] = l
+				f._open()
+				await frames(2)
+				right += 1 if f._gates[c].disabled == (l > c.y) else 0
+	check(gates > 1 and right == gates * 5, "a gate on a float is shut while its basin's water stands at its row (%d of %d)" % [right, gates * 5])
+	await enter()
 	f = shop_of(2)                           # leaving while turned puts him on his feet
 	f.level.fill(0)
 	await put(f.global_position + Vector2(f.LEFT + 60.0, -30.0))

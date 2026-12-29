@@ -2,7 +2,7 @@ class_name NamesHall
 extends SideRoom
 ## A hall of the field of names. Each niche keeps an owner, the thing that is theirs and their voice; their names
 ## stand on the shelf at the start. The record on the wall says in pictures how things stood; from it every name
-## goes back to its owner, one way only (tools/find_names.py). Nothing says which name is wrong.
+## goes back to its owner, one way only (tools/find_records.py). Nothing says which name is wrong.
 
 const SIGNS := [                 ## the names: signs of no language, each its own shape and ink
 	[[Vector2(0, -0.9), Vector2(0, 0.9)], [Vector2(-0.7, 0), Vector2(-0.5, -0.5), Vector2(0, -0.7), Vector2(0.5, -0.5), Vector2(0.7, 0), Vector2(0.5, 0.5), Vector2(0, 0.7), Vector2(-0.5, 0.5), Vector2(-0.7, 0)]],

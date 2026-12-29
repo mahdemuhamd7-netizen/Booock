@@ -3,7 +3,7 @@
 // falls up and stands under them. A tap pours one row of water from one basin into another, never making or losing any,
 // and what he stands in may change under him. Lights are lit by hand, some from a floor and some from under one.
 // g++ -O2 -std=c++17 -o find tools/find_turned_sea.cpp
-// find SEED SECONDS BASINS TAPS LIGHTS WALLS MOST_POURS      prints the best harbour found
+// find SEED SECONDS BASINS TAPS LIGHTS WALLS MOST_POURS [FLOATS]      prints the best harbour found
 // find check < harbour
 // "Sure" moves are those anyone can make; "wide" ones all that a skilled player might, steering in the air and at the
 // face of the water. A harbour is good when both need as many pours, and no state the wide ones reach is shut in.
@@ -15,7 +15,7 @@ int rnd(int n) { return rng() % n; }
 struct Sea {
 	int Z = 2, L = 1;
 	char fl[R + 1][C];                     // '#' a floor under row r (row 0 lies on the ground, R is the sea's bed)
-	char wall[R][C];                       // at the right edge of the column
+	char wall[R][C];                       // at the right edge of the column: 1 a wall, 2 + z a gate on a float, shut while basin z has water at its row
 	char it[R][C];                         // ' ', 't' tap, '*' light
 	int side[R][C], a[R][C], b[R][C];      // 0 on the floor, 1 under the ceiling; a tap pours from a into b
 	int at[MZ];                            // the lowest row with water in it, R for none
@@ -31,7 +31,7 @@ struct Play {
 	bool wet(int r, int c, int m) const { return r >= lv[m][c / W]; }
 	int size() const { return R * C * nm << s.L; }
 	int id(int r, int c, int m, int w) const { return ((r * C + c) * nm + m) << s.L | w; }
-	bool shut(int r, int c, int d) const { int x = min(c, c + d); return x < 0 || x + 1 >= C || s.wall[r][x]; }
+	bool shut(int r, int c, int d, int m) const { int x = min(c, c + d); return x < 0 || x + 1 >= C || s.wall[r][x] == 1 || (s.wall[r][x] > 1 && r >= lv[m][s.wall[r][x] - 2]); }
 	int settle(int r, int c, int m) const {
 		if (wet(r, c, m)) while (s.fl[r + 1][c] != '#') r++; else while (s.fl[r][c] != '#') r--;
 		return r;
@@ -43,7 +43,7 @@ struct Play {
 		for (size_t i = 0; i < q.size(); i++) {
 			auto [y, x, b] = q[i]; bool u = wet(y, x, m);
 			out.push_back({id(settle(y, x, m), x, m, w), mv, noisy});
-			for (int d : {-1, 1}) if (b > 0 && !shut(y, x, d)) add(y, x + d, wet(y, x + d, m) != u ? 2 : b - 1);
+			for (int d : {-1, 1}) if (b > 0 && !shut(y, x, d, m)) add(y, x + d, wet(y, x + d, m) != u ? 2 : b - 1);
 			if (u && s.fl[y + 1][x] != '#') add(y + 1, x, b + 1);
 			if (!u && s.fl[y][x] != '#') add(y - 1, x, b + 1);
 			if (jump && y == r) {
@@ -54,7 +54,7 @@ struct Play {
 	}
 	void go(int st, bool wide, vector<To> &out) const {
 		out.clear(); int w = st & ((1 << s.L) - 1), x = st >> s.L, m = x % nm, c = x / nm % C, r = x / nm / C; bool u = wet(r, c, m);
-		for (int d : {-1, 1}) if (!shut(r, c, d)) out.push_back({id(settle(r, c + d, m), c + d, m, w), d < 0 ? 'l' : 'r', 0});
+		for (int d : {-1, 1}) if (!shut(r, c, d, m)) out.push_back({id(settle(r, c + d, m), c + d, m, w), d < 0 ? 'l' : 'r', 0});
 		if (!u && r + 1 < R && s.fl[r + 1][c] != '#' && wet(r + 1, c, m)) out.push_back({id(settle(r + 1, c, m), c, m, w), 'j', 0});
 		if (u && r > 0 && s.fl[r][c] != '#' && !wet(r - 1, c, m)) out.push_back({id(settle(r - 1, c, m), c, m, w), 'j', 0});
 		if (wide) air(r, c, m, w, 2, true, 'x', 0, out);
@@ -119,7 +119,8 @@ void print(const Sea &s) {
 	printf("levels"); for (int z = 0; z < s.Z; z++) printf(" %d", s.at[z]); printf("\n");
 	for (int r = R - 1; r > 0; r--) { printf("row "); for (int c = 0; c < C; c++) putchar(s.fl[r][c]); printf("\n"); }
 	for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) {
-		if (s.wall[r][c]) printf("wall %d %d\n", r, c);
+		if (s.wall[r][c] == 1) printf("wall %d %d\n", r, c);
+		if (s.wall[r][c] > 1) printf("float %d %d %d\n", r, c, s.wall[r][c] - 2);
 		if (s.it[r][c] == 't') printf("tap %d %d %d %d %d\n", r, c, s.side[r][c], s.a[r][c], s.b[r][c]);
 		if (s.it[r][c] == '*') printf("light %d %d %d\n", r, c, s.side[r][c]);
 	}
@@ -134,12 +135,12 @@ int main(int n, char **v) {
 			int r, c;
 			if (k == "levels") { s.Z = 0; while (i >> s.at[s.Z]) s.Z++; }
 			else if (k == "row") { string x; i >> x; for (int c = 0; c < C; c++) s.fl[row][c] = x[c]; row--; }
-			else { i >> r >> c; if (k == "wall") s.wall[r][c] = 1; else { i >> s.side[r][c]; s.it[r][c] = k == "tap" ? 't' : '*'; if (k == "tap") i >> s.a[r][c] >> s.b[r][c]; else s.L++; } }
+			else { i >> r >> c; if (k == "wall") s.wall[r][c] = 1; else if (k == "float") { int z; i >> z; s.wall[r][c] = 2 + z; } else { i >> s.side[r][c]; s.it[r][c] = k == "tap" ? 't' : '*'; if (k == "tap") i >> s.a[r][c] >> s.b[r][c]; else s.L++; } }
 		}
 		if (!sound(s)) puts("# not sound");
 		report(s); return 0;
 	}
-	rng.seed(atoi(v[1])); double secs = atof(v[2]); int Z = atoi(v[3]), nt = atoi(v[4]), L = atoi(v[5]), nw = atoi(v[6]), cap = atoi(v[7]);
+	rng.seed(atoi(v[1])); double secs = atof(v[2]); int Z = atoi(v[3]), nt = atoi(v[4]), L = atoi(v[5]), nw = atoi(v[6]), cap = atoi(v[7]); bool floats = n > 8;
 	auto t0 = chrono::steady_clock::now(); auto gone = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
 	double tops = -1; Sea top = s;
 	auto place = [&](Sea &s, char k, int a, int b) { for (int i = 0; i < 40; i++) { int r = rnd(R), c = 1 + rnd(C - 1); if (s.it[r][c] != ' ') continue; s.it[r][c] = k; s.side[r][c] = rnd(2); s.a[r][c] = a; s.b[r][c] = b; s.fl[r + s.side[r][c]][c] = '#'; return; } };
@@ -151,7 +152,9 @@ int main(int n, char **v) {
 		double x = min(f, cap) * 10 + min(a % 200, 60) * 0.1 - max(0, f - cap) * 10;
 		if (b < 0) return x * 0.3;
 		if (b / 200 != f) return x * 0.5;
-		x = max(1.0, x + worth(s)); return x > tops - 25 && p.dead() ? x * 0.7 : x;
+		x = max(1.0, x + worth(s)); if (x < tops - 25) return x;
+		if (floats) for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) if (s.wall[r][c] > 1) { Sea q = s; q.wall[r][c] = 0; if (Play(q).best(false) / 200 != f) x += 14; }      // a gate that, taken away, changes the answer
+		return p.dead() ? x * 0.7 : x;
 	};
 	while (gone() < secs) {
 		Sea s; bare(s); s.Z = Z; s.L = L;
@@ -159,7 +162,7 @@ int main(int n, char **v) {
 		for (int z = 0; z < Z; z++) s.at[z] = rnd(R + 1);
 		for (int i = 0; i < nt; i++) { int a, b; two(a, b); place(s, 't', a, b); }
 		for (int i = 0; i < L; i++) place(s, '*', 0, 0);
-		for (int i = 0; i < nw; i++) s.wall[rnd(R)][rnd(C - 1)] = 1;
+		for (int i = 0; i < nw; i++) s.wall[rnd(R)][rnd(C - 1)] = floats ? 2 + rnd(Z) : 1;
 		double now = score(s); int still = 0;
 		while (still < 2500 && gone() < secs) {
 			Sea q = s;
@@ -170,7 +173,7 @@ int main(int n, char **v) {
 				case 0: case 1: if (r) q.fl[r][c] = q.fl[r][c] == '#' ? '.' : '#'; break;
 				case 2: case 3: { int a = pick([&](int r, int c) { return q.it[r][c] != ' '; }); if (a < 0) break; int y = a / C, x = a % C; char k = q.it[y][x]; q.it[y][x] = ' '; place(q, k, q.a[y][x], q.b[y][x]); break; }
 				case 4: { int a = pick([&](int r, int c) { return q.it[r][c] == 't'; }); if (a >= 0) two(q.a[a / C][a % C], q.b[a / C][a % C]); break; }
-				case 5: { int a = pick([&](int r, int c) { return q.wall[r][c] != 0; }); if (a >= 0) q.wall[a / C][a % C] = 0; if (nw) q.wall[r][rnd(C - 1)] = 1; break; }
+				case 5: { int a = pick([&](int r, int c) { return q.wall[r][c] != 0; }); if (a >= 0) q.wall[a / C][a % C] = 0; if (nw) q.wall[r][rnd(C - 1)] = floats ? 2 + rnd(Z) : 1; break; }
 				case 6: q.at[rnd(Z)] = rnd(R + 1); break;
 				}
 			}

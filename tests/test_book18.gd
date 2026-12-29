@@ -5,7 +5,7 @@ extends SceneTree
 const B := &"wing6_book3"
 const SHOPS := 8
 ## l r: to the next cell. L R: a hop up to it. u: up by a jump. d: down through the floor. + and a digit: that seed planted. -: the seed taken up. *: on a bud.
-const WAYS := ["rrrrr+0r+1ll*lllLR*", "rrr+2rrrr+0llllL*rrrrrrrRLRu*", "+3rr+0rrrrrrRLLL+1ll*lll*rrrrrrrrR*", "+0rrr+4rrrrrr+3r*llllll*lllLRL*", "rrrrrrrrrr+5LRR+4Lll+3rr-+0llll*ll*lll*", "rrrrR+0rrrR+1l+6ll*rrRRRu*lllllllllLLu*", "rrrrrrrrr+7rRLuL+3r+0ld-+4l*ll*l*ll*", "rrrrrrrrrrr+5lllllll+7rrrrrRRuu+3d-+4ll*lllllll*l*rRuR*"]
+const WAYS := ["rrrrr+0r+1ll*lllLR*", "rrr+2rrrr+0llllL*rrrrrrrRLRu*", "+3rr+0rrrrrrRLLL+1ll*lll*rrrrrrrrR*", "rr+1rrrrrrrRLR+3llllllll-+0L+4rrrr*r*rrrrr*", "rrrrrrrrrr+5LRR+4Lll+3rr-+0llll*ll*lll*", "rrrr+5l+1rrrrrr+6lll*llllLLuu*", "rrrrrrrrr+7rRLuL+3r+0ld-+4l*ll*l*ll*", "rrrrrrrrrrr+5lllllll+7rrrrrRRuu+3d-+4ll*lllllll*l*rRuR*"]
 const SEVEN := [0, 1, 1, 1, 2, 0, 1]            # the pan of each shard
 const TEN := [0, 1, 2, 1, 2, 2, 0, 1, 1, 2]
 var passed := 0

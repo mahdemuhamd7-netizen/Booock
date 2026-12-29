@@ -2,6 +2,7 @@ class_name SeaHarbour
 extends SideRoom
 ## A harbour under the turned sea. The sea hangs over it, cut in basins side by side, each filled from the top down to
 ## its own level. In the air he falls down and stands on floors; in the water he falls up and stands under them.
+## A gate on a float is shut while its own basin has water at the gate's row, whichever basin it stands in.
 ## A tap pours one row of water from one basin into another, and what he stands in may change round him. The way
 ## opens once every light burns (tools/find_turned_sea.cpp).
 
@@ -26,6 +27,9 @@ var level: Array[int] = []              ## by basin: the lowest row with water i
 var boards: Array = []                  ## by row: # a floor
 var things := {}                        ## by cell: [what, under the ceiling, from, into]
 var walls := {}
+var floats := {}                        ## by the cell on its left: the basin its float lies in
+var _gates := {}
+var _lift := {}                         ## how far each is seen drawn aside
 var lit := {}
 var cell := OUT                         ## (column, row) he stands in
 var gate_x := 0.0
@@ -48,6 +52,7 @@ func _build() -> void:
 					level.append(int(q))
 			"row": boards.insert(1, w[1])
 			"wall": walls[Vector2i(int(w[2]), int(w[1]))] = true
+			"float": floats[Vector2i(int(w[2]), int(w[1]))] = int(w[3])
 			_: things[Vector2i(int(w[2]), int(w[1]))] = [w[0], w[3] == "1", int(w[4]) if w.size() > 4 else 0, int(w[5]) if w.size() > 5 else 0]
 	for l in level:
 		_face.append(face(l))
@@ -64,6 +69,9 @@ func _build() -> void:
 	box(_body(), Rect2(LEFT, BED - 400, cols * CELL, 400 + THICK))
 	for c: Vector2i in walls:
 		box(_body(), Rect2(LEFT + (c.x + 1) * CELL - 5, -ROW * (c.y + 1), 10, ROW))
+	for c: Vector2i in floats:
+		_gates[c] = box(_body(), Rect2(LEFT + (c.x + 1) * CELL - 5, -ROW * (c.y + 1), 10, ROW))
+		_lift[c] = 0.0 if barred(c) else 1.0
 	for c: Vector2i in things:
 		var t: Array = things[c]
 		_spots[c] = spot(foot(c, t[1]), "افتح الصنبور" if t[0] == "tap" else "أوقد الضوء", func(): pour(c) if t[0] == "tap" else _light(c), 36.0)
@@ -102,6 +110,9 @@ func basin(x: float) -> int:
 func wet(p: Vector2) -> bool:
 	return p.x > LEFT and p.x < gate_x and p.y > BED and p.y < face(level[basin(p.x)])
 
+func barred(c: Vector2i) -> bool:
+	return not is_solved() and level[floats[c]] <= c.y
+
 func settle() -> void:
 	level.fill(ROWS)
 	for c: Vector2i in things:
@@ -113,6 +124,8 @@ func _open() -> void:
 		f.set_deferred("one_way_collision", is_solved())
 	for f in _rungs:
 		f.set_deferred("disabled", not is_solved())
+	for c: Vector2i in _gates:
+		_gates[c].set_deferred("disabled", not barred(c))
 	_gate.set_deferred("disabled", is_solved())
 
 func pour(c: Vector2i) -> void:
@@ -124,6 +137,7 @@ func pour(c: Vector2i) -> void:
 		return
 	level[a] += 1
 	level[b] -= 1
+	_open()
 	Sound.play(&"ink", world.wanderer.global_position, 0.1)
 
 func _light(c: Vector2i) -> void:
@@ -141,6 +155,8 @@ func _tick(delta: float) -> void:
 	_dry = maxf(0.0, _dry - delta * 3.0)
 	for z in level.size():
 		_face[z] = move_toward(_face[z], face(level[z]), delta * maxf(420.0, absf(face(level[z]) - _face[z]) * 5.0))
+	for c: Vector2i in floats:
+		_lift[c] = move_toward(_lift[c], 0.0 if barred(c) else 1.0, delta * 5.0)
 	var w := world.wanderer
 	if not _inside:
 		if cell != OUT:
@@ -180,11 +196,34 @@ func _draw() -> void:
 		_mark(z, Vector2(LEFT + (z + 0.5) * cols * CELL / level.size(), BED - 14), 9.0)
 	for c: Vector2i in walls:
 		Painted.slab(self, Rect2(LEFT + (c.x + 1) * CELL - 6, -ROW * (c.y + 1) + (THICK if boards_over(c) else 0.0), 12, ROW - (THICK if boards_over(c) else 0.0)), Color(0.86, 0.62, 0.56))
+	for c: Vector2i in floats:
+		_float(c)
 	for c: Vector2i in things:
 		_thing(c)
 	Painted.slab(self, Rect2(LEFT - 20, -800, 20, 800 - ROW - 4), Color(0.62, 0.46, 0.46))
 	var up := 800.0 * (1.0 - joined)
 	Painted.slab(self, Rect2(gate_x, -up, 20, up), Color(0.62, 0.46, 0.46))
+
+## a gate on a float: slats of its basin's own colour, a ball riding on that basin's water, and its mark on both
+func _float(c: Vector2i) -> void:
+	var z: int = floats[c]
+	var hue: Color = Sleepers.HUES[z]
+	var top := -ROW * (c.y + 1) + THICK
+	var r := Rect2(LEFT + (c.x + 1) * CELL - 7, top, 14, ROW - THICK)
+	var h: float = r.size.y * (1.0 - _lift[c])
+	for s: float in [r.position.x, r.end.x]:
+		draw_line(Vector2(s, top), Vector2(s, r.end.y), Color(hue.lightened(0.3), 0.7), 1.5)
+	if h > 3.0:
+		draw_rect(Rect2(r.position, Vector2(14, h)), hue.darkened(0.2))
+		for y in range(8, int(h), 14):
+			draw_line(r.position + Vector2(0, y), r.position + Vector2(14, y), INK, 2.0)
+		draw_rect(Rect2(r.position, Vector2(14, h)), INK, false, 2.0)
+	_mark(z, Vector2(r.position.x + 7, top + 40), 6.5)
+	var b := Vector2(LEFT + (z + 0.5) * cols * CELL / level.size() + 26, _face[z] + 3.0 * sin(_t * 2.0))
+	draw_line(Vector2(b.x, BED + THICK), b, Color(INK, 0.55), 1.5)
+	draw_circle(b, 10.0, INK)
+	draw_circle(b, 8.0, hue.lightened(0.15))
+	draw_line(b + Vector2(-8, 0), b + Vector2(8, 0), Sleepers.PALE, 3.0)
 
 func boards_over(c: Vector2i) -> bool:
 	return c.y + 1 >= ROWS or boards[c.y + 1][c.x] == "#"

@@ -5,8 +5,8 @@ extends SceneTree
 const B := &"wing4_book2"
 const SHOPS := 7
 ## l r: to the next cell. L R: over one. u: up by the step. d: down through the board. j: a hop. *: use. w: read.
-const WAYS := ["rRRurRrR*llLLLL**rRrRrRrw", "RRRRR**lLLLL**rRRrw", "rRR*RRR*LLL*LLuRrRRRruLL**LLLuRrRRRruLl*lRR**LLLLLuRrRRRruLLLlLwlw", "ruRrRrRR*lLuLl**LlwrrrRRR*lLLLL**luRrRRRr*d*lLuLl**RRrw", "rRul**RRRr*lL**Rr*lLLL*RdRRR*ruL*llLLul*RRrrR*rulLLl*rRrRwLlLLLlw", "rR*RRRuLlLwLl*lR*RwrRRul*R*llLLL**r*RRRuLlLLl*d**rRRRR*LLLL*rRRRur*L*lLLLw", "rRRRRR*LLLLul*rR**Ll*rr*rRRR**lL*LLL*RR**LlLwr*rrrRRR**LLLLul*rrR**rwrRrw"]
-const PULLS := [3, 4, 8, 10, 12, 15, 18]            # how many pulls
+const WAYS := ["rRRurRrR*llLLLL**rRrRrRrw", "RRRRR**lLLLL**rRRrw", "rRR*RRR*LLL*LLuRrRRRruLL**LLLuRrRRRruLl*lRR**LLLLLuRrRRRruLLLlLwlw", "ruRrRrRR*lLuLl**LlwrrrRRR*lLLLL**luRrRRRr*d*lLuLl**RRrw", "ru*dRRR*LLLu*rRRR**Lur*L*llLu*lRRRRRwr*LLLLLu*rRRR*Lur*RRw", "rR*RRRuLlLwLl*lR*RwrRRul*R*llLLL**r*RRRuLlLLl*d**rRRRR*LLLL*rRRRur*L*lLLLw", "rRRRRuRwL*dLLLuL*R*L*rrRRRu*dLLLuL*RR*r*rR*llLLuL*R*L*RR*r*dwRr*dLLLuL*rrRRRu*llLLuL*RR*rRw"]
+const PULLS := [3, 4, 8, 10, 12, 15, 19]            # how many pulls
 var passed := 0
 var failed := 0
 var PM: Node
@@ -92,6 +92,8 @@ func down() -> void:
 ## one move of a way, from the middle of a cell to the middle of the next
 func move(f: Node2D, m: String) -> void:
 	var x: float = f.global_position.x + f.LEFT + (floorf((w.global_position.x - f.global_position.x - f.LEFT) / f.CELL) + 0.5) * f.CELL
+	if f.cell.y < 0 and m in "lrLR":     # a hop that ended on a step: the finder's moves are from the floor under it
+		await down()
 	match m:
 		"l": await walk(x - f.CELL)
 		"r": await walk(x + f.CELL)
@@ -192,15 +194,15 @@ func _rules() -> void:
 			f._bar_them()
 			for i in 3:
 				f.pull(f.way[m])
-				await frames(50)
-				var row: int = mini(i + 1, 2)
+				await frames(80 if f.ring[m] and i == 2 else 50)
+				var row: int = (i + 1) % 3 if f.ring[m] else mini(i + 1, 2)
 				right += 1 if f.stand[m] == row else 0
 				jammed += 1 if f._stuck.has(m) else 0
 				if f._lifts.has(m):
 					carried += 1 if f.cell == Vector2i(f.col[m], row) and not w.frozen else 0
 				else:
 					right += 0 if f._bars[m][row].disabled else 1
-	check(right > 40 and jammed == right_machines(), "each goes up a row at a time, and at its end the bar jams")
+	check(right > 40 and jammed == right_machines(), "each goes up a row at a time, and at its end the bar jams; a ring has no end")
 	check(carried == lifts() * 3, "and a lift carries him (%d)" % carried)
 	f = shop_of(3)
 	f.on.fill(true)
@@ -213,7 +215,7 @@ func _rules() -> void:
 	await enter()
 
 func right_machines() -> int:
-	return range(SHOPS).reduce(func(a, k): return a + shop_of(k).kind.size(), 0)
+	return range(SHOPS).reduce(func(a, k): return a + shop_of(k).ring.count(false), 0)
 
 func lifts() -> int:
 	return range(SHOPS).reduce(func(a, k): return a + shop_of(k)._lifts.size(), 0)

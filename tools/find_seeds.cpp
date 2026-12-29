@@ -7,12 +7,13 @@
 // the moon on it: no ledge anywhere over it. Buds shut again whenever a seed is planted or taken up, so all are to be touched under one
 // order of laws. Kept: rooms that few orders open, and that take the most planting to come to. BASE: laws already on the room, which
 // cannot be taken up nor planted again (the Keeper's).
+// SPARE=1 allows rooms the skilled can open without the newest seed, though not with fewer.
 // Usage: find_seeds SEED SECONDS SEEDS BEDS BUDS MOST [BASE]   |   find_seeds check < room
 #include <bits/stdc++.h>
 using namespace std;
 typedef unsigned long long U; const int R = 5, C = 12; const U ALL = ((1ull << (R * C)) - 1) & ~((1ull << C) - 1);
 mt19937 rng; int rnd(int n) { return rng() % n; } int bit(int r, int c) { return r * C + c; }
-struct Room { U m = 0; vector<int> beds, buds; string base, seeds; };      // laws as '0'..'7'
+struct Room { U m = 0; vector<int> beds, buds; string base, seeds; int leaks = 0; };      // laws as '0'..'7'
 U law(int k, U m, U before) {
 	U o = 0; auto each = [&](auto f) { for (int r = 1; r < R; r++) for (int c = 0; c < C; c++) if (m >> bit(r, c) & 1) f(r, c); };
 	switch (k) { case 0: each([&](int r, int c) { o |= 1ull << bit(r, C - 1 - c); }); break; case 1: each([&](int r, int c) { o |= 1ull << bit(R - r, c); }); break;
@@ -75,19 +76,27 @@ int main(int n, char **v) {
 	auto strip = [&] { U m = 0; int r = 1 + rnd(R - 1), c = rnd(C), w = 1 + rnd(3); for (int x = c; x < min(C, c + w); x++) m |= 1ull << bit(r, x); return m; };
 	// buds for a room: those of its cells that are to be reached, and are in the light, under one full order and as few others as can be
 	auto bloom = [&](Room &g) {
-		U own = (1ull << C) - 1; for (int b : g.beds) own |= 1ull << b; vector<string> all; vector<U> can; function<void(string)> f = [&](string l) { all.push_back(l); if ((int)l.size() < beds) for (char k : g.seeds) if (l.find(k) == string::npos) f(l + k); }; f("");
-		for (auto &l : all) { U on = told(g, l) | own, seen = 1; vector<int> q{0}; vector<pair<int, char>> to; for (size_t i = 0; i < q.size(); i++) { go(on, q[i], false, to); for (auto &t : to) if (!(seen >> t.first & 1)) seen |= 1ull << t.first, q.push_back(t.first); } U ok = 0; for (int b = 0; b < R * C; b++) if ((seen >> b & 1) && !(own >> b & 1 && b >= C) && lit(on, b)) ok |= 1ull << b; can.push_back(ok); }
-		int least = 1e9; vector<int> best; for (int t = 0; t < 14; t++) { int h; do h = rnd(all.size()); while ((int)all[h].size() < beds); vector<int> have; vector<char> in(all.size(), 1); int n = all.size();
-			for (int k = 0; k < buds; k++) { int bb = -1, bn = 1e9; for (int b = 1; b < R * C; b++) if (can[h] >> b & 1) { bool ok = true; for (int o : have) if (o % C == b % C) ok = false; for (int o : g.beds) if (o == b || (o % C == b % C && o > b)) ok = false; if (!ok) continue; int m = 0; for (size_t i = 0; i < all.size(); i++) m += in[i] && (can[i] >> b & 1); m = m * 8 + rnd(8); if (m < bn) bn = m, bb = b; } if (bb < 0) break; have.push_back(bb); n = 0; for (size_t i = 0; i < all.size(); i++) n += in[i] = in[i] && (can[i] >> bb & 1); }
-			if ((int)have.size() == buds && n < least) least = n, best = have; } g.buds = best; return !best.empty(); };
+		U own = (1ull << C) - 1; for (int b : g.beds) own |= 1ull << b; vector<string> all; vector<U> can, may; vector<int> dear; function<void(string)> f = [&](string l) { all.push_back(l); if ((int)l.size() < beds) for (char k : g.seeds) if (l.find(k) == string::npos) f(l + k); }; f("");
+		// can: what anyone reaches; may: what the skilled do. An order without the newest seed must leave a bud shut
+		for (auto &l : all) for (bool wide : {false, true}) { U on = told(g, l) | own, seen = 1; vector<int> q{0}; vector<pair<int, char>> to; for (size_t i = 0; i < q.size(); i++) { go(on, q[i], wide, to); for (auto &t : to) if (!(seen >> t.first & 1)) seen |= 1ull << t.first, q.push_back(t.first); } U ok = 0; for (int b = 0; b < R * C; b++) if ((seen >> b & 1) && !(own >> b & 1 && b >= C) && lit(on, b)) ok |= 1ull << b; (wide ? may : can).push_back(ok); if (wide) dear.push_back((l.find(g.seeds.back()) == string::npos && !getenv("SPARE") ? 5 : 1) * ((int)l.size() < beds ? 3 : 1)); }
+		int least = 1e9; vector<int> best; for (int t = 0; t < 14; t++) { int h; do h = rnd(all.size()); while ((int)all[h].size() < beds || all[h].find(g.seeds.back()) == string::npos); vector<int> have; vector<char> in(all.size(), 1); int n = all.size();
+			for (int k = 0; k < buds; k++) { int bb = -1, bn = 1e9; for (int b = 1; b < R * C; b++) if (can[h] >> b & 1) { bool ok = true; for (int o : have) if (o % C == b % C) ok = false; for (int o : g.beds) if (o == b || (o % C == b % C && o > b)) ok = false; if (!ok) continue; int m = 0; for (size_t i = 0; i < all.size(); i++) m += in[i] && (may[i] >> b & 1) ? dear[i] : 0; m = m * 8 + rnd(8); if (m < bn) bn = m, bb = b; } if (bb < 0) break; have.push_back(bb); n = 0; for (size_t i = 0; i < all.size(); i++) if ((in[i] = in[i] && (may[i] >> bb & 1))) n += dear[i]; }
+			for (size_t i = 0; i < all.size(); i++) if (in[i] && dear[i] > 1) n += 50;      // open with a seed to spare, or without the one the room is named for
+			if ((int)have.size() == buds && n < least) least = n, best = have; } g.buds = best; if (best.empty()) return false;
+		Solver w(g, true); int B = g.beds.size(), full = (1 << g.buds.size()) - 1;      // and once more with the buds' own ledges, that one can hop from
+		g.leaks = 0; for (size_t i = 0; i < all.size(); i++) if (dear[i] > 1) { bool open = int(w.spots(all[i], 0) >> B) == full; for (int b : g.beds) open |= int(w.spots(all[i], b) >> B) == full; g.leaks += open; }
+		return true; };
 	auto fresh = [&] { Room g; do { g = Room(); g.seeds = seeds; g.base = base; for (int k = 0; k < 6; k++) g.m |= strip(); for (int k = 0; k < beds; k++) g.beds.push_back(k ? rnd(R * C) : rnd(C)); } while (!bloom(g)); return g; };
-	Room best = fresh(); double top = -9;
+	// no shortcut for the skilled, and the newest seed, that the room is named for, cannot be spared
+	auto rate = [&](const Room &g) { double w = worth(g, most) - (g.leaks ? 20 + 5 * min(g.leaks, 12) : 0); int a = Solver(g, false).solve(nullptr, 400000); if (a < 1) return w; Room old = g; old.seeds.pop_back();
+		int b = Solver(old, true).solve(nullptr, 400000); if (b >= 0 && b <= a - (getenv("SPARE") != nullptr)) w -= 25; if (a != Solver(g, true).solve(nullptr, 400000)) w -= 25; return w; };
+	Room best = fresh(); double top = -99;
 	while (gone() < secs) {
-		Room a = fresh(); double s = worth(a, most), t1 = gone(), len = secs / 4;
+		Room a = fresh(); double s = rate(a), t1 = gone(), len = secs / 4;
 		while (gone() < min(secs, t1 + len)) {
 			Room b = a; for (int k = 1 + rnd(2); k--;) { int q = rnd(10); if (q < 3) { auto &x = b.beds[rnd(beds)]; x = rnd(2) ? rnd(R * C) : x + (rnd(2) ? 1 : -1); } else if (q < 5) b.m ^= strip(); else b.m ^= 1ull << bit(1 + rnd(R - 1), rnd(C)); }
 			bool in = true; for (int x : b.beds) in &= x >= 0 && x < R * C; if (!in || !bloom(b)) continue;
-			double w = worth(b, most), T = 8.0 * (1 - (gone() - t1) / len) + 0.05; if (w >= s || exp((w - s) / T) * 1000 > rnd(1000)) a = b, s = w; if (s > top) top = s, best = a;
+			double w = rate(b), T = 8.0 * (1 - (gone() - t1) / len) + 0.05; if (w >= s || exp((w - s) / T) * 1000 > rnd(1000)) a = b, s = w; if (s > top) top = s, best = a;
 		}
 	}
 	print(best);

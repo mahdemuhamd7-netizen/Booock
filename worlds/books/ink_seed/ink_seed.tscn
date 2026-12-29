@@ -101,16 +101,16 @@ key = "seed_wheel"
 title = "ثلاث خطوات"
 length = 1510.0
 topics = PackedStringArray()
-map = "row ##..........
-row ..##........
-row ..#####....#
-row ..##........
-bed 0 0
-bed 0 3
-bed 0 9
-bud 3 0
-bud 0 4
-bud 0 10
+map = "row .....#....#.
+row ..#......###
+row ............
+row .....#...###
+bed 0 2
+bed 3 10
+bed 1 1
+bud 0 5
+bud 0 6
+bud 0 11
 seeds 01234"
 gives = 5
 
@@ -141,15 +141,14 @@ key = "seed_yesterday"
 title = "كما كانت بالأمس"
 length = 1510.0
 topics = PackedStringArray()
-map = "row ......#.###.
-row ........#..#
-row ##.......#..
-row ###.......#.
-bed 1 5
-bed 1 9
-bed 1 8
-bud 3 0
-bud 4 11
+map = "row #####.......
+row ............
+row ............
+row #......####.
+bed 0 4
+bed 0 3
+bed 0 9
+bud 4 0
 bud 0 6
 seeds 0123456"
 gives = 7

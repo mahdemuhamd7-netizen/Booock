@@ -11,7 +11,9 @@ extends Node2D
 ## So his trace has two errands in one walk: stand there while the crate goes by, then go back and hold the
 ## gate's plate. It stands wherever he stood, for as long as he stood; the last place he stood is where it
 ## stays. Two walks will not do it: each walk sent back begins yesterday anew, and the crate falls again.
-## The light plates take a person, or his trace; the heavy one only the crate that stood on it yesterday.
+## The gate wants yesterday's weight on both its plates: his trace on the light one, on the heavy one the crate that
+## stood there. The plate of the shutter takes a person too. (Were he enough for the gate, he could hold it himself,
+## stop time and run through while it hangs open, and his trace would have nothing to do.)
 
 signal solved
 
@@ -73,7 +75,8 @@ var _gate: CollisionShape2D
 var bars := 0.0                  # the shutter, 1 sunk
 var _sliding := false            # the crate, turned back, sliding into the pit again
 var _shutter: CollisionShape2D
-var _press_b := 0.0              # how far the heavy plate gives under him (it does not go down for a person)
+var _press_a := 0.0              # how far the gate's plates give under him (they do not go down for a person)
+var _press_b := 0.0
 var _t := 0.0
 
 func _ready() -> void:
@@ -178,7 +181,7 @@ func _drop() -> void:
 	_place_crate()
 
 func plate_a_pressed() -> bool:
-	return _held(PLATE_A)
+	return _trace_on(PLATE_A)
 
 func plate_c_pressed() -> bool:
 	return _held(PLATE_C)
@@ -189,6 +192,9 @@ func _held(p: Vector2) -> bool:
 	var l := w.global_position - global_position
 	if absf(l.x - p.x) < PLATE_W and absf(l.y) < 6.0 and w.is_on_floor():
 		return true
+	return _trace_on(p)
+
+func _trace_on(p: Vector2) -> bool:
 	return echo_t >= 0.0 and absf(echo_at().x - p.x) < PLATE_W and absf(echo_at().y) < 6.0
 
 ## only the crate is heavy enough for this one
@@ -247,6 +253,8 @@ func _physics_process(delta: float) -> void:
 		_place_crate()
 	var on_b := absf(l.x - PLATE_B.x) < PLATE_W and absf(l.y) < 6.0 and w.is_on_floor()
 	_press_b = move_toward(_press_b, 1.0 if plate_b_pressed() else (0.35 if on_b else 0.0), delta * 4.0)
+	var on_a := absf(l.x - PLATE_A.x) < PLATE_W and absf(l.y) < 6.0 and w.is_on_floor()
+	_press_a = move_toward(_press_a, 1.0 if plate_a_pressed() else (0.35 if on_a else 0.0), delta * 4.0)
 	# the gate rises while both plates are down, and stays risen once he is through
 	var open := is_solved() or (plate_a_pressed() and plate_b_pressed())
 	if runs:
@@ -394,7 +402,11 @@ func _draw() -> void:
 	for x in [PIT_X.x, PIT_X.y]:
 		Painted.beam(self, Rect2(x - 4, -2, 8, PIT_DEPTH + 2), WOOD.darkened(0.35))
 	# the two plates: the light one, and the heavy one with the trace of the crate that stood on it
-	_plate(PLATE_A, 1.0 if plate_a_pressed() else 0.0, false)
+	_plate(PLATE_A, _press_a, false)
+	for s: float in [-9.0, 9.0]:          # two feet of dust over it: it waits for a trace
+		draw_set_transform(PLATE_A + Vector2(s, -13.0 - s * 0.15 - 2.0 * sin(_t * 1.8)), 0.0, Vector2(1.0, 0.45))
+		draw_circle(Vector2.ZERO, 6.5, Color(TRACE, 0.75))
+	draw_set_transform(Vector2.ZERO)
 	_plate(PLATE_C, 1.0 if plate_c_pressed() else 0.0, false)
 	# the shutter in the crate's way, sunk while its plate is held, and the chain between the two
 	var up := SHUTTER.y * (1.0 - bars)

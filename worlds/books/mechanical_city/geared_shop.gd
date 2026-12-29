@@ -3,7 +3,8 @@ extends SideRoom
 ## A workshop of the mechanical city. One toothed bar runs over it, and every machine hangs from the bar by a gear:
 ## a lift, that is a floor at the row where it stands, or a shutter, that bars its own edge there. A handle slides
 ## the bar one tooth, and each machine that is on it goes one row up or down, by the side its gear lies on. If only
-## one of them is at its end the bar jams and nothing moves. A clutch takes one machine off the bar or puts it back.
+## one of them is at its end the bar jams and nothing moves. A lift on a ring has no end: from the top it comes to the
+## bottom, and from the bottom to the top. A clutch takes one machine off the bar or puts it back.
 ## The way opens once every note is read (tools/find_geared_shop.cpp).
 
 const CELL := 100.0
@@ -28,6 +29,7 @@ var boards: Array = []                  ## by row, from the ground up: # a walk
 var kind: Array[String] = []            ## by machine: lift or shutter
 var col: Array[int] = []                ## the column of a lift; a shutter stands at the right edge of its own
 var way: Array[int] = []                ## the side the bar must go to raise it: 0 left, 1 right
+var ring: Array[bool] = []              ## goes round, and has no end
 var stand: Array[int] = []              ## the row where it stands
 var on: Array[bool] = []                ## on the bar
 var own: Array = []                     ## what it carries: [handle or clutch, which], or nothing
@@ -57,7 +59,8 @@ func _build() -> void:
 			"lift", "shutter":
 				kind.append(w[0])
 				col.append(int(w[1]))
-				way.append(int(w[2]))
+				way.append(int(w[2]) & 1)
+				ring.append(int(w[2]) > 1)
 				stand.append(int(w[3]))
 				on.append(w[4] == "1")
 				own.append([] if w[5] == "none" else [w[5], int(w[6])])
@@ -140,7 +143,7 @@ func pull(side: int) -> void:
 	if _riding >= 0:
 		return
 	var go := range(kind.size()).filter(func(k): return on[k])
-	_stuck.assign(go.filter(func(k): return not stand[k] + (1 if way[k] == side else -1) in range(TOP + 1)))
+	_stuck.assign(go.filter(func(k): return not ring[k] and not stand[k] + (1 if way[k] == side else -1) in range(TOP + 1)))
 	var here := world.wanderer.global_position
 	if not _stuck.is_empty() or go.is_empty():
 		_jam = 1.0
@@ -148,7 +151,7 @@ func pull(side: int) -> void:
 		return
 	var k_in := aboard()
 	for k: int in go:
-		stand[k] += 1 if way[k] == side else -1
+		stand[k] = posmod(stand[k] + (1 if way[k] == side else -1), TOP + 1)
 		if _lifts.has(k):
 			if k == k_in:                    # he rides: it goes under his feet, and he holds on till it stands
 				_riding = k
@@ -246,6 +249,8 @@ func _machine(k: int) -> void:
 	var red := _jam if k in _stuck else 0.0
 	if kind[k] == "lift":
 		draw_line(Vector2(p.x, RAIL), p + Vector2(0, -98), Color(0.14, 0.12, 0.12), 3.0)
+		if ring[k]:                                 # and the chain goes on under it, round and up again
+			draw_line(p + Vector2(0, 15), Vector2(p.x, 0), Color(0.14, 0.12, 0.12), 3.0)
 		for s: float in [-1.0, 1.0]:                # it hangs by a bow over his head
 			draw_line(p + Vector2(0, -98), p + Vector2(s * 44, -84), Color(0.5, 0.42, 0.34), 4.0)
 			draw_line(p + Vector2(s * 44, -84), p + Vector2(s * 44, 4), Color(0.5, 0.42, 0.34), 4.0)
@@ -330,5 +335,9 @@ func _rail() -> void:
 		# the card says which way of the bar raises it, on the side where no other gear hangs
 		var by := -100.0 if range(kind.size()).any(func(q): return way[q] == way[k] and _x(q) - _x(k) > 0.0 and _x(q) - _x(k) < 110.0) else 0.0
 		_card(Rect2(c + Vector2(28 + by, -13), Vector2(44, 26)))
+		if ring[k]:                                 # a ring round its gear, open where the arrow comes in
+			draw_arc(c, 31.0, -1.2, 4.2, 26, INK, 7.0, true)
+			draw_arc(c, 31.0, -1.2, 4.2, 26, Sleepers.HUES[k].lightened(0.35), 3.5, true)
+			_arrow(c + Vector2.from_angle(-1.2) * 31.0, Vector2.from_angle(-1.2 - PI * 0.5) * 10.0)
 		_arrow(c + Vector2(40 + by, 0), Vector2(8 if way[k] == 1 else -8, 0))
 		_arrow(c + Vector2(60 + by, 0), Vector2(0, -8), Color(0.2, 0.5, 0.3))

@@ -2,7 +2,7 @@ class_name GlassHall
 extends SideRoom
 ## A hall of the glass kingdom. Lamps of red, green and blue hang on rails over it and shine straight down. A pane is
 ## there only while every colour it is made of reaches it: lying it bears him, upright it bars him, and it lets
-## through its own colours alone. Light that does not complete it passes as if it were not there. A crank sends one
+## through its own colours alone. Dark glass is there only while no light at all is on it. Light that does not complete it passes as if it were not there. A crank sends one
 ## lamp to its next stop, and a record is read in light of just its own colour (tools/find_glass_hall.cpp).
 
 const CELL := 100.0
@@ -22,7 +22,7 @@ const LIGHTS := [Color(0, 0, 0, 0), Color(1.0, 0.32, 0.28), Color(0.36, 0.86, 0.
 @export var page_key := ""              ## a hidden page over the hall, and the column it is in
 @export var page_column := 0
 var cols := 0
-var boards: Array = []                  ## by row, from the ground up: # a grating, a to g glass of the colours 1 to 7
+var boards: Array = []                  ## by row, from the ground up: # a grating, a to g glass of the colours 1 to 7, o dark glass
 var lamps: Array = []                   ## each: [colour, columns wide, its stops]
 var stop: Array[int] = []               ## where each lamp stands
 var things := {}                        ## by cell: [what, which]
@@ -100,11 +100,11 @@ func settle() -> void:
 
 ## what a floor is made of: every colour for a grating, none where there is nothing
 func made(c: Vector2i) -> int:
-	return ALL_ if boards[c.y][c.x] == "#" else 0 if boards[c.y][c.x] == "." else boards[c.y].unicode_at(c.x) - 96
+	return ALL_ if boards[c.y][c.x] == "#" else 0 if boards[c.y][c.x] in ".o" else boards[c.y].unicode_at(c.x) - 96
 
 ## there: a grating always, glass while its colours are all on it, and once the hall is settled
 func bears(c: Vector2i) -> bool:
-	return boards[c.y][c.x] == "#" or (made(c) > 0 and (is_solved() or light[c] & made(c) == made(c)))
+	return boards[c.y][c.x] == "#" or (boards[c.y][c.x] == "o" and (is_solved() or light[c] == 0)) or (made(c) > 0 and (is_solved() or light[c] & made(c) == made(c)))
 
 func bars(c: Vector2i) -> bool:
 	return not is_solved() and light[c] & panes[c] == panes[c]
@@ -176,6 +176,8 @@ func _draw() -> void:
 			if boards[r][c] == "#":
 				draw_texture_rect(Painted.of(GlassKingdom.ART, "grate"), Rect2(p, Vector2(CELL, 16)), false)
 				draw_line(p, p + Vector2(CELL, 0), Color(1, 1, 1, 0.75), 2.0)
+			elif boards[r][c] == "o":
+				_dark(p, bears(Vector2i(c, r)))
 			elif boards[r][c] != ".":
 				_glass(p, made(Vector2i(c, r)), bears(Vector2i(c, r)), c)
 	for c: Vector2i in things:
@@ -226,6 +228,25 @@ func _glass(p: Vector2, of_: int, there: bool, c: int) -> void:
 		if s < 1.0:
 			draw_line(p + Vector2(s * 88, 13), p + Vector2(s * 88 + 9, 2), Color(1, 1, 1, 0.45), 2.0)
 	pips(self, of_, p + Vector2(26, 24), 5.0)
+
+## dark glass: whole in the dark, thin as smoke under any light. Its sign is a lamp struck out
+func _dark(p: Vector2, there: bool) -> void:
+	var r := Rect2(p, Vector2(CELL, 15))
+	if there:
+		draw_rect(r, Color(0.07, 0.06, 0.13))
+		draw_colored_polygon(PackedVector2Array([p + Vector2(8, 0), p + Vector2(46, 0), p + Vector2(32, 15), p + Vector2(0, 15)]), Color(0.3, 0.27, 0.46))
+		draw_rect(r, INK, false, 2.0)
+		draw_line(p + Vector2(0, 1), p + Vector2(CELL, 1), Color(0.76, 0.72, 0.95), 3.0)
+	else:
+		draw_rect(r, Color(0.07, 0.06, 0.13, 0.25))
+		for k in 5:
+			draw_line(p + Vector2(4 + k * 20, 0), p + Vector2(14 + k * 20, 0), Color(0.76, 0.72, 0.95, 0.5), 2.0)
+			draw_line(p + Vector2(4 + k * 20, 15), p + Vector2(14 + k * 20, 15), Color(0.76, 0.72, 0.95, 0.35), 1.5)
+	var q := p + Vector2(26, 24)
+	draw_rect(Rect2(q - Vector2(10, 8), Vector2(20, 16)), Color(Sleepers.PALE, 0.95))
+	draw_rect(Rect2(q - Vector2(10, 8), Vector2(20, 16)), INK, false, 1.5)
+	draw_circle(q, 4.6, Color(1.0, 0.82, 0.3))
+	draw_line(q + Vector2(-7, 6), q + Vector2(7, -6), INK, 2.5, true)
 
 func _upright(c: Vector2i) -> void:
 	var r := bar(c)

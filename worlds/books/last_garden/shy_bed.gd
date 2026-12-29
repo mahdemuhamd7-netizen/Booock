@@ -2,7 +2,7 @@ class_name ShyBed
 extends SideRoom
 ## A bed of the last garden. It changes when he turns his eyes from it: whenever he has gone FAR cells or more one way
 ## and goes back, each plant now behind him takes a step. A growing one goes up, and from its top back to the soil; a fleeing
-## one goes down, and from the soil up to its top. What is before him, and the plant in his own column, stays. The way
+## one goes down, and from the soil up to its top. A gold one grows too, but only when he turns to face it. What is before him, and the plant in his own column, stays. The way
 ## opens once every bud is opened (tools/find_shy_garden.cpp).
 
 const CELL := 100.0
@@ -13,6 +13,7 @@ const EYE := -192.0
 const SURE := 12.0                      ## how far past a cell's edge he must be to be in the next
 const OUT := -9
 const FAR := 3                          ## how many cells one way before a turn is heeded
+const GILT := 2
 const INK := Sleepers.INK
 
 @export var topic := ""
@@ -21,7 +22,7 @@ const INK := Sleepers.INK
 @export var page_column := 0
 var cols := 12
 var boards := {}                        ## by cell (column, row)
-var plants: Array = []                  ## each [column, row of its soil, how high it gets, 1 up or -1 down]
+var plants: Array = []                  ## each [column, row of its soil, how high it gets, 1 up, -1 down or GILT]
 var tall: Array[int] = []               ## how high each is now
 var buds: Array[Vector2i] = []
 var open := {}
@@ -107,13 +108,14 @@ func _all_open() -> void:
 	for i in buds.size():
 		open[i] = true
 
-## he turned his back: what is behind him now takes a step
+## he turned his back: what is behind him now takes a step, and what is gold and before him
 func turn() -> void:
 	if is_solved():
 		return
 	for i in plants.size():
-		if (cell - plants[i][0]) * look > 0:
-			tall[i] = posmod(tall[i] + plants[i][3], plants[i][2] + 1)
+		var gold: bool = plants[i][3] == GILT
+		if (cell - plants[i][0]) * look * (-1 if gold else 1) > 0:
+			tall[i] = posmod(tall[i] + (1 if gold else plants[i][3]), plants[i][2] + 1)
 			_stir[i] = 1.0
 	_stand()
 	Sound.play(&"page", world.wanderer.global_position, 0.12)
@@ -198,7 +200,8 @@ func _plant(i: int) -> void:
 	var up: bool = plants[i][3] > 0
 	var soil := foot(Vector2i(plants[i][0], plants[i][1]))
 	var h: float = _seen[i] * ROW
-	var tint := Color(0.42, 0.74, 0.45) if up else Color(0.66, 0.5, 0.86)
+	var gold: bool = plants[i][3] == GILT
+	var tint := Color(0.96, 0.74, 0.26) if gold else Color(0.42, 0.74, 0.45) if up else Color(0.66, 0.5, 0.86)
 	for k: int in range(1, plants[i][2] + 1):        # where its crown can come to be
 		var q := soil + Vector2(0, -ROW * k)
 		for s: float in [-1.0, 1.0]:
@@ -215,7 +218,7 @@ func _plant(i: int) -> void:
 			var q := stem[k]
 			draw_colored_polygon(PackedVector2Array([q, q + Vector2(s * 13, -11 if up else 11), q + Vector2(s * 25, -3 if up else 5), q + Vector2(s * 13, 4 if up else -2)]), tint)
 	SoftGlow.paint(self, soil + Vector2(0, -h), 80.0, Color(tint.lightened(0.5), 0.6 * _stir[i]))
-	draw_texture_rect(Painted.of(LastGarden.ART, "crown" if up else "crown_shy"), Rect2(soil + Vector2(-52, -h - 5), Vector2(104, 26)), false)
+	draw_texture_rect(Painted.of(LastGarden.ART, "crown" if up else "crown_shy"), Rect2(soil + Vector2(-52, -h - 5), Vector2(104, 26)), false, Color(1.5, 1.05, 0.45) if gold else Color.WHITE)
 	var o := soil + Vector2(0, 15)                    # its sign: how many heights it has, the one it is at, and its way
 	var n: int = plants[i][2] + 1
 	draw_rect(Rect2(o + Vector2(-n * 7 - 13, -1), Vector2(n * 14 + 26, 19)), Color(Sleepers.PALE, 0.95))
@@ -223,6 +226,9 @@ func _plant(i: int) -> void:
 	var t := o + Vector2(-n * 7 - 3, 8.5)
 	var to := Vector2(0, -6 if up else 6)
 	draw_colored_polygon(PackedVector2Array([t + to, t + Vector2(5, -to.y * 0.7), t + Vector2(-5, -to.y * 0.7)]), tint.darkened(0.3))
+	if gold:                          # an eye on its sign: it goes when it is looked at
+		draw_arc(t + Vector2(0, 0.5), 7.5, 0, TAU, 16, INK, 1.5, true)
+		draw_circle(t + Vector2(0, 0.5), 3.2, INK)
 	for k in n:
 		var q := o + Vector2(-n * 7 + 13 + k * 14, 8.5)
 		if k == tall[i]:

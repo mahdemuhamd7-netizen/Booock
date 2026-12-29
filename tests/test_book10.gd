@@ -5,8 +5,8 @@ extends SceneTree
 const B := &"wing4_book1"
 const HALLS := 7
 ## l r: to the next cell. L R: over one. u: up by the step. d: down through the board. j: a hop. *: use. w: read.
-const WAYS := ["rRRRRR*lLLLLuRrRrRrulLlLlL**rRRRdw", "rRRRRR*LuLLLLu*rrRRRR*luLLLlLu*rRrRrRr**lLLw", "r*RRRRRu*llLLLL*RRRRRulLlLLluRRRRr*lLLwlllL*RRRRRu**lLLlLurRRRr*LLLw", "RRRRR*lLLLLu*rRRRrwdr*lLLLLu*RRRRrur*LLlLlL*RRRRR**LLLLL*Rw", "r*rRRRRur*llLLLL*rRRRRur**LLlLLlu*RrRrRr*lLLLL*rrwLd*rRRRRur*llLw", "RR*r*LLu*rRRulLlwlRRd*LLu**RRrurRr*r*LwllL*LLu**RRrurRr*lLLLdL*rRRuLw", "rRRur*rR*LLuRR*rulL*lL*llwRrr*rR**LLuRR*rulL*lL*lL*dwrrRurrR**lL*luRRruLLL*lllw"]
-const TURNS := [3, 6, 8, 9, 10, 13, 16]            # how many turns of a crank
+const WAYS := ["rRRRRR*lLLLLuRrRrRrulLlLlL**rRRRdw", "rRRRRR*LuLLLLu*rrRRRR*luLLLlLu*rRrRrRr**lLLw", "r*RRRRRu*llLLLL*RRRRRulLlLLluRRRRr*lLLwlllL*RRRRRu**lLLlLurRRRr*LLLw", "RRRRR*lLLLLu*rRRRrwdr*lLLLLu*RRRRrur*LLlLlL*RRRRR**LLLLL*Rw", "r*rRRRRur*llLLLL*rRRRRur**LLlLLlu*RrRrRr*lLLLL*rrwLd*rRRRRur*llLw", "RR*RuRRru*LLLlLl*rRRuL*RrRRuL*dwRu*LLLLLd*rR*RuL*RRRru*lwlLLlLld*rRRuL*RRRruL*LLw", "rR*rRRR*lLLLLu**rRrRrRr**lulLLLL*d*RrRRR*lwLLLLu**RRRrRulL*lLLl*rwld**rRrRrRulL**RRw"]
+const TURNS := [3, 6, 8, 9, 10, 13, 17]            # how many turns of a crank
 var passed := 0
 var failed := 0
 var PM: Node
@@ -212,6 +212,16 @@ func _rules() -> void:
 	f.shine()
 	check(f.light[Vector2i(0, 2)] == 3 and f.light[Vector2i(0, 1)] == 3 and f.light[Vector2i(0, 0)] == 1, "red and green meet as yellow, and red glass lets only red through")
 	check(f.light[Vector2i(4, 1)] == 1 and f.light[Vector2i(5, 0)] == 3, "beneath a pane only its own colour is left, beside it all of them")
+	f.boards = ["############", "o...o.......", "o...a......."]
+	f.shine()
+	check(not f.bears(Vector2i(0, 2)) and f.light[Vector2i(0, 1)] == 3 and not f.bears(Vector2i(4, 1)), "dark glass fades in any light, and the light goes on through it")
+	f.lamps = [[1, 4, [0]], [2, 12, [0]]]
+	f.boards = ["############", "o...o.......", "a...a......."]
+	f.shine()
+	check(not f.bears(Vector2i(0, 1)) and not f.bears(Vector2i(4, 1)), "one colour is enough to fade it")
+	f.lamps = [[2, 4, [0]], [2, 4, [0]]]
+	f.shine()
+	check(f.bears(Vector2i(4, 1)), "and with no light at all it is there")
 	await enter()
 
 func _side() -> void:
