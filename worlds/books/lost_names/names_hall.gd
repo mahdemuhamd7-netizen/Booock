@@ -225,8 +225,10 @@ func _paint() -> void:
 		Painted.stand(self, Painted.of(LostNames.ART, "niche"), p + Vector2(0, 2), 142.0)
 		var kept := answer[i] >= 0 and answer[i] != himself
 		if veiled:
-			for k in 3:
-				draw_circle(p + Vector2(sin(_t * 0.7 + i + k * 2.1) * 9.0, -36.0 - k * 22.0), 26.0 - k * 3.0, Color(0.55, 0.45, 0.45, 0.28))
+			for k in 7:                   # rubbed over with white, the way the things are
+				var y := -22.0 - k * 13.0
+				var half := 26.0 - absf(k - 2.5) * 2.5
+				draw_line(p + Vector2(-half, y + 4), p + Vector2(half - (k % 3) * 5.0, y - 4), Color(CHALK, 0.42), 7.0, true)
 		elif kept:
 			var up := Vector2(0, sin(_t * 1.3 + i * 1.7) * 3.0)
 			if on:
@@ -264,7 +266,7 @@ func _paint() -> void:
 ## a record: lines of pictures on a pale board
 func _records() -> void:
 	var middle := first + (cols - 1) * WIDE * 0.5
-	var across := 2 if records.size() > 1 else 4
+	var across := 3 if records.size() > 1 else (5 if records[0].size() > 8 else 4)      # two rows at most: more would not fit above him
 	var wide := across * CELL.x
 	var i := 0
 	for r in records.size():
@@ -330,7 +332,7 @@ func _sign(e: String, c: Vector2, size: float) -> void:
 func _tablet(n: int, foot: Vector2, tall: float) -> void:
 	if n == himself:                      # the one that stands for him: his own cloak
 		var f: Texture2D = load("res://characters/wanderer/wanderer_frames.tres").get_frame_texture(&"idle", 0)
-		Painted.stand(self, f, foot + Vector2(0, tall * 0.1), tall * 1.5)
+		Painted.stand(self, f, foot + Vector2(0, tall * 0.78), tall * 2.6)
 		return
 	Painted.stand(self, Painted.of(LostNames.ART, "tablet"), foot, tall)
 	var c := foot + Vector2(-tall * 0.03, -tall * 0.47)
