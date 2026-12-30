@@ -16,9 +16,10 @@ MAY = {"android.permission.VIBRATE", PACKAGE + ".DYNAMIC_RECEIVER_NOT_EXPORTED_P
 DEBUG = "780624cf2132a767ebdb00c79437f93840764d7d531c0c140c2de58f2bfa913e"      # the key of every trial build: public
 SIGNS = re.compile(r"META-INF/([^/]+\.(SF|RSA|EC|DSA)|MANIFEST\.MF)$")
 NOT_FOR_PLAYERS = re.compile(r"assets/(tests|tools|art_src|docs|build|android)/|\.(keystore|jks|p12|pem|env|py|sh)$|export_presets|export_credentials")
+# let through: the trial key's password, known to all, and the wrong one the rehearsal tries on purpose
 KEY_FILE = re.compile(r"\.(keystore|jks|p12|pfx|pem|key)$|export_credentials\.cfg$|(^|/)\.env|release\.keystore", re.I)
 KEY_WORDS = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}"
-                       rb"|(?:KEYSTORE_PASSWORD|storePassword|keyPassword)[\"' ]*[=:][\"' ]*(?!android\b)[A-Za-z0-9!@#%^&*_+-]{6,}")
+                       rb"|(?:KEYSTORE_PASSWORD|storePassword|keyPassword)[\"' ]*[=:][\"' ]*(?!android\b|not-the-password\b)[A-Za-z0-9!@#%^&*_+-]{6,}")
 bad = 0
 
 
