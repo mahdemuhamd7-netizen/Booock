@@ -2,6 +2,10 @@
 
 الأقسام القديمة تگول شنو صار بوقتها. الحالة الحالية بـ`PROJECT_STATUS.md`. والتلميحات المذكورة بالنسخة 48 انلغت بـ28 كانون الأول.
 
+## The game's own mark
+
+The owner's logo, a book with a keyhole, is the icon on Windows and Android (`icon.svg`, and `icons/` for the phone's round and tinted ones).
+
 ## A release that can be trusted, all but its key
 
 A tag `v1.2.3` now makes a real release: after every test has passed, a job of its own puts the maker's key on the very files that were tested,
