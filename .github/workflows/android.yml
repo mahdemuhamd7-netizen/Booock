@@ -5,25 +5,33 @@ jobs:
   phone:
     strategy:
       fail-fast: false
-      matrix: {gpu: [swangle_indirect, host, lavapipe, swiftshader_indirect], api: [36, 34]}
+      matrix:
+        api: [36, 34, 28]
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {name: phone, path: phone, run-id: 52777369684, github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: games, path: games, run-id: 52777369684, github-token: "${{ github.token }}"}
       - run: |
           sudo chmod 666 /dev/kvm; mkdir -p shots "$HOME/.android/avd"; export ANDROID_AVD_HOME=$HOME/.android/avd
-          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
           S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-${{ matrix.api }};google_apis;x86_64"
           yes 2>/dev/null | $S/sdkmanager "emulator" "platform-tools" "$I" > sdk.log 2>&1 || { tail sdk.log; exit 1; }
           echo no | $S/avdmanager create avd -n t -k "$I" -d pixel_6 > /dev/null
           export PATH=$ANDROID_HOME/platform-tools:$PATH
-          xvfb-run -a -s '-screen 0 1920x1080x24' $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-snapshot -no-boot-anim -gpu ${{ matrix.gpu }} -memory 4096 -skin 1080x1920 > emu.log 2>&1 &
-          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -30 emu.log; exit 1; }
-          sleep 15
-          bash tools/try_on_phone.sh plain phone/plain.apk shots; r=$?
-          grep -E "OpenGL API|MAX_" shots/plain-log.txt | head -3; grep -iE "gpu|render" emu.log | head; exit $r
+          # swangle draws; the emulator's other software card has too few uniforms for the engine and shows black
+          $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-snapshot -no-boot-anim -gpu swangle_indirect -memory 4096 -skin 1080x1920 > emu.log 2>&1 &
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail emu.log; exit 1; }
+          sleep 75      # a phone just started still changes its settings, and each change shuts what is open
+          adb shell getprop ro.build.version.release; adb shell getprop ro.product.cpu.abilist
+          bad=0
+          bash tools/try_on_phone.sh plain phone/plain.apk shots || bad=1
+          bash tools/try_on_phone.sh store phone/store.apk shots || bad=1
+          # the very file the player gets holds only phones' own code; the emulator can read it on some images
+          if adb shell getprop ro.product.cpu.abilist | grep -q arm64; then bash tools/try_on_phone.sh shipped games/*.apk shots || bad=1; else echo "NOT RUN: the shipped file (arm) on this emulator"; fi
+          exit $bad
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: "s-${{ matrix.gpu }}-${{ matrix.api }}", path: shots/}
+        with: {name: "s-${{ matrix.api }}", path: shots/}
