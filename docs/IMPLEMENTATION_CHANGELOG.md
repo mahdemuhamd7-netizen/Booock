@@ -2,6 +2,12 @@
 
 الأقسام القديمة تگول شنو صار بوقتها. الحالة الحالية بـ`PROJECT_STATUS.md`. والتلميحات المذكورة بالنسخة 48 انلغت بـ28 كانون الأول.
 
+## The crash in the sound thread, found and kept away
+
+The rare crash in tests is a fault of the engine: it frees a voice's settings while its sound thread may be reading them. It can now be brought on at will
+(`tests/crash_sound_thread.py`): 6 of 6 before, 0 of 6 after. `Sound` waits once a frame for the mix under way. New: `tests/test_sound_life.gd`.
+Evidence and what it does not cover: `docs/DEBUGGING.md`, fault 9.
+
 ## Two fonts without a licence, replaced
 
 `ASSET_LICENSE_AUDIT.md` gives every font, sound and picture its origin, licence and evidence, and what is still open.

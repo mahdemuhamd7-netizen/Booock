@@ -165,6 +165,9 @@ func _turn(kind: String, id: String, amount := 1.0, secs := FADE) -> void:
 	_beds[key] = p
 
 func _process(delta: float) -> void:
+	# The engine frees a voice's replaced settings two frames on, though its sound thread may still be reading them, and
+	# crashes. This call waits for the thread to be done with the piece it is mixing, so nothing older is in its hands.
+	AudioServer.get_time_since_last_mix()
 	_hush = maxf(0.0, _hush - delta)
 	_back = move_toward(_back, 1.0 if _hush > 0.0 or get_tree().paused else 0.0, delta / (0.35 if _hush > 0.0 else 1.2))
 	for key: String in _beds.keys():

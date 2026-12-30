@@ -26,14 +26,51 @@ Each was first made to happen, then fixed at its cause. All but the last are hel
 | 6 | A talk could begin behind the pause after the last fights and in book 2 | the pauses before the words ran on real time | they stop with the game |
 | 7 | One to three small nodes stayed in memory after each visit to books 1 and 2 | `StrikeSpot` was a node never put in the tree | it is now counted by reference and goes by itself |
 | 8 | A save whose library place is not two numbers stopped the library | used without a look | not used: he starts at the hall |
-| 9 | One test run in many stopped with a crash in the engine's sound thread | Godot 4.5 frees a playing sound's settings two frames after they are replaced, though the sound thread may still be reading them; the game replaced them every frame | the level is set only when it changes |
+| 9 | One test run in many stopped with a crash in the engine's sound thread | Godot 4.5 frees a playing sound's settings two frames after they are replaced, though the sound thread may still be reading them; the game replaced them every frame | the level is set only when it changes, and each frame waits for the mix under way (`Sound._process`) |
 
 ## Limits
 
-- Fault 9 is in the engine. It was seen once in that pass and, later the same day, twice more in the end-to-end tests, always at the same
-  place. The tests run frames far faster than the clock, so the engine's two frames of grace are far shorter there than the 33 ms of play at 60 a second.
-  The cause was read in the engine's
-  source and from where it stopped; the fix makes it rarer, it does not remove it.
-- The "still in use" lines the engine prints as a test quits were not traced one by one. They come at the end only: counts stay level while the game runs.
+- Fault 9 is in the engine; see below for what the game does about it and what that does not cover.
+- The "still in use" lines the engine prints as a test quits are pictures and scripts; in `test_sound_life` none is a sound. They come at the end only: counts stay level while the game runs.
 - The random player does not solve puzzles; the books' own tests do that.
 - Nothing here was tried on a phone.
+
+## Fault 9 in full: the crash in the sound thread
+
+**Where.** Two crashes kept from Godot 4.5.0 stop at the same instruction: `StringName`'s copy, called by `AudioServer::_mix_step`.
+The code is the same in 4.5.0, 4.5.1 and 4.5.2, and the same few lines are still in the engine's master branch.
+
+**Why.** `_mix_step` (sound thread) takes the address of a voice's settings, then copies them. When a level changes, or a sound with a
+place in the world is panned, the main thread puts new settings in and hands the old ones to `AudioServer::update()`, which frees them two
+frames on without asking whether the sound thread has finished. If that thread is held up between the two steps for two frames, it copies
+freed memory. The game's sound files, their import settings and its players have no part in it.
+
+**Brought on at will.** `python3 tests/crash_sound_thread.py <Godot 4.5.1 for Linux>` (needs gdb) makes the moment between the two steps longer
+and leaves the rest alone, with the game's own `Sound` changing places:
+
+| | crashed | frames |
+|---|---|---|
+| before | 6 of 6 | never past 22,000 |
+| after | 0 of 6 | 830,000 to 870,000 each |
+
+    CRASH SIGSEGV in the sound thread
+    => 0x47ea6c8: mov (%rdx),%eax      StringName copy
+    #1 0x38ff0a8                       AudioServer::_mix_step
+    #2 0x4c5abf9  #3 0x3b11c07         the sound driver's thread
+
+Without gdb it did not come in this pass: 56 runs, some 4.9 million frames, on a machine kept busy. It is that rare.
+
+**The fix.** `Sound._process` asks `AudioServer.get_time_since_last_mix()`, which takes the driver's lock and so waits for the mix under way.
+It comes between the settings being replaced and their being freed, so the thread cannot still hold them. Waiting costs 1 microsecond in the
+middle frame, 0.45 ms in the worst of a hundred (this machine, no real sound card).
+
+**Not covered.**
+
+- The Godot editor itself, where `Sound` does not run. Four openings of the editor and three readings-in of all 139 sounds ran without a crash,
+  so the editor crashing was not seen and nothing here is claimed to mend it.
+- Real sound cards. The drivers of Windows and Android take the same lock around the mix (read in their source, not run). Android's gives out one silent
+  piece if it finds the lock taken; the game holds it only while one number is read.
+- Two other old crash logs in the main thread are not about sound: the game had been started where it could not make its save folder.
+
+`tests/test_sound_life.gd` guards the fix (it fails without it), and also: every file opens and sounds, twelve worlds left while sounding, nothing left
+in memory, 120 changes of music and air, no error or warning.
