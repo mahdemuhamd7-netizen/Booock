@@ -5,7 +5,7 @@
 ## التشغيل والفحص
 - كل الفحوص: `python3 tests/run_all.py` (أو كتاب واحد: `python3 tests/run_all.py book2`).
 - فحص واحد: `godot --headless --fixed-fps 60 --path . -s tests/test_journey.gd` (وباقي الفحوص بمجلد `tests/`).
-- كل دفعة تبني الـ`.apk` والـ`.exe`، تلعبهم على محاكي أندرويد وعلى ويندوز، وبعدها تحطهم على إصدار `demo`.
+- كل دفعة تبني الـ`.apk` والـ`.exe` وتلعبهم على محاكي أندرويد وعلى ويندوز. ما تنشر شي على GitHub.
 - **شنو مبني وشنو مفحوص وشنو باقي: `PROJECT_STATUS.md`** (المرجع الوحيد للحالة).
 - شنو يمنع النشر: `docs/RELEASE_CHECKLIST.md`. وين كل شي بالمشروع: `STRUCTURE.md`.
 
