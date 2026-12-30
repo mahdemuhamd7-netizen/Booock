@@ -13,6 +13,7 @@ const GLASS := Color(0.75, 0.88, 0.95)
 ## where things stand: [distance from the door, height] (0 the floor, -280 the gallery, -24 the dais)
 const BY_BOOK := [[[395.0, 0.0], [620.0, 0.0]], [[1330.0, -280.0], [1630.0, -280.0]], [[2290.0, -24.0], [2520.0, -24.0]]]
 const BETWEEN := [[1340.0, 0.0], [1580.0, 0.0], [1820.0, 0.0], [2160.0, 0.0]]
+const WIDEST := 420.0       # no thing reaches further than this from where it stands
 
 var ws: WingSection
 var _t := 0.0
@@ -45,13 +46,13 @@ func _draw() -> void:
 		4: fns = [[_crystals, _glass_crown], [_tiny_city, _gauge], [_upside_sea, _ship_bottle], [_springs, _scales, _anvil, _springs]]
 		5: fns = [[_garden, _watering_can], [_cradle, _picture_books], [_seven_doors, _seven_keys], [_feathers, _paper_moon, _feathers, _paper_moon]]
 		6: fns = [[_empty_chair, _crumples], [_white_page, _sketch_shelf], [_ink_seed, _ink_sprout], [_ink_spill, _crossed_words, _sketch_chair, _crumples]]
-	for b in 3:
-		for k in 2:
-			_at(BY_BOOK[b][k])
-			fns[b][k].call(col)
-	for k in BETWEEN.size():
-		_at(BETWEEN[k])
-		fns[3][k].call(col)
+	var seen := (get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()).grow(WIDEST)
+	for b in 4:
+		var spots: Array = BY_BOOK[b] if b < 3 else BETWEEN
+		for k in spots.size():
+			if seen.has_point(Vector2(ws.x_of(spots[k][0]), spots[k][1])):
+				_at(spots[k])
+				fns[b][k].call(col)
 	draw_set_transform(Vector2.ZERO)
 
 # ---------------- Time ----------------

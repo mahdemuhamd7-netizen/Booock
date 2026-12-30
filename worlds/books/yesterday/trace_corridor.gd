@@ -91,8 +91,16 @@ func _process(delta: float) -> void:
 	_t += delta
 	var last: Interactable = _doors[2][1]
 	last.enabled = gate == null or gate.back
-	if OnScreen.near(self, 1300.0, Vector2(LENGTH * 0.5, -150)):
+	var shows := []                 # nothing in here moves: only the way he stands before lights up
+	for wall in _doors:
+		for it: Interactable in wall:
+			shows.append(it.highlighted)
+	shows.append(last.enabled)
+	if shows != _shows:
+		_shows = shows
 		queue_redraw()
+
+var _shows := []
 
 func _draw() -> void:
 	# the corridor's own walls: dark panels, a rail, a lamp above each wall's ways

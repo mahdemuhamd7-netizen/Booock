@@ -83,6 +83,7 @@ static func settings(on_back: Callable, reopen: Callable, tab := 0) -> InkPanel:
 			p._choose("جودة الرسوم", "quality", {2: "عالية", 1: "متوسطة", 0: "خفيفة"})
 			p._choose("الدقة", "resolution", {1.0: "كاملة", 0.75: "متوسطة", 0.5: "خفيفة"})
 			p._choose("الإطارات بالثانية", "fps", {0: "أقصى شي", 120: "120", 90: "90", 60: "60", 30: "30"})
+			p._choose("السلاسة التلقائية", "auto", {true: "شغّال", false: "مطفي"})
 			p._choose("إظهار عدد الإطارات", "show_fps", {false: "مطفي", true: "شغّال"})
 		2:
 			p._choose("اللغة", "language", Lang.LANGUAGES)

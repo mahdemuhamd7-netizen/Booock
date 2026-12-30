@@ -107,7 +107,7 @@ func settings(name: String) -> void:
 	await sound_layout(name + " sound")
 	await tap("الرسوم")
 	await sound_layout(name + " graphics")
-	for row in [["quality", "عالية"], ["resolution", "كاملة"], ["fps", "أقصى شي"], ["show_fps", "مطفي"]]:
+	for row in [["quality", "عالية"], ["resolution", "كاملة"], ["fps", "أقصى شي"], ["auto", "شغّال"], ["show_fps", "مطفي"]]:
 		var b := button(row[1])
 		if b == null:
 			continue

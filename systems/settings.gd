@@ -3,11 +3,12 @@ extends Node
 
 const FILE := "user://settings.cfg"
 const DEFAULTS := {"master": 1.0, "effects": 1.0, "ambience": 1.0, "shake": true, "button_size": 1.0, "button_strength": 1.0,
-	"quality": 2, "resolution": 1.0, "fps": 0, "show_fps": false, "language": "en"}   # fps 0: as many as the screen shows
+	"quality": 2, "resolution": 1.0, "fps": 0, "auto": true, "show_fps": false, "language": "en"}   # fps 0: as many as the screen shows
 const BUSES := {"master": &"Master", "effects": &"SFX", "ambience": &"Ambience"}
 
 var values := DEFAULTS.duplicate()
 var _fps := Label.new()
+var pace := Pace.new()   # gives a weak device less, while "auto" is on
 var _low := false   # whether the picture is being drawn smaller than the screen
 var _base := {}   # each bus's own level in the mix; the player's choice is taken from there
 
@@ -33,21 +34,46 @@ func _ready() -> void:
 	var tick := Timer.new()
 	tick.autostart = true
 	tick.wait_time = 0.5
-	tick.timeout.connect(func(): _fps.text = "%d" % Engine.get_frames_per_second())
+	tick.timeout.connect(func():
+		_measure()
+		if _fps.visible:
+			_fps.text = "%d" % Engine.get_frames_per_second())
 	add_child(tick)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().root.set_layout_direction(Window.LAYOUT_DIRECTION_LTR)   # the screen keeps its places in both languages; panels turn their own way
 	get_tree().root.size_changed.connect(_resolve, CONNECT_DEFERRED)   # turning the phone puts the full size back
+	get_tree().root.size_changed.connect(_measure)
+	_measure()
 	apply()
+	SceneManager.world_changed.connect(func(path: String):
+		pace.enter(path)
+		apply())
+	set_process(DisplayServer.get_name() != "headless")      # nothing is shown there to be late
+
+func _process(delta: float) -> void:
+	if not values.auto or get_tree().paused or not DisplayServer.window_is_focused():
+		return
+	var rate := minf(60.0, DisplayServer.screen_get_refresh_rate() if DisplayServer.screen_get_refresh_rate() > 0.0 else 60.0)
+	if Engine.max_fps > 0:
+		rate = minf(rate, Engine.max_fps)
+	if pace.feed(delta, rate, GameManager.current_world):
+		apply()
 
 func change(key: String, value: Variant) -> void:
 	values[key] = value
+	if key in ["auto", "quality", "resolution", "fps"]:      # a choice of the player's is tried afresh
+		pace = Pace.new()
 	apply()
+
+## what the device is being given now: how sharp, how much finery, how many frames
+func _rung() -> Array:
+	return Pace.RUNGS[pace.rung if values.auto else 0]
 
 func restore() -> void:
 	var language: String = values.language   # the language is a choice, not a tuning: it stays
 	values = DEFAULTS.duplicate()
 	values.language = language
+	pace = Pace.new()
 	apply()
 	store()
 
@@ -69,11 +95,12 @@ func apply() -> void:
 		if v > 0.0:
 			AudioServer.set_bus_volume_linear(bus, _base[key] * v * v)   # squared: the ear hears it as even steps
 	Fx.shake_on = values.shake
-	Fx.quality = clampi(values.quality, 0, 2)
+	Fx.quality = mini(clampi(values.quality, 0, 2), _rung()[1])
 	for n in get_tree().get_nodes_in_group("finery"):
 		n.visible = Fx.quality >= n.get_meta("finery")
 	get_tree().call_group("air", "thin")
-	Engine.max_fps = 0 if values.fps <= 0 else maxi(values.fps, 30)
+	var most: int = 0 if values.fps <= 0 else maxi(values.fps, 30)
+	Engine.max_fps = most if _rung()[2] == 0 else _rung()[2]
 	_fps.visible = values.show_fps
 	_resolve()
 	TouchControls.size_by = clampf(values.button_size, 0.7, 1.3)
@@ -82,7 +109,7 @@ func apply() -> void:
 ## Draws the whole picture smaller and stretches it over the screen. Godot has no such setting for 2D, so the
 ## root viewport is told directly; the layout and the touches never notice.
 func _resolve() -> void:
-	var k := clampf(values.resolution, 0.4, 1.0)
+	var k := clampf(minf(values.resolution, _rung()[0]), 0.4, 1.0)
 	if k >= 1.0 and not _low:
 		return
 	_low = k < 1.0
@@ -95,7 +122,16 @@ func _resolve() -> void:
 
 ## How far a phone's notch or rounded corners reach into the picture from the left and the right,
 ## in the game's own units, so buttons and the place name stay clear of them. Zero where there is none.
+## Asking the system is slow, so it is asked twice a second (a phone turned right over keeps its size) and kept.
 func safe_insets() -> Vector2:
+	return _insets
+
+var _insets := Vector2.ZERO
+
+func _measure() -> void:
+	_insets = _ask_insets()
+
+func _ask_insets() -> Vector2:
 	var screen := Vector2(DisplayServer.screen_get_size())
 	var safe := DisplayServer.get_display_safe_area()
 	var view := get_viewport().get_visible_rect().size

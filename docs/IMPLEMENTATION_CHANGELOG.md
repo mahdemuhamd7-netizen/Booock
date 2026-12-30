@@ -1,5 +1,15 @@
 # سجل التغييرات
 
+## Performance
+
+Written up, with the numbers and their limits, in `docs/PERFORMANCE.md`. In short:
+
+- Scripts a frame 1.99 to 1.36 ms on average (The Last Light 4.87 to 2.21), texture memory 154 to 78 MB, fewer draw calls everywhere, the same picture.
+- **Automatic smoothness**: a device that misses 60 gets a softer picture, then a steady 30. It can be switched off.
+- Touches are read before every physics tick; leaving the app lets go of held buttons.
+- **Bug fixed**: the faint mist and window beams of five places were not being drawn at all.
+- Not measured on a real phone. `tools/bench.gd` is the meter; `tests/test_menus.gd` and `tests/test_feel.gd` guard the new behaviour.
+
 ## Interface, all of it
 
 Written up in `docs/INTERFACE.md`. In short:

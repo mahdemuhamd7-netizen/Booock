@@ -46,6 +46,8 @@ var _wells: Array[Rect2] = []
 
 func _ready() -> void:
 	world = get_parent() as LastLight
+	if _web.is_empty():
+		_weave()
 	var rows := map.strip_edges(false, true).split("\n")
 	high = UP * (levels - 1) + 390.0
 	var heads := levels * 2
@@ -325,26 +327,31 @@ func _draw() -> void:
 		SoftGlow.paint(self, p, 42.0, Color(LastLight.FLAME, 0.5))
 		draw_circle(p, 3.0 + 0.6 * sin(_t * 11.0), LastLight.FLAME.lightened(0.4), true, -1.0, true)
 
+const RAYS := 40
+const RINGS := [0.0, 0.45, 0.8, 1.0]
+const FADE := [1.0, 0.82, 0.5, 0.26]
+static var _web := PackedInt32Array()     # the triangles between the rings, the same for every disc
+
+static func _weave() -> void:
+	for k in 3:
+		for i in RAYS:
+			var a := k * (RAYS + 1) + i
+			var b := a + RAYS + 1
+			_web.append_array([a, a + 1, b + 1, a, b + 1, b])
+
 ## what a flame uncovers: the old drawings on the wall, as far as it reaches and no further
 func _disc(c: Vector2, far: float, glow: float) -> void:
 	var t := Painted.of(LastLight.ART, "mural")
-	var u := Vector2(2.0, 2.0) / t.get_size()
 	var flick := 1.0 - 0.03 * sin(_t * 8.0 + c.x)
-	var room := Rect2(0, -high, LONG, high)
-	const N := 40
-	const RINGS := [0.0, 0.45, 0.8, 1.0]
-	const FADE := [1.0, 0.82, 0.5, 0.26]
-	for k in 3:
-		for i in N:
-			var pts := PackedVector2Array()
-			var cols := PackedColorArray()
-			for q: Array in [[k, i], [k, i + 1], [k + 1, i + 1], [k + 1, i]]:
-				pts.append((c + Vector2.from_angle(TAU * q[1] / N) * far * RINGS[q[0]] * glow).clamp(room.position, room.end))
-				cols.append(Color(flick, flick, flick, FADE[q[0]] * glow))
-			var uv := PackedVector2Array()
-			for p in pts:
-				uv.append((p + global_position) * u)
-			_quad(pts, cols, uv, t)
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	for k in 4:
+		var col := Color(flick, flick, flick, FADE[k] * glow)
+		for i in RAYS + 1:
+			pts.append((c + Vector2.from_angle(TAU * i / RAYS) * far * RINGS[k] * glow).clamp(Vector2(0, -high), Vector2(LONG, 0)))
+			cols.append(col)
+	var uv := Transform2D(0.0, Vector2(2.0, 2.0) / t.get_size(), 0.0, global_position * 2.0 / t.get_size()) * pts
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _web, pts, cols, uv, PackedInt32Array(), PackedFloat32Array(), t.get_rid())
 
 ## how far a flame in that holder lights, and while there is ice here, how far it melts
 func _rims(h: FlameHolder, k: float) -> void:
@@ -354,17 +361,12 @@ func _rims(h: FlameHolder, k: float) -> void:
 		_rim(c, HEAT * k, 54, 2.4, Color(1.0, 0.3, 0.16, k))
 
 func _rim(c: Vector2, far: float, n: int, dot: float, col: Color) -> void:
+	var at_ := PackedVector2Array()
 	for i in n:
 		var a := c + Vector2.from_angle(TAU * i / n + _t * 0.02) * far
 		if a.x > 0.0 and a.x < LONG and a.y > -high and a.y < 0.0:
-			draw_circle(a, dot, col)
-
-## two corners can fall together where the room cuts the light off; what has no size is not drawn
-func _quad(pts: PackedVector2Array, cols: PackedColorArray, uv: PackedVector2Array, t: Texture2D) -> void:
-	for tri: Array in [[0, 1, 2], [0, 2, 3]]:
-		var a: Vector2 = pts[tri[0]]
-		if absf((pts[tri[1]] - a).cross(pts[tri[2]] - a)) > 1.0:
-			draw_primitive(PackedVector2Array([a, pts[tri[1]], pts[tri[2]]]), PackedColorArray([cols[tri[0]], cols[tri[1]], cols[tri[2]]]), PackedVector2Array([uv[tri[0]], uv[tri[1]], uv[tri[2]]]), t)
+			at_.append(a)
+	Painted.dots(self, at_, [dot], [col])
 
 func _lit_thing(s: Dictionary) -> void:
 	var r: Rect2 = s.r

@@ -8,11 +8,17 @@ const TRACE := Yesterday.TRACE
 const DUSK := Yesterday.DUSK
 const STONE := Color(0.2, 0.15, 0.14)
 const WOOD := Color(0.3, 0.2, 0.14)
+const LANTERNS := [Vector2(800, 330), Vector2(1000, 330)]
 var _t := 0.0
+var _air := Node2D.new()          # what moves, over what never does
+
+func _ready() -> void:
+	_air.draw.connect(_draw_air)
+	add_child(_air)
 
 func _process(delta: float) -> void:
 	_t += delta
-	queue_redraw()
+	_air.queue_redraw()
 
 func _draw() -> void:
 	# the town wall and the arch over the doorway the broken door stood in
@@ -22,8 +28,8 @@ func _draw() -> void:
 	for k in 7:
 		var a := PI + k * PI / 6.0
 		draw_line(Vector2(900, 400) + Vector2.from_angle(a) * 40.0, Vector2(900, 400) + Vector2.from_angle(a) * 52.0, STONE.darkened(0.3), 2.0)
-	_lantern(Vector2(800, 330))
-	_lantern(Vector2(1000, 330))
+	for p in LANTERNS:
+		_lantern(p)
 	# the square of dust: a house front with a window over the pit
 	Strata.wall(self, Rect2(1120, 200, 300, 400), Color(0.18, 0.13, 0.12), Strata.Kind.EARTH)
 	const CLAY := Color(0.21, 0.15, 0.135)
@@ -60,14 +66,20 @@ func _draw() -> void:
 	# the passage under the room of cracks, and the shaft up to the record room
 	Painted.slab(self, Rect2(7390, 740, 700, 160), Color(0.03, 0.025, 0.03))
 	SoftGlow.paint(self, Vector2(7960, 680), 180.0, Color(DUSK, 0.12))
+
+func _draw_air() -> void:
+	for p: Vector2 in LANTERNS:
+		SoftGlow.paint(_air, p + Vector2(0, 10), 70.0, Color(1.0, 0.7, 0.4, 0.3 + 0.04 * sin(_t * 3.0)))
 	# dust drifting in the low light, all along the street
+	var dust := PackedVector2Array()
 	for k in 60:
 		var x := fmod(k * 137.0, 9000.0)
 		var y := 320.0 + fmod(k * 53.0, 260.0) + sin(_t * 0.6 + k) * 8.0
-		draw_circle(Vector2(x + sin(_t * 0.3 + k * 2.0) * 20.0, y), 1.5, Color(DUSK, 0.25))
+		dust.append(Vector2(x + sin(_t * 0.3 + k * 2.0) * 20.0, y))
+	Painted.dots(_air, dust, [1.5], [Color(DUSK, 0.25)])
 
 func _lantern(p: Vector2) -> void:
 	draw_line(p + Vector2(0, -30), p, Color(0.1, 0.08, 0.07), 2.0)
 	Painted.slab(self, Rect2(p + Vector2(-8, 0), Vector2(16, 22)), Color(0.12, 0.1, 0.09))
 	Painted.slab(self, Rect2(p + Vector2(-5, 3), Vector2(10, 15)), Color(1.0, 0.75, 0.42, 0.85))
-	SoftGlow.paint(self, p + Vector2(0, 10), 70.0, Color(1.0, 0.7, 0.4, 0.3 + 0.04 * sin(_t * 3.0)))
+

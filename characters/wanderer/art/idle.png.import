@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmk7bqk7r08lp"
-path="res://.godot/imported/idle.png-7d487a7f137fcd09112905491cc85102.ctex"
+path.bptc="res://.godot/imported/idle.png-7d487a7f137fcd09112905491cc85102.bptc.ctex"
+path.astc="res://.godot/imported/idle.png-7d487a7f137fcd09112905491cc85102.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://characters/wanderer/art/idle.png"
-dest_files=["res://.godot/imported/idle.png-7d487a7f137fcd09112905491cc85102.ctex"]
+dest_files=["res://.godot/imported/idle.png-7d487a7f137fcd09112905491cc85102.bptc.ctex", "res://.godot/imported/idle.png-7d487a7f137fcd09112905491cc85102.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -44,6 +44,34 @@ static func _lay(c: CanvasItem, t: Texture2D, r: Rect2, tint: Color, flip: bool)
 		r.size.x = -r.size.x      # Godot mirrors a picture laid with a negative width, in the same place
 	c.draw_texture_rect(t, r, false, tint)
 
+## Many round dots as one piece: each draw_circle would be a drawing of its own for the phone, every frame.
+## `sizes` and `cols` go round again when there are more dots than of them.
+static func dots(c: CanvasItem, at: PackedVector2Array, sizes: PackedFloat32Array, cols: PackedColorArray) -> void:
+	if at.is_empty():
+		return
+	if _round.is_empty():
+		for i in ROUND:
+			_round.append(Vector2.from_angle(TAU * i / ROUND))
+	var n := at.size() * (ROUND - 2) * 3
+	while _fans.size() < n:                  # the triangles of so many dots, kept for the next time
+		var q := _fans.size() / ((ROUND - 2) * 3) * ROUND
+		for i in range(1, ROUND - 1):
+			_fans.append_array([q, q + i, q + i + 1])
+	var pts := PackedVector2Array()
+	var tints := PackedColorArray()
+	var one := PackedColorArray()
+	one.resize(ROUND)
+	for i in at.size():
+		var r := sizes[i % sizes.size()]
+		pts.append_array(Transform2D(0.0, Vector2(r, r), 0.0, at[i]) * _round)
+		one.fill(cols[i % cols.size()])
+		tints.append_array(one)
+	RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), _fans.slice(0, n), pts, tints)
+
+const ROUND := 24
+static var _round := PackedVector2Array()
+static var _fans := PackedInt32Array()
+
 ## A tile over `r`, anchored to the world so neighbours meet. The canvas must repeat its textures.
 static func tile(c: CanvasItem, t: Texture2D, r: Rect2, tint := Color.WHITE) -> void:
 	c.draw_texture_rect_region(t, r, Rect2(r.position * 2.0, r.size * 2.0), tint)

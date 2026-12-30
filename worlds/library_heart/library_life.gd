@@ -172,6 +172,8 @@ class Flow extends Node2D:
 
 ## the light of each wing's round window, slanting down to the stand of its last book
 class Beams extends Node2D:
+	var _mesh: ArrayMesh      # the canvas does not keep it alive by itself
+
 	func _ready() -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://shaders/light_shaft.gdshader")
@@ -190,4 +192,5 @@ class Beams extends Node2D:
 				var x1: float = foot.x + s * b[1]
 				q.append([PackedVector2Array([Vector2(x0, top), Vector2(x1, top), Vector2(x1 - s * 130.0, foot.y), Vector2(x0 - s * 230.0, foot.y)]),
 					PackedColorArray([Color(c, 0.2), Color(c, 0.2), Color(c, 0.03), Color(c, 0.03)])])
-		draw_mesh(Atmosphere.quads(q), null)
+		_mesh = Atmosphere.quads(q)
+		draw_mesh(_mesh, null)

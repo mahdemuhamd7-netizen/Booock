@@ -20,15 +20,14 @@ static func direct(c: CanvasItem) -> Sketch:
 func rect(r: Rect2, col: Color) -> void:
 	r = r.abs()
 	if _to:
+		pour()
 		_to.draw_rect(r, col)
 		return
 	poly(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), col)
 
-## a convex shape, filled
+## a convex shape, filled. Drawn straight away, those that follow one another still go as one piece: the last
+## of them wait for pour().
 func poly(p: PackedVector2Array, col: Color) -> void:
-	if _to:
-		_to.draw_colored_polygon(p, col)
-		return
 	for i in range(1, p.size() - 1):
 		_v.append_array([p[0], p[i], p[i + 1]])
 		_c.append_array([col, col, col])
@@ -49,8 +48,16 @@ func frame(r: Rect2, col: Color, w: float) -> void:
 	rect(Rect2(r.position.x - h, r.position.y + h, w, r.size.y - w), col)
 	rect(Rect2(r.end.x - h, r.position.y + h, w, r.size.y - w), col)
 
+func pour() -> void:
+	if _v.is_empty():
+		return
+	RenderingServer.canvas_item_add_triangle_array(_to.get_canvas_item(), PackedInt32Array(range(_v.size())), _v, _c)
+	_v.clear()
+	_c.clear()
+
 func grain(r: Rect2, t: Texture2D, strength: float) -> void:
 	if _to:
+		pour()
 		Textures.paint(_to, r, t, strength)
 		return
 	_grain.append([r, t, strength])

@@ -183,6 +183,11 @@ func _sync() -> void:
 	_pressed = now
 	queue_redraw()
 
+## Leaving the game with a thumb down (a call, another app): the phone may never tell of its lifting.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		_release_all()
+
 func _release_all() -> void:
 	_touches.clear()
 	_stick_id = -1
@@ -191,7 +196,12 @@ func _release_all() -> void:
 
 func _process(delta: float) -> void:
 	_talk_alpha = move_toward(_talk_alpha, 1.0 if _talk_shown else 0.0, delta * 5.0)
-	queue_redraw()
+	var shows := [_talk_alpha, _talk_label, _talk_shown, by_keys, size_by, strength, size, _insets()]
+	if shows != _shows:           # fingers and buttons ask for their own redraw
+		_shows = shows
+		queue_redraw()
+
+var _shows := []                  # what the last picture of the controls was made from
 
 func _draw() -> void:
 	self_modulate.a = 1.0 if by_keys else strength

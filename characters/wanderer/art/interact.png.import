@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7w3anj2rjp3e"
-path="res://.godot/imported/interact.png-f6aee5ef74ee852d7b2a5e93a5da6721.ctex"
+path.bptc="res://.godot/imported/interact.png-f6aee5ef74ee852d7b2a5e93a5da6721.bptc.ctex"
+path.astc="res://.godot/imported/interact.png-f6aee5ef74ee852d7b2a5e93a5da6721.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://characters/wanderer/art/interact.png"
-dest_files=["res://.godot/imported/interact.png-f6aee5ef74ee852d7b2a5e93a5da6721.ctex"]
+dest_files=["res://.godot/imported/interact.png-f6aee5ef74ee852d7b2a5e93a5da6721.bptc.ctex", "res://.godot/imported/interact.png-f6aee5ef74ee852d7b2a5e93a5da6721.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

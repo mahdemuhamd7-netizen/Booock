@@ -41,6 +41,7 @@ var _m := Transform2D.IDENTITY     # legs
 var _mu := Transform2D.IDENTITY    # everything that leans
 var _p: Array[PackedVector2Array] = []
 var _v: Array[PackedVector2Array] = []
+var _home := PackedVector2Array()  # where every joint would hang in this pose: strand by strand, worked out once a frame
 var _at := Vector2.ZERO
 var _clock := 0.0
 var _tip := Vector2.ZERO           # the hood's point trails behind the head
@@ -99,6 +100,10 @@ func step(delta: float, at: Vector2, anim: String, aim: Dictionary, facing: floa
 	_m = m
 	_mu = mu
 	_clock += delta
+	_home.resize(STRANDS * JOINTS)
+	for k in STRANDS:
+		for j in JOINTS:
+			_home[k * JOINTS + j] = _rest(k, j)
 	if _p.is_empty() or at.distance_to(_at) > 110.0:
 		_hang(at)
 		was = mu
@@ -167,7 +172,7 @@ func _hang(at: Vector2) -> void:
 	for k in STRANDS:
 		var line := PackedVector2Array()
 		for j in JOINTS:
-			line.append(at + _mu * _rest(k, j))
+			line.append(at + _mu * _home[k * JOINTS + j])
 		_p.append(line)
 		var still := PackedVector2Array()
 		still.resize(JOINTS)
@@ -179,53 +184,68 @@ func _cloth(dt: float, at: Vector2, m: Transform2D, going: Vector2, grounded: bo
 	var side := going.orthogonal() / maxf(speed, 1.0)
 	var link := (HEM_Y - NECK_Y) / (JOINTS - 1) * WandererPoses.SCALE
 	var old: Array[PackedVector2Array] = []
+	var homes := m * _home
 	for k in STRANDS:
-		old.append(_p[k].duplicate())
-		_p[k][0] = at + m * _rest(k, 0)
+		var ps := _p[k]
+		var vs := _v[k]
+		old.append(ps.duplicate())
+		ps[0] = at + homes[k * JOINTS]
 		for j in range(1, JOINTS):
 			var t := float(j) / (JOINTS - 1)
-			var p := _p[k][j]
-			var v := _v[k][j]
-			var a := (at + m * _rest(k, j) - p) * lerpf(620.0, 105.0, sqrt(t))
+			var p := ps[j]
+			var v := vs[j]
+			var home := at + homes[k * JOINTS + j]
+			var a := (home - p) * lerpf(620.0, 105.0, sqrt(t))
 			a -= v * DRAG / (1.0 + v.length() / 600.0)           # the air holds it back
 			a -= (v - going) * 7.0                                # and the weave stills it
 			var wave := sin(_clock * 15.0 - t * 4.2 + k * 0.55)
 			a += side * wave * minf(speed, 320.0) * 2.4 * t
 			a.x += sin(_clock * 1.7 + k * 0.5 - t * 1.6) * 55.0 * t   # never quite still
 			v += a * dt
-			_v[k][j] = v
+			vs[j] = v
 			var free := p + v * dt
-			var home := at + m * _rest(k, j)
 			var far := free - home
 			if far.y < 0.0:
 				far.y *= 0.9                    # it lifts, but does not leave him bare
 			# soft: the further it strays, the harder it is to go on
 			var most := STRAY * t
-			_p[k][j] = home + far * (most / (most + maxf(0.0, far.length() - most * 0.6)))
+			ps[j] = home + far * (most / (most + maxf(0.0, far.length() - most * 0.6)))
+	# neighbours neither part nor cross
+	var way := signf(m.x.x)
+	var hold := 0.5 * pow(absf(_face), 3.0)      # swinging round, the cloth passes through itself
+	var apart := PackedFloat32Array()
+	apart.resize(STRANDS * JOINTS)
+	for i in (STRANDS - 1) * JOINTS:
+		apart[i] = absf(_home[i + JOINTS].x - _home[i].x) * WandererPoses.SCALE
 	for turn in 3:
-		for k in STRANDS:
+		for ps in _p:
+			var up := ps[0]
 			for j in range(1, JOINTS):
-				var d := _p[k][j] - _p[k][j - 1]
-				_p[k][j] = _p[k][j - 1] + d.normalized() * clampf(d.length(), link * 0.7, link * 1.1)
-		# neighbours neither part nor cross
-		var way := signf(m.x.x)
-		var hold := 0.5 * pow(absf(_face), 3.0)      # swinging round, the cloth passes through itself
-		for j in range(1, JOINTS):
-			for k in STRANDS - 1:
-				var far := absf(_rest(k + 1, j).x - _rest(k, j).x) * WandererPoses.SCALE
-				var d := _p[k + 1][j] - _p[k][j]
+				var d := ps[j] - up
+				up += d.normalized() * clampf(d.length(), link * 0.7, link * 1.1)
+				ps[j] = up
+		for k in STRANDS - 1:
+			var here := _p[k]
+			var next := _p[k + 1]
+			for j in range(1, JOINTS):
+				var far := apart[k * JOINTS + j]
+				var d := next[j] - here[j]
 				var want := d.limit_length(far * 1.35)
 				want.x = way * maxf(want.x * way, far * 0.28)
 				var fix := (d - want) * hold
-				_p[k][j] += fix
-				_p[k + 1][j] -= fix
+				here[j] += fix
+				next[j] -= fix
 	for k in STRANDS:
+		var ps := _p[k]
+		var vs := _v[k]
+		var was := old[k]
 		for j in range(1, JOINTS):
-			var ride := old[k][j] + going * dt
-			_p[k][j] = ride + (_p[k][j] - ride).limit_length(QUICK * dt)
+			var ride := was[j] + going * dt
+			var p := ride + (ps[j] - ride).limit_length(QUICK * dt)
 			if grounded:
-				_p[k][j].y = minf(_p[k][j].y, at.y - 1.5)
-			_v[k][j] = ((_p[k][j] - old[k][j]) / dt).limit_length(1500.0)
+				p.y = minf(p.y, at.y - 1.5)
+			ps[j] = p
+			vs[j] = ((p - was[j]) / dt).limit_length(1500.0)
 
 # ---------------------------------------------------------------- the drawing
 
@@ -239,22 +259,30 @@ func _line(k: int) -> PackedVector2Array:
 		out.append(s[j].cubic_interpolate(s[j + 1], s[maxi(j - 1, 0)], s[mini(j + 2, JOINTS - 1)], x - j) - _at)
 	return out
 
-## a band of cloth between two lines, dark at one end or the other
+# the cloth that lies together goes to the renderer in one piece
+var _pts := PackedVector2Array()
+var _cols := PackedColorArray()
+var _idx := PackedInt32Array()
+
+func _pour() -> void:
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _idx, _pts, _cols)
+	_pts.clear()
+	_cols.clear()
+	_idx.clear()
+
+## a band of cloth between two lines, dark at one end or the other; drawn at the next _pour
 func _band(a: PackedVector2Array, b: PackedVector2Array, from: Color, to: Color) -> void:
-	var pts := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
 	var n := a.size()
+	var q := _pts.size()
 	for i in n:
 		var c := from.lerp(to, float(i) / (n - 1))
-		pts.append(a[i])
-		pts.append(b[i])
-		cols.append(c)
-		cols.append(c)
-		if i:
-			var q := i * 2
-			idx.append_array([q - 2, q - 1, q, q - 1, q + 1, q])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols)
+		_pts.append(a[i])
+		_pts.append(b[i])
+		_cols.append(c)
+		_cols.append(c)
+	for i in n - 1:
+		for corner: int in [0, 1, 2, 1, 3, 2]:
+			_idx.append(q + i * 2 + corner)
 
 static func _between(a: PackedVector2Array, b: PackedVector2Array, w: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -308,6 +336,7 @@ func _draw() -> void:
 	# the far side of the cloak, seen past the legs
 	for k in STRANDS - 1:
 		_band(lines[k].slice(4, SMOOTH), lines[k + 1].slice(4, SMOOTH), INK_BACK.darkened(0.25), INK_BACK.darkened(0.45))
+	_pour()
 	var hip := Vector2(0, float(pose.hip_y) + float(pose.bob))
 	_leg(hip + Vector2(-1.5, 0), pose.foot1, INK_BACK)
 	_leg(hip + Vector2(1.5, 0), pose.foot0, INK.lerp(INK_BACK, 0.45))
@@ -333,6 +362,7 @@ func _cloak(lines: Array[PackedVector2Array]) -> void:
 		_band(part_a, part_b, fold, INK_DEEP if k % 2 else INK)
 		_tooth(a, mid[cut], cut, INK_DEEP if k % 2 else INK)
 		_tooth(b, mid[cut], cut, INK_DEEP if k % 2 else INK)
+	_pour()
 	for k in [2, 4]:
 		draw_polyline(_between(lines[k], lines[k + 1], 0.2).slice(3, SMOOTH - 2), Color(INK_BACK.lightened(0.07), 0.9), 1.3, true)
 	# the outline: down the back, along the torn hem, up the front
@@ -351,19 +381,20 @@ func _cloak(lines: Array[PackedVector2Array]) -> void:
 		var w := lerpf(0.34, 0.62, float(i) / SMOOTH)
 		inner.append(front[i].move_toward(lines[STRANDS - 2][i], 2.3 * w + 0.9))
 	_band(front, inner, RIM, RIM.lerp(RIM_LOW, 0.55))
+	_pour()
 	draw_polyline(front, RIM, 0.8, true)
 
 func _tooth(edge: PackedVector2Array, notch: Vector2, cut: int, col: Color) -> void:
-	var idx := PackedInt32Array()
-	var pts := PackedVector2Array([notch])
+	var q := _pts.size()
+	_pts.append(notch)
+	_cols.append(col)
 	for i in range(cut, SMOOTH + 1):
-		pts.append(edge[i])
+		_pts.append(edge[i])
+		_cols.append(col)
 		if i > cut:
-			idx.append_array([0, pts.size() - 2, pts.size() - 1])
-	var cols := PackedColorArray()
-	cols.resize(pts.size())
-	cols.fill(col)
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols)
+			_idx.append(q)
+			_idx.append(_pts.size() - 2)
+			_idx.append(_pts.size() - 1)
 
 func _hood() -> void:
 	var carry := _mu * Transform2D(0.0, _body(Vector2(0, -44.0)) - Vector2(0, -44.0))
@@ -383,6 +414,7 @@ func _hood() -> void:
 	var brow := _curve(crown.slice(3), carry)
 	var under := _curve([Vector2(0.4, -51.4), Vector2(4.4, -48.8), Vector2(7.1, -45.0), Vector2(7.0, -40.4), Vector2(4.6, -35.6)], carry)
 	_band(brow, under, RIM, RIM.lerp(RIM_LOW, 0.35))
+	_pour()
 	var face: Vector2 = Vector2(2.7, -42.6) + pose.look
 	face = Vector2(clampf(face.x, -3.4, 3.4), clampf(face.y, -45.0, -39.6))
 	var grow := WandererPoses.SCALE

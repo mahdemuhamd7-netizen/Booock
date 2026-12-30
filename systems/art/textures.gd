@@ -36,6 +36,8 @@ static func rect(c: CanvasItem, r: Rect2, col: Color, strength := 0.6, sk: Sketc
 	if solid:
 		sk.grain(r.abs(), for_colour(col), strength)
 		wear(sk, r.abs(), col)
+	if sk._to:
+		sk.pour()
 
 ## what makes a block read as a made thing and not a flat shape: its top lip catching the light with a
 ## shadow under it, darker sides, a few chips knocked out of the edge and, on big faces, a crack running

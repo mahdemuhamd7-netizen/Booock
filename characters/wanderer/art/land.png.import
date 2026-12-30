@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dr6h1bpj8l3ch"
-path="res://.godot/imported/land.png-681b0d75d564e2294054485a4910684a.ctex"
+path.bptc="res://.godot/imported/land.png-681b0d75d564e2294054485a4910684a.bptc.ctex"
+path.astc="res://.godot/imported/land.png-681b0d75d564e2294054485a4910684a.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://characters/wanderer/art/land.png"
-dest_files=["res://.godot/imported/land.png-681b0d75d564e2294054485a4910684a.ctex"]
+dest_files=["res://.godot/imported/land.png-681b0d75d564e2294054485a4910684a.bptc.ctex", "res://.godot/imported/land.png-681b0d75d564e2294054485a4910684a.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

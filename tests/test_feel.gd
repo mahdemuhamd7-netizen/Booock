@@ -223,3 +223,16 @@ func _thumbs() -> void:
 	check(Input.is_action_pressed("jump"), "and slipping off its edge does not let go of it")
 	await touch(Vector2.ZERO, false)
 	check(not Input.is_action_pressed("jump"), "lifting it does")
+	await touch(from, true)
+	await drag(from + Vector2(100, 0))
+	t.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check(not Input.is_action_pressed("move_right"), "a call comes in: he does not go on running")
+	await reset()
+	for down in [true, false]:            # both between two frames, as a slow phone tells of a quick tap
+		var e := InputEventScreenTouch.new()
+		e.index = 0
+		e.pressed = down
+		e.position = t.button_center("jump")
+		thumbs._input(e)
+	await frames(4)
+	check(not w.is_on_floor() and w.velocity.y < 0.0, "a tap shorter than a frame still jumps")

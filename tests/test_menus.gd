@@ -125,6 +125,37 @@ func _run() -> void:
 	ST.change("resolution", 0.5)
 	check(root.get_visible_rect() == seen, "a smaller picture moves nothing on the screen")
 	ST.restore()
+	# a device that cannot keep up is given less, and then a steady thirty
+	var p: Pace = ST.pace
+	var run := func(dt: float, rate: float, seconds: float) -> int:
+		var downs := 0
+		for i in int(seconds / dt):
+			downs += int(p.feed(dt, rate, "w"))
+		return downs
+	check(run.call(1.0 / 60.0, 60.0, 60.0) == 0, "sixty held: nothing is taken")
+	p.feed(3.0, 60.0, "w")
+	check(p.rung == 0, "one long load is not a slow device")
+	for i in 600:
+		p.feed(0.03 if i % 10 == 0 else 1.0 / 60.0, 60.0, "w")
+	check(p.rung == 0, "nor is a stumble now and then")
+	check(run.call(0.026, 60.0, 5.5) == 1, "slow for seconds: one step down")
+	ST.apply()
+	check(ST._low and Engine.max_fps == 0 and ST.values.resolution == 1.0, "a softer picture, and the player's own choice untouched")
+	run.call(0.026, 60.0, 12.0)
+	ST.apply()
+	check(p.rung == 3 and Engine.max_fps == 30 and not ST._low and Fx.quality == 2, "then thirty, with the full picture back")
+	p.forget()
+	check(run.call(1.0 / 30.0, 30.0, 60.0) == 0, "and there it stays")
+	run.call(0.09, 30.0, 60.0)
+	ST.apply()
+	check(p.rung == 5 and Engine.max_fps == 30, "never under thirty asked for")
+	p.enter("other")
+	check(p.rung == 4, "a new world is tried one step better")
+	p.enter("w")
+	check(p.rung == 5, "a known one as it was left")
+	ST.change("auto", false)
+	check(Engine.max_fps == 0 and not ST._low and Fx.quality == 2, "switched off: only what the player chose")
+	ST.restore()
 	check(lib.get_node("Pages").visible and Engine.max_fps == 0, "everything back")
 	# begin
 	await press("ابدأ")

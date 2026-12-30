@@ -73,6 +73,8 @@ func _check_frames() -> void:
 		check(sf.has_animation(anim) and sf.get_frame_count(anim) == n, "%s has its %d frames" % [anim, n])
 		check(sf.get_animation_speed(anim) == 60.0 and sf.get_animation_loop(anim) == WandererPoses.ANIMS[anim][1], "%s plays at 60 per second, loop=%s" % [anim, WandererPoses.ANIMS[anim][1]])
 		var sizes_ok := true
+		var sheet: Texture2D = null
+		var whole: Image
 		var changes := 0
 		var feet_ok := true
 		var heights := []
@@ -80,7 +82,12 @@ func _check_frames() -> void:
 		var first := PackedByteArray()
 		for i in n:
 			var tex := sf.get_frame_texture(anim, i) as AtlasTexture
-			var img := tex.atlas.get_image().get_region(Rect2i(tex.region))
+			if tex.atlas != sheet:            # kept packed for the phone's memory: opened once a sheet
+				sheet = tex.atlas
+				whole = sheet.get_image()
+				if whole.is_compressed():
+					whole.decompress()
+			var img := whole.get_region(Rect2i(tex.region))
 			sizes_ok = sizes_ok and tex.get_size() == Vector2(480, 360)
 			var data := img.get_data()
 			if i == 0:

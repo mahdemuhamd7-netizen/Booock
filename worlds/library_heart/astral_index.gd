@@ -105,13 +105,17 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([pos - d * w * 0.5 - e * 8.0, pos + d * w * 0.5 - e * 8.0,
 			pos + d * w * 0.5 + e * 8.0, pos - d * w * 0.5 + e * 8.0]), c)
 	# specks of dust lit by the book, rising slowly through its light
+	var specks := PackedVector2Array()
+	var cols := PackedColorArray()
 	for s in _specks:
 		var y: float = s[1] - fposmod(_t * s[2], 600.0)
 		if y < -140.0:
 			y += 600.0
 		var tw := 0.5 + 0.5 * sin(_t * 2.0 + s[3])
 		var fade := clampf(1.0 - absf(y - 60.0) / 300.0, 0.0, 1.0)
-		draw_circle(Vector2(s[0] + sin(_t * 0.4 + s[3]) * 12.0, y), 1.6, GOLD.lightened(0.4) * Color(1, 1, 1, tw * fade * 0.8))
+		specks.append(Vector2(s[0] + sin(_t * 0.4 + s[3]) * 12.0, y))
+		cols.append(GOLD.lightened(0.4) * Color(1, 1, 1, tw * fade * 0.8))
+	Painted.dots(self, specks, [1.6], cols)
 
 ## The open book at the heart of the rings, its writing glowing, one leaf slowly turning now and then.
 func _draw_book(c: Vector2) -> void:

@@ -225,10 +225,15 @@ func _dream(p: Vector2, h: int) -> void:
 			draw_line(p + Vector2(4 + k * 14, 1), p + Vector2(13 + k * 14, 1), Color(hue.darkened(0.3), 0.75 * (1.0 - here)), 2.5)
 	if here > 0.01:
 		var soft := hue.lerp(Color(1, 0.97, 0.92), 0.45)
+		var puffs := PackedVector2Array()
+		var sizes := PackedFloat32Array()
+		var cols := PackedColorArray()
 		for pass_ in 2:
 			for k in 6:
-				var c := p + Vector2(10 + k * 16, 10 + 1.5 * sin(_t * 1.6 + k * 1.3 + p.x))
-				draw_circle(c, (10.5 if pass_ == 0 else 8.5) + (k % 2) * 2.0, Color(hue.darkened(0.45) if pass_ == 0 else soft, here))
+				puffs.append(p + Vector2(10 + k * 16, 10 + 1.5 * sin(_t * 1.6 + k * 1.3 + p.x)))
+				sizes.append((10.5 if pass_ == 0 else 8.5) + (k % 2) * 2.0)
+				cols.append(Color(hue.darkened(0.45) if pass_ == 0 else soft, here))
+		Painted.dots(self, puffs, sizes, cols)
 		draw_rect(Rect2(p + Vector2(1, 0), Vector2(CELL - 2, 7)), Color(soft.lightened(0.3), here))
 		draw_line(p + Vector2(1, 0), p + Vector2(CELL - 1, 0), Color(hue.darkened(0.35), here), 2.0)
 	Sleepers.mark(self, h, p + Vector2(CELL * 0.5, 13), 6.5, 0.35 + 0.65 * here)

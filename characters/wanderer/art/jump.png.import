@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://730cuirrlnr8"
-path="res://.godot/imported/jump.png-6099709872294fbc61058980e489949a.ctex"
+path.bptc="res://.godot/imported/jump.png-6099709872294fbc61058980e489949a.bptc.ctex"
+path.astc="res://.godot/imported/jump.png-6099709872294fbc61058980e489949a.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://characters/wanderer/art/jump.png"
-dest_files=["res://.godot/imported/jump.png-6099709872294fbc61058980e489949a.ctex"]
+dest_files=["res://.godot/imported/jump.png-6099709872294fbc61058980e489949a.bptc.ctex", "res://.godot/imported/jump.png-6099709872294fbc61058980e489949a.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

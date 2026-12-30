@@ -209,6 +209,7 @@ static func quads(list: Array) -> ArrayMesh:
 ## bands of haze along the whole world, patchy, paler at their edges
 class Haze extends Node2D:
 	var atmos: Atmosphere
+	var _mesh: ArrayMesh      # the canvas does not keep it alive by itself
 	func _draw() -> void:
 		var c: Color = atmos.mood["fog"]
 		var a: float = atmos.mood["fog_a"]
@@ -227,11 +228,13 @@ class Haze extends Node2D:
 				q.append([PackedVector2Array([Vector2(x, mid - h), Vector2(x + w, mid - h), Vector2(x + w, mid), Vector2(x, mid)]), PackedColorArray([clear, clear, m1, m0])])
 				q.append([PackedVector2Array([Vector2(x, mid), Vector2(x + w, mid), Vector2(x + w, mid + h * 0.7), Vector2(x, mid + h * 0.7)]), PackedColorArray([m0, m1, clear, clear])])
 				x += w
-		draw_mesh(Atmosphere.quads(q), null)
+		_mesh = Atmosphere.quads(q)
+		draw_mesh(_mesh, null)
 
 ## slanting beams of the place's light, rippling and full of lit dust (light_shaft)
 class Beams extends Node2D:
 	var atmos: Atmosphere
+	var _mesh: ArrayMesh      # the canvas does not keep it alive by itself
 	func _ready() -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://shaders/light_shaft.gdshader")
@@ -252,11 +255,13 @@ class Beams extends Node2D:
 			q.append([PackedVector2Array([Vector2(x, top), Vector2(x + w, top), Vector2(x + w + run + 60.0, atmos.ground_y), Vector2(x + run, atmos.ground_y)]), PackedColorArray([ta, ta, bot, bot])])
 			x += 620.0 + (k % 4) * 170.0
 			k += 1
-		draw_mesh(Atmosphere.quads(q), null)
+		_mesh = Atmosphere.quads(q)
+		draw_mesh(_mesh, null)
 
 ## a low mist at the feet, in front of all
 class Mist extends Node2D:
 	var atmos: Atmosphere
+	var _mesh: ArrayMesh      # the canvas does not keep it alive by itself
 	func _draw() -> void:
 		var c: Color = atmos.mood["mist"]
 		var y := atmos.ground_y
@@ -268,7 +273,8 @@ class Mist extends Node2D:
 			var a1 := (0.5 + 0.5 * sin((x + w) * 0.0104720)) * 0.11
 			q.append([PackedVector2Array([Vector2(x, y - 34), Vector2(x + w, y - 34), Vector2(x + w, y + 4), Vector2(x, y + 4)]), PackedColorArray([Color(c, 0.0), Color(c, 0.0), Color(c, a1), Color(c, a0)])])
 			x += w
-		draw_mesh(Atmosphere.quads(q), null)
+		_mesh = Atmosphere.quads(q)
+		draw_mesh(_mesh, null)
 
 ## close, dark shapes at the top of the view: chains and hanging signs in the clock city, washing lines
 ## and eaves in yesterday's town. Only above the play, so they frame it and hide nothing.
