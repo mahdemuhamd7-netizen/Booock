@@ -85,6 +85,9 @@ func _run() -> void:
 		root.size = size
 		await wait(0.1)
 		await fits("menu")
+		var r: Rect2 = title._rights.get_global_rect()
+		check(title._rights.is_visible_in_tree() and title._rights.text == "© 2026 Team Grefy. All rights reserved.", "the makers' rights stand under the menu")
+		check(not title._menu.get_children().any(func(b): return b.get_global_rect().intersects(r)), "the rights keep clear of the buttons")
 		await press("الإعدادات")
 		await fits("settings")
 		await press("الرسوم")

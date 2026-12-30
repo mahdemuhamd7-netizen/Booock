@@ -135,8 +135,8 @@ static func _rights() -> Control:
 	t.add_theme_font_override("normal_font", Ink.regular())
 	t.add_theme_font_size_override("normal_font_size", 20)
 	t.add_theme_color_override("default_color", Color(Ink.PAPER, 0.92))
-	var all := PackedStringArray(["%s\n%s\nTeam Grefy\n\nGodot Engine %s — godotengine.org\n\n%s" % [TranslationServer.translate("المكتبة المنسية"),
-		ProjectSettings.get_setting("application/config/version"), Engine.get_version_info().string, Engine.get_license_text()]])
+	var all := PackedStringArray(["%s\n%s\n%s\n\nGodot Engine %s — godotengine.org\n\n%s" % [TranslationServer.translate("المكتبة المنسية"),
+		ProjectSettings.get_setting("application/config/version"), TeamLogo.RIGHTS, Engine.get_version_info().string, Engine.get_license_text()]])
 	for font in ["OFL", "OFL-EBGaramond", "OFL-ReemKufi", "OFL-ArefRuqaa"]:
 		all.append(FileAccess.get_file_as_string("res://resources/fonts/%s.txt" % font))
 	for part in Engine.get_copyright_info():
