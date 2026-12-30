@@ -28,14 +28,18 @@ func _init() -> void:
 	add_child(_mark)
 
 func _at() -> Vector2:
-	return Vector2(_mark.size.x - 58.0, 54.0)
+	return Vector2(_mark.size.x - 58.0 - Settings.safe_insets().y, 54.0)      # clear of a notch on the right
+
+## the mark dims while he cannot pause: in a talk, at a book, between worlds
+func _process(delta: float) -> void:
+	if _mark.visible:
+		_mark.modulate.a = move_toward(_mark.modulate.a, 1.0 if can_open() else 0.25, delta * 5.0)
 
 func _draw_mark() -> void:
 	var c := _at()
-	_mark.draw_circle(c, R, Color(0, 0, 0, 0.35))
-	_mark.draw_arc(c, R, 0, TAU, 48, Color(1, 1, 1, 0.55), 2.0, true)
+	Painted.mid(_mark, Painted.of(Painted.UI, "button"), c, R * 2.1, Color(1, 1, 1, 0.85))      # one of the controls' own discs
 	for x in [-6.5, 6.5]:
-		_mark.draw_line(c + Vector2(x, -10), c + Vector2(x, 10), Color(1, 1, 1, 0.85), 4.0, true)
+		_mark.draw_line(c + Vector2(x, -10), c + Vector2(x, 10), TouchControls.INK_PALE, 4.5, true)
 
 ## Only when he is free to move: not in a talk, a panel, or between worlds.
 func can_open() -> bool:
@@ -48,6 +52,8 @@ func open() -> void:
 	SceneManager.current_world().get_node("UI/TouchControls").visible = false   # lets go of anything held
 	get_tree().paused = true
 	_root.visible = true
+	_root.modulate.a = 0.0
+	create_tween().tween_property(_root, "modulate:a", 1.0, 0.15)
 	_mark.visible = false
 	Sound.play(&"panel_open")
 	_main()
@@ -78,7 +84,7 @@ func _main() -> void:
 	var p := InkPanel.new("استراحة")
 	var all := [InkButton.make("متابعة", close), InkButton.make("الخريطة", _open_map), InkButton.make("الدفتر", _open_journal), InkButton.make("الإعدادات", _open_settings), InkButton.make("القائمة الرئيسية", _go_title), InkButton.make("خروج من اللعبة", _ask_exit)]
 	for b in all:
-		b.custom_minimum_size.x = 380
+		b.custom_minimum_size = Vector2(400, 68)
 		p.rows.add_child(b)
 		if p.first == null:
 			p.first = b
@@ -95,9 +101,9 @@ func _open_journal() -> void:
 func _page(title: String, picture: Control, line: String) -> void:
 	var p := InkPanel.new(title)
 	p.rows.add_child(picture)
-	p.rows.add_child(InkPanel.words(line, 22, Color(Ink.PAPER, 0.85)))
-	p.first = InkButton.make("رجوع", _main, 28)
-	p.first.custom_minimum_size.y = 48
+	p.rows.add_child(InkPanel.words(line, 24, Color(Ink.PAPER, 0.9)))
+	p.first = InkButton.make("رجوع", _main, 30)
+	p.first.custom_minimum_size.y = 60
 	p.rows.add_child(p.first)
 	p.set_meta("back", _main)
 	_show(p)
@@ -122,6 +128,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.pressed and event.position.distance_to(_at()) < R * 1.5 and can_open():
 		get_viewport().set_input_as_handled()
 		open()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M and can_open():
+		get_viewport().set_input_as_handled()
+		open()
+		_open_map()
 	elif event.is_action_pressed("ui_cancel"):
 		if go_back():
 			get_viewport().set_input_as_handled()

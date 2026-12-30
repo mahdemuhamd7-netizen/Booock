@@ -26,6 +26,8 @@ func enter_book(id: StringName, library_pos: Vector2, screen_pos: Vector2) -> bo
 	LibraryManager.set_return(id, library_pos)
 	ProgressManager.location = String(id)
 	ProgressManager.save_game()
+	var wing := BookManager.wing(data.wing_id)
+	TransitionManager.card(data.title, wing.display_name() if wing else "", id)
 	await TransitionManager.open_book(screen_pos, data.cover_colour)
 	current_book = data
 	await SceneManager.goto(data.world_scene, false)
@@ -46,6 +48,7 @@ func return_to_library() -> bool:
 	ProgressManager.book(from).return_point = ProgressManager.library.return_pos
 	ProgressManager.location = "library"
 	ProgressManager.save_game()
+	TransitionManager.card("قلب المكتبة", "", from)
 	await TransitionManager.close_book(current_book.cover_colour)
 	current_book = null
 	AbilityManager.refresh()

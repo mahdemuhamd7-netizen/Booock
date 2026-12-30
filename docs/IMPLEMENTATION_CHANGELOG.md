@@ -1,5 +1,16 @@
 # سجل التغييرات
 
+## Interface, all of it
+
+Written up in `docs/INTERFACE.md`. In short:
+
+- **One look**: the talk, the book, the place names and the corner mark now share the menus' frame, brush and discs.
+- **Bugs fixed**: in English the sliders filled backwards and the arrow keys pushed them the wrong way; choices only stepped forward; the place name was unreadable over the wings' signs; the corner mark could sit under a notch; the logo asked for a letter of size zero.
+- **Keys**: a page of them in the settings, M for the map, arrows between a book's two buttons, the key named for what is at hand.
+- **Progress**: a finished book is told large with the count; the journal has the journey as a line of eighteen; the map says what its colours mean.
+- **Loading** says where he is going, and the opening cover carries the book's own mark.
+- Larger words in the journal, map, settings and book. `tests/test_ui.gd` guards all of this.
+
 ## Sound, all of it
 
 Written up in `docs/AUDIO.md`. In short:

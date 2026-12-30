@@ -18,6 +18,7 @@ var _team := TeamLogo.new()
 var _logo := GameLogo.new()
 var _menu := VBoxContainer.new()
 var _panel: InkPanel
+var _tongue: InkButton                # the other language, by its own name: found at once by one who cannot read this one
 var _cam := Camera2D.new()
 var _drift: Array = []                # motes of gold rising past the menu: [unused, x 0..1, y 0..1, speed, size, phase]
 var _t := 0.0
@@ -52,6 +53,11 @@ func _ready() -> void:
 	_menu.alignment = BoxContainer.ALIGNMENT_CENTER
 	_menu.visible = false
 	_root.add_child(_menu)
+	_tongue = InkButton.make("", _other_language, 26)
+	_tongue.custom_minimum_size = Vector2(170, 60)
+	_tongue.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_tongue.visible = false
+	_root.add_child(_tongue)
 	_root.resized.connect(func(): if stage == "menu": _settle())
 	if stage == "team":
 		_intro()
@@ -132,6 +138,7 @@ func _show_menu(slowly: bool) -> void:
 	_menu.add_child(InkButton.make("الإعدادات", _open_settings))
 	_menu.add_child(InkButton.make("خروج", _ask_exit))
 	_menu.visible = true
+	_tongue.visible = true
 	var from := _logo.position
 	_settle()
 	if slowly:
@@ -142,11 +149,14 @@ func _show_menu(slowly: bool) -> void:
 		_tween.tween_property(_black, "modulate:a", 0.0, 1.5)
 		_menu.modulate.a = 0.0
 		_tween.tween_property(_menu, "modulate:a", 1.0, 0.7).set_delay(0.8)
+		_tongue.modulate.a = 0.0
+		_tween.tween_property(_tongue, "modulate:a", 1.0, 0.7).set_delay(0.8)
 		_logo.close = 0.0
 		_tween.tween_property(_logo, "close", 1.0, 2.2).set_delay(0.3)   # the book shuts and turns to its spine
 	else:
 		_black.modulate.a = 0.0
 		_menu.modulate.a = 1.0
+		_tongue.modulate.a = 1.0
 		_logo.close = 1.0
 	(_menu.get_child(0) as Control).grab_focus()
 
@@ -155,14 +165,22 @@ func _settle() -> void:
 	var s := _root.size
 	var x := s.x - GameLogo.BOX.x - maxf(24.0, s.x * 0.03)
 	_logo.position = Vector2(x, maxf(8.0, s.y * 0.04))
+	_tongue.text = Lang.LANGUAGES["en" if Lang.arabic() else "ar"]
+	_tongue.position = Vector2(s.x - 190.0 - Settings.safe_insets().y, 14.0)
 	_menu.reset_size()
 	_menu.position = Vector2(x + (GameLogo.BOX.x - _menu.size.x) * 0.5, _logo.position.y + GameLogo.BOX.y + 12.0)
+
+func _other_language() -> void:
+	Settings.change("language", "en" if Lang.arabic() else "ar")
+	Settings.store()
+	_settle()
 
 func _open(p: InkPanel) -> void:
 	_close()
 	_panel = p
 	_menu.visible = false
 	_logo.visible = false
+	_tongue.visible = false
 	_root.add_child(p)
 	Sound.play(&"panel_open")
 	p.first.grab_focus()
@@ -173,6 +191,8 @@ func _close() -> void:
 		_panel = null
 		_menu.visible = true
 		_logo.visible = true
+		_tongue.visible = true
+		_settle()                 # the language may be another now
 		(_menu.get_child(0) as Control).grab_focus()
 
 func _open_settings(tab := 0) -> void:
@@ -265,6 +285,8 @@ func _draw_shade() -> void:
 	var dark := Color(Ink.NIGHT, 0.92)
 	_shade.draw_polygon(PackedVector2Array([Vector2(s.x * 0.34, 0), Vector2(s.x * 0.62, 0), Vector2(s.x * 0.62, s.y), Vector2(s.x * 0.34, s.y)]), PackedColorArray([clear, dark, dark, clear]))
 	_shade.draw_rect(Rect2(s.x * 0.62, 0, s.x * 0.38, s.y), dark)
+	if is_instance_valid(_panel):      # the library steps back behind an open panel
+		_shade.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.5))
 	for d in _drift:
 		var at := Vector2(d[1] * s.x + sin(_t * 0.5 + d[5]) * 18.0, d[2] * s.y)
 		var a: float = sin(clampf(d[2], 0.0, 1.0) * PI) * (0.16 + 0.1 * sin(_t * 0.8 + d[5]))

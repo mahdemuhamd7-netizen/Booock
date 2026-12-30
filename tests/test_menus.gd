@@ -77,7 +77,7 @@ func _run() -> void:
 		await wait(0.2)
 	await wait(1.8)
 	check(title.stage == "menu", "two touches reach the menu")
-	check(labels() == ["ابدأ", "الإعدادات", "خروج"], "a new player: %s" % [labels()])
+	check(labels() == ["ابدأ", "الإعدادات", "خروج", "English"], "a new player: %s" % [labels()])
 	var w: Node = SM.current_world().get_node("Wanderer")
 	check(w.frozen, "he waits behind the title")
 	check(not SM.current_world().get_node("UI").visible, "no controls over the title")
@@ -182,7 +182,7 @@ func _run() -> void:
 	boot.pause.open()
 	await press("القائمة الرئيسية")
 	await wait(1.6)
-	check(labels() == ["متابعة", "بداية جديدة", "الإعدادات", "خروج"], "a returning player: %s" % [labels()])
+	check(labels() == ["متابعة", "بداية جديدة", "الإعدادات", "خروج", "English"], "a returning player: %s" % [labels()])
 	await fits("returning menu")
 	PM.library["found"] = ["x"]
 	await press("بداية جديدة")

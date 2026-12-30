@@ -7,10 +7,11 @@ signal confirmed(book: BookData)
 signal closed
 
 const GOLD := Color(0.97, 0.74, 0.44)
-const BOX := Vector2(640, 330)
+const BOX := Vector2(780, 400)
 
 var book: BookData
 var _can_enter := false
+var _at := "back"          # the choice the keys stand on
 var _alpha := 0.0
 var _open := false
 var _font: Font
@@ -29,6 +30,7 @@ func is_open() -> bool:
 func open(b: BookData) -> void:
 	book = b
 	_can_enter = BookManager.can_enter(b.id)
+	_at = "enter" if _can_enter else "back"
 	_open = true
 	visible = true
 	Sound.play(&"panel_open")
@@ -45,11 +47,11 @@ func _box() -> Rect2:
 ## button centres, for the touch input and the demo
 func button_rect(name: String) -> Rect2:
 	var b := _box()
-	var w := 200.0
-	var y := b.end.y - 78.0
+	var w := 260.0
+	var y := b.end.y - 98.0
 	if name == "enter":
-		return Rect2(Vector2(b.end.x - 40 - w, y), Vector2(w, 54))
-	return Rect2(Vector2(b.position.x + 40, y), Vector2(w, 54))
+		return Rect2(Vector2(b.end.x - 40 - w, y), Vector2(w, 68))
+	return Rect2(Vector2(b.position.x + 40, y), Vector2(w, 68))
 
 func _input(event: InputEvent) -> void:
 	if not _open:
@@ -61,8 +63,14 @@ func _input(event: InputEvent) -> void:
 		elif button_rect("back").has_point(tap) or not _box().has_point(tap):
 			close()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("interact"):
-		if _can_enter:
+	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right") or event.is_action_pressed("move_left") or event.is_action_pressed("move_right"):
+		var to := "enter" if _can_enter and (event.is_action_pressed("ui_right") or event.is_action_pressed("move_right")) else "back"
+		if to != _at:
+			_at = to
+			Sound.play(&"ink", null, 0.1, 6.0)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
+		if _at == "enter":
 			_confirm()
 		else:
 			close()
@@ -105,12 +113,12 @@ func _draw() -> void:
 	Ink.frame(self, b, 1.0, Time.get_ticks_msec() * 0.001)
 	# the book itself on the right, as it stands in the library
 	var state := BookCover.state_of(book)
-	BookCover.draw(self, book, Vector2(b.end.x - 92, b.position.y + 156), 116.0, state, 0.0, Time.get_ticks_msec() * 0.001)
-	var tw := BOX.x - 230.0
+	BookCover.draw(self, book, Vector2(b.end.x - 112, b.position.y + 196), 150.0, state, 0.0, Time.get_ticks_msec() * 0.001)
+	var tw := BOX.x - 270.0
 	var tx := b.position.x + 50.0
-	_text(Vector2(tx, b.position.y + 66), book.title, _bold, 34, GOLD, tw)
+	_text(Vector2(tx, b.position.y + 74), book.title, _bold, 40, GOLD, tw)
 	var wing := BookManager.wing(book.wing_id)
-	_text(Vector2(tx, b.position.y + 102), wing.display_name() if wing else "رف التجربة", _font, 22, Color(1, 1, 1, 0.7), tw)
+	_text(Vector2(tx, b.position.y + 112), wing.display_name() if wing else "رف التجربة", _font, 25, Color(Ink.PAPER, 0.8), tw)
 	var below := 0.0   # a description too long for one line takes two, and the status steps down under it
 	var said := book.description
 	var k := BookManager.catalogue_order().find(book)
@@ -118,25 +126,23 @@ func _draw() -> void:
 		said = DialogueLines.FOUND[k].text
 	if said != "":
 		var d := tr(said)
-		if _font.get_string_size(d, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x <= tw:
-			_text(Vector2(tx, b.position.y + 150), d, _font, 24, Color(1, 1, 1, 0.92), tw)
+		if _font.get_string_size(d, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x <= tw:
+			_text(Vector2(tx, b.position.y + 164), d, _font, 27, Color(1, 1, 1, 0.92), tw)
 		else:
-			var fs := 22
-			while fs > 16 and _font.get_multiline_string_size(d, HORIZONTAL_ALIGNMENT_LEFT, tw, fs).y > 88.0:
+			var fs := 26
+			while fs > 18 and _font.get_multiline_string_size(d, HORIZONTAL_ALIGNMENT_LEFT, tw, fs).y > 104.0:
 				fs -= 1
-			draw_multiline_string(_font, Vector2(tx, b.position.y + 142), d, Lang.start(), tw, fs, -1, Color(1, 1, 1, 0.92), TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND, TextServer.JUSTIFICATION_NONE, Lang.direction())
-			below = maxf(20.0, _font.get_multiline_string_size(d, HORIZONTAL_ALIGNMENT_LEFT, tw, fs).y - 40.0)
-	_text(Vector2(tx, b.position.y + 190 + below), _status(), _font, 20, BookCover.STATE_COLOUR[state], tw)
+			draw_multiline_string(_font, Vector2(tx, b.position.y + 158), d, Lang.start(), tw, fs, -1, Color(1, 1, 1, 0.92), TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND, TextServer.JUSTIFICATION_NONE, Lang.direction())
+			below = maxf(20.0, _font.get_multiline_string_size(d, HORIZONTAL_ALIGNMENT_LEFT, tw, fs).y - 44.0)
+	_text(Vector2(tx, b.position.y + 206 + below), _status(), _font, 24, BookCover.STATE_COLOUR[state], tw)
 	for name in ["enter", "back"]:
 		if name == "enter" and not _can_enter:
 			continue
 		var r := button_rect(name)
-		var main: bool = name == "enter"
-		# the way in is marked by the brush, as the menus mark a choice; the way back is plain ink
+		var main: bool = name == _at
+		# the choice at hand is marked by the brush, as in the menus
 		if main:
 			Ink.stroke(self, r.grow_individual(-8, -10, -8, -10), 1.0, Color(Ink.INK, 0.95), Color(Ink.GOLD, 0.8), 3)
-		draw_line(Vector2(r.position.x + 10, r.end.y), Vector2(r.end.x - 10, r.end.y), Color(Ink.GOLD, 0.6 if main else 0.3), 1.5, true)
-		Ink.diamond(self, Vector2(r.position.x + 4, r.get_center().y), 4.0, Color(Ink.GOLD, 0.8 if main else 0.35))
-		var label := tr("ادخل الكتاب" if main else "عودة")
-		var w := _font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, 26).x
-		draw_string(_font, r.get_center() + Vector2(-w * 0.5, 9), label, HORIZONTAL_ALIGNMENT_CENTER, -1, 26, Ink.PAPER if main else Color(Ink.PAPER, 0.75))
+		var label := tr("ادخل الكتاب" if name == "enter" else "عودة")
+		var w := _bold.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, 30).x
+		draw_string(_bold, r.get_center() + Vector2(-w * 0.5, 10), label, HORIZONTAL_ALIGNMENT_CENTER, -1, 30, Ink.PAPER if main else Color(Ink.PAPER, 0.75))

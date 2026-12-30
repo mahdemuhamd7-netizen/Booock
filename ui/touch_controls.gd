@@ -24,6 +24,8 @@ var _talk_shown := false
 var _talk_label := "تكلّم"
 var _talk_alpha := 0.0
 var _font: Font
+## he is playing with the keys: the painted controls stand aside until a finger touches the glass
+static var by_keys := false
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -122,6 +124,10 @@ func _hit(pos: Vector2) -> String:
 	return best
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		by_keys = false
+	elif event is InputEventKey and event.pressed and ACTIONS.values().any(func(a): return event.is_action(a)):
+		by_keys = true
 	if not visible:
 		return
 	if event is InputEventScreenTouch:
@@ -188,7 +194,10 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	self_modulate.a = strength
+	self_modulate.a = 1.0 if by_keys else strength
+	if by_keys:
+		_key_prompt()
+		return
 	# movement circle
 	var base := _stick_base if _stick_id >= 0 else stick_home()
 	var active := _stick_id >= 0
@@ -257,6 +266,18 @@ func _icon_interact(c: Vector2, u: float, col: Color, label: String) -> void:
 		_sign("book" if t.begins_with("اقر") else "hand", c, u, col.a)
 		if t == "حط هنا":
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, u * 1.45), c + Vector2(-u * 0.3, u * 1.1), c + Vector2(u * 0.3, u * 1.1)]), Color(AMBER, col.a))
+
+## what E would do, in words
+func _key_prompt() -> void:
+	if _talk_alpha <= 0.01:
+		return
+	var words := tr(_talk_label)
+	var w := Ink.bold().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+	var c := Vector2(size.x * 0.5, size.y - 70.0)
+	Ink.stroke(self, Rect2(c.x - w * 0.5 - 62, c.y - 26, w + 124, 48), 1.0, Color(Ink.INK, 0.92 * _talk_alpha), Color(Ink.GOLD, 0.8 * _talk_alpha), 5)
+	_disc(c + Vector2(-w * 0.5 - 26, -3), 22.0, false, _talk_alpha)
+	draw_string(Ink.bold(), c + Vector2(-w * 0.5 - 46, 6), "E", HORIZONTAL_ALIGNMENT_CENTER, 40, 24, Color(INK_PALE, _talk_alpha))
+	draw_string(Ink.bold(), c + Vector2(-w * 0.5 + 12, 7), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(Ink.PAPER, _talk_alpha), TextServer.JUSTIFICATION_NONE, Lang.direction())
 
 func _label(c: Vector2, text: String, size: int, col: Color) -> void:
 	text = tr(text)

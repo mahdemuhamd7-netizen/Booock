@@ -32,9 +32,9 @@ static func words(text: String, size: int, colour: Color, strong := false) -> La
 func add_row(label: String, control: Control) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 26)
-	var l := words(label, 27, Color(Ink.PAPER, 0.92))
+	var l := words(label, 28, Color(Ink.PAPER, 0.92))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT   # the start of the line, which in Arabic is the right
-	l.custom_minimum_size.x = 210
+	l.custom_minimum_size.x = 240
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(l)
 	row.add_child(control)
@@ -58,16 +58,19 @@ static func ask(question: String, yes: String, on_yes: Callable, on_no: Callable
 
 var first: Control = null    # what takes the focus when it opens
 
-const TABS := ["الصوت", "الرسوم", "التحكم"]
+const TABS := ["الصوت", "الرسوم", "التحكم", "المفاتيح"]
+const ROW := 62.0           # tall enough for a thumb
+## what each key does, for those who play with a keyboard
+const KEYS := {"المشي": "A  D   ←  →", "النظر والتصويب": "W  S   ↑  ↓", "القفز": "Space", "الضربة": "J   X", "التفاعل": "E   Enter", "الاندفاع": "Shift   K", "إيقاف الزمن": "L", "الخريطة": "M   (Esc)"}
 
 ## `reopen` shows the panel afresh on a given tab.
 static func settings(on_back: Callable, reopen: Callable, tab := 0) -> InkPanel:
 	var p := InkPanel.new("الإعدادات")
 	var tabs := HBoxContainer.new()
 	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
-	for i in TABS.size():
+	for i in TABS.size() - int(OS.has_feature("mobile")):      # a phone has no keys to speak of
 		var b := InkButton.make(TABS[i], reopen.bind(i), 29)
-		b.custom_minimum_size.x = 190
+		b.custom_minimum_size.x = 172
 		b.chosen = i == tab
 		tabs.add_child(b)
 	p.rows.add_child(tabs)
@@ -86,9 +89,20 @@ static func settings(on_back: Callable, reopen: Callable, tab := 0) -> InkPanel:
 			p._slide("حجم الأزرار", "button_size", 0.7, 1.3)
 			p._slide("وضوح الأزرار", "button_strength", 0.2, 1.0)
 			p._choose("اهتزاز الشاشة", "shake", {true: "شغّال", false: "مطفي"})
+		3:
+			var grid := GridContainer.new()
+			grid.columns = 4
+			grid.add_theme_constant_override("h_separation", 18)
+			grid.add_theme_constant_override("v_separation", 6)
+			for what in KEYS:
+				for l in [words(what, 24, Color(Ink.PAPER, 0.92)), words(KEYS[what], 23, Ink.GOLD)]:
+					l.custom_minimum_size = Vector2(152, ROW)
+					l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+					grid.add_child(l)
+			p.rows.add_child(grid)
 	p.first = tabs.get_child(tab)
 	var gap := Control.new()      # the tabs differ in length; the panel keeps one size
-	gap.custom_minimum_size.y = (4 - (3 if tab == 0 else 4)) * 56.0
+	gap.custom_minimum_size.y = (ROW + 6.0) if tab == 0 else 0.0
 	p.rows.add_child(gap)
 	var line := HBoxContainer.new()
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -108,15 +122,25 @@ static func settings(on_back: Callable, reopen: Callable, tab := 0) -> InkPanel:
 func _slide(label: String, key: String, low: float, high: float) -> void:
 	add_row(label, InkSlider.make(low, high, Settings.values[key], func(x): Settings.change(key, x)))
 
-## A button that steps through `options` (value: its name) each time it is touched.
+## A button that steps through `options` (value: its name): touched on an arrow, or by the arrow keys, it goes that way.
 func _choose(label: String, key: String, options: Dictionary) -> void:
 	var b := InkButton.new()
-	b.add_theme_font_size_override("font_size", 27)
-	b.custom_minimum_size = Vector2(330, 50)
+	b.add_theme_font_size_override("font_size", 28)
+	b.custom_minimum_size = Vector2(360, ROW)
 	b.text = "‹  %s  ›" % tr(options.get(Settings.values[key], options.values()[0]))
+	var way := [1]
+	b.gui_input.connect(func(e: InputEvent):
+		var left := e.is_action_pressed("ui_left")
+		if e is InputEventMouseButton and e.pressed:
+			way[0] = 1 if (e.position.x < b.size.x * 0.5) == Lang.arabic() else -1
+		elif left or e.is_action_pressed("ui_right"):
+			way[0] = 1 if left == Lang.arabic() else -1
+			b.pressed.emit()
+			b.accept_event())
 	b.pressed.connect(func():
 		var at := options.keys().find(Settings.values[key])
-		var next: Variant = options.keys()[(at + 1) % options.size()]
+		var next: Variant = options.keys()[posmod(at + way[0], options.size())]
+		way[0] = 1
 		Settings.change(key, next)
 		b.text = "‹  %s  ›" % tr(options[next])
 		Sound.play(&"ink", null, 0.05, 10.0))
