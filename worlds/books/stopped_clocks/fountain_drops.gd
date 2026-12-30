@@ -15,6 +15,7 @@ const TERRACE := Rect2(320, -340, 80, 4)     # its top, from here
 const WATER := Color(0.62, 0.78, 0.9)
 const STONE := Color(0.17, 0.13, 0.11)
 
+var _water: AudioStreamPlayer2D
 var clock := 0.0
 var _vel: Array[Vector2] = []
 var _bodies: Array[StaticBody2D] = []
@@ -37,6 +38,7 @@ func _ready() -> void:
 		_bodies.append(b)
 	if solved():
 		clock = GOOD
+	_water = Sound.attach_loop(&"water", self, -60.0)
 
 func solved() -> bool:
 	return ProgressManager.has(WorldManager.current_id(), "puzzles", KEY)
@@ -60,11 +62,12 @@ func _physics_process(delta: float) -> void:
 		_bodies[k].position = p
 		(_bodies[k].get_child(0) as CollisionShape2D).set_deferred("disabled", not (on and live))
 	_held = move_toward(_held, 1.0 if on else 0.0, delta * 6.0)
+	_water.volume_db = -6.0 + linear_to_db(maxf(1.0 - _held, 0.001))      # held in the air it makes no sound
 	var w := city.wanderer
 	var local := w.global_position - global_position
 	if not solved() and w.is_on_floor() and local.y < TERRACE.position.y + 2.0 and local.x > TERRACE.position.x and local.x < TERRACE.end.x:
 		ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-		Sound.play(&"reveal", global_position + NOZZLE)
+		Sound.play(&"solve", global_position + NOZZLE)
 	if OnScreen.near(self, 800.0):
 		queue_redraw()
 

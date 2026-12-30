@@ -81,7 +81,7 @@ func hands() -> bool:
 func _rules() -> void:
 	if not hands() and stones.all(func(s): return s.pressed()):
 		world.set_event("three_stones")
-		Sound.play(&"reveal", world.wanderer.global_position)
+		Sound.play(&"solve", world.wanderer.global_position)
 	bars.open = hands()
 	gate.open = hands()
 	door.open = is_solved()

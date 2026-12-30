@@ -52,7 +52,7 @@ func _physics_process(delta: float) -> void:
 	var local := w.global_position - global_position
 	if not solved() and w.is_on_floor() and local.y < GALLERY.position.y + 2.0 and local.x > GALLERY.position.x and local.x < GALLERY.end.x:
 		ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-		Sound.play(&"reveal", global_position + bob_at(angle))
+		Sound.play(&"solve", global_position + bob_at(angle))
 	if OnScreen.near(self, 900.0, Vector2(0, 300)):
 		queue_redraw()
 

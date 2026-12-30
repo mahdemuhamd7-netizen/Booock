@@ -49,7 +49,7 @@ func _check() -> void:
 		if d.hour != CODE[d.sign]:
 			return
 	ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-	Sound.play(&"reveal", global_position)
+	Sound.play(&"solve", global_position)
 	for d in dials:
 		d.enabled = false
 	var fx := get_tree().get_first_node_in_group("fx") as Fx

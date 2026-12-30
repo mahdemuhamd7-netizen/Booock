@@ -107,7 +107,7 @@ func _check() -> void:
 				Sound.play(&"skid", global_position + Vector2(720, SHELF), 0.05, -10.0)   # all set, but not so
 			return
 	ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-	Sound.play(&"reveal", global_position + Vector2(720, SHELF))
+	Sound.play(&"solve", global_position + Vector2(720, SHELF))
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.motes(global_position + Vector2(720, SHELF - 30), 24, DUSK, 120.0)

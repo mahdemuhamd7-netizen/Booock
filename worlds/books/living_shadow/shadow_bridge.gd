@@ -67,7 +67,7 @@ func _rules() -> void:
 	if at().y > -300.0 and at().y < 10.0:
 		if at().x > A_GAP.y + 110.0 and not done_first():
 			world.set_event("first_gap")
-			Sound.play(&"reveal", world.wanderer.global_position)
+			Sound.play(&"solve", world.wanderer.global_position)
 		if at().x > B_GAP.y + 110.0:
 			solve()
 

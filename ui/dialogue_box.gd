@@ -111,6 +111,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	_alpha = move_toward(_alpha, 1.0 if _open else 0.0, delta * 6.0)
 	modulate.a = _alpha
+	if _open:
+		Sound.hush(0.2)
 	if not _open and _alpha <= 0.0:
 		visible = false
 	if _open and text.visible_characters != -1:

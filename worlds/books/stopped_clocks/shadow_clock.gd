@@ -57,7 +57,7 @@ func _physics_process(delta: float) -> void:
 
 func _solve() -> void:
 	ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-	Sound.play(&"reveal", null, 0.0)
+	Sound.play(&"solve", null, 0.0)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.ring(global_position, RADIUS * 1.6)

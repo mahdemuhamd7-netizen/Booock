@@ -118,7 +118,7 @@ func _moment_bell(k: int) -> void:
 func _solve() -> void:
 	turn = Turn.DONE
 	ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-	Sound.play(&"reveal", null, 0.0)
+	Sound.play(&"solve", null, 0.0)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.flash(global_position + Vector2(0, -350), 300.0, Fx.GOLD, 0.9)

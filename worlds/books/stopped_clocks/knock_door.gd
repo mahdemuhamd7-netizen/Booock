@@ -101,7 +101,7 @@ func _judge() -> void:
 	if ok:
 		ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
 		Sound.play(&"gate", global_position, 0.05, -2.0)
-		Sound.play(&"reveal", global_position + Vector2(0, -100))
+		Sound.play(&"solve", global_position + Vector2(0, -100))
 	else:
 		_answer = 0.0
 		_played = 0

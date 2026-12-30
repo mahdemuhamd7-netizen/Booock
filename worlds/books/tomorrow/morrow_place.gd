@@ -34,7 +34,7 @@ func solve() -> void:
 	if is_solved() or world.wanderer.global_position.x > world.width:      # nor from a room off the way
 		return
 	world.mark(place)
-	Sound.play(&"reveal", world.wanderer.global_position + Vector2(0, -60))
+	Sound.play(&"solve", world.wanderer.global_position + Vector2(0, -60))
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.motes(world.wanderer.global_position + Vector2(0, -60), 24, DAWN, 60.0)

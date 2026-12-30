@@ -34,6 +34,7 @@ func _ready() -> void:
 	glow.material = m
 	glow.show_behind_parent = true
 	add_child(glow)
+	Sound.attach_loop(&"index", self, -6.0)
 
 func _process(delta: float) -> void:
 	_t += delta

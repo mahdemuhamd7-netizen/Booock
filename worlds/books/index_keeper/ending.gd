@@ -28,6 +28,7 @@ func _ready() -> void:
 	$UI/TouchControls.visible = false
 	$UI/HUD.show_title(ThreePlaces.NAMES[which - 1])
 	Sound.ambience("deep" if which == 3 else "hall")
+	Sound.music(["end_author", "end_library", "end_page"][which - 1])
 	box.finished.connect(_next)
 	box.open(LINES[which - 1])
 
@@ -36,10 +37,12 @@ func _next() -> void:
 		after = true
 		told = 0.0
 		await get_tree().create_timer(0.4).timeout
+		Sound.music("epilogue")
 		box.open(DialogueLines.epilogue(which))
 		return
 	_over = true
 	ended.emit()
+	Sound.music("", 4.0)
 	await get_tree().create_timer(1.2).timeout
 	if WorldManager.can_return():
 		WorldManager.return_to_library()

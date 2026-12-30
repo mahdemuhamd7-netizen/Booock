@@ -43,7 +43,7 @@ func solve() -> void:
 		return
 	world.mark(place)
 	var at := world.wanderer.global_position + Vector2(0, -60)
-	Sound.play(&"reveal", at)
+	Sound.play(&"solve", at)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.motes(at, 24, LivingShadow.LAMP, 60.0)

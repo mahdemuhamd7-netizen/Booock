@@ -1,5 +1,17 @@
 # سجل التغييرات
 
+## Sound, all of it
+
+Written up in `docs/AUDIO.md`. In short:
+
+- **Clipping fixed.** The limiter on the main bus worked *before* a +5 dB lift, so loud moments came out at +4 dB and were cut off. The lift is now inside the limiter: measured, the loudest pile-up stops at -1 dB.
+- **No spam.** The same sound asked for again within 45 ms is one sound; at most three of one kind together, each quieter.
+- **Fades** are equal-power and pick up from where they are, so changing place half way neither dips nor jumps.
+- **Eighteen books, eighteen sounds**, each laid over its wing's air; five short pieces of music for the title, the three endings and the epilogue; a layer that grows with the last two fights.
+- **Steps** on glass, metal, grass and paper; a sound for a puzzle settled, a book finished and a blow taken; water, the last lamp and the index sound from where they stand; a room's echo on sounds in the world.
+- The air steps back under words, a blow, held time and the menu.
+- Existing sound files are untouched. `tests/test_sound.gd` guards all of this.
+
 ## فحص القصة (30 كانون الأول 2026)
 - الحارس كلامه يتغير ويا الرحلة، والناسخة والبائع وحامل المصباح يحچون، والمقدمة والشق انضافوا. كلها من الرواية.
 - لوحة الكتاب المكتمل تعرض دليله، والرفوف الباهتة ترجع ألوانها.

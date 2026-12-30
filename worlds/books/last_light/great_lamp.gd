@@ -8,6 +8,7 @@ const HEART := Vector2(0, -176)
 const SCRAP := Vector2(-96, -34)
 var floor: LightFloor
 var burn := 0.0
+var _fire: AudioStreamPlayer2D
 var _t := 0.0
 
 func _init(f: LightFloor, at: Vector2) -> void:
@@ -21,6 +22,7 @@ func in_reach(pos: Vector2) -> bool:
 
 func _ready() -> void:
 	burn = 1.0 if floor.is_solved() else 0.0
+	_fire = Sound.attach_loop(&"fire", self, -60.0)
 
 func use(by: Node) -> void:
 	floor.world.end()
@@ -30,6 +32,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	enabled = floor.is_solved()
 	burn = move_toward(burn, 1.0 if floor.is_solved() else 0.0, delta * 0.45)
+	_fire.volume_db = -6.0 + linear_to_db(maxf(burn, 0.001))
 	if burn > 0.0 or OnScreen.near(self, 500.0):
 		queue_redraw()
 

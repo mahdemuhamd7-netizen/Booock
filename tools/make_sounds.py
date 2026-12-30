@@ -505,6 +505,185 @@ def encounters():
         add(s, bell(196, 4.0, 0.5), k * 8.0, 0.4, True)
     loop("keeper", room(s, 2.2, 0.7, wrap=True) + scatter(lambda: paper(rng.uniform(0.35, 0.55)), 5, 0.5), -34)
 
+# ------------------------------------------------------------------ what each book sounds like, and the music
+def stereo(name, x, rms, folder, q="2"):
+    """A seamless loop with left and right."""
+    os.makedirs(folder, exist_ok=True)
+    x = np.stack([band(c, 75, 14000) for c in x])
+    x = x / np.sqrt(np.mean([np.var(band(c, 200, 9000)) for c in x])) * 10 ** (rms / 20)
+    x = np.tanh(x * 1.2) / 1.2
+    p = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-",
+        "-c:a", "libvorbis", "-q:a", q, f"{folder}/{name}.ogg"], input=x.T.astype("<f4").tobytes())
+    if p.returncode: sys.exit("ffmpeg failed on " + name)
+
+def around(secs, make, count, gain, echo=2.6, mix=1.1, dry=0.35):
+    """scatter(), with each event somewhere between left and right."""
+    out = np.zeros((2, n(secs)))
+    for k in range(count):
+        x, a, g = make(), rng.uniform(0.12, 0.88) * np.pi / 2, gain * rng.uniform(0.45, 1)
+        at = (k + rng.uniform(0.1, 0.9)) * secs / count
+        add(out[0], x, at, g * np.cos(a), True); add(out[1], x, at, g * np.sin(a), True)
+    return np.stack([c * (dry - 1) + room(c, echo, mix, wrap=True) for c in out])
+
+def wide(secs, lo, hi, a, turns=2):
+    """Air that is not the same in both ears."""
+    x = t(secs) / secs
+    return np.stack([noise(secs, lo, hi) * (0.65 + 0.35 * np.sin(2 * np.pi * turns * x + ph)) * a for ph in (0.0, 2.0)])
+
+FOLK, MUSIC = "audio/books", "audio/music"
+def books():
+    """The sound of each book's own world, laid thinly over the air of its wing. No people and no beasts: none live there."""
+    D = 24.0
+    glass = lambda f: ring(1.6, [f, f * 2.76, f * 5.4], [0.7, 0.3, 0.12], [1, 0.4, 0.2])
+    leaves = lambda: grains(1.6, 120, lambda: click(1800, 7000, rng.uniform(0.3, 1.2)), lambda u: np.sin(np.pi * u) ** 2)
+    flap = lambda: paper(rng.uniform(0.15, 0.4), rng.uniform(0.8, 1.2))
+    def drip():
+        x = t(0.14); return np.sin(2 * np.pi * (rng.uniform(600, 1000) * x + 2400 * x * x)) * np.exp(-x / 0.025)
+    def wave():
+        return noise(4.5, 200, 2600) * bump(4.5, 0.6, 1.6) + noise(4.5, 2500, 8000) * bump(4.5, 0.68, 4) * 0.4
+    def shut():
+        s = silence(0.8); add(s, creak(0.4, 14, 30, "oak", 1.6), 0, 0.4); add(s, body("oak", push(7), 0.4, 1.9), 0.4, 1); add(s, body("iron", push(1.2), 0.3, 1), 0.42, 0.3); return s
+    def steam():
+        return noise(1.4, 1500, 8000) * hit(1.4, 0.05, 0.35)
+    def cogs():
+        s = silence(1.6)
+        for k in range(12): add(s, body("iron", push(0.6), 0.1, rng.uniform(0.7, 0.9)), k * 0.125, 0.5)
+        return s
+    def back(x): return x[::-1].copy()
+    a = lambda make, count, gain, *e: around(D, make, count, gain, *e)
+    w = lambda lo, hi, g, turns=2: wide(D, lo, hi, g, turns)
+    def ticks(every, size, g):
+        out = np.zeros((2, n(D)))
+        for k in range(int(D / every)): add(out[k % 2], body("oak", push(0.7), 0.1, size), k * every, g, True); add(out[1 - k % 2], body("oak", push(0.7), 0.1, size), k * every, g * 0.45, True)
+        return out
+    made = {
+        "stopped_clocks": lambda: w(200, 900, 0.3) + ticks(2.0, 1.3, 0.35) + a(lambda: bell(196, 3.5, 0.5), 1, 0.3, 3.4, 1.6, 0.1) + a(lambda: creak(0.8, 8, 18, "iron", 0.7), 3, 0.25),
+        "yesterday": lambda: w(150, 700, 0.35) + a(lambda: back(body("oak", push(6), 0.7, 1.5)), 5, 0.5) + a(lambda: back(step("stone", 1.3)), 4, 0.5) + a(lambda: back(bell(392, 1.6, 0.4)), 2, 0.2),
+        "tomorrow": lambda: w(900, 5000, 0.12, 3) + a(lambda: glass(rng.choice([587.3, 880, 1174.7])), 6, 0.12, 3.2, 1.5, 0.3) + a(lambda: sweep(2.4, 300, 1500) * bump(2.4, 0.6), 4, 0.35),
+        "living_shadow": lambda: w(90, 420, 0.6, 3) + a(lambda: creak(1.0, 7, 16, "iron", 0.5), 5, 0.35) + a(lambda: sweep(1.8, 900, 220) * bump(1.8, 0.4), 5, 0.4),
+        "last_light": lambda: w(160, 900, 0.7, 3) + a(wave, 4, 0.5, 2.0, 0.8, 0.3) + a(lambda: creak(1.1, 6, 14, "board", 2.0), 3, 0.35),
+        "black_mirrors": lambda: w(120, 380, 0.4) + a(lambda: glass(rng.choice([293.7, 349.2, 440])), 5, 0.22, 3.6, 1.8, 0.1) + a(lambda: back(glass(587.3)), 4, 0.12, 3.6, 1.8, 0.2),
+        "lost_names": lambda: w(300, 1200, 0.3) + a(lambda: noise(0.4, 1900, 6000) * np.abs(np.sin(2 * np.pi * 5 * t(0.4))) * bump(0.4), 7, 0.35) + a(lambda: rubble(0.5, 30, lambda u: 1 - u), 4, 0.4),
+        "sleeping_city": lambda: w(110, 420, 0.7, 6) + a(lambda: creak(1.3, 5, 11, "board", 1.8), 3, 0.3) + a(lambda: pluck(rng.choice([146.8, 220]), 2.4), 3, 0.2, 3.2, 1.5, 0.2),
+        "last_letter": lambda: w(400, 1800, 0.25, 3) + a(flap, 11, 0.6) + a(lambda: body("oak", push(4), 0.25, 1.1), 4, 0.4),
+        "glass_kingdom": lambda: w(1200, 5000, 0.08, 3) + a(lambda: glass(rng.choice([1046.5, 1318.5, 1568, 2093])), 10, 0.14, 3.2, 1.4, 0.35) + a(lambda: click(3000, 9000, 1.5), 6, 0.3),
+        "mechanical_city": lambda: w(70, 260, 0.6) + a(cogs, 5, 0.4) + a(steam, 4, 0.3) + a(lambda: body("iron", push(4), 0.9, 2.6), 3, 0.5),
+        "turned_sea": lambda: w(150, 700, 0.35) + a(wave, 6, 0.9, 1.6, 0.5, 0.7) + a(lambda: creak(1.4, 5, 12, "oak", 2.2), 4, 0.35),
+        "last_garden": lambda: w(400, 2200, 0.2, 3) + a(leaves, 8, 0.5, 1.2, 0.5, 0.8) + a(drip, 6, 0.3, 1.8, 0.9) + a(lambda: bell(1568, 2.0, 0.4), 2, 0.07, 3.0, 1.4),
+        "sleepless_child": lambda: w(100, 380, 0.4) + ticks(1.0, 0.6, 0.12) + a(lambda: ring(1.4, [1174.7 * 2 ** (rng.choice([0, 3, 5, 7]) / 12)] , [0.4], [1]), 7, 0.1, 2.2, 1.0, 0.4) + a(lambda: creak(0.9, 8, 18, "board", 1.4), 2, 0.3),
+        "seven_doors": lambda: w(100, 500, 0.5, 3) + a(shut, 5, 0.6, 3.4, 1.7, 0.1) + a(lambda: creak(1.2, 6, 20, "oak", 1.5), 4, 0.3, 3.0, 1.4, 0.15),
+        "unknown_writer": lambda: w(200, 600, 0.35) + a(lambda: noise(0.6, 1900, 6000) * np.abs(np.sin(2 * np.pi * 4 * t(0.6))) * bump(0.6), 6, 0.4, 2.8, 1.5, 0.15) + a(flap, 4, 0.5) + a(boards, 1, 0.3, 3.2, 1.6, 0.1),
+        "white_page": lambda: w(2500, 9000, 0.05, 2) + w(180, 420, 0.25) + a(lambda: grains(1.6, 70, lambda: click(2500, 9000, 0.4), lambda u: np.sin(np.pi * u)), 5, 0.4) + a(lambda: back(pluck(440, 2.0)), 2, 0.12, 3.4, 1.6, 0.2),
+        "ink_seed": lambda: w(150, 600, 0.35) + a(drip, 9, 0.4, 3.0, 1.4, 0.4) + a(lambda: pluck(rng.choice([293.7, 349.2, 440, 523.3]), 2.4), 5, 0.22, 3.2, 1.5, 0.25) + a(leaves, 4, 0.35),
+    }
+    for name, make in made.items():
+        stereo(name, make(), -40, FOLK)
+
+# The tune half remembered in the Memory wing is the library's own; whole, it is only heard where the story turns.
+THEME = [293.7, 440, 349.2, 392, 293.7, 523.3, 440, 349.2, 329.6, 293.7]
+def music():
+    def note(out, f, at, g, side=0.5, long=3.4):
+        x = pluck(f, long, 0.6)
+        add(out[0], x, at, g * np.cos(side * np.pi / 2), True); add(out[1], x, at, g * np.sin(side * np.pi / 2), True)
+    def strings(secs, chords, a):
+        """Low strings, one chord leaning into the next; every chord fades out where the next fades in, so the loop has no end."""
+        out, L = np.zeros((2, n(secs))), secs / len(chords)
+        for k, chord in enumerate(chords):
+            d = L * 1.5; x = t(d)
+            env = np.minimum(1, x / (L * 0.5)) * np.minimum(1, (d - x) / (L * 0.5)); env = np.sin(env * np.pi / 2)
+            for j, f in enumerate(chord):
+                for c in range(2):
+                    g = f * (1 + (c - 0.5) * 0.0025)
+                    y = sum(np.sin(2 * np.pi * g * h * x + rng.uniform(0, 6)) / h ** 1.7 for h in range(1, 6))
+                    add(out[c], y * env * (1 + 0.12 * np.sin(2 * np.pi * rng.uniform(0.15, 0.3) * x)), k * L, a, True)
+        return out
+    def hall(out, rms, name):
+        stereo(name, np.stack([room(c, 3.0, 0.6, wrap=True) for c in out]), rms, MUSIC, "3")
+    Dm, Bb, F, C, Gm, A, D, G, Bm = [146.8, 220, 349.2], [116.5, 233.1, 293.7], [174.6, 261.6, 440], [130.8, 196, 329.6], [98, 196, 233.1], [110, 220, 277.2], [146.8, 220, 370], [98, 196, 293.7], [123.5, 246.9, 370]
+    s = strings(40, [Dm, Bb, F, C, Dm], 0.035)                       # the title: the tune once through, with room round it
+    for k, f in enumerate(THEME): note(s, f, 2.0 + k * 2.4 + (1.2 if k > 4 else 0), 0.55, 0.3 + 0.4 * (k % 2)); note(s, f / 2, 2.0 + k * 2.4 + (1.2 if k > 4 else 0), 0.25)
+    for at in (30.0, 34.0): add(s[0], bell(587.3, 4.0, 0.4), at, 0.10, True); add(s[1], bell(880, 4.0, 0.4), at + 1.0, 0.08, True)
+    hall(s, -33, "title")
+    s = strings(32, [D, G, Bm, G], 0.045)                             # the New Author: the same steps, in the light, and climbing
+    up = [293.7, 440, 370, 392, 293.7, 587.3, 440, 370, 440, 587.3]
+    for k, f in enumerate(up): note(s, f, 1.0 + k * 1.6, 0.55, 0.3 + 0.4 * (k % 2)); note(s, f * 2, 17.0 + k * 1.4, 0.32, 0.7 - 0.4 * (k % 2)); note(s, f / 2, 17.0 + k * 1.4, 0.3)
+    hall(s, -32, "end_author")
+    s = strings(32, [Dm, Gm, Dm, A], 0.045)                           # the Eternal Library: the tune held to a clock's beat, round and round
+    for k in range(32): add(s[k % 2], body("oak", push(0.7), 0.1, 0.7), k * 1.0, 0.22, True)
+    for r in range(2):
+        for k in range(8): note(s, THEME[k % 5], r * 16.0 + k * 2.0, 0.5)
+    for k in range(2): add(s[k], bell(293.7, 4.0, 0.4), 16.0 * k, 0.16, True)
+    hall(s, -32, "end_library")
+    s = strings(36, [Dm, F, Bb, Dm], 0.03) + wide(36, 200, 800, 0.10)   # the Last Page: the tune comes apart, a note missing here and there
+    for k, f in enumerate(THEME):
+        if k not in (3, 6, 8): note(s, f, 1.5 + k * 3.2 + rng.uniform(0, 0.5), 0.5 * (1 - 0.05 * k), rng.uniform(0.2, 0.8), 4.2)
+    s = s + around(36, lambda: grains(1.4, 80, lambda: click(2000, 8000, 0.4), lambda u: np.sin(np.pi * u)), 6, 0.25)
+    hall(s, -33, "end_page")
+    s = strings(36, [Bb, F, C, Dm], 0.028)                             # the epilogue: five notes, and one left hanging
+    for k, f in enumerate([293.7, 440, 349.2, 392, 440, 587.3]): note(s, f, 2.0 + k * 3.6, 0.5, 0.35 + 0.3 * (k % 2), 5.0)
+    hall(s, -34, "epilogue")
+
+def feedback():
+    """What answers him: a puzzle settled, a book finished, a blow taken, and the ground under each world."""
+    for i, notes in enumerate([[293.7, 440, 587.3], [349.2, 440, 698.5], [293.7, 392, 587.3]]):
+        s = silence(2.0)
+        add(s, sweep(0.9, 220, 1100, 0.7) * bump(0.9, 0.4), 0, 0.5)
+        for k, f in enumerate(notes): add(s, pluck(f, 1.7), 0.10 + 0.13 * k, 0.6); add(s, bell(f * 2, 1.2, 0.3), 0.10 + 0.13 * k, 0.05)
+        save(f"solve{i + 1}", room(s, 1.8, 0.4), -9)
+    s = silence(4.4)
+    for k, f in enumerate(THEME[:5]): add(s, pluck(f, 3.0), 0.42 * k, 0.6); add(s, pluck(f / 2, 3.0), 0.42 * k, 0.3)
+    add(s, bell(587.3, 2.6, 0.4), 2.1, 0.12); add(s, body("cover", push(6), 0.4, 1.8), 0, 0.3)
+    save("finished", room(s, 2.8, 0.5), -8)
+    s = silence(0.8)
+    add(s, thump(0.4, 170, 60, 0.07), 0, 1.0); add(s, body("cover", push(5), 0.3, 1.3), 0, 0.8); add(s, paper(0.4, 0.8), 0.01, 1.1); add(s, noise(0.2, 300, 1800) * hit(0.2, 0.002, 0.04), 0, 0.5)
+    save("hurt", room(s, 0.9, 0.25), -6)
+    def foot(make):
+        s = silence(0.32); add(s, make(), 0, 1); add(s, make(), rng.uniform(0.05, 0.07), 0.5); add(s, thump(0.12, 140, 90, 0.018), 0, 0.3); return s
+    def grass(): return grains(0.2, 260, lambda: click(1200, 6500, rng.uniform(0.3, 1.0)), lambda u: (1 - u) ** 1.5) + noise(0.2, 700, 3500) * bump(0.2, 0.25) * 0.5
+    def metal(): return body("iron", push(rng.uniform(3, 5)), 0.25, rng.uniform(1.2, 1.6))
+    def glassy(): return body("stone", push(2.5), 0.25, 0.8) * 0.7 + ring(0.25, [rng.uniform(1500, 1900), rng.uniform(3300, 3900)], [0.05, 0.02], [0.35, 0.2])
+    def leaf(): return paper(0.16, 0.8, lambda u: (1 - u) ** 1.4) * 0.9 + body("cover", push(6), 0.16, 1.2) * 0.6
+    for name, make, level in [("grass", grass, -15), ("metal", metal, -14), ("glass", glassy, -14), ("paper", leaf, -13)]:
+        for i in range(5): save(f"step_{name}{i + 1}", room(foot(make), 0.7, 0.2), level)
+    # things that go on sounding where they stand
+    s = noise(6.0, 500, 5000) * 0.35 + noise(6.0, 200, 700) * 0.3
+    x = silence(6.0)
+    for _ in range(150):
+        L = rng.uniform(0.03, 0.09); y = t(L)
+        add(x, np.sin(2 * np.pi * (rng.uniform(400, 1500) * y + 1500 * y * y)) * np.exp(-y / 0.015), rng.uniform(0, 6), rng.uniform(0.05, 0.35), True)
+    loop("water", s + x, -26, SFX)
+    s = noise(5.0, 70, 420) * 0.5 * (1 + 0.3 * np.sin(2 * np.pi * 2 * t(5.0) / 5.0)) + grains(5.0, 26, lambda: click(700, 6000, rng.uniform(0.3, 1.8)), wrap=True) * 0.6
+    loop("fire", s, -28, SFX)
+    s = sum(np.sin(2 * np.pi * round(f * 8) / 8 * t(8.0) + rng.uniform(0, 6)) * (0.6 + 0.4 * np.sin(2 * np.pi * (k + 1) * t(8.0) / 8.0 + k)) / (k + 1) for k, f in enumerate([293.7, 440, 587.3, 880]))
+    loop("index", s * 0.2 + noise(8.0, 1200, 4000) * 0.02, -30, SFX)
+
+def heat():
+    """What is laid over a boss's air as he comes nearer his end: the same beat, the same length, so it can come in at any moment."""
+    s = np.zeros(n(S))
+    for k in range(80):
+        add(s, thump(0.25, 130, 62, 0.05), k * 0.4, [0.7, 0.25, 0.45, 0.25][k % 4], True)
+        if k % 2: add(s, noise(0.1, 2200, 7000) * hit(0.1, 0.002, 0.02), k * 0.4, 0.25, True)
+    for k in range(10):
+        add(s, sum(np.sin(2 * np.pi * f * t(3.2)) for f in (146.8, 155.6, 220)) * bump(3.2, 0.7), k * 3.2, 0.10, True)
+    loop("tale", room(s, 1.4, 0.35, wrap=True), -36, "audio/heat")
+    s = np.zeros(n(S))
+    for k in range(64):
+        add(s, body("iron", push(0.7), 0.12, 0.55 if k % 4 else 1.2), k * 0.5, 0.5 if k % 4 == 0 else 0.25, True)
+        if k % 2 == 0: add(s, thump(0.3, 110, 55, 0.07), k * 0.5, 0.6, True)
+    for k in range(16):
+        add(s, pluck([196, 233.1, 293.7, 277.2][k // 2 % 4], 1.8), k * 2.0, 0.35, True)
+    loop("keeper", room(s, 1.8, 0.45, wrap=True), -36, "audio/heat")
+
+def polish():
+    global rng
+    for seed, make in enumerate([feedback, books, music, heat]):
+        rng = np.random.default_rng(40 + seed)
+        make()
+
+if "polish" in sys.argv:                     # `make_sounds.py polish` makes only these
+    polish()
+    sys.exit()
 if "encounters" not in sys.argv:             # `make_sounds.py encounters` makes only the last ones
     wanderer(); world(); paper_and_books(); people(); ambience(); tower_bells()
 encounters()
+polish()

@@ -40,7 +40,7 @@ func solve() -> void:
 	if is_solved():
 		return
 	ProgressManager.mark(world.book_id, "puzzles", key)
-	Sound.play(&"secret" if pages > 0 else &"reveal", world.wanderer.global_position + Vector2(0, -60))
+	Sound.play(&"secret" if pages > 0 else &"solve", world.wanderer.global_position + Vector2(0, -60))
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.motes(world.wanderer.global_position + Vector2(0, -60), 24, GOLD, 60.0)

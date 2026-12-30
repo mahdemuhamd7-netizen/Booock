@@ -93,7 +93,7 @@ func _finish() -> void:
 	ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
 	_door.set_deferred("disabled", true)
 	Sound.play(&"gate", global_position + Vector2(DOOR_X, -50))
-	Sound.play(&"reveal", global_position + Vector2(DOOR_X, -50))
+	Sound.play(&"solve", global_position + Vector2(DOOR_X, -50))
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.motes(global_position + Vector2(DOOR_X, -50), 24, DUSK, 80.0)

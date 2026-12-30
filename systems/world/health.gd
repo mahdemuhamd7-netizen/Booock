@@ -31,7 +31,8 @@ func hurt(x: float) -> bool:
 	_spared = SPARED
 	_sting = 1.0
 	_w.velocity = Vector2(420.0 * (1.0 if _w.global_position.x >= x else -1.0), -260.0)
-	Sound.play(&"land_hard", _w.global_position)
+	Sound.play(&"hurt", _w.global_position)
+	Sound.hush(0.5)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.shake(9.0)
@@ -47,6 +48,7 @@ func hurt(x: float) -> bool:
 func _fall() -> void:
 	_w.frozen = true
 	Sound.play(&"book_shut")
+	Sound.hush(1.6)
 	var t := create_tween()
 	t.tween_interval(0.55)
 	t.tween_property(self, "cover", 1.0, 0.3)

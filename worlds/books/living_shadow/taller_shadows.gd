@@ -64,7 +64,7 @@ func _rules() -> void:
 	gates[1].open = is_solved() or stones[1].pressed()
 	if at().x > gate_x(0) + 50.0 and at().x < gate_x(1) and not done_first():
 		world.set_event("tall_first")
-		Sound.play(&"reveal", world.wanderer.global_position)
+		Sound.play(&"solve", world.wanderer.global_position)
 	if at().x > gate_x(1) + 50.0 and at().x < gate_x(1) + 260.0:
 		solve()
 

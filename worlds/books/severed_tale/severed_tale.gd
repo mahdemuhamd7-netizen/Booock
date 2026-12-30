@@ -304,6 +304,7 @@ func _next_part() -> void:
 	ends.clear()
 	_change = 0.0
 	part += 1
+	Sound.heat(float(part) / (TIED.size() - 1) if part < TIED.size() else 0.0)
 	Sound.play(&"reveal" if part < TIED.size() else &"mended", global_position + Vector2(x, -120), 0.0)
 	if _fx():
 		_fx().shake(7.0)

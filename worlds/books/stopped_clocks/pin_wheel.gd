@@ -111,7 +111,7 @@ func _physics_process(delta: float) -> void:
 	var at := w.global_position - global_position
 	if not solved() and w.is_on_floor() and at.x > LEDGE.position.x - 12.0 and at.x < 800.0 and absf(at.y - LEDGE.position.y) < 6.0:
 		ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-		Sound.play(&"reveal", w.global_position)
+		Sound.play(&"solve", w.global_position)
 	if OnScreen.near(self, 900.0, Vector2(400, -200)):
 		queue_redraw()
 

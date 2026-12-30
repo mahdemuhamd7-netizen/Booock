@@ -77,7 +77,7 @@ func _physics_process(delta: float) -> void:
 			Sound.play(&"tap", global_position + at(k), 0.05, -2.0, 1100.0)
 		if trace()[1]:
 			ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-			Sound.play(&"reveal", global_position + EYE)
+			Sound.play(&"solve", global_position + EYE)
 	for i in CELLS.size():
 		_turn[i] = lerp_angle(_turn[i], _angle(state[i]), 1.0 - exp(-delta * 14.0))
 	_lit = move_toward(_lit, 1.0 if trace()[1] else 0.0, delta * 1.5)

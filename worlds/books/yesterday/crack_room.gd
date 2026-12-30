@@ -193,7 +193,7 @@ func _fall(i: int) -> void:
 		fx.shards(Rect2(global_position + tile_rect(i).position, Vector2(TILE, 14)), 10, Color(0.3, 0.22, 0.16), Vector2(0, 80))
 
 func _mend() -> void:
-	Sound.play(&"reveal", global_position + Vector2(START + 300, -60), 0.05, -4.0)
+	Sound.play(&"solve", global_position + Vector2(START + 300, -60), 0.05, -4.0)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		for i in TILES.size():

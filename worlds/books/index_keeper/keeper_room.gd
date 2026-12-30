@@ -50,6 +50,7 @@ func from_start() -> void:
 
 func _begin(n: int) -> void:
 	turn = n
+	Sound.heat(float(n) / (rounds.size() - 1))
 	blows.clear()
 	planted.clear()
 	_read(rounds[n])
@@ -63,7 +64,7 @@ func _begin(n: int) -> void:
 func _opened() -> void:
 	blows.clear()
 	_rest = 1.6
-	Sound.play(&"reveal", world.wanderer.global_position)
+	Sound.play(&"solve", world.wanderer.global_position)
 	var fx := _fx()
 	if fx:
 		var wheel := global_position + _wheel()

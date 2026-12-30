@@ -132,7 +132,7 @@ func _process(delta: float) -> void:
 		if on_lock >= HOLD:
 			_open_now()
 			Sound.play(&"lever", global_position + Vector2(PLATE_X, -100), 0.05)
-			Sound.play(&"reveal", global_position + Vector2(PLATE_X, -80))
+			Sound.play(&"solve", global_position + Vector2(PLATE_X, -80))
 	swing = move_toward(swing, 1.0 if open else 0.0, delta * 1.2)
 	_reader.enabled = open and swing > 0.8
 	if OnScreen.near(self, 900.0, Vector2(400, -150)):

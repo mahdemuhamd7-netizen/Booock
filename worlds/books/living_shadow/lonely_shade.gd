@@ -78,7 +78,7 @@ func _physics_process(delta: float) -> void:
 			together = false
 	elif together:
 		settled = true
-		Sound.play(&"reveal", global_position)
+		Sound.play(&"solve", global_position)
 	elif clock > WAIT + whole + AFTER:
 		clock = 0.0
 		var fx := get_tree().get_first_node_in_group("fx") as Fx

@@ -260,7 +260,7 @@ func _open() -> void:
 	hand = false
 	if place == LastLight.LAST:
 		world.lit()
-	Sound.play(&"reveal", world.wanderer.global_position)
+	Sound.play(&"solve", world.wanderer.global_position)
 	Sound.play(&"gate", gate.global_position, 0.05, -4.0)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:

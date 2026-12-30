@@ -9,6 +9,8 @@ var _shade := 0.0
 func show_title(t: String) -> void:
 	if title.text != t:
 		title.text = t
+		if t == "اكتمل الكتاب":
+			Sound.finished()
 		_t = 0.0
 
 func _process(delta: float) -> void:

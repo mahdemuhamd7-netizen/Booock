@@ -36,6 +36,7 @@ func stop_time() -> bool:
 		return false
 	stop_left = STOP_TIME
 	Sound.play(&"lift_stop", null, 0.0)
+	Sound.hush(STOP_TIME)
 	time_held.emit(true)
 	return true
 

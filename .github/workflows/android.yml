@@ -33,6 +33,7 @@ jobs:
           godot --headless -s tests/test_book1.gd
           godot --headless -s tests/test_library.gd
           godot --headless -s tests/test_story.gd
+          godot --headless -s tests/test_sound.gd
           godot --headless --fixed-fps 60 -s tests/test_side_rooms.gd
           godot --headless --fixed-fps 60 -s tests/test_book4.gd
           # the long ones hall by hall, four at a time; one that fails fails the build

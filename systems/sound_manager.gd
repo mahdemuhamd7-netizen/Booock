@@ -6,17 +6,32 @@ extends Node
 const FAR := 900.0        # past this a sound in the world is not heard
 const VOICES := 14
 const FADE := 2.2
+const GAP := 45           # ms: the same sound asked for again sooner than this is one sound
+const SAME := 3           # so many of one sound at once, each quieter than the last
+const HUSHED := -7.0      # how far the air steps back under words, a held breath or the menu
+## how a place answers a sound made in it: how big it is, and how much comes back
+const ROOMS := {"hall": [0.6, 0.10], "archive": [0.45, 0.08], "deep": [0.85, 0.2], "keeper": [0.7, 0.14], "tale": [0.5, 0.08],
+	"last_light": [0.8, 0.16], "black_mirrors": [0.75, 0.16], "lost_names": [0.6, 0.1], "glass_kingdom": [0.7, 0.14], "mechanical_city": [0.65, 0.1],
+	"seven_doors": [0.85, 0.18], "unknown_writer": [0.8, 0.16], "stopped_clocks": [0.4, 0.05], "white_page": [0.95, 0.12], "ink_seed": [0.5, 0.07]}
+## what is underfoot in a book, where it is neither stone nor plank
+const GROUND := {"black_mirrors": "glass", "glass_kingdom": "glass", "mechanical_city": "metal", "last_garden": "grass", "ink_seed": "grass",
+	"last_letter": "paper", "unknown_writer": "paper", "white_page": "paper"}
 
 var place := ""           # the ambience playing now
+var voice := ""           # the book whose own sound lies over it
 var last := &""           # the last effect asked for (tests)
 var _files := {}          # name -> its streams
 var _prev := {}
 var _flat: Array[AudioStreamPlayer] = []
 var _world: Array[AudioStreamPlayer2D] = []
-var _air: Array[AudioStreamPlayer] = []
-var _air_now := 0
 var _airs := {}
-var _fade: Tween
+var _beds := {}           # "kind/name" -> its player; what goes on sounding: the air, the book's own voice, the music, a fight's heat
+var _aim := {}            # "kind/name" -> how loud it is to be, 0 to 1; those not here fade out and are gone
+var _pace := {}           # "kind/name" -> seconds its fade takes
+var _asked := {}          # effect -> when it was last heard, ms
+var _hush := 0.0          # seconds left for the air to keep back
+var _back := 0.0          # how far it has stepped back, 0 to 1
+var ground := ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -39,17 +54,12 @@ func _ready() -> void:
 		add_child(p)
 		_flat.append(p)
 		var w := AudioStreamPlayer2D.new()
-		w.bus = &"SFX"
+		w.bus = &"World"
 		w.max_distance = FAR
 		w.attenuation = 1.6
 		w.panning_strength = 0.7
 		add_child(w)
 		_world.append(w)
-	for i in 2:
-		var a := AudioStreamPlayer.new()
-		a.bus = &"Ambience"
-		add_child(a)
-		_air.append(a)
 
 func has(id: StringName) -> bool:
 	return _files.has(String(id))
@@ -63,7 +73,15 @@ func play(id: StringName, at: Variant = null, vary := 0.05, db := 0.0, reach := 
 		return
 	if at != null and _too_far(at, reach):
 		return
-	var p: Node = _free_voice(_flat if at == null else _world)
+	var now := Time.get_ticks_msec()
+	if now - int(_asked.get(id, -GAP)) < GAP:
+		return
+	_asked[id] = now
+	var voices: Array = _flat if at == null else _world
+	var same := voices.filter(func(v): return v.playing and v.get_meta(&"id", &"") == id and v.get_playback_position() < 0.6)
+	var p: Node = _free_voice(voices if same.size() < SAME else same)
+	db -= 2.0 * mini(same.size(), SAME)
+	p.set_meta(&"id", id)
 	p.stream = stream
 	p.pitch_scale = randf_range(1.0 - vary, 1.0 + vary)
 	p.volume_db = db
@@ -72,35 +90,92 @@ func play(id: StringName, at: Variant = null, vary := 0.05, db := 0.0, reach := 
 		p.max_distance = reach
 	p.play()
 
-## A looping sound that rides on a node (the lift's chains); free the player to stop it.
-func attach_loop(id: StringName, on: Node2D) -> AudioStreamPlayer2D:
+## A looping sound that stands or rides on a node (a lift's chains, a fountain); free the player to stop it.
+func attach_loop(id: StringName, on: Node2D, db := 0.0, reach := FAR) -> AudioStreamPlayer2D:
 	var p := AudioStreamPlayer2D.new()
 	p.stream = _pick(String(id))
-	p.bus = &"SFX"
-	p.max_distance = FAR
+	p.bus = &"World"
+	p.max_distance = reach
+	p.attenuation = 1.6
+	p.panning_strength = 0.7
+	p.volume_db = -50.0
 	on.add_child(p)
-	p.play()
+	p.play(randf() * p.stream.get_length())
+	p.create_tween().tween_property(p, "volume_db", db, 0.25)
 	return p
 
-## Crossfades to a place's air; an unknown place keeps the hall's.
-func ambience(id: String) -> void:
+## Crossfades to a place's air, with the book's own voice over it; an unknown place keeps the hall's.
+func ambience(id: String, book := "") -> void:
 	if not _airs.has(id):
 		id = "hall"
-	if id == place:
+	if id == place and book == voice:
 		return
 	place = id
-	var old := _air[_air_now]
-	_air_now = 1 - _air_now
-	var new := _air[_air_now]
-	new.stream = _airs[id]
-	new.volume_linear = 0.0
-	new.play(randf() * 15.0)
-	if _fade:   # a change of mind mid-fade: carry on from where the volumes are
-		_fade.kill()
-	_fade = create_tween().set_parallel()
-	_fade.tween_property(new, "volume_linear", 1.0, FADE)
-	_fade.tween_property(old, "volume_linear", 0.0, FADE)
-	_fade.chain().tween_callback(old.stop)
+	voice = book
+	_turn("ambience", id)
+	_turn("books", book)
+	_turn("heat", "")
+	ground = GROUND.get(book, "")
+	var r: Array = ROOMS.get(book, ROOMS.get(id, [0.4, 0.05]))
+	var rev := AudioServer.get_bus_effect(AudioServer.get_bus_index(&"World"), 0) as AudioEffectReverb
+	rev.room_size = r[0]
+	rev.wet = r[1]
+
+## The few places where the story is played to: "title", "epilogue", "end_author"... An empty name lets it go.
+func music(id: String, secs := 3.0) -> void:
+	_turn("music", id, 1.0, secs)
+
+## Laid over a boss's air, in step with it: 0 is none, 1 his last round.
+func heat(amount: float) -> void:
+	_turn("heat", place if amount > 0.0 else "", amount)
+
+## The air keeps back for so long, so that words or a moment are heard.
+func hush(secs: float) -> void:
+	_hush = maxf(_hush, secs)
+
+## A book is finished: the library's own tune, five notes of it.
+func finished() -> void:
+	play(&"finished", null, 0.0)
+	hush(4.0)
+
+## One of its kind sounds at a time: `id` comes in, the others of the kind go out.
+func _turn(kind: String, id: String, amount := 1.0, secs := FADE) -> void:
+	for k: String in _aim.keys():
+		if k.begins_with(kind + "/"):
+			_aim.erase(k)
+			_pace[k] = secs
+	if id == "":
+		return
+	var key := kind + "/" + id
+	_aim[key] = amount
+	_pace[key] = secs
+	if _beds.has(key):         # it was still going out: it comes back from where it is
+		return
+	var stream := load("res://audio/%s.ogg" % key) as AudioStreamOggVorbis
+	stream.loop = true
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.bus = &"Ambience"
+	p.volume_db = -80.0
+	p.set_meta(&"level", 0.0)
+	add_child(p)
+	var air: Node = _beds.get("ambience/" + place)
+	p.play(0.0 if kind == "music" else air.get_playback_position() if kind == "heat" and air else randf() * stream.get_length())
+	_beds[key] = p
+
+func _process(delta: float) -> void:
+	_hush = maxf(0.0, _hush - delta)
+	_back = move_toward(_back, 1.0 if _hush > 0.0 or get_tree().paused else 0.0, delta / (0.35 if _hush > 0.0 else 1.2))
+	for key: String in _beds.keys():
+		var p: AudioStreamPlayer = _beds[key]
+		var level := move_toward(float(p.get_meta(&"level")), float(_aim.get(key, 0.0)), delta / float(_pace[key]))
+		if level <= 0.0 and not _aim.has(key):
+			_beds.erase(key)
+			p.queue_free()
+			continue
+		p.set_meta(&"level", level)
+		# a quarter of a circle, so that one going out and one coming in are together as loud as either
+		p.volume_db = linear_to_db(maxf(sin(level * PI * 0.5), 0.0001)) + (0.0 if key.begins_with("music") else HUSHED * _back)
 
 func _pick(id: String) -> AudioStream:
 	var all: Array = _files.get(id, [])

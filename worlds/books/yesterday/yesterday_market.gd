@@ -265,7 +265,7 @@ func _physics_process(delta: float) -> void:
 	_shutter.disabled = bars > 0.6
 	if not is_solved() and l.x > GATE_X + 30.0 and l.x < 1200.0:
 		ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-		Sound.play(&"reveal", global_position + Vector2(GATE_X, -80))
+		Sound.play(&"solve", global_position + Vector2(GATE_X, -80))
 		solved.emit()
 	if OnScreen.near(self, 900.0, Vector2(600, -150)):
 		queue_redraw()

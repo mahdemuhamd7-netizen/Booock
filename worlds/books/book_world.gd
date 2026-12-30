@@ -17,6 +17,10 @@ var _halls: Array[Node2D] = []
 var _ways: Array[WayBetween] = []       ## where the floor rises or drops, from left to right
 var _far: Node2D
 
+## the name of the book's own sound, the same as its folder's
+static func _voice(data: BookData) -> String:
+	return String(data.world_scene).get_file().get_basename() if data.wing_id > 0 else ""
+
 func _ready() -> void:
 	var data := BookManager.get_book(book_id)
 	if WorldManager.current_book == null:
@@ -29,7 +33,7 @@ func _ready() -> void:
 	AbilityManager.apply(wanderer, $UI/TouchControls)
 	# a book sounds and breathes like the wing it stands in; the test shelf like the hall
 	var place := "wing%d" % data.wing_id if data.wing_id > 0 else "hall"
-	Sound.ambience(place)
+	Sound.ambience(place, _voice(data))
 	var air := AreaAir.new()
 	add_child(air)
 	air.enter(place)

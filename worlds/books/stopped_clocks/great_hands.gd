@@ -128,7 +128,7 @@ func _physics_process(delta: float) -> void:
 
 func _midnight() -> void:
 	ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-	Sound.play(&"reveal", global_position + HUB)
+	Sound.play(&"solve", global_position + HUB)
 	for b in _bodies:
 		b.get_child(0).set_deferred("disabled", true)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx

@@ -57,6 +57,7 @@ func _ready() -> void:
 		_intro()
 	else:
 		_team.visible = false
+		Sound.music("title", 4.0)
 		_show_menu(false)
 
 func _intro() -> void:
@@ -78,6 +79,7 @@ func _name() -> void:
 	await get_tree().process_frame
 	_logo.position = (_root.size - GameLogo.BOX) * 0.5
 	Sound.play(&"book_open", null, 0.0, -3.0)
+	Sound.music("title", 4.0)
 	_tween = create_tween()
 	_tween.tween_property(_logo, "write", 1.0, LOGO_SECS)
 	_tween.tween_interval(0.7)
@@ -193,6 +195,7 @@ func leave() -> void:
 	if stage == "leaving":
 		return
 	stage = "leaving"
+	Sound.music("", 5.0)
 	var first := not ProgressManager.has_journey()
 	ProgressManager.begin_journey()
 	var lib := _world()

@@ -199,6 +199,7 @@ func _open() -> void:
 		if m.stand < 0:
 			m.stand = home.index if on_stand(home.index).is_empty() else stands.filter(func(s): return on_stand(s.index).is_empty())[0].index
 	Sound.play(&"gate", gate.global_position, 0.05, -4.0)
+	Sound.play(&"solve", gate.global_position)
 	world.opened(place)
 
 ## everything is there, or not, by the mirrors as they stand now

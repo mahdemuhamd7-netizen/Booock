@@ -61,7 +61,7 @@ func _rules() -> void:
 		return
 	if at().x > GATES[0] + 50.0 and at().x < GATES[1] and not done_first():
 		world.set_event("giant")
-		Sound.play(&"reveal", world.wanderer.global_position)
+		Sound.play(&"solve", world.wanderer.global_position)
 	if at().x > GATES[1] + 50.0 and at().x < 2200.0:
 		solve()
 
