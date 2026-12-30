@@ -32,6 +32,7 @@ var _asked := {}          # effect -> when it was last heard, ms
 var _hush := 0.0          # seconds left for the air to keep back
 var _back := 0.0          # how far it has stepped back, 0 to 1
 var ground := ""
+var _rng := RandomNumberGenerator.new()   # its own, so that what is heard never changes what the game rolls
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -83,7 +84,7 @@ func play(id: StringName, at: Variant = null, vary := 0.05, db := 0.0, reach := 
 	db -= 2.0 * mini(same.size(), SAME)
 	p.set_meta(&"id", id)
 	p.stream = stream
-	p.pitch_scale = randf_range(1.0 - vary, 1.0 + vary)
+	p.pitch_scale = _rng.randf_range(1.0 - vary, 1.0 + vary)
 	p.volume_db = db
 	if at != null:
 		p.global_position = at
@@ -100,7 +101,7 @@ func attach_loop(id: StringName, on: Node2D, db := 0.0, reach := FAR) -> AudioSt
 	p.panning_strength = 0.7
 	p.volume_db = -50.0
 	on.add_child(p)
-	p.play(randf() * p.stream.get_length())
+	p.play(_rng.randf() * p.stream.get_length())
 	p.create_tween().tween_property(p, "volume_db", db, 0.25)
 	return p
 
@@ -160,7 +161,7 @@ func _turn(kind: String, id: String, amount := 1.0, secs := FADE) -> void:
 	p.set_meta(&"level", 0.0)
 	add_child(p)
 	var air: Node = _beds.get("ambience/" + place)
-	p.play(0.0 if kind == "music" else air.get_playback_position() if kind == "heat" and air else randf() * stream.get_length())
+	p.play(0.0 if kind == "music" else air.get_playback_position() if kind == "heat" and air else _rng.randf() * stream.get_length())
 	_beds[key] = p
 
 func _process(delta: float) -> void:
@@ -182,7 +183,7 @@ func _pick(id: String) -> AudioStream:
 	if all.is_empty():
 		push_warning("no sound called " + id)
 		return null
-	var i := randi() % all.size()
+	var i := _rng.randi() % all.size()
 	if all.size() > 1 and i == _prev.get(id, -1):
 		i = (i + 1) % all.size()
 	_prev[id] = i
