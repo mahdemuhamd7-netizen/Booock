@@ -1,5 +1,12 @@
 # سجل التغييرات
 
+## The eighteen books tested from end to end
+
+A report for each book in `docs/e2e/`. One critical fault found, reproduced and fixed: leaving book 6, or shutting the game, within
+three seconds of touching its last picture left the book unfinished for good, and every later wing shut. Saves already caught by it
+heal by themselves. `tests/test_journey.gd` walks the whole road through the library, shutting the game in the middle of every ending.
+The tests of books 2 and 3 now run in every build too.
+
 ## A debugging pass over the whole game
 
 Written up in `docs/DEBUGGING.md`. In short, found, reproduced and fixed:

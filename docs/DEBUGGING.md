@@ -30,7 +30,9 @@ Each was first made to happen, then fixed at its cause. All but the last are hel
 
 ## Limits
 
-- Fault 9 is in the engine, seen once and not made to happen again in about 40 million frames of trying. The cause was read in the engine's
+- Fault 9 is in the engine. It was seen once in that pass and, later the same day, twice more in the end-to-end tests, always at the same
+  place. The tests run frames far faster than the clock, so the engine's two frames of grace are far shorter there than the 33 ms of play at 60 a second.
+  The cause was read in the engine's
   source and from where it stopped; the fix makes it rarer, it does not remove it.
 - The "still in use" lines the engine prints as a test quits were not traced one by one. They come at the end only: counts stay level while the game runs.
 - The random player does not solve puzzles; the books' own tests do that.

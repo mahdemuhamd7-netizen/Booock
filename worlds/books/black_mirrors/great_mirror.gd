@@ -7,19 +7,21 @@ const TALL := 330.0
 var whole := 0.0
 var turned := 0.0
 var _t := 0.0
+var _put := false        ## not saved before the book is done: left while it turned, the picture could never be put together again
 
 func _ready() -> void:
 	prompt = "ركّب الصورة"
 	reach = 60.0
-	if _world().event("whole"):
+	if ProgressManager.book(_world().book_id).completed:
 		whole = 1.0
 		turned = 1.0
+		_put = true
 
 func _world() -> BlackMirrors:
 	return get_parent() as BlackMirrors
 
 func use(by: Node) -> void:
-	_world().set_event("whole")
+	_put = true
 	enabled = false
 	Sound.play(&"secret", global_position + Vector2(0, -160))
 	create_tween().tween_callback(func(): _world().end()).set_delay(3.2)
@@ -27,8 +29,8 @@ func use(by: Node) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	enabled = _world().solved(BlackMirrors.LAST) and not _world().event("whole")
-	if _world().event("whole"):
+	enabled = _world().solved(BlackMirrors.LAST) and not _put
+	if _put:
 		whole = move_toward(whole, 1.0, delta * 0.7)
 		if whole >= 1.0:
 			turned = move_toward(turned, 1.0, delta * 0.8)
