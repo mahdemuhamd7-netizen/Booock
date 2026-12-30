@@ -28,7 +28,7 @@ jobs:
           godot --headless --import > /dev/null 2>&1 || true
           # the first pass meets the game's own font before it is imported; the second must say nothing
           godot --headless --import 2>&1 | tee import.log
-          ! grep -E "ERROR|WARNING" import.log
+          ! grep -E "ERROR|WARNING" import.log | grep -v fontconfig      # this machine has no fonts of its own; the game brings its own
       - name: Tests
         run: |
           godot --headless -s tests/run_tests.gd
@@ -73,7 +73,7 @@ jobs:
           godot --headless --import > /dev/null 2>&1 || true
           # the first pass meets the game's own font before it is imported; the second must say nothing
           godot --headless --import 2>&1 | tee import.log
-          ! grep -E "ERROR|WARNING" import.log
+          ! grep -E "ERROR|WARNING" import.log | grep -v fontconfig      # this machine has no fonts of its own; the game brings its own
       - name: Export for phones
         shell: bash
         env:
