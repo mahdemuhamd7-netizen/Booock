@@ -1,5 +1,13 @@
 # سجل التغييرات
 
+الأقسام القديمة تگول شنو صار بوقتها. الحالة الحالية بـ`PROJECT_STATUS.md`. والتلميحات المذكورة بالنسخة 48 انلغت بـ28 كانون الأول.
+
+## Documents and project say the same
+
+`PROJECT_STATUS.md` is the one place for what is built, tested and open. Old reports stay, marked where they no longer hold.
+`tests/test_docs.gd` counts books, places, rooms, pages, sounds and tests in the game itself and fails a build whose documents disagree.
+`test_look` and `test_rig` now run in every build too. Nothing of the game was changed.
+
 ## 0.9.0: prepared for release
 
 The state of it, with evidence and what still blocks a store: `docs/RELEASE_CHECKLIST.md`.

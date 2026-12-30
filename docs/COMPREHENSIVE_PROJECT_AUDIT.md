@@ -1,5 +1,7 @@
 # Audit of the whole project — 29 December 2026
 
+> ⚠️ **تاريخي.** انكتب بـ29 كانون الأول 2026، گبل الأصوات والواجهة والأداء والإصدار. الأسطر اللي تغيّرت معلّمة. الحالة الحالية: `PROJECT_STATUS.md`.
+
 Replaces the audit of 27 December, written when two books stood. All 18 books are built now.
 Every number here was measured on a desktop without a graphics card. **Nothing has been tried on a phone,
 and no player's time or difficulty has been measured.**
@@ -27,11 +29,11 @@ and no player's time or difficulty has been measured.**
 | 6 | The APK was built with the slow debug engine, and always called itself 0.1.0 | the build file | **changed**: release engine, same signing key, numbered name; to be tried on a phone |
 | 7 | Descriptions of books 2 and 3 showed in Arabic in the English game | seen in the book panel | **fixed** |
 | 8 | Wing names ran out of their shapes on the English map | seen | **fixed** |
-| 9 | No music at all; every book sounds like its wing, and bosses have no sound of their own | `audio/music` is empty | open |
-| 10 | The library asks for the most drawing: about 1640 draws at its busiest, books 270 to 960 | measured | open: needs a phone's frame rate first |
-| 11 | The world is read behind a still cover: 0.2 to 1.9 s on the desktop with four running together | measured | open: needs a phone's time first |
+| 9 | No music at all; every book sounds like its wing, and bosses have no sound of their own | `audio/music` was empty | **outdated: done on 30 December**, see `docs/AUDIO.md` |
+| 10 | The library asks for the most drawing: about 1640 draws at its busiest, books 270 to 960 | measured | lowered to about 1340 on 30 December (`docs/PERFORMANCE.md`); still needs a phone |
+| 11 | The world is read behind a still cover: 0.2 to 1.9 s on the desktop with four running together | measured | **outdated: improved on 30 December** (average reading 295 to 98 ms, the cover now moves); still needs a phone |
 | 12 | Difficulty and the 40 minutes a book are the designer's estimate | never measured with a player | open: needs a player |
-| 13 | No vibration, no gamepad | none in the project | open |
+| 13 | No vibration, no gamepad | none in the project | **outdated in part**: vibration is in (`effects/fx.gd`); no gamepad yet |
 | 14 | About 50 small pictures (1 MB) may be unused | search by name only, not proven | open, harmless |
 
 The game opens in English on purpose (commit 2ae6686), so that is not counted a fault.
@@ -39,7 +41,7 @@ The game opens in English on purpose (commit 2ae6686), so that is not counted a 
 ## Plan
 
 1. **Done now**: 1 to 8, with tests.
-2. **Next, sound**: music and an ambience for each book, then a voice for each boss.
+2. *(done on 30 December)* **Next, sound**: music and an ambience for each book, then a voice for each boss.
 3. **With a phone**: frame rate in the library and the heaviest books, time to open a book, button sizes. Then 10 and 11 if the numbers ask for it.
 4. **With a player**: time and stuck points in each book, then tune the difficulty.
 5. **Last**: vibration, gamepad, unused pictures.

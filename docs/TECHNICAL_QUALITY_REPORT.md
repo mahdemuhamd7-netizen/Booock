@@ -1,5 +1,7 @@
 # التقرير التقني (27 كانون الأول 2026)
 
+> ⚠️ **تاريخي.** انكتب من چانوا كتابين. التلميحات المذكورة انلغت. الحالة الحالية: `PROJECT_STATUS.md`.
+
 > Written on 27 December, when two books stood. For the present state see `COMPREHENSIVE_PROJECT_AUDIT.md`.
 
 ## اللي انفحص

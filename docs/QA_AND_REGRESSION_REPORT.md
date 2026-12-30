@@ -1,5 +1,7 @@
 # تقرير الفحوص (27 كانون الأول 2026)
 
+> ⚠️ **تاريخي.** الأعداد مال 27 كانون الأول، من چانوا كتابين. الحالة الحالية: `PROJECT_STATUS.md`.
+
 > Written on 27 December, when two books stood. For the present state see `COMPREHENSIVE_PROJECT_AUDIT.md`.
 
 > 28 كانون الأول 2026: التلميحات انلغت من اللعبة. اللي مكتوب عنها تحت تاريخي.
