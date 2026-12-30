@@ -8,5 +8,5 @@ id = &"wing1_book3"
 title = "الغد"
 wing_id = 1
 world_scene = "res://worlds/books/tomorrow/tomorrow.tscn"
-description = "عالم لا يقدّم مستقبلاً واحداً: كل طريق يكشف نتيجة مختلفة لقرار صغير."
+description = "مدينة خالية من الاختيارات: كل طريق يقود إلى النتيجة نفسها."
 cover_colour = Color(0.414, 0.306, 0.162, 1)

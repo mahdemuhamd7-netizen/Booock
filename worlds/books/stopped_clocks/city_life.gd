@@ -5,9 +5,8 @@ extends Node2D
 
 const BIRDS := [[Vector2(520, 250), 0], [Vector2(590, 215), 0], [Vector2(655, 262), 0], [Vector2(1330, 200), 0], [Vector2(2360, 170), 1], [Vector2(2430, 210), 1], [Vector2(2890, 190), 1],
 	[Vector2(5760, 90), 2], [Vector2(5830, 130), 2], [Vector2(6500, 170), 3], [Vector2(6760, 140), 3], [Vector2(9700, 150), 7], [Vector2(9820, 110), 7], [Vector2(10630, 160), 7]]
-const POSTS := [[330.0, 0], [1400.0, 0], [4675.0, 2], [6888.0, 3], [8930.0, 6]]       # street clocks: x, quarter
+const POSTS := [[330.0, 0], [1400.0, 0], [4675.0, 2], [8930.0, 6]]       # street clocks: x, quarter
 const FOUNTAIN := Vector2(2390, 600)
-const TROUGH := Vector2(6412, 600)
 const LAMPS := [[250.0, 0], [1250.0, 0], [2600.0, 1], [6520.0, 3], [7000.0, 3], [8660.0, 6], [9580.0, 6]]   # x, quarter
 ## the street's furniture, each where a town would have it: benches round the squares, a
 ## fruit stall in the square where the townsfolk live their moment, sacks of sand by the
@@ -18,7 +17,7 @@ const SACKS := [3140.0, 3175.0]
 const MOORINGS := [7212.0, 7808.0]
 const BILLS := [Vector2(8480, 460), Vector2(8480, 362), Vector2(8480, 266)]    # on the wall of ledges, between them
 const NOTICES := Vector2(430, 600)
-const LINES := [[Vector2(6180, 330), Vector2(6560, 300), 3], [Vector2(8700, 290), Vector2(9020, 320), 6]]   # washing hung between houses      # the water the first of the moment's townsfolk reaches down to
+const LINES := [[Vector2(6180, 330), Vector2(6560, 300), 3], [Vector2(8700, 290), Vector2(9020, 320), 6]]   # washing hung between houses
 
 var _t: Array[float] = []         # each quarter's own time
 @onready var city: StoppedClocks = get_parent()
@@ -77,8 +76,6 @@ func _draw() -> void:
 			draw_texture_rect_region(hung, Rect2(-14, -1, 28, 30), Rect2(Vector2(16, 22), hung.get_size() - Vector2(32, 24)), cloth)
 			draw_set_transform(Vector2.ZERO)
 	_street()
-	# the trough, its water as still as glass
-	Painted.stand(self, Painted.city("trough"), TROUGH + Vector2(2, 3), 40.0)
 	# the fountain: a bowl, and drops on their arcs
 	var f := FOUNTAIN
 	Painted.stand(self, Painted.city("fountain"), f + Vector2(0, 4), 104.0)

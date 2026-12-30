@@ -36,7 +36,7 @@ func _next() -> void:
 		after = true
 		told = 0.0
 		await get_tree().create_timer(0.4).timeout
-		box.open(DialogueLines.EPILOGUE)
+		box.open(DialogueLines.epilogue(which))
 		return
 	_over = true
 	ended.emit()

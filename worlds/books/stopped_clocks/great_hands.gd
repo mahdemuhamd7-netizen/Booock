@@ -162,10 +162,22 @@ func _draw() -> void:
 	SoftGlow.paint(self, HUB, 320.0, Color(MOON, 0.2))
 	Painted.mid(self, Painted.city("dial_glass"), HUB, 452.0, Color(0.95, 1.0, 1.15))
 	draw_arc(HUB, 122.0, 0, TAU, 48, Color(BRONZE, 0.18), 2.0)
+	# part of the face is wiped away: nothing is written there any more, and the page lies at its edge
+	for w in 5:            # thinning out towards its edge, as a stain does
+		var gone := PackedVector2Array()
+		var a := 1.3 - w * 0.05
+		var b := 2.72 + w * 0.05
+		for k in 25:
+			gone.append(HUB + _dir(lerpf(a, b, k / 24.0)) * 215.0)
+		for k in 25:
+			var v := 1.0 - k / 24.0
+			gone.append(HUB + _dir(lerpf(a, b, v)) * (212.0 - (24.0 + w * 6.0 + 5.0 * sin(v * 9.0)) * pow(sin(PI * clampf(v, 0.02, 0.98)), 0.6)))
+		draw_colored_polygon(gone, Color(0.88, 0.88, 0.9, 0.3))
 	var u := under() if still() else -1
 	for m in 12:
 		var v := _dir(m)
-		draw_line(HUB + v * 204.0, HUB + v * 212.0, BRONZE, 4.0)
+		if m != 2:                                 # its mark went with that part
+			draw_line(HUB + v * 204.0, HUB + v * 212.0, BRONZE, 4.0)
 		var n := str(12 if m == 0 else 12 - m)
 		var sz := _font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
 		draw_set_transform(HUB + v * 72.0, 0.0, Vector2(-1, 1))

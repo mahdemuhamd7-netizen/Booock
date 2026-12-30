@@ -253,7 +253,7 @@ func _build_parts() -> void:
 		"memory_scribe": ["ناسخة الذكريات", Color(0.72, 0.82, 0.95), false, "scribe"],
 		"page_merchant": ["بائع الصفحات", Color(0.9, 0.75, 0.45), false, "merchant"],
 		"lantern_bearer": ["حامل المصباح", Color(1.0, 0.82, 0.5), false, "bearer"],
-		"last_knight": ["مكان الفارس الأخير", Color(0.75, 0.75, 0.78), true, "knight"],
+		"last_knight": ["", Color(0.75, 0.75, 0.78), true, "knight"],
 	}
 	for id in people:
 		var p := LibraryPerson.new()
@@ -492,7 +492,7 @@ func _draw_stall() -> void:
 	_circle(Vector2(mx - 76, y - 102), 5.0, Color(1.0, 0.8, 0.5))
 
 ## A corner of their own for the others: the scribe's pages hung to dry, the bearer's camp of spent
-## lanterns, and the knight's place under a banner, with candles somebody keeps lit.
+## lanterns, and the old empty armour under its banners, with candles somebody keeps lit.
 func _draw_corners() -> void:
 	var sx: float = L.PEOPLE.memory_scribe[1]
 	var line_y := LOWER_Y - 167.0

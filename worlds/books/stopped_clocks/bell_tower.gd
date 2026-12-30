@@ -15,7 +15,7 @@ const FIRST := 3
 const LAST := 4
 ## bell -> the minute past eleven its clock face shows; struck in the order of the times
 const MOMENT_BELLS := {3: 52, 0: 53, 4: 54}
-## bell -> the movement of the townsperson whose moment it is (Townsperson.kind: reach, wave, wind)
+## bell -> the movement of the townsperson whose moment it is (Townsperson.kind: letter, bell, door)
 const MOMENT_SIGNS := {3: 0, 0: 1, 4: 2}
 const BELLS := [-280.0, -140.0, 0.0, 140.0, 280.0]
 const NOTES := [&"bell_a", &"bell_b", &"bell_c", &"bell_d", &"bell_e"]
@@ -200,19 +200,16 @@ func _draw() -> void:
 	# where to stand and hear it again: a listening horn
 	Painted.stand(self, Painted.city("horn"), Vector2(-418, 2), 84.0)
 
-## the sign of a townsperson's one movement, small, on a bell
+## the sign of the thing a townsperson never finished, small, on a bell
 func _movement(c: Vector2, kind: int, col: Color) -> void:
 	match kind:
-		0:   # a drop of the basin's water
-			draw_circle(c + Vector2(0, 3), 5.0, col)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-4.4, 1.5), c + Vector2(0, -9), c + Vector2(4.4, 1.5)]), col)
-		1:   # an open hand, raised
-			draw_circle(c + Vector2(0, 4), 4.5, col)
-			for f in 4:
-				draw_line(c + Vector2(-3.0 + f * 2.0, 2), c + Vector2(-4.5 + f * 3.0, -7.0 + absf(f - 1.5) * 1.5), col, 1.6)
-			draw_line(c + Vector2(4, 4), c + Vector2(8, 0), col, 1.6)
-		_:   # a winding key
-			draw_arc(c + Vector2(-4, -4), 4.0, 0.0, TAU, 12, col, 1.8)
-			draw_line(c + Vector2(-1, -1), c + Vector2(7, 7), col, 1.8)
-			draw_line(c + Vector2(4, 4), c + Vector2(7, 1), col, 1.6)
-			draw_line(c + Vector2(6, 6), c + Vector2(9, 3), col, 1.6)
+		0:   # a letter
+			draw_rect(Rect2(c + Vector2(-9, -6), Vector2(18, 12)), col, false, 1.8)
+			draw_polyline(PackedVector2Array([c + Vector2(-9, -6), c + Vector2(0, 1), c + Vector2(9, -6)]), col, 1.8)
+		1:   # a hand bell
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-3, -7), c + Vector2(3, -7), c + Vector2(5, 2), c + Vector2(8, 5), c + Vector2(-8, 5), c + Vector2(-5, 2)]), col)
+			draw_circle(c + Vector2(0, 7), 2.2, col)
+			draw_line(c + Vector2(0, -7), c + Vector2(0, -10), col, 2.0)
+		_:   # a door standing open
+			draw_rect(Rect2(c + Vector2(-7, -9), Vector2(14, 18)), col, false, 1.6)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(7, -9), c + Vector2(7, 9), c + Vector2(0, 6), c + Vector2(0, -6)]), col)

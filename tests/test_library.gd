@@ -383,7 +383,7 @@ func _run() -> void:
 	await put(Vector2(scribe.global_position.x + 600.0, R.LOWER_Y - 2.0))
 	await put(Vector2(scribe.global_position.x + 90.0, R.LOWER_Y - 2.0))
 	check(scribe.act == "greet" and scribe.facing == 1, "the Memory Scribe turns and greets him")
-	for id in ["MemoryScribe", "PageMerchant", "LanternBearer", "LastKnight"]:
+	for id in ["MemoryScribe", "PageMerchant", "LanternBearer"]:
 		var p: Node2D = lib.get_node("Room/" + id)
 		var ended := true
 		for what in People.ACTS[p.kind]:

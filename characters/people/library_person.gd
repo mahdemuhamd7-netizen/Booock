@@ -5,7 +5,7 @@ extends Node2D
 ## (tools/draw_art.py beings) and bend as they stand; what they hold is drawn here, moving. Each has a habit
 ## they keep to, a greeting for whoever comes near, and small things they do now and then.
 ## Drawn facing right; they turn to the Wanderer.
-## They speak from the third act on (DialogueLines.TALKS); the knight has no lines yet.
+## They speak from the third act on (DialogueLines.TALKS); the armour is no one, and has none.
 
 const INK := Color(0.075, 0.066, 0.058)
 const INK_BACK := Color(0.14, 0.12, 0.1)
@@ -24,7 +24,7 @@ const PACE := 34.0          # walking, px a second
 @export_enum("scribe", "merchant", "bearer", "knight") var kind := "scribe"
 @export var title := ""
 @export var colour := Color(0.6, 0.6, 0.6)
-@export var reserved := false   # a place kept, with no role yet (the Last Knight): still as a statue
+@export var reserved := false   # no one: the old empty armour on the bridge, still as a statue
 ## what each of them does now and then besides the habit: name -> seconds it takes
 const ACTS := {
 	"scribe": {"dip": 1.8, "read": 3.4, "release": 3.0},
@@ -82,7 +82,7 @@ func _process(delta: float) -> void:
 		if near and not reserved and absf(d.x) > 6.0 and int(signf(d.x)) != facing:
 			facing = int(signf(d.x))
 			_turn = 0.0
-		if near and not _near:
+		if near and not _near and not reserved:
 			play("greet")
 		_near = near
 	_name = move_toward(_name, 1.0 if known else 0.0, delta * 2.0)
@@ -107,7 +107,7 @@ func _process(delta: float) -> void:
 			_wait = randf_range(PAUSE.x, PAUSE.y)
 	else:
 		_wait -= delta
-		if _wait <= 0.0:
+		if _wait <= 0.0 and not reserved:
 			if roam != Vector2.ZERO and not _near and _last != "walk":
 				_stroll()
 				return

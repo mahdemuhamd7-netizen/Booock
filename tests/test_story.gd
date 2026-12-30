@@ -74,6 +74,9 @@ func _run() -> void:
 	PM.library.heard = {"keeper": 99.0}
 	check(LM.talk("keeper") == DL.LIBRARY_SEED, "a strange number in a save does no harm")
 
+	check(DL.epilogue(1) == DL.EPILOGUE and DL.epilogue(3) == DL.EPILOGUE and DL.epilogue(2).size() == DL.EPILOGUE.size(), "every ending keeps its epilogue")
+	check(not DL.epilogue(2)[0].text.contains("لم تعد المكتبة كما كانت"), "and where the library is kept, it is not said to have changed")
+
 	# in the library itself, nine books on
 	PM.reset()
 	for k in 9:
@@ -106,6 +109,10 @@ func _run() -> void:
 				check(box.tall() <= box.ROOM, "%s fits in %s: %s" % [name, lang, l.text])
 	root.get_node("Settings").change("language", kept)
 	box._open = false
+	var armour: Node2D = lib.get_node("Room/LastKnight")
+	w.global_position = armour.global_position + Vector2(-40, -2)
+	await frames(30)
+	check(armour.act == "" and armour.title == "" and lib.get_node("Interactor").current == null, "the old armour is no one: no name, no greeting, no talk")
 	lib._on_seal_broke(6)
 	await frames(3)
 	check(lib.get_node("UI/DialogueBox")._lines == DL.DELETED_WING, "the crack in the wall is told")

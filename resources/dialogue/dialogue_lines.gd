@@ -29,11 +29,13 @@ const STOPPED_CLOCKS_ARRIVE := [
 ]
 const STOPPED_CLOCKS_NOTICED := [
 	{"who": NARRATOR, "text": "حتى اكتشف أن المدينة لا تعيش لحظة واحدة؛ بل تحاول استعادة ذكرى حدث لم يكتمل."},
+	{"who": NARRATOR, "text": "لم تكن تحتاج إلى إعادة تشغيل ساعة مركزية فحسب، بل إلى إعادة ترتيب أحداث متفرقة: جرس لم يُقرع، ورسالة لم تصل، وباب لم يُغلق."},
 ]
 const STOPPED_CLOCKS_PAGE := [
 	{"who": NARRATOR, "text": "وجد في برج الساعة صفحة ممزقة تشير إلى أن شخصاً ما أوقف الزمن كي يمنع كارثة."},
 	{"who": NARRATOR, "text": "لكن الصفحة لم تذكر من اتخذ القرار ولا ما الذي كان يخشاه."},
-	{"who": NARRATOR, "text": "ومعها وجد أول شذرة حبر تحمل عبارة: «ليس كل توقف خطأ»."},
+	{"who": NARRATOR, "text": "كانت عقارب البرج قد تحركت، لكن جزءاً من وجه الساعة كان ممسوحاً."},
+	{"who": NARRATOR, "text": "على حافته وجد أول شذرة حبر تحمل عبارة: «ليس كل توقف خطأ»."},
 	{"who": NARRATOR, "text": "عاد إلى المكتبة وهو يدرك أن بعض الأحداث أُوقفت عمداً."},
 ]
 
@@ -60,14 +62,14 @@ const YESTERDAY_RECORD := [
 	{"who": NARRATOR, "text": "حمل الشذرة إلى المكتبة، ولم يخبر الحارس بما قرأه."},
 ]
 const TOMORROW_ARRIVE := [
-	{"who": NARRATOR, "text": "لا يقدم هذا العالم مستقبلاً واحداً."},
+	{"who": NARRATOR, "text": "في الغد لم تكن المدينة مدمرة، لكنها بدت خالية من الاختيارات."},
 ]
 const TOMORROW_ROAD := [
-	{"who": NARRATOR, "text": "كل طريق يسلكه الرحّال يكشف نتيجة مختلفة لقرار صغير."},
+	{"who": NARRATOR, "text": "كان عليه أن يفتح مسارات بديلة عبر فهم إشارات البيئة، لا عبر اختيار جواب جاهز."},
 ]
 const TOMORROW_CITY := [
-	{"who": NARRATOR, "text": "يرى مدينة مزدهرة في مسار، وخالية في مسار آخر،"},
-	{"who": NARRATOR, "text": "ثم يفهم أن المستقبل الذي يراه ليس حقيقة ثابتة، بل احتمال مرتبط بما يختاره."},
+	{"who": NARRATOR, "text": "كل طريق يقود إلى النتيجة نفسها، وكل شخصية تعرف ما ستقوله قبل أن تتكلم."},
+	{"who": NARRATOR, "text": "أدرك الرحّال أن المستقبل هنا ليس نبوءة، بل احتمال واحد فُرض على الجميع."},
 ]
 const TOMORROW_ROOM := [
 	{"who": NARRATOR, "text": "في آخر غرفة، يجد ثلاث صفحات تحمل صوراً متعارضة للمكتبة:"},
@@ -77,7 +79,7 @@ const TOMORROW_PAGE2 := [{"who": NARRATOR, "text": "ومكتبة مفتوحة ت
 const TOMORROW_PAGE3 := [{"who": NARRATOR, "text": "ومكتبة يعاد بناؤها بقواعد جديدة."}]
 const TOMORROW_END := [
 	{"who": NARRATOR, "text": "لا يعرف أيها سيصبح حقيقياً، لكنه يدرك أن مصير المكتبة لن يُحسم بالقوة وحدها."},
-	{"who": NARRATOR, "text": "ثم ظهرت صفحة تشير إلى أن المكتبة حاولت يوماً حماية العوالم من مصير أسوأ، لكنها دفعت ثمناً لم تفهمه."},
+	{"who": NARRATOR, "text": "وعندما استعاد الناس القدرة على اتخاذ قرارات مختلفة، ظهرت صفحة تشير إلى أن المكتبة حاولت يوماً حماية العوالم من مصير أسوأ، لكنها دفعت ثمناً لم تفهمه."},
 ]
 
 ## book 4, the living shadow
@@ -336,6 +338,15 @@ const EPILOGUE := [
 	{"who": NARRATOR, "text": "كانت بيضاء، لكنها لم تعد فارغة. كان فيها أثر حبر واحد، كأن شخصاً بدأ يكتب سطراً جديداً."},
 	{"who": NARRATOR, "text": "«بعض الكتب لا تُقرأ… بل تعيش داخلها، وتترك جزءاً منك بين صفحاتها»"},
 ]
+## Where the old order is kept, the library is still what it was: the first line leaves that out.
+const EPILOGUE_KEPT := [
+	{"who": NARRATOR, "text": "حين اتخذ الرحّال قراره، لم يكن الطريق الذي جاء منه واضحاً، ولم يعرف إن كان سيعود إلى العالم الذي نسيه."},
+]
+
+## the epilogue after ending 1, 2 or 3
+static func epilogue(ending: int) -> Array:
+	return EPILOGUE_KEPT + EPILOGUE.slice(1) if ending == 2 else EPILOGUE
+
 ## what each of the three places costs, before the seed is planted there
 const PRICES := [
 	[{"who": NARRATOR, "text": "أما تحمل مسؤولية الكتابة فيعني أن الرحّال لن يستطيع إلقاء اللوم على الكاتب أو الحارس بعد الآن."}],

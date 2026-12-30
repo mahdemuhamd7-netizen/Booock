@@ -178,7 +178,7 @@ func start_talk() -> void:
 	if AfterEnding.chosen() > 0:
 		_speaker = keeper
 		_frame_talk(true)
-		tell(DialogueLines.EPILOGUE)
+		tell(DialogueLines.epilogue(AfterEnding.chosen()))
 	else:
 		talk_with(keeper, "keeper")
 
