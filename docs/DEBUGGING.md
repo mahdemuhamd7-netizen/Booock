@@ -10,6 +10,7 @@
 | Doors between worlds | `tests/test_flow.gd`, through the opening scene as a player goes |
 | Leaks | nodes left outside the tree, and node and resource counts, after every visit |
 | Saves | cut short, wrong kinds of entries, a broken place, half-done books; layouts of older versions compared |
+| The whole suite after the last fix | every part of every book, the menus, the library, layouts and saves: no failure |
 
 ## Found and fixed
 
