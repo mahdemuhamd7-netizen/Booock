@@ -7,4 +7,6 @@ script = ExtResource("1_0bsfw")
 id = &"wing4_book1"
 title = "المملكة الزجاجية"
 wing_id = 4
+world_scene = "res://worlds/books/glass_kingdom/glass_kingdom.tscn"
+description = "مملكة من زجاج شفاف. الزجاج جسر حين يصله لونه، وصورة جسر حين لا يصله."
 cover_colour = Color(0.189, 0.35099998, 0.333, 1)

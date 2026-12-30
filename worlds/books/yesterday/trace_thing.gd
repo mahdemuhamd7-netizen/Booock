@@ -9,13 +9,16 @@ const DUSK := Yesterday.DUSK
 const WOOD := Color(0.36, 0.25, 0.17)
 const IRON := Color(0.22, 0.21, 0.24)
 
-@export_enum("door", "ladder", "cart", "plank", "wallgate", "candle", "key", "quill") var kind := "door"
+@export_enum("door", "ladder", "cart", "plank", "wallgate", "candle", "key", "ledgers") var kind := "door"
 @export var yday_at := Vector2.ZERO               ## where it stood yesterday, from here
 @export var today_solid: Array[Rect2] = []        ## what blocks today (local)
 @export var yday_solid: Array[Rect2] = []         ## what stands yesterday (local)
 @export var ramp_from := Vector2.ZERO             ## a plank leaned yesterday from here...
 @export var ramp_to := Vector2.ZERO               ## ...to here (both local); none if equal
-@export var own_time := false                     ## keeps its own time: not one-at-a-time, and a second touch brings it home
+
+@export var ride := Rect2()                       ## it rolls between its two places, bearing whoever stands on this
+
+const RIDE_SPEED := 230.0
 
 var back := false        ## stands as it did yesterday
 var fixed := false       ## its place is settled: it stays so
@@ -23,6 +26,8 @@ var glow := 0.0          ## how fresh the change is
 var _today: Array[CollisionShape2D] = []
 var _yday: Array[CollisionShape2D] = []
 var _t := 0.0
+var _roll := 0.0         ## 0 where it is today, 1 where it stood yesterday
+var _cart: AnimatableBody2D
 
 func _ready() -> void:
 	prompt = "رجّعه لأمس"
@@ -42,9 +47,15 @@ func _ready() -> void:
 		c.rotation = (ramp_to - ramp_from).angle()
 		body.add_child(c)
 		_yday.append(c)
+	if ride.has_area():
+		reach_up = 20.0 - ride.position.y
+		_cart = AnimatableBody2D.new()
+		_cart.sync_to_physics = false
+		add_child(_cart)
+		_box(_cart, ride).one_way_collision = true     # it bears him, and never shoves him
 	_apply()
 
-func _box(body: StaticBody2D, r: Rect2) -> CollisionShape2D:
+func _box(body: PhysicsBody2D, r: Rect2) -> CollisionShape2D:
 	var c := CollisionShape2D.new()
 	var s := RectangleShape2D.new()
 	s.size = r.size
@@ -55,9 +66,7 @@ func _box(body: StaticBody2D, r: Rect2) -> CollisionShape2D:
 
 func use(by: Node) -> void:
 	var world := get_tree().get_first_node_in_group("yesterday") as Yesterday
-	if own_time:
-		go_back(not back)
-	elif world:
+	if world:
 		world.restore(self)
 	used.emit(by)
 
@@ -67,8 +76,7 @@ func go_back(on: bool) -> void:
 		return
 	back = on
 	glow = 1.0
-	enabled = (not back or own_time) and not fixed
-	prompt = "رجّعه لليوم" if back and own_time else "رجّعه لأمس"
+	enabled = not back and not fixed
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		var p := global_position + (yday_at if back else Vector2.ZERO) + Vector2(0, -40)
@@ -96,6 +104,9 @@ func _apply() -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	glow = move_toward(glow, 0.0, delta * 0.8)
+	if _cart and AbilityManager.time_runs():
+		_roll = move_toward(_roll, 1.0 if back else 0.0, delta * RIDE_SPEED / yday_at.length())
+		_cart.position = yday_at * _roll
 	if back:
 		var w := get_tree().get_first_node_in_group("wanderer") as Node2D
 		for c in _yday:
@@ -121,6 +132,14 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
+	if _cart:
+		if _roll < 1.0:
+			_shape(yday_at, true, 0.0)
+		_shape(_cart.position, _roll > 0.0, 1.0)
+		if highlighted:
+			SoftGlow.paint(self, _cart.position + Vector2(0, -40), 60.0, Color(DUSK, 0.18))
+		Textures.foot_shadow(self, _cart.position, 50.0)
+		return
 	if back:
 		if glow > 0.0:
 			SoftGlow.paint(self, yday_at + Vector2(0, -50), 120.0, Color(DUSK, 0.35 * glow))
@@ -203,24 +222,28 @@ func _shape(at: Vector2, whole: bool, real: float) -> void:
 					draw_circle(at + Vector2(s, -14), 14.0, iron if not trace else tc, not trace, lw if trace else -1.0)
 					draw_circle(at + Vector2(s, -14), 4.0, wood)
 			else:
-				draw_circle(at + Vector2(-30, -10), 14.0, iron, false, lw)
-				draw_arc(at + Vector2(20, -6), 14.0, 0.4, 2.6, 8, iron, lw)
-				_poly(PackedVector2Array([at + Vector2(-20, 0), at + Vector2(40, 0), at + Vector2(34, -22), at + Vector2(-10, -30)]), wood, trace)
+				# a wheel off and its side stove in, but its boards still bear
+				_box_draw(Rect2(at + Vector2(-45, -80), Vector2(90, 50)), wood.darkened(0.15), trace)
+				for k in 3:
+					draw_line(at + Vector2(-45 + k * 24, -78), at + Vector2(-30 + k * 26, -32), WOOD.darkened(0.45), 2.0)
+				draw_circle(at + Vector2(26, -14), 14.0, iron)
+				draw_line(at + Vector2(-30, -30), at + Vector2(-38, 0), WOOD.darkened(0.3), 6.0)
+				draw_arc(at + Vector2(-62, -4), 13.0, PI, TAU, 10, iron, lw)
 		"wallgate":
 			if whole:
 				# a doorway stood here yesterday
-				draw_rect(Rect2(at + Vector2(-24, -110), Vector2(48, 110)), Color(0.04, 0.035, 0.04) if not trace else Color(0, 0, 0, 0))
+				Painted.slab(self, Rect2(at + Vector2(-24, -110), Vector2(48, 110)), Color(0.04, 0.035, 0.04) if not trace else Color(0, 0, 0, 0))
 				draw_arc(at + Vector2(0, -86), 24.0, PI, TAU, 12, wood if not trace else tc, lw)
 				draw_line(at + Vector2(-24, -86), at + Vector2(-24, 0), wood if not trace else tc, lw)
 				draw_line(at + Vector2(24, -86), at + Vector2(24, 0), wood if not trace else tc, lw)
 			else:
-				draw_rect(Rect2(at + Vector2(-26, -112), Vector2(52, 112)), Color(0.2, 0.17, 0.15))
+				Painted.slab(self, Rect2(at + Vector2(-26, -112), Vector2(52, 112)), Color(0.2, 0.17, 0.15))
 				for k in 4:
 					draw_line(at + Vector2(-26, -28 * k - 8), at + Vector2(26, -28 * k - 8), Color(0.26, 0.22, 0.2), 1.5)
 		"candle":
 			if not trace:
 				# a low stool it stands on
-				draw_rect(Rect2(at + Vector2(-20, -10), Vector2(40, 6)), WOOD)
+				Painted.beam(self, Rect2(at + Vector2(-20, -10), Vector2(40, 6)), WOOD)
 				draw_line(at + Vector2(-15, -4), at + Vector2(-18, 0), WOOD.darkened(0.3), 2.0)
 				draw_line(at + Vector2(15, -4), at + Vector2(18, 0), WOOD.darkened(0.3), 2.0)
 			at += Vector2(0, -10)
@@ -229,31 +252,27 @@ func _shape(at: Vector2, whole: bool, real: float) -> void:
 			_box_draw(Rect2(at + Vector2(-16, -16), Vector2(32, 6)), iron, trace)
 			if lit:
 				var f := sin(_t * 9.0) * 1.5
-				draw_colored_polygon(PackedVector2Array([at + Vector2(-5, -48), at + Vector2(5, -48), at + Vector2(f, -66)]), Color(1.0, 0.75, 0.35))
+				Painted.cut(self, PackedVector2Array([at + Vector2(-5, -48), at + Vector2(5, -48), at + Vector2(f, -66)]), Color(1.0, 0.75, 0.35))
 				SoftGlow.paint(self, at + Vector2(0, -56), 70.0, Color(1.0, 0.7, 0.35, 0.4))
 			elif not trace:
 				draw_line(at + Vector2(0, -48), at + Vector2(3, -58 - sin(_t * 2.0) * 3.0), Color(0.6, 0.6, 0.6, 0.35), 1.0)
 		"key":
-			# yesterday on its hook, today fallen to the floor
-			var c := at + (Vector2(0, -70) if whole else Vector2(0, -6))
+			# yesterday whole on its hook; today it is broken, its pieces elsewhere (RecordRoom)
 			if not trace:
-				# the board on the wall its hook is fixed to, with the hook empty today
-				draw_rect(Rect2(at + Vector2(-16, -112), Vector2(32, 26)), WOOD.darkened(0.2))
+				Painted.beam(self, Rect2(at + Vector2(-16, -112), Vector2(32, 26)), WOOD.darkened(0.2))
 				draw_rect(Rect2(at + Vector2(-16, -112), Vector2(32, 26)), WOOD.darkened(0.5), false, 1.5)
 				draw_line(at + Vector2(0, -98), at + Vector2(0, -88), IRON.lightened(0.2), 2.0)
 				draw_arc(at + Vector2(2, -88), 2.5, 0, PI, 6, IRON.lightened(0.2), 1.5)
 			if whole:
-				draw_line(at + Vector2(0, -96), at + Vector2(0, -84), iron, lw)
-			draw_circle(c + Vector2(0, -8), 7.0, Color(0.78, 0.62, 0.32) if not trace else tc, false, lw)
-			draw_line(c, c + Vector2(0, 16) if whole else c + Vector2(18, 4), Color(0.78, 0.62, 0.32) if not trace else tc, lw)
-		"quill":
-			# yesterday standing in its ink, today lying dry beside it
-			_box_draw(Rect2(at + Vector2(-8, -14), Vector2(16, 14)), Color(0.12, 0.12, 0.16) if not trace else tc, trace)
-			var tip := at + Vector2(0, -12)
-			var top := at + (Vector2(10, -58) if whole else Vector2(40, -4))
-			var base := at + Vector2(0, -12) if whole else at + Vector2(12, -2)
-			draw_line(base if not whole else tip, top, Color(0.9, 0.88, 0.82) if not trace else tc, lw)
-			draw_colored_polygon(PackedVector2Array([top, top + (Vector2(-10, 22) if whole else Vector2(-20, -6)), top + (Vector2(4, 24) if whole else Vector2(-22, 4))]), Color(0.9, 0.88, 0.82, 0.9) if not trace else tc)
+				var col := tc if trace else Color(0.86, 0.68, 0.38)
+				RecordRoom.piece(self, "bow", at + Vector2(0, -78), 1.0, col)
+				RecordRoom.piece(self, "bit", at + Vector2(0, -65), 1.0, col)
+		"ledgers":
+			# yesterday a pile as high as his shoulder, today slid over the floor
+			for k in 7:
+				var r := Rect2(at + Vector2(-25 + (k % 3) * 2.0, -14.3 * (k + 1)), Vector2(48 - (k % 2) * 4.0, 13)) if whole \
+					else Rect2(at + Vector2(-34 + (k * 17) % 50, -9.0 * (k / 3 + 1)), Vector2(34, 8))
+				_box_draw(r, wood if trace else [Color(0.42, 0.24, 0.19), Color(0.28, 0.3, 0.35), Color(0.46, 0.38, 0.24)][k % 3], trace)
 
 func _poly(pts: PackedVector2Array, col: Color, outline: bool) -> void:
 	if outline:
@@ -261,7 +280,7 @@ func _poly(pts: PackedVector2Array, col: Color, outline: bool) -> void:
 		p.append(pts[0])
 		draw_polyline(p, col, 1.5)
 	else:
-		draw_colored_polygon(pts, col)
+		Painted.cut(self, pts, col)
 		var p2 := pts.duplicate()
 		p2.append(pts[0])
 		draw_polyline(p2, col.darkened(0.35), 1.5)
@@ -270,4 +289,4 @@ func _box_draw(r: Rect2, col: Color, outline: bool) -> void:
 	if outline:
 		draw_rect(r, col, false, 1.5)
 	else:
-		draw_rect(r, col)
+		Painted.slab(self, r, col)

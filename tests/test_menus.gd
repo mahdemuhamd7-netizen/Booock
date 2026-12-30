@@ -45,6 +45,17 @@ func fits(what: String) -> void:
 			check(false, "%s: %s %s off a %s screen" % [what, c, c.get_global_rect(), screen.size])
 	check(root.gui_get_focus_owner() != null, what + ": something has the focus")
 
+## a new journey opens with the way in, and then he is free
+func prologue() -> void:
+	var world: Node = SM.current_world()
+	var box: Node = world.get_node("UI/DialogueBox")
+	check(box.is_open() and box._lines == DialogueLines.PROLOGUE, "a new journey opens with the way in")
+	for i in 12:
+		if box.is_open():
+			box.advance()
+	await wait(0.4)
+	check(not world.get_node("Wanderer").frozen, "and he is free when it is told")
+
 func _run() -> void:
 	PM = root.get_node("ProgressManager")
 	ST = root.get_node("Settings")
@@ -66,7 +77,7 @@ func _run() -> void:
 		await wait(0.2)
 	await wait(1.8)
 	check(title.stage == "menu", "two touches reach the menu")
-	check(labels() == ["ابدأ", "الإعدادات", "خروج"], "a new player: %s" % [labels()])
+	check(labels() == ["ابدأ", "الإعدادات", "خروج", "English"], "a new player: %s" % [labels()])
 	var w: Node = SM.current_world().get_node("Wanderer")
 	check(w.frozen, "he waits behind the title")
 	check(not SM.current_world().get_node("UI").visible, "no controls over the title")
@@ -74,6 +85,9 @@ func _run() -> void:
 		root.size = size
 		await wait(0.1)
 		await fits("menu")
+		var r: Rect2 = title._rights.get_global_rect()
+		check(title._rights.is_visible_in_tree() and title._rights.text == "© 2026 Team Grefy. All rights reserved.", "the makers' rights stand under the menu")
+		check(not title._menu.get_children().any(func(b): return b.get_global_rect().intersects(r)), "the rights keep clear of the buttons")
 		await press("الإعدادات")
 		await fits("settings")
 		await press("الرسوم")
@@ -114,11 +128,43 @@ func _run() -> void:
 	ST.change("resolution", 0.5)
 	check(root.get_visible_rect() == seen, "a smaller picture moves nothing on the screen")
 	ST.restore()
+	# a device that cannot keep up is given less, and then a steady thirty
+	var p: Pace = ST.pace
+	var run := func(dt: float, rate: float, seconds: float) -> int:
+		var downs := 0
+		for i in int(seconds / dt):
+			downs += int(p.feed(dt, rate, "w"))
+		return downs
+	check(run.call(1.0 / 60.0, 60.0, 60.0) == 0, "sixty held: nothing is taken")
+	p.feed(3.0, 60.0, "w")
+	check(p.rung == 0, "one long load is not a slow device")
+	for i in 600:
+		p.feed(0.03 if i % 10 == 0 else 1.0 / 60.0, 60.0, "w")
+	check(p.rung == 0, "nor is a stumble now and then")
+	check(run.call(0.026, 60.0, 5.5) == 1, "slow for seconds: one step down")
+	ST.apply()
+	check(ST._low and Engine.max_fps == 0 and ST.values.resolution == 1.0, "a softer picture, and the player's own choice untouched")
+	run.call(0.026, 60.0, 12.0)
+	ST.apply()
+	check(p.rung == 3 and Engine.max_fps == 30 and not ST._low and Fx.quality == 2, "then thirty, with the full picture back")
+	p.forget()
+	check(run.call(1.0 / 30.0, 30.0, 60.0) == 0, "and there it stays")
+	run.call(0.09, 30.0, 60.0)
+	ST.apply()
+	check(p.rung == 5 and Engine.max_fps == 30, "never under thirty asked for")
+	p.enter("other")
+	check(p.rung == 4, "a new world is tried one step better")
+	p.enter("w")
+	check(p.rung == 5, "a known one as it was left")
+	ST.change("auto", false)
+	check(Engine.max_fps == 0 and not ST._low and Fx.quality == 2, "switched off: only what the player chose")
+	ST.restore()
 	check(lib.get_node("Pages").visible and Engine.max_fps == 0, "everything back")
 	# begin
 	await press("ابدأ")
 	await wait(2.6)
-	check(not boot.has_node("Title") and not w.frozen, "the game begins")
+	check(not boot.has_node("Title"), "the game begins")
+	await prologue()
 	check(SM.current_world().get_node("UI").visible and boot.pause.active, "with controls and the pause")
 	check(w.get_node("Camera").is_current(), "through his own camera")
 	check(PM.has_journey(), "a journey is under way")
@@ -134,6 +180,7 @@ func _run() -> void:
 	await press("الخريطة")
 	check(map_open.call().size() == 1, "the map opens")
 	check(map_open.call()[0].caption() == "أنت هنا: قلب المكتبة", "and says where he is: " + map_open.call()[0].caption())
+	check(map_open.call()[0].minutes([600.0, 180.0, 1320.0]) == "3، 7، 12", "the minutes of each place, in the order they were solved")
 	for size in [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(1280, 960)]:
 		root.size = size
 		await wait(0.1)
@@ -170,7 +217,7 @@ func _run() -> void:
 	boot.pause.open()
 	await press("القائمة الرئيسية")
 	await wait(1.6)
-	check(labels() == ["متابعة", "بداية جديدة", "الإعدادات", "خروج"], "a returning player: %s" % [labels()])
+	check(labels() == ["متابعة", "بداية جديدة", "الإعدادات", "خروج", "English"], "a returning player: %s" % [labels()])
 	await fits("returning menu")
 	PM.library["found"] = ["x"]
 	await press("بداية جديدة")
@@ -180,7 +227,8 @@ func _run() -> void:
 	await press("إي، ابدأ من جديد")
 	await wait(2.8)
 	check(PM.library.get("found", []).is_empty(), "a fresh start forgets")
-	check(not boot.has_node("Title") and not SM.current_world().get_node("Wanderer").frozen, "and begins")
+	check(not boot.has_node("Title"), "and begins")
+	await prologue()
 	ST.change("language", "en")
 	check(tr("ابدأ") == "Start" and tr("الإعدادات") == "Settings", "in English the menu reads Start, Settings")
 	check(journal.summary().begins_with("Books finished: "), "and the journal speaks English: " + journal.summary())

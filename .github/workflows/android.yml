@@ -1,19 +1,96 @@
-name: Android build
+name: Build
 
 on:
   push:
   workflow_dispatch:
 
+# what others make (actions, the engine, the build image) is named by its fingerprint, so it cannot change unseen.
+# No job may write to the repository, and only "production" ever meets the signing key.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  # the project read in once, and the list of its tests as they are found: 18 books, and the rest of the game
+  prepare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    outputs:
+      groups: ${{ steps.find.outputs.groups }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: No key or password in the project or its history
+        run: python3 tools/check_release.py secrets
+      - name: Import
+        run: |
+          curl -fsSL --retry 5 -o godot.zip https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip
+          echo "5bccbed65a94b82c7c319fdb15719ee8113a6e503976cc54e16f1c61fe95f3d74e5e40b8449b5bb89ff7f424574c20af01a4f5ef08b389e4dc338b245185b0b9  godot.zip" | sha512sum -c
+          unzip -q godot.zip && rm godot.zip && mv Godot_v4.5.1-stable_linux.x86_64 godot
+          ./godot --headless --import > /dev/null 2>&1 || true
+          # the first pass meets the game's own font before it is imported; the second must say nothing
+          ./godot --headless --import > import.log 2>&1; cat import.log
+          if grep -E "ERROR|WARNING" import.log | grep -v fontconfig; then exit 1; fi
+      - name: Broken tests made on purpose must be called failed
+        run: GODOT=$PWD/godot python3 tests/run_all.py --self-test
+      - id: find
+        run: |
+          groups=$(python3 tests/run_all.py --list); echo "$groups"; echo "groups=$groups" >> "$GITHUB_OUTPUT"
+          tar -I "zstd -T0" -cf ready.tar.zst .godot godot
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ready
+          path: ready.tar.zst
+          compression-level: 0
+          retention-days: 1
+
+  # each book by itself: one that fails neither stops nor hides another
+  tests:
+    needs: prepare
+    name: test ${{ matrix.group }}
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.prepare.outputs.groups) }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ready
+      - run: |
+          tar -xf ready.tar.zst && rm ready.tar.zst
+          GODOT=$PWD/godot python3 tests/run_all.py ${{ matrix.group }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: results-${{ matrix.group }}
+          path: build/tests/
+
+  # every result in one table; a test that was found and has none counts as failed
+  report:
+    needs: [prepare, tests]
+    if: always()
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: results-*
+          path: results
+      - run: python3 tests/run_all.py --report results
+
   build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 60
     container:
-      image: barichello/godot-ci:4.5.1
+      image: barichello/godot-ci:4.5.1@sha256:ed732ef7d470463cbcfbcbdc721ad798fab5a576705bd76587ce824f2cb98e59
+    outputs:
+      name: ${{ steps.version.outputs.name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Use the image's Godot settings and templates
         run: |
           mkdir -p ~/.config ~/.local/share/godot/export_templates
@@ -24,53 +101,243 @@ jobs:
           done
           ls ~/.config/godot ~/.local/share/godot/export_templates
       - name: Import
-        run: godot --headless --import || godot --headless --import
-      - name: Tests
         run: |
-          godot --headless -s tests/run_tests.gd
-          godot --headless -s tests/test_wanderer.gd
-          godot --headless -s tests/test_books.gd
-          godot --headless -s tests/test_book1.gd
-          godot --headless -s tests/test_library.gd
-          godot --headless -s tests/test_menus.gd
-          godot --headless -s tests/test_restart_a.gd
-          godot --headless -s tests/test_restart_b.gd
-      - name: Export APK
+          godot --headless --import > /dev/null 2>&1 || true
+          # the first pass meets the game's own font before it is imported; the second must say nothing
+          godot --headless --import 2>&1 | tee import.log
+          ! grep -E "ERROR|WARNING" import.log | grep -v fontconfig      # this machine has no fonts of its own; the game brings its own
+      - name: Version
+        id: version
+        shell: bash
+        run: |
+          # a tag v1.2.3 is version 1.2.3; anything else is a trial
+          name=0.9.$GITHUB_RUN_NUMBER
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then
+            name=${GITHUB_REF_NAME#v}; [[ $name =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "the tag must look like v1.2.3"; exit 1; }
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          # every build is newer than the one before, so a phone always takes it as an update
+          sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/; s/^version\/name=.*/version\/name=\"$name\"/" export_presets.cfg
+          sed -i "s/^config\/version=.*/config\/version=\"$name\"/" project.godot
+          grep "^version/" export_presets.cfg
+      - name: Export for phones
         shell: bash
         env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /root/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: /root/debug.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
         run: |
           mkdir -p build
-          # every build is newer than the one before, so a phone always takes it as an update
-          sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
-          grep "^version/code" export_presets.cfg
+          # the quicker engine, signed with the same key as every build before, so it installs over them
           ls -la /root/debug.keystore
-          godot --headless --verbose --export-debug "Android" build/forgotten-library.apk
+          godot --headless --verbose --export-release "Android" build/forgotten-library.apk
           ls -la build
           test -s build/forgotten-library.apk
           cp build/forgotten-library.apk "build/forgotten-library-${GITHUB_SHA::7}.apk"
-      - uses: actions/upload-artifact@v4
+      - name: Export for computers
+        shell: bash
+        run: |
+          godot --headless --export-release "Windows" "build/forgotten-library-${GITHUB_SHA::7}.exe"
+          godot --headless --export-release "Linux" "build/forgotten-library-${GITHUB_SHA::7}.x86_64"
+          ls -la build
+          game="$PWD/build/forgotten-library-${GITHUB_SHA::7}.x86_64"; t="$PWD/tests"
+          # an export once lost every list of words in the scenes, and no test of the project could see it
+          godot --headless -s "$t/dump_scenes.gd" 2>/dev/null | grep "^VALUE" | sort > project.txt
+          "$game" --headless -s "$t/dump_scenes.gd" 2>/dev/null | grep "^VALUE" | sort > pc.txt
+          mkdir /tmp/pack && unzip -q build/forgotten-library.apk "assets/*" -d /tmp/pack && (cd /tmp/pack/assets && zip -q0r /tmp/pack.zip .)
+          (cd /tmp && godot --headless --main-pack /tmp/pack.zip -s "$t/dump_scenes.gd" 2>/dev/null) | grep "^VALUE" | sort > phone.txt
+          wc -l project.txt pc.txt phone.txt; [ "$(wc -l < project.txt)" -gt 3000 ]
+          ! grep BROKEN project.txt pc.txt phone.txt || exit 1
+          diff project.txt pc.txt; diff project.txt phone.txt
+          # the exported game itself walks the whole road, book after book, and fights the last fight
+          # (it must end by itself, have checked something, and met no script error)
+          play() {
+            timeout 600 "$game" --headless --fixed-fps 60 -s "$t/$1.gd" > play.log 2>&1 && grep -E "[1-9][0-9]* passed, 0 failed" play.log && ! grep "SCRIPT ERROR" play.log || { echo "FAILED: $1 $ONLY"; grep -E "^FAIL|SCRIPT ERROR" play.log || tail -30 play.log; exit 1; }
+          }
+          play test_journey
+          for k in 0 1 2 3; do export ONLY=$k; play test_layout; done
+          for k in keeper side fight3; do export ONLY=$k; play test_book18; done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: apk
-          path: build/forgotten-library-*.apk
+          name: games
+          path: build/forgotten-library-*
+      - name: The store's bundle, and copies for the emulator
+        shell: bash
+        run: |
+          mkdir -p store phone android/build
+          T=~/.local/share/godot/export_templates/4.5.1.stable
+          unzip -q $T/android_source.zip -d android/build && touch android/build/.gdignore && printf 4.5.1.stable > android/.build_version
+          # the store asks for Android 16; Godot 4.5 still listens for the back button in the older way
+          sed -i "s/compileSdk         : 35/compileSdk         : 36/" android/build/config.gradle
+          sed -i 's/android:requestLegacyExternalStorage/android:enableOnBackInvokedCallback="false"\n        &/' android/build/AndroidManifest.xml
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/root/debug.keystore GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+          # the maker's key is put on it later, by "production", where nothing is built
+          godot --headless --export-release "Android store" store/forgotten-library-NOT-FOR-THE-STORE-test-key.aab > store.log 2>&1 || { tail -60 store.log; exit 1; }
+          sed -i 's/arm64-v8a=true/arm64-v8a=false/; s/armeabi-v7a=true/armeabi-v7a=false/; s/x86_64=false/x86_64=true/; s/export_format=1/export_format=0/' export_presets.cfg
+          godot --headless --export-release "Android" phone/plain.apk
+          godot --headless --export-release "Android store" phone/store.apk
+          sed -i "s/^version\/code=.*/version\/code=1/" export_presets.cfg      # one to be laid over
+          godot --headless --export-release "Android" phone/older.apk
+          ls -la store phone
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: store
+          path: store/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: phone
+          path: phone/
 
-  release:
+  # the .exe on a real Windows
+  windows:
     needs: build
-    # two builds replacing the release at once break each other
-    concurrency:
-      group: demo-release
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: apk
-      - name: Put the APK on the "demo" release
+          name: games
+          path: games
+      - name: Saves of older builds, and the new .exe in the place of the last one
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
-          gh release delete demo --cleanup-tag -y || true
-          gh release create demo forgotten-library-*.apk --prerelease --target "$GITHUB_SHA" \
-            --title "نسخة تجربة" --notes "آخر نسخة من فرع ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"
+          mkdir -p shots last; here=$(cygpath -m "$PWD"); game=$(ls games/*.exe)
+          part() {      # GAME TEST
+            timeout 400 "$1" --headless --fixed-fps 60 -s "$here/tests/$2.gd" > shots/$2.txt 2>&1 && grep -E "[1-9][0-9]* passed, 0 failed" shots/$2.txt && ! grep "SCRIPT ERROR" shots/$2.txt ||
+              { echo "FAILED: $2"; tail -30 shots/$2.txt; exit 1; }
+          }
+          part "$game" test_old_saves
+          gh release download demo --repo "$GITHUB_REPOSITORY" --pattern "*.exe" --dir last
+          mkdir installed; cp last/*.exe installed/game.exe; STEP=old part installed/game.exe update_keeps
+          cp -f "$game" installed/game.exe; STEP=new part installed/game.exe update_keeps
+      - name: Play it
+        shell: bash
+        run: |
+          mkdir -p shots; here=$(cygpath -m "$PWD"); game=$(ls games/*.exe)
+          "$game" --headless --fixed-fps 60 -s "$here/tests/test_journey.gd" > shots/journey.txt 2>&1; j=$?
+          tail -3 shots/journey.txt
+          grep -qE "[1-9][0-9]* passed, 0 failed" shots/journey.txt && ! grep "SCRIPT ERROR" shots/journey.txt || j=1
+          SHOTS="$here/shots" timeout 300 "$game" -s "$here/tests/look_build.gd" > shots/look.txt 2>&1; l=$?
+          grep -vE "^ +at:|leaked" shots/look.txt | tail -30
+          echo "journey $j, look $l"; [ $j = 0 ] && [ $l = 0 ]
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: shots-windows
+          path: shots/
+
+  # the phone's game on emulated phones with Android 16, 14 and 9
+  phone:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [36, 34, 28]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: phone
+          path: phone
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: games
+          path: games
+      - name: Play it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # the same builds, signed by somebody else
+          export RELEASE_KEYSTORE=$RUNNER_TEMP/k RELEASE_KEYSTORE_USER=somebody RELEASE_KEYSTORE_PASSWORD=$(openssl rand -hex 16)
+          keytool -genkeypair -keystore "$RELEASE_KEYSTORE" -alias somebody -keyalg RSA -keysize 2048 -validity 10 -dname "CN=Somebody" -storepass:env RELEASE_KEYSTORE_PASSWORD
+          bash tools/sign_release.sh phone/plain.apk phone/foreign.apk
+          sudo chmod 666 /dev/kvm; mkdir -p shots "$HOME/.android/avd"; export ANDROID_AVD_HOME=$HOME/.android/avd
+          S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          yes 2>/dev/null | $S/sdkmanager "emulator" "platform-tools" "$I" > sdk.log 2>&1 || { tail sdk.log; exit 1; }
+          echo no | $S/avdmanager create avd -n t -k "$I" -d pixel_6 > /dev/null
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          # swangle draws; the emulator's other software card has too few uniforms for the engine and shows black
+          $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-snapshot -no-boot-anim -gpu swangle_indirect -memory 4096 -skin 1080x1920 > emu.log 2>&1 &
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail emu.log; exit 1; }
+          sleep 75      # a phone just started still changes its settings, and each change shuts what is open
+          adb shell getprop ro.build.version.release; adb shell getprop ro.product.cpu.abilist
+          bad=0
+          bash tools/try_on_phone.sh plain phone/plain.apk shots || bad=1
+          bash tools/try_on_phone.sh store phone/store.apk shots || bad=1
+          # the very file the player gets holds only phones' own code; the emulator can read it on some images
+          if adb shell getprop ro.product.cpu.abilist | grep -q arm64; then bash tools/try_on_phone.sh shipped games/*.apk shots || bad=1; else echo "NOT RUN: the shipped file (arm) on this emulator"; fi
+          bash tools/try_update.sh "from an older one" phone/older.apk phone/plain.apk phone/foreign.apk || bad=1
+          if adb shell getprop ro.product.cpu.abilist | grep -q arm64; then
+            gh release download demo --repo "$GITHUB_REPOSITORY" --pattern "*.apk" --dir last && bash tools/sign_release.sh games/*.apk phone/foreign-arm.apk
+            bash tools/try_update.sh "from the last one given out" last/*.apk games/*.apk phone/foreign-arm.apk || bad=1
+          else echo "NOT RUN: the last build given out (arm) on this emulator"; fi
+          exit $bad
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: shots-phone-${{ matrix.api }}
+          path: shots/
+
+  # the whole of a release but its key: the same script, with a key made on the spot and thrown away
+  rehearsal:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: made
+      - name: Sign and check
+        env:
+          NAME: ${{ needs.build.outputs.name }}
+          CODE: ${{ github.run_number }}
+        run: |
+          trial=780624cf2132a767ebdb00c79437f93840764d7d531c0c140c2de58f2bfa913e
+          python3 tools/check_release.py apk made/games/*.apk --cert $trial --code "$CODE" --name "$NAME" --target 35 --abis arm64-v8a,armeabi-v7a
+          python3 tools/check_release.py apk made/phone/store.apk --cert $trial --code "$CODE" --name "$NAME" --target 36 --v2
+          key() { keytool -genkeypair -keystore "$1" -alias library -keyalg RSA -keysize 4096 -validity 10000 -dname "$2" -storepass:env RELEASE_KEYSTORE_PASSWORD; }
+          export RELEASE_KEYSTORE_USER=library RELEASE_KEYSTORE_PASSWORD=$(openssl rand -hex 16)
+          key "$RUNNER_TEMP/good" "CN=Rehearsal"; key "$RUNNER_TEMP/debug" "CN=Android Debug, O=Android, C=US"
+          try() { RELEASE_KEYSTORE_BASE64=$(base64 -w0 "$1") bash tools/make_release.sh made/games made/store "$2"; }
+          try "$RUNNER_TEMP/good" out
+          # and what must be refused is
+          ! try "$RUNNER_TEMP/debug" no || exit 1
+          ! RELEASE_KEYSTORE_PASSWORD=not-the-password try "$RUNNER_TEMP/good" no || exit 1
+          ! RELEASE_CERT_SHA256=$trial try "$RUNNER_TEMP/good" no || exit 1
+          ! RELEASE_KEYSTORE_BASE64="" bash tools/make_release.sh made/games made/store no || exit 1
+
+  # a tag v1.2.3, and only when every job before it has passed: the files that were tested, with the maker's key put on them.
+  production:
+    needs: [prepare, tests, report, build, windows, phone, rehearsal]
+    if: startsWith(github.ref, 'refs/tags/v')
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: made
+      - name: Sign and check
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_USER: ${{ secrets.RELEASE_KEYSTORE_USER }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
+          NAME: ${{ needs.build.outputs.name }}
+          CODE: ${{ github.run_number }}
+        run: bash tools/make_release.sh made/games made/store out
+      # given to the maker, who puts it on their own site: nothing is published here
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signed
+          path: out/
+          retention-days: 7

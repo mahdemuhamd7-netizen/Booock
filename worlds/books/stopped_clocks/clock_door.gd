@@ -65,13 +65,7 @@ func _draw() -> void:
 	var h := size.y * (1.0 - lift)
 	draw_rect(Rect2(-size.x * 0.5 - 6, -size.y - 6, size.x + 12, 6), IRON)
 	if h > 1.0:
-		var top := -h
-		draw_rect(Rect2(-size.x * 0.5, top - (size.y - h), size.x, size.y), WOOD.darkened(0.25))
-		draw_rect(Rect2(-size.x * 0.5, -size.y, size.x, h), WOOD)
-		for k in 3:
-			draw_line(Vector2(-size.x * 0.5 + 10 + k * 10, -size.y), Vector2(-size.x * 0.5 + 10 + k * 10, -size.y + h), WOOD.darkened(0.35), 1.5)
-		for y in [0.25, 0.7]:
-			draw_rect(Rect2(-size.x * 0.5, -size.y + h * y, size.x, 5), IRON)
+		draw_texture_rect_region(Painted.city("house_tall"), Rect2(-size.x * 0.5, -size.y, size.x, h), Rect2(78, 534 + 164.0 * (1.0 - h / size.y), 88, 164.0 * h / size.y))
 	# the street clock over the door; its hands are the puzzle
 	var c := Vector2(0, -size.y - 70)
 	var minute := turn() * 60.0

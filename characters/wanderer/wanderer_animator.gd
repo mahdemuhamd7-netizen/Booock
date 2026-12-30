@@ -132,7 +132,13 @@ func _on_frame() -> void:
 	if _fx and animation in WandererPoses.CONTACTS and frame in WandererPoses.CONTACTS[animation]:
 		_fx.step(body.global_position + Vector2(body.facing * STEP_AHEAD, 0), float(body.facing))   # under the foot that lands, not under him
 	if animation in WandererPoses.CONTACTS and frame in WandererPoses.CONTACTS[animation] and body.is_on_floor():
-		Sound.play(&"step_wood" if body.on_thin_floor() else &"step_stone", body.global_position, 0.06)
+		Sound.play(_step(), body.global_position, 0.06)
+
+## the sound of a foot on what is under him
+func _step() -> StringName:
+	if body.on_thin_floor() and not Sound.ground in ["metal", "glass"]:
+		return &"step_wood"
+	return StringName("step_" + (Sound.ground if Sound.ground != "" else "stone"))
 
 func _on_jump() -> void:
 	_kick(Vector2(0.84, 1.16))
@@ -158,6 +164,8 @@ func _on_land(impact: float) -> void:
 	_kick(Vector2(1.0 + k, 1.0 - k))
 	var hard := impact > 780.0
 	Sound.play(&"land_hard" if hard else &"land", body.global_position, 0.06, -5.0 if impact < 420.0 else 0.0)
+	if Sound.ground != "":
+		Sound.play(_step(), body.global_position, 0.06)
 	if _fx:
 		_fx.land(body.global_position, impact)
 		if hard:

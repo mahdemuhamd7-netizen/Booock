@@ -36,6 +36,7 @@ func stop_time() -> bool:
 		return false
 	stop_left = STOP_TIME
 	Sound.play(&"lift_stop", null, 0.0)
+	Sound.hush(STOP_TIME)
 	time_held.emit(true)
 	return true
 
@@ -68,7 +69,7 @@ func grant(id: StringName) -> void:
 		if w:
 			apply(w, ui)
 
-## Grants whatever the finished books have earned (called on coming back to the library).
+## Grants whatever the finished books have earned (called by the library, whichever way he came to it).
 func refresh() -> void:
 	var src := sources()
 	for id in src:
@@ -77,8 +78,12 @@ func refresh() -> void:
 
 ## Puts the Wanderer's and the touch buttons' abilities in step with what has been earned.
 func apply(wanderer: Node, touch: Node) -> void:
-	wanderer.dash_unlocked = has(&"dash")
+	# the books up to the one that gives the dash are made to be crossed without it, and stay so on a second reading
+	var world := wanderer.get_parent()
+	var book: BookData = BookManager.get_book(world.book_id) if world is BookWorld else null
+	var dash := has(&"dash") and not (book and book.wing_id in [1, 2, 3, 4])
+	wanderer.dash_unlocked = dash
 	if touch and touch.has_method("set_dash_visible"):
-		touch.set_dash_visible(has(&"dash"))
+		touch.set_dash_visible(dash)
 	if touch and touch.has_method("set_stop_visible"):
 		touch.set_stop_visible(has(&"time_stop"))

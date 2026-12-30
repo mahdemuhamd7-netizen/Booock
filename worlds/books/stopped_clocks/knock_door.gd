@@ -8,7 +8,6 @@ extends StaticBody2D
 signal passed
 
 const KEY := "street_door"
-const QUARTER := 4
 const PATTERN := [false, true, false]   # the gaps between the four knocks: short, long, short
 const SHORT := Vector2(0.25, 0.62)
 const LONG := Vector2(0.72, 1.5)
@@ -102,7 +101,7 @@ func _judge() -> void:
 	if ok:
 		ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
 		Sound.play(&"gate", global_position, 0.05, -2.0)
-		Sound.play(&"reveal", global_position + Vector2(0, -100))
+		Sound.play(&"solve", global_position + Vector2(0, -100))
 	else:
 		_answer = 0.0
 		_played = 0
@@ -112,9 +111,7 @@ func _draw() -> void:
 	var h := size.y * (1.0 - lift)
 	draw_rect(Rect2(-size.x * 0.5 - 6, -size.y - 6, size.x + 12, 6), IRON)
 	if h > 1.0:
-		draw_rect(Rect2(-size.x * 0.5, -size.y, size.x, h), WOOD)
-		for k in 2:
-			draw_line(Vector2(-size.x * 0.5 + 8 + k * 8, -size.y), Vector2(-size.x * 0.5 + 8 + k * 8, -size.y + h), WOOD.darkened(0.35), 1.5)
+		draw_texture_rect_region(Painted.city("house_tall"), Rect2(-size.x * 0.5, -size.y, size.x, h), Rect2(78, 534 + 164.0 * (1.0 - h / size.y), 88, 164.0 * h / size.y))
 		# the knocker: a brass ring on a plate, swinging when it is struck
 		var p := knocker()
 		draw_rect(Rect2(p + Vector2(-5, -10), Vector2(10, 12)), BRASS.darkened(0.3))
@@ -123,9 +120,7 @@ func _draw() -> void:
 	# the lintel: the last knocks, a dot for a short gap and a dash for a long one
 	var y := -size.y - 18.0
 	var marks: Array[bool] = _marks.duplicate()
-	if city.hinting(QUARTER) and not is_saved():
-		marks.assign(PATTERN)
-	var a := maxf(_shown, 0.6 if city.hinting(QUARTER) else 0.0)
+	var a := _shown
 	for i in marks.size():
 		var x := -size.x * 0.5 + 2.0 + i * 12.0
 		if marks[i]:

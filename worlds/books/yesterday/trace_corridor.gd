@@ -1,26 +1,42 @@
 class_name TraceCorridor
 extends Node2D
-## The corridor of traces. Three walls cross it, each with two ways through, and two trails of footprints
-## lead off to the two ways. One trail was left here. The other is a memory that leaked in from somewhere
-## else, and carries that place with it: wet steps where no water is, sand where there is none, frost in a
-## warm house. Follow the trail that belongs here. The last true trail walks into the wall, where the dust
-## still shows a doorway that stood there yesterday. A wrong way leads back to where the corridor begins.
+## The corridor of traces. One person walked here, and his walk is plain at the way in: the right foot
+## drags, and a cane goes down on the left. Three walls cross the corridor, each with three ways and a
+## trail to each, and only one trail at a wall is his. Each wall asks something new:
+## 1. whose walk it is: one trail has the cane and the lame foot on the wrong sides, one is wet, a memory
+##    leaked in from somewhere else;
+## 2. what a load does to it: he left the cane here and lifted a box, so his steps sink deep and no cane
+##    goes with them;
+## 3. he set the box down and took the cane again; one trail with his own walk comes out of its door,
+##    toes this way, and the true one goes into a wall where a doorway stood yesterday.
+## A wrong way leads back to where the corridor begins. Past the last wall wait his own steps (OwnSteps).
 
 signal leaked
 
 const KEY := "traces"
-const PLACE := 4
-const WALLS := [280.0, 580.0, 880.0]
-const LEDGE := -90.0
+const WALLS := [540.0, 910.0, 1280.0]
+const WALL_W := 30.0
+const LEVELS := [0.0, -90.0, -180.0]       # the floor and the two ledges before each wall
+const LEDGES := [0.0, 220.0, 170.0]        # how far each ledge reaches back from its wall
 const START := 30.0
-## for each wall: [lower trail, upper trail], and which of the two is true (0 lower, 1 upper)
-const TRAILS := [["wet", "dust"], ["dust", "sand"], ["frost", "dust"]]
-const TRUE_WAY := [1, 0, 1]
+const LENGTH := 2030.0
+const BAND := 34.0                         # the strip of dust along the foot of the wall that keeps the prints
+const STRIDE := 38.0
+## a walk: which foot drags, which hand holds the cane ("" for none), deep under a load, wet, toes this way
+const HIS := {"drag": "R", "cane": "L"}
+## for each wall, the trail at each level, and which level is his
+const TRAILS := [
+	[{"drag": "R", "cane": "L", "wet": true}, {"drag": "L", "cane": "R"}, HIS],
+	[{"drag": "R", "cane": "", "deep": true}, HIS, {"drag": "", "cane": "", "deep": true}],
+	[{"drag": "R", "cane": "L", "out": true}, HIS, {"drag": "R", "cane": "", "deep": true}]]
+const TRUE_WAY := [2, 0, 1]
+const DUST := Color(0.56, 0.45, 0.35)
 const TRACE := Yesterday.TRACE
 const DUSK := Yesterday.DUSK
+const WOOD := Color(0.36, 0.25, 0.17)
 
 var gate: TraceThing                # the doorway that stood in the last wall yesterday
-var _doors: Array = []              # [wall, way] -> Interactable
+var _doors: Array = []              # [wall][level] -> Interactable
 var _t := 0.0
 @onready var world: Yesterday = get_parent()
 
@@ -28,11 +44,12 @@ func _ready() -> void:
 	gate = get_node_or_null("../WallGate") as TraceThing
 	for w in WALLS.size():
 		var row := []
-		for way in 2:
+		for way in LEVELS.size():
 			var it := Interactable.new()
 			it.prompt = "ادخل"
 			it.reach = 34.0
-			it.position = Vector2(WALLS[w] - 22.0, LEDGE if way == 1 else 0.0)
+			it.reach_up = 40.0
+			it.position = Vector2(WALLS[w] - 22.0, LEVELS[way])
 			add_child(it)
 			it.used.connect(_through.bind(w, way))
 			row.append(it)
@@ -41,100 +58,138 @@ func _ready() -> void:
 func is_solved() -> bool:
 	return ProgressManager.has(WorldManager.current_id(), "puzzles", KEY)
 
+func _say(lines: Array) -> void:
+	world.say(lines)
+
 func _through(_by: Node, w: int, way: int) -> void:
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	var wd := world.wanderer
 	if fx:
 		fx.motes(wd.global_position + Vector2(0, -40), 14, TRACE, 30.0)
 	if way == TRUE_WAY[w]:
-		wd.global_position = global_position + Vector2(WALLS[w] + 70.0, 0.0)
+		wd.global_position = global_position + Vector2(WALLS[w] + WALL_W + 24.0, 0.0)
 		Sound.play(&"gate", wd.global_position, 0.05, -8.0)
-		if w == WALLS.size() - 1 and not is_solved():
-			ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-			Sound.play(&"reveal", wd.global_position)
 	else:
-		# that trail was somewhere else's memory: it walks him back to where the corridor starts
 		wd.global_position = global_position + Vector2(START, 0.0)
 		Sound.play(&"flutter", wd.global_position, 0.05, -4.0)
-		leaked.emit()
+		if TRAILS[w][way].get("wet", false):
+			leaked.emit()
 	wd.velocity = Vector2.ZERO
 	wd.reset_physics_interpolation()
 	if fx:
 		fx.flash(wd.global_position + Vector2(0, -40), 80.0, TRACE, 0.4)
 
+## which wall he stands before; WALLS.size() once he is past them all
+func section() -> int:
+	var x := world.wanderer.global_position.x - global_position.x
+	var w := 0
+	while w < WALLS.size() and x > WALLS[w]:
+		w += 1
+	return w
+
 func _process(delta: float) -> void:
 	_t += delta
 	var last: Interactable = _doors[2][1]
 	last.enabled = gate == null or gate.back
-	if OnScreen.near(self, 900.0, Vector2(540, -150)):
+	var shows := []                 # nothing in here moves: only the way he stands before lights up
+	for wall in _doors:
+		for it: Interactable in wall:
+			shows.append(it.highlighted)
+	shows.append(last.enabled)
+	if shows != _shows:
+		_shows = shows
 		queue_redraw()
+
+var _shows := []
 
 func _draw() -> void:
 	# the corridor's own walls: dark panels, a rail, a lamp above each wall's ways
-	Textures.rect(self, Rect2(0, -330, 1080, 330), Color(0.12, 0.09, 0.08), 0.35)
-	draw_rect(Rect2(0, -120, 1080, 4), Color(0.22, 0.16, 0.12))
-	for x in range(40, 1080, 120):
-		draw_rect(Rect2(x, -110, 80, 100), Color(0.15, 0.11, 0.09), false, 1.5)
-	var from := START
+	Strata.wall(self, Rect2(0, -330, LENGTH, 330), Color(0.12, 0.09, 0.08), Strata.Kind.EARTH)
+	Painted.slab(self, Rect2(0, -120, LENGTH, 4), Color(0.22, 0.16, 0.12))
+	for x in range(40, int(LENGTH) - 80, 120):
+		draw_rect(Rect2(x, -110, 80, 78), Color(0.15, 0.11, 0.09), false, 1.5)
+	# his walk, plain, by the way in
+	_lamp(Vector2(170, -200))
+	band(self, 30.0, 300.0, 0.0)
+	trail(self, 46.0, 290.0, 0.0, HIS)
 	for w in WALLS.size():
 		var x: float = WALLS[w]
-		SoftGlow.paint(self, Vector2(x - 60, -230), 110.0, Color(DUSK, 0.14))
-		draw_circle(Vector2(x - 60, -230), 6.0, Color(1.0, 0.8, 0.5, 0.8))
-		for way in 2:
-			var y := LEDGE if way == 1 else 0.0
+		_lamp(Vector2(x - 60, -290))
+		for way in LEVELS.size():
+			var y: float = LEVELS[way]
 			var it: Interactable = _doors[w][way]
-			var shut := w == 2 and way == 1 and not it.enabled
-			if not shut:
-				draw_rect(Rect2(x - 30, y - 100, 30, 100), Color(0.03, 0.025, 0.03))
-				draw_arc(Vector2(x - 15, y - 86), 15.0, PI, TAU, 10, Color(0.3, 0.22, 0.16), 3.0)
+			if w != 2 or way != 1 or it.enabled:
+				var tall := 72.0
+				Painted.slab(self, Rect2(x - 38, y - tall + 16, 34, tall - 16), Color(0.03, 0.025, 0.03))
+				draw_circle(Vector2(x - 21, y - tall + 17), 17.0, Color(0.03, 0.025, 0.03))
+				draw_arc(Vector2(x - 21, y - tall + 17), 18.0, PI, TAU, 12, Color(0.3, 0.22, 0.16), 3.0)
 			if it.highlighted:
-				SoftGlow.paint(self, Vector2(x - 15, y - 50), 46.0, Color(DUSK, 0.25))
-			if world.hinting(PLACE) and way == TRUE_WAY[w]:
-				SoftGlow.paint(self, Vector2(x - 15, y - 50), 56.0, Color(DUSK, 0.18 + 0.08 * sin(_t * 3.0)))
-			_trail(from, x - 34.0, way == 1, TRAILS[w][way], w * 2 + way)
-		draw_rect(Rect2(x - 110, LEDGE, 110, 14), Color(0.22, 0.16, 0.12))
-		from = x + 40.0
+				SoftGlow.paint(self, Vector2(x - 21, y - 40), 46.0, Color(DUSK, 0.25))
+			var from: float = x - LEDGES[way] if way > 0 else x - 220.0
+			band(self, from, x - 42.0, y)
+			trail(self, from + 20.0, x - 58.0, y, TRAILS[w][way])
+			if way > 0:
+				Painted.slab(self, Rect2(from, y, LEDGES[way], 14), Color(0.22, 0.16, 0.12))
+				Painted.slab(self, Rect2(from, y, LEDGES[way], 2), Color(DUSK, 0.45))
+	# before the second wall: the clean square where a box stood, and the cane left leaning on the wall
+	band(self, 580.0, 680.0, 0.0)
+	Painted.slab(self, Rect2(590, -28, 46, 22), Color(0.2, 0.15, 0.12))
+	draw_rect(Rect2(590, -28, 46, 22), DUST.lightened(0.3), false, 2.0)
+	_cane(Vector2(656, -2), 0.22)
+	# before the third: the box, set down
+	band(self, 950.0, 1050.0, 0.0)
+	var box := Rect2(974, -46, 46, 42)
+	Textures.rect(self, box, WOOD, 0.4)
+	draw_rect(box, WOOD.lightened(0.15), false, 2.0)
+	draw_line(box.position, box.end, WOOD.darkened(0.3), 2.0)
 
-## a walk of footprints from a to b, along the floor, or up onto the ledge before the wall
-func _trail(a: float, b: float, up: bool, kind: String, seed: int) -> void:
-	var climb := b - 76.0           # where the ledge begins
-	var x := a + 10.0 + seed * 4.0
-	var k := 0
-	while x < b:
-		var on_ledge := up and x > climb + 10.0
-		if up and x > climb - 40.0 and not on_ledge:
-			x += 26.0
-			continue                 # he jumped here: no prints between the floor and the ledge
-		var y := (LEDGE if on_ledge else 0.0) - 3.0 + (2.5 if k % 2 == 0 else -2.5)
-		_print(Vector2(x, y), kind, k)
-		x += 26.0
-		k += 1
-	if up:
-		# the scuff where he pushed off
-		draw_line(Vector2(climb - 46, -1), Vector2(climb - 32, -1), Color(0.05, 0.04, 0.03, 0.5), 3.0)
+func _lamp(p: Vector2) -> void:
+	SoftGlow.paint(self, p, 130.0, Color(DUSK, 0.16))
+	draw_circle(p, 6.0, Color(1.0, 0.8, 0.5, 0.8))
 
-func _print(p: Vector2, kind: String, k: int) -> void:
-	match kind:
-		"dust":
-			draw_set_transform(p, 0.0, Vector2(1.0, 0.38))
-			draw_circle(Vector2.ZERO, 7.5, Color(0.5, 0.42, 0.36, 0.5))
-			draw_circle(Vector2.ZERO, 5.5, Color(0.04, 0.03, 0.03, 0.85))
-			draw_set_transform(Vector2.ZERO)
-		"wet":
-			draw_set_transform(p, 0.0, Vector2(1.0, 0.38))
-			draw_circle(Vector2.ZERO, 6.0, Color(0.16, 0.24, 0.36, 0.7))
-			draw_circle(Vector2(-2, -2), 2.0, Color(0.7, 0.85, 1.0, 0.5))
-			draw_set_transform(Vector2.ZERO)
-			if k % 2 == 0:
-				draw_circle(p + Vector2(12, 1), 1.6, Color(0.3, 0.45, 0.6, 0.6))
-		"sand":
-			for g in 6:
-				var o := Vector2(fmod(g * 3.7 + k, 9.0) - 4.5, fmod(g * 1.9, 3.0) - 1.5)
-				draw_circle(p + o, 1.3, Color(0.92, 0.72, 0.4, 0.8))
-		"frost":
-			draw_set_transform(p, 0.0, Vector2(1.0, 0.38))
-			draw_circle(Vector2.ZERO, 6.0, Color(0.85, 0.92, 1.0, 0.6))
-			draw_set_transform(Vector2.ZERO)
-			var s := 2.0 + sin(_t * 4.0 + k) * 1.0
-			draw_line(p + Vector2(-s, -4), p + Vector2(s, -4), Color(1, 1, 1, 0.6), 1.0)
-			draw_line(p + Vector2(0, -4 - s), p + Vector2(0, -4 + s), Color(1, 1, 1, 0.6), 1.0)
+func _cane(foot: Vector2, lean: float) -> void:
+	var top := foot + Vector2(sin(lean), -cos(lean)) * 62.0
+	draw_line(foot, top, Color(0.5, 0.34, 0.2), 4.0)
+	draw_arc(top + Vector2(-7, 0), 7.0, PI, TAU, 8, Color(0.5, 0.34, 0.2), 4.0)
+
+## the strip of dust that keeps prints, from a to b at height y
+static func band(on: CanvasItem, a: float, b: float, y: float) -> void:
+	on.draw_rect(Rect2(a, y - BAND, b - a, BAND), Color(DUST, 0.82))
+	on.draw_line(Vector2(a, y - BAND), Vector2(b, y - BAND), Color(DUST.lightened(0.2), 0.25), 1.0)
+
+## a walk along the dust from a to b, in the order the steps fell
+static func trail(on: CanvasItem, a: float, b: float, y: float, walk: Dictionary) -> void:
+	var dir := -1.0 if walk.get("out", false) else 1.0
+	var stride := STRIDE * (0.8 if walk.get("deep", false) else 1.0)
+	for k in int((b - a) / stride) + 1:
+		var x := a + k * stride if dir > 0.0 else b - k * stride
+		step(on, Vector2(x, y), dir, "R" if k % 2 == 0 else "L", walk)
+
+## one print: a heel, and a sole narrowing to the toes the way he went. Walking right, his left foot is
+## the far one.
+const SOLE := [Vector2(-3, -5), Vector2(6, -6), Vector2(13, -3), Vector2(15, 0), Vector2(13, 3), Vector2(6, 6), Vector2(-3, 5)]
+static func step(on: CanvasItem, p: Vector2, dir: float, foot: String, walk: Dictionary, ink := Color(0.09, 0.06, 0.05)) -> void:
+	var far := (foot == "L") == (dir > 0.0)
+	var at := p + Vector2(0, -25.0 if far else -9.0)
+	var deep: bool = walk.get("deep", false)
+	var size := 1.2 if deep else 0.95
+	var col := Color(0.16, 0.36, 0.62) if walk.get("wet", false) else ink
+	if walk.get("drag", "") == foot:
+		# the lame foot: a long smear behind the heel
+		on.draw_line(at + Vector2(-8 * dir, 0), at + Vector2(-25 * dir, 0), Color(col, 0.6), 5.0)
+	on.draw_set_transform(at, 0.0, Vector2(dir * size, 0.72 * size))
+	if deep:
+		on.draw_set_transform(at + Vector2(0, 2.5), 0.0, Vector2(dir * size * 1.2, 0.72 * size * 1.35))
+		on.draw_colored_polygon(PackedVector2Array(SOLE), DUST.lightened(0.28))      # dust pushed up round it
+		on.draw_circle(Vector2(-9, 0), 5.0, DUST.lightened(0.28))
+		on.draw_set_transform(at, 0.0, Vector2(dir * size, 0.72 * size))
+	on.draw_colored_polygon(PackedVector2Array(SOLE), col)
+	on.draw_circle(Vector2(-9, 0), 4.5, col)
+	on.draw_set_transform(Vector2.ZERO)
+	if walk.get("wet", false):
+		on.draw_circle(at + Vector2(4 * dir, -1), 2.0, Color(0.8, 0.92, 1.0, 0.9))
+	# the cane goes down with the lame foot's step, on its own side
+	var cane: String = walk.get("cane", "")
+	if cane != "" and foot != cane:
+		var cane_far := (cane == "L") == (dir > 0.0)
+		on.draw_circle(p + Vector2(4 * dir, -25.0 if cane_far else -9.0), 3.6, col)

@@ -7,4 +7,6 @@ script = ExtResource("1_m7s7b")
 id = &"wing6_book1"
 title = "الكاتب المجهول"
 wing_id = 6
+world_scene = "res://worlds/books/unknown_writer/unknown_writer.tscn"
+description = "غرف مكتوبة قوانينها. انقل كلمة، فيتغير المكان."
 cover_colour = Color(0.396, 0.3915, 0.378, 1)

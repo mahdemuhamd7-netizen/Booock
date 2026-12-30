@@ -6,6 +6,7 @@ extends Node
 @export var touch_path: NodePath
 
 var current: Interactable
+var _prompt := ""
 var blocked := false   # set while a panel or talk is open
 
 @onready var wanderer: Wanderer = get_node(wanderer_path)
@@ -25,12 +26,14 @@ func _physics_process(_delta: float) -> void:
 				if d < best_d:
 					best = it
 					best_d = d
-	if best != current:
+	# the same thing can offer something else once used: a peg he hung a piece on is one to take from
+	if best != current or (current and current.prompt != _prompt):
 		if current and is_instance_valid(current):
 			current.highlighted = false
 		current = best
 		if current:
 			current.highlighted = true
-		touch.set_interact(current.prompt if current else "")
+		_prompt = current.prompt if current else ""
+		touch.set_interact(_prompt)
 	if current and Input.is_action_just_pressed("interact"):
 		current.use(wanderer)

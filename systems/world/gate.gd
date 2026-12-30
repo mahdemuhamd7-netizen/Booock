@@ -9,6 +9,7 @@ var _open := 0.0
 var _shape: CollisionShape2D
 
 func _ready() -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_shape = CollisionShape2D.new()
 	var r := RectangleShape2D.new()
 	r.size = size
@@ -39,6 +40,6 @@ func _physics_process(delta: float) -> void:
 func _draw() -> void:
 	var h := size.y * (1.0 - _open)
 	if h > 1.0:
-		draw_rect(Rect2(Vector2(-size.x * 0.5, -size.y), Vector2(size.x, h)), colour)
-		for k in int(h / 18.0):
-			draw_line(Vector2(-size.x * 0.5, -size.y + k * 18.0 + 9.0), Vector2(size.x * 0.5, -size.y + k * 18.0 + 9.0), colour.lightened(0.15), 1.5)
+		var low := size.y - h      # it slides up into the wall, so its lower end stays in sight
+		draw_texture_rect_region(Painted.city("stone"), Rect2(-size.x * 0.5, -size.y, size.x, h), Rect2(100, low * 2.0, size.x * 2.0, h * 2.0), Color(1.0, 0.82, 0.7))
+		draw_rect(Rect2(-size.x * 0.5, -size.y, size.x, h), Color(0.05, 0.03, 0.03), false, 2.0)

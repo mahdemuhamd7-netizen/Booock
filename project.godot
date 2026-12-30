@@ -11,6 +11,11 @@ config_version=5
 [application]
 
 config/name="المكتبة المنسية"
+config/name_localized={
+"ar": "المكتبة المنسية",
+"en": "The Forgotten Library"
+}
+config/version="0.9.0"
 run/main_scene="res://scenes/boot.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.5", "GL Compatibility")
@@ -38,6 +43,10 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+
+[editor]
+
+export/convert_text_resources_to_binary=false
 
 [gui]
 
@@ -101,6 +110,7 @@ move_down={
 [input_devices]
 
 pointing/emulate_touch_from_mouse=true
+buffering/agile_event_flushing=true
 
 [physics]
 

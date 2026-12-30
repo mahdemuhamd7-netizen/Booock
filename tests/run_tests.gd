@@ -126,7 +126,7 @@ func _run() -> void:
 	var keeper: Keeper = main.get_node("Keeper")
 	var box: Node = main.get_node("UI/DialogueBox")
 	var touch: TouchControls = main.get_node("UI/TouchControls")
-	await reset(Vector2(400, 600))
+	await reset(Vector2(300, 600))            # nothing to use here: the page of how to play hangs at 420
 	Input.action_press("interact")
 	await frames(2)
 	release_all()

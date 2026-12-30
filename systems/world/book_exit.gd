@@ -25,17 +25,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var a := 1.0 if enabled else 0.35
 	var w := sin(_t * 1.5) * 2.0
-	draw_circle(Vector2(0, -40), 40.0 + (8.0 if highlighted else 0.0), GOLD * Color(1, 1, 1, 0.07 * a))
-	# an open page standing upright, edges curling
-	var left := PackedVector2Array([Vector2(0, -6), Vector2(-26, -10 + w), Vector2(-28, -70 - w), Vector2(0, -66)])
-	var right := PackedVector2Array([Vector2(0, -6), Vector2(26, -10 - w), Vector2(28, -70 + w), Vector2(0, -66)])
-	draw_colored_polygon(left, PAGE.darkened(0.12) * Color(1, 1, 1, a))
-	draw_colored_polygon(right, PAGE * Color(1, 1, 1, a))
-	for k in 5:
-		var y := -58.0 + k * 9.0
-		draw_line(Vector2(-22, y), Vector2(-5, y + 1), Color(0.2, 0.17, 0.14, 0.5 * a), 1.0)
-		draw_line(Vector2(5, y + 1), Vector2(22, y), Color(0.2, 0.17, 0.14, 0.5 * a), 1.0)
-	draw_line(Vector2(0, -6), Vector2(0, -66), GOLD * Color(1, 1, 1, a), 1.5)
+	SoftGlow.paint(self, Vector2(0, -40), 84.0 + (16.0 if highlighted else 0.0), Color(GOLD, 0.3 * a))
+	Painted.stand(self, Painted.city("book"), Vector2(0, -4 + w * 0.5), 66.0, Color(0.9, 0.87, 0.84, a))
 	# now and then a page lifts from the right and turns over to the left; faster while he stands at it
 	var every := 1.4 if highlighted else 3.2
 	var u := clampf(fmod(_t, every) / 0.8, 0.0, 1.0)

@@ -34,6 +34,7 @@ func _ready() -> void:
 	glow.material = m
 	glow.show_behind_parent = true
 	add_child(glow)
+	Sound.attach_loop(&"index", self, -6.0)
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -104,13 +105,17 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([pos - d * w * 0.5 - e * 8.0, pos + d * w * 0.5 - e * 8.0,
 			pos + d * w * 0.5 + e * 8.0, pos - d * w * 0.5 + e * 8.0]), c)
 	# specks of dust lit by the book, rising slowly through its light
+	var specks := PackedVector2Array()
+	var cols := PackedColorArray()
 	for s in _specks:
 		var y: float = s[1] - fposmod(_t * s[2], 600.0)
 		if y < -140.0:
 			y += 600.0
 		var tw := 0.5 + 0.5 * sin(_t * 2.0 + s[3])
 		var fade := clampf(1.0 - absf(y - 60.0) / 300.0, 0.0, 1.0)
-		draw_circle(Vector2(s[0] + sin(_t * 0.4 + s[3]) * 12.0, y), 1.6, GOLD.lightened(0.4) * Color(1, 1, 1, tw * fade * 0.8))
+		specks.append(Vector2(s[0] + sin(_t * 0.4 + s[3]) * 12.0, y))
+		cols.append(GOLD.lightened(0.4) * Color(1, 1, 1, tw * fade * 0.8))
+	Painted.dots(self, specks, [1.6], cols)
 
 ## The open book at the heart of the rings, its writing glowing, one leaf slowly turning now and then.
 func _draw_book(c: Vector2) -> void:
@@ -118,12 +123,12 @@ func _draw_book(c: Vector2) -> void:
 	draw_set_transform(c, tilt, Vector2.ONE)
 	draw_circle(Vector2.ZERO, 46.0, GOLD * Color(1, 1, 1, 0.12))
 	# covers
-	draw_colored_polygon(PackedVector2Array([Vector2(-48, 4), Vector2(0, 10), Vector2(48, 4), Vector2(46, -24), Vector2(0, -18), Vector2(-46, -24)]), Color(0.32, 0.12, 0.08))
+	Painted.cut(self, PackedVector2Array([Vector2(-48, 4), Vector2(0, 10), Vector2(48, 4), Vector2(46, -24), Vector2(0, -18), Vector2(-46, -24)]), Color(0.32, 0.12, 0.08))
 	# pages, a little cupped
 	var left := PackedVector2Array([Vector2(-43, 0), Vector2(0, 6), Vector2(0, -20), Vector2(-20, -27), Vector2(-42, -25)])
 	var right := PackedVector2Array([Vector2(43, 0), Vector2(0, 6), Vector2(0, -20), Vector2(20, -27), Vector2(42, -25)])
-	draw_colored_polygon(left, Color(0.95, 0.9, 0.78))
-	draw_colored_polygon(right, Color(0.9, 0.85, 0.73))
+	Painted.cut(self, left, Color(0.95, 0.9, 0.78))
+	Painted.cut(self, right, Color(0.9, 0.85, 0.73))
 	draw_line(Vector2(0, 6), Vector2(0, -20), Color(0.55, 0.45, 0.32), 1.5)
 	var glow := 0.6 + 0.4 * sin(_t * 1.1)
 	for k in 5:

@@ -11,13 +11,14 @@ func _ready() -> void:
 	top_level = true
 
 func _physics_process(_delta: float) -> void:
-	var from := body.global_position + Vector2(0, -4)
-	var q := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, REACH), body.collision_mask, [body.get_rid()])
+	var fall: int = body.get("fall") if body.get("fall") else 1
+	var from := body.global_position + Vector2(0, -4 * fall)
+	var q := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, REACH * fall), body.collision_mask, [body.get_rid()])
 	var hit := body.get_world_2d().direct_space_state.intersect_ray(q)
 	if hit.is_empty():
 		_drop = -1.0
 	else:
-		_drop = hit.position.y - body.global_position.y
+		_drop = (hit.position.y - body.global_position.y) * fall
 		global_position = Vector2(body.global_position.x, hit.position.y)
 	queue_redraw()
 

@@ -29,9 +29,8 @@ func _draw() -> void:
 	draw_rect(Rect2(-5, -40, 10, 40), Color(0.11, 0.085, 0.07))
 	if highlighted:
 		SoftGlow.paint(self, c, 60.0, Color(1.0, 0.75, 0.42, 0.35))
-	draw_circle(c, 22.0, Color(0.1, 0.075, 0.06))
-	draw_circle(c, 22.0, rim, false, 4.0, true)
-	for k in 4:
-		draw_line(c, c + Vector2.from_angle(_angle + k * TAU / 4.0) * 20.0, rim.darkened(0.3), 2.0)
+	draw_set_transform(c, _angle)
+	Painted.mid(self, Painted.city("wheel"), Vector2.ZERO, 48.0, Color(1.2, 1.15, 1.05) if highlighted else Color(0.85, 0.85, 0.85))
+	draw_set_transform(Vector2.ZERO)
 	var thick := moves == "hour"
 	draw_line(c, c + Vector2.from_angle(_angle - PI * 0.5) * (12.0 if thick else 19.0), rim.lightened(0.35), 6.0 if thick else 3.0, true)

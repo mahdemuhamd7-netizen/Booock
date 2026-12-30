@@ -1,0 +1,342 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/way_between.gd" id="wb"]
+[ext_resource type="Script" path="res://worlds/books/sleeping_city/sleeping_city.gd" id="1"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://worlds/books/sleeping_city/sleeping_street.gd" id="9"]
+[ext_resource type="Script" path="res://worlds/books/sleeping_city/city_gate.gd" id="10"]
+[ext_resource type="Script" path="res://systems/world/pickup.gd" id="pg"]
+[ext_resource type="Script" path="res://worlds/books/side/way_door.gd" id="wd"]
+[ext_resource type="Script" path="res://worlds/books/side/under_the_bell.gd" id="alt"]
+[ext_resource type="Script" path="res://worlds/books/side/one_moment.gd" id="om"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+
+[node name="SleepingCity" type="Node2D"]
+script = ExtResource("1")
+book_id = &"wing3_book2"
+ground = Array[Rect2]([Rect2(-60, -920, 60, 1920), Rect2(13540, -920, 60, 1920), Rect2(0, 600, 2300, 400), Rect2(2300, 360, 3000, 640), Rect2(5300, 600, 2240, 400), Rect2(7540, 360, 1820, 640), Rect2(9360, 120, 3000, 880), Rect2(12360, 360, 1180, 640), Rect2(13620, -400, 60, 1400), Rect2(13680, 600, 1280, 400), Rect2(14960, -400, 140, 1400), Rect2(15100, 600, 1360, 400), Rect2(16460, -400, 60, 1400)])
+sky_colour = Color(0.5, 0.66, 0.72, 1)
+width = 13540.0
+landmark = "gate"
+landmark_tint = Color(0.62, 0.7, 0.72, 1)
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(200, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+position = Vector2(80, 600)
+script = ExtResource("6")
+
+[node name="LastExit" type="Node2D" parent="."]
+position = Vector2(13470, 360)
+script = ExtResource("6")
+
+[node name="CityGate" type="Node2D" parent="."]
+position = Vector2(13140, 360)
+script = ExtResource("10")
+
+[node name="Hall0" type="Node2D" parent="."]
+position = Vector2(540, 600)
+script = ExtResource("9")
+key = "ordinary_day"
+title = "نهار عادي"
+length = 1440.0
+topic = "city"
+map = "grid 12 2
+most 1 3
+row .#ab#b#.##.#
+row .#.#b.bb.#.#
+row ############
+step 0 1 -
+bell 0 11 0
+door 1 8 0
+step 1 11 -
+bell 2 1 1
+window 2 11 0"
+
+[node name="Hall1" type="Node2D" parent="."]
+position = Vector2(2360, 360)
+script = ExtResource("9")
+key = "tiptoe"
+title = "على رؤوس الأصابع"
+length = 1440.0
+topic = "city_creak"
+map = "grid 12 3
+most 2 2 3
+row .#.#.#.a#.a#
+row ..a.b#a.#b##
+row ############
+creak 0 2 1
+step 0 5 -
+bell 0 11 02
+door 1 10 2
+step 1 11 -
+creak 2 1 2
+creak 2 5 1
+window 2 8 1"
+
+[node name="Hall2" type="Node2D" parent="."]
+position = Vector2(3860, 360)
+script = ExtResource("9")
+key = "candles"
+title = "شموع"
+length = 1440.0
+topic = "city_candles"
+map = "grid 12 3
+most 2 3 1
+row .###a.#a.##.
+row ..##aa.aa.##
+row ############
+creak 0 5 2
+bell 0 10 01
+step 0 11 -
+step 1 2 -
+door 1 3 1
+step 1 3 -
+window 2 1 1
+bell 2 2 0
+window 2 9 1
+bell 2 10 02"
+
+[node name="Hall3" type="Node2D" parent="."]
+position = Vector2(5780, 600)
+script = ExtResource("9")
+key = "waking"
+title = "الصحوة تنتقل"
+length = 1440.0
+topic = "city_shout"
+map = "grid 12 4
+most 2 2 3 1
+shout 0 2
+shout 1 2
+shout 3 0
+row .##.d##c.cc.
+row ..#.#.#.cd.#
+row ############
+step 0 2 -
+bell 0 11 03
+door 1 4 3
+bell 1 4 1
+step 1 6 -
+bell 1 11 1
+window 2 1 1
+creak 2 2 3"
+
+[node name="Hall4" type="Node2D" parent="."]
+position = Vector2(7600, 360)
+script = ExtResource("9")
+key = "lullaby"
+title = "التهويدة"
+length = 1440.0
+topic = "city_hush"
+map = "grid 12 4
+most 2 1 3 2
+row .##.dd#.#ad#
+row .#b#c.b.b.##
+row ############
+hush 0 4 1
+step 0 11 -
+step 1 1 -
+creak 1 3 0
+door 1 5 3
+bell 1 10 0123
+hush 1 11 2
+window 2 2 0
+creak 2 6 3
+window 2 8 3
+bell 2 11 02"
+
+[node name="Hall5" type="Node2D" parent="."]
+position = Vector2(9420, 120)
+script = ExtResource("9")
+key = "windows"
+title = "نوافذ"
+length = 1440.0
+topic = ""
+map = "grid 12 4
+most 3 1 2 3
+shout 0 1
+row .##.c#a.#db#
+row ..##bb.#.#.#
+row ############
+bell 0 2 3
+step 0 11 -
+step 1 2 -
+bell 1 3 01
+door 1 4 2
+bell 1 9 023
+window 2 1 0
+window 2 2 0
+creak 2 5 2
+window 2 8 2
+creak 2 11 0"
+
+[node name="Hall6" type="Node2D" parent="."]
+position = Vector2(10920, 120)
+script = ExtResource("9")
+key = "whole_city"
+title = "المدينة كلها"
+length = 1440.0
+topic = "city_all"
+map = "grid 12 5
+most 2 3 1 1 2
+shout 0 1
+shout 1 3
+row .#.##.aab#d#
+row .##b.#.#a###
+row ############
+bell 0 2 34
+door 0 8 4
+step 0 11 -
+step 1 1 -
+window 1 2 0
+creak 1 5 0
+creak 1 7 4
+window 1 10 4
+creak 2 4 2
+bell 2 9 034
+window 2 11 2"
+
+[node name="SecretRoom" type="Node2D" parent="."]
+position = Vector2(15100, 600)
+script = ExtResource("om")
+key = "one_moment"
+title = "لحظة واحدة"
+length = 1360.0
+pages = 2
+wall = Color(0.2, 0.19, 0.19, 1)
+bells = [[0, 1], [0], [1], [1, 2], [2], [4], [1, 2], [3]]
+most = [2, 3, 2, 3, 1]
+shout = {2: [1], 1: [0]}
+
+[node name="Aside" type="Node2D" parent="."]
+position = Vector2(13680, 600)
+script = ExtResource("alt")
+key = "under_bell"
+title = "تحت دقّات الجرس"
+wall = Color(0.2, 0.19, 0.19, 1)
+
+[node name="CandlesPage" type="Area2D" parent="."]
+position = Vector2(4450, 36)
+script = ExtResource("pg")
+key = "city_candles_page"
+
+[node name="LastPage" type="Area2D" parent="."]
+position = Vector2(11810, -204)
+script = ExtResource("pg")
+key = "city_last_page"
+
+[node name="AsideDoor" type="Node2D" parent="."]
+position = Vector2(9370, 120)
+script = ExtResource("wd")
+to = Vector2(13740, 598)
+view = Vector2(13680, 14960)
+
+[node name="AsideBack" type="Node2D" parent="."]
+position = Vector2(13740, 600)
+script = ExtResource("wd")
+to = Vector2(9370, 118)
+view = Vector2(0, 13540)
+
+[node name="AsideOut" type="Node2D" parent="."]
+position = Vector2(14900, 600)
+script = ExtResource("wd")
+to = Vector2(10870, 118)
+view = Vector2(0, 13540)
+needs = "under_bell"
+
+[node name="AsideIn" type="Node2D" parent="."]
+position = Vector2(10870, 120)
+script = ExtResource("wd")
+to = Vector2(14900, 598)
+view = Vector2(13680, 14960)
+needs = "under_bell"
+
+[node name="SealedDoor" type="Node2D" parent="."]
+position = Vector2(330, 600)
+script = ExtResource("wd")
+to = Vector2(15150, 598)
+view = Vector2(15100, 16460)
+items = PackedStringArray("city_candles_page", "city_last_page")
+
+[node name="SealedBack" type="Node2D" parent="."]
+position = Vector2(15150, 600)
+script = ExtResource("wd")
+to = Vector2(330, 598)
+view = Vector2(0, 13540)
+
+[node name="Way0" type="Node2D" parent="."]
+position = Vector2(1980, 600)
+script = ExtResource("wb")
+rise = -240.0
+kind = 3
+tint = Color(0.86, 0.6, 0.52, 1)
+
+[node name="Way1" type="Node2D" parent="."]
+position = Vector2(5300, 360)
+script = ExtResource("wb")
+rise = 240.0
+kind = 3
+tint = Color(0.86, 0.6, 0.52, 1)
+
+[node name="Way2" type="Node2D" parent="."]
+position = Vector2(7220, 600)
+script = ExtResource("wb")
+rise = -240.0
+kind = 3
+tint = Color(0.86, 0.6, 0.52, 1)
+
+[node name="Way3" type="Node2D" parent="."]
+position = Vector2(9040, 360)
+script = ExtResource("wb")
+rise = -240.0
+kind = 3
+tint = Color(0.86, 0.6, 0.52, 1)
+
+[node name="Way4" type="Node2D" parent="."]
+position = Vector2(12360, 120)
+script = ExtResource("wb")
+rise = 240.0
+kind = 3
+tint = Color(0.86, 0.6, 0.52, 1)
+
+[node name="ShortIn" type="Node2D" parent="."]
+position = Vector2(430, 600)
+script = ExtResource("wd")
+to = Vector2(5660, 598)
+view = Vector2(0, 13540)
+needs = "candles"
+says = "الطريق المختصر"
+
+[node name="ShortOut" type="Node2D" parent="."]
+position = Vector2(5660, 600)
+script = ExtResource("wd")
+to = Vector2(430, 598)
+view = Vector2(0, 13540)
+needs = "candles"
+says = "الطريق المختصر"
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(200, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = -820
+limit_bottom = 1000
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")

@@ -148,6 +148,48 @@ func strike(bells: Node, k: int) -> void:
 	await press("attack")
 	await frames(30)
 
+## up a hand of the great clock (1 the long, 2 the short), or down to the floor
+func stand_on(dial: Node, which: int) -> void:
+	for n in 4:
+		if (dial.under() + 1 == which if which > 0 else w.global_position.y > 590.0) and w.is_on_floor():
+			return
+		if which == 0:
+			Input.action_press("move_down")
+			await press("jump")
+			Input.action_release("move_down")
+			await frames(40)
+		else:
+			var x: float = dial.global_position.x + dial.tip(which - 1).x
+			if w.global_position.y > 590.0:
+				await walk(x)
+			await hop(x)
+
+func until(cond: Callable, limit := 900) -> bool:
+	for i in limit:
+		if cond.call():
+			return true
+		await physics_frame
+	return false
+
+## whether some climb reaches the ledge in the wheel's one turn, free to jump as often as he likes each beat
+func wheel_climb(g: Node, m: int) -> bool:
+	var on: Array = []
+	for t in g.HOLES:
+		var h: Array = range(4).map(func(i): return g.PINNED[i] if m >> ((g.COMBS[i] + t) % 8) & 1 else g.REST[i])
+		for i in 4:
+			if h[i] <= 1 and not i in on:
+				on.append(i)
+		var k := 0
+		while k < on.size():
+			for j in 4:
+				var d: int = absi(j - on[k])
+				if not j in on and ((d == 1 and h[j] <= h[on[k]] + 1) or (d == 2 and h[j] <= h[on[k]] - 3)):
+					on.append(j)
+			k += 1
+		if 3 in on and h[3] >= g.LEDGE_UP - 1:
+			return true
+	return false
+
 func release_all() -> void:
 	for a in ["move_left", "move_right", "move_down", "jump", "attack"]:
 		Input.action_release(a)
@@ -520,14 +562,47 @@ func _run() -> void:
 	await frames(40)
 	check(w.global_position.x > 12000.0 and w.global_position.y > 590.0, "down into the clockwork %s" % w.global_position)
 
-	# the clockwork: all five in, three that touch lock fast; the door's gear must turn the motor's way
+	# the clockwork: one wheel of pins commands the four columns, and goes round once at a pull
 	var gears: Node = W.get_node("Gears")
-	check(gears.locked(), "with every gear in, the train is locked fast")
 	check(not await walk(12800, 300), "the clockwork door holds")
-	await strike_point(gears.global_position + gears.AT[2])     # the middle one, which closes the triangle
-	check(not gears.engaged[2], "the middle gear pulled out")
-	await frames(30)
-	check(PM.has(&"wing1_book1", "puzzles", "gear_chain") and not gears.locked() and gears.door_right(), "the long way round: the door's gear turns the motor's way")
+	var won: Array = []
+	for m in 256:
+		if wheel_climb(gears, m):
+			won.append(m)
+	check(won.size() == 4 and won.all(func(m): return m & 0b10011111 == 0b10010010), "four pinnings of 256 reach the ledge, one but for two idle holes: %s" % [won])
+	# no way onto the columns from the steps of the way in, even with time held: a screen hangs between
+	w.global_position = Vector2(11980, 418)
+	await frames(20)
+	check(w.global_position.y < 430.0, "on the upper step of the way in %s" % w.global_position)
+	await hop(12190)
+	check(w.global_position.x < 12145.0 or w.global_position.y > 590.0, "the screen stops the leap %s" % w.global_position)
+	await walk(12100)
+	# the unpinned wheel lifts nobody
+	await walk(12000)
+	await walk(12118)
+	await press("interact")
+	await until(func(): return gears.beat < 0, 800)
+	check(gears.turned == 8 and not gears.solved(), "round once, and it stops")
+	for step in [[2, true], [3, true], [2, true], [1, false]]:
+		await walk(12072)
+		for i in step[0]:
+			await press("interact")
+		if step[1]:
+			await walk(12032)
+			await press("interact")
+	check(gears.pins == [false, true, false, false, true, false, false, true] and gears.turned % 8 == 0, "pinned %s, %d" % [gears.pins, gears.turned])
+	await walk(12118)
+	await press("interact")
+	check(gears.beat == 0, "the chain sets it going")
+	await walk(11960 + gears.COLS[0])
+	for go in [[1, 1], [3, 2], [5, 3], [7, 4]]:
+		await until(func(): return gears.beat == go[0] and gears._clock > 0.55, 400)
+		await hop(11960 + (gears.COLS + [770.0])[go[1]])
+		print("  beat ", gears.beat, " ", w.global_position)
+	await frames(10)
+	check(gears.solved(), "up the columns in one turn, onto the ledge %s" % w.global_position)
+	await walk(12690)
+	await frames(60)
 	check(await walk(12800), "and the door winds up")
 
 	# the moonlight room: seven mirrors between the slit in the roof and the glass eye
@@ -542,15 +617,26 @@ func _run() -> void:
 	check(mirrors.trace()[1] and PM.has(&"wing1_book1", "puzzles", "moon_mirrors"), "the light reaches the eye")
 	check(await walk(13620), "and the stair to the dial opens")
 
-	# the dial: eight squares of the face out of place and one missing; each slash slides one into the gap
+	# the great clock: the hands carry him, and turn by the wheels at their own hours
 	var dial: Node = W.get_node("Dial")
 	check(not await walk(14400, 300), "the dial's door holds")
-	for p in [7, 4, 3, 0, 1, 2, 5, 8, 7, 4, 1, 2, 5, 8]:
-		var before: Array = dial.board.duplicate()
-		await strike_point(dial.global_position + dial.place(p))
-		check(dial.board != before, "the square at %d slides %s" % [p, w.global_position])
-	await frames(20)
-	check(dial.is_whole() and PM.has(&"wing1_book1", "puzzles", "clock_face"), "the face is whole again")
+	for s in [[0, 0, 0], [0, 0, 0], [0, 1, 1], [1, -1, 1], [0, 1, 0], [1, -1, 1], [0, 1, 0], [1, -1, 1], [1, -1, 1], [2, -1, 1], [2, -1, 2]]:
+		await stand_on(dial, s[0])
+		var before: Array = dial.hands.duplicate()
+		if s[0] == 0:
+			await walk(dial.global_position.x + dial.FLOOR_X[s[1]])
+		if s[2] != s[0]:
+			await until(func(): return root.get_node("AbilityManager").stop_rest <= 0.0)
+			await press("time_stop")
+		await press("interact")
+		if s[2] != s[0]:
+			check(not dial.still() and dial.hands == before, "wound, and waiting for time")
+			await stand_on(dial, s[2])
+		await until(func(): return dial.still(), 900)
+		await frames(8)
+		check(dial.solved() or dial.under() + 1 == s[2], "turned to %s from %s, he on %d %s" % [dial.hands, before, dial.under() + 1, w.global_position - dial.global_position])
+	check(dial.hands == [0, 0] and dial.solved(), "both hands at midnight")
+	await frames(60)
 	check(await walk(14440), "up to the page")
 	check(not PM.book(&"wing1_book1").completed, "the book is not finished before the page is read")
 	await press("interact")
@@ -603,27 +689,6 @@ func _run() -> void:
 	check(DialogueLines.GUIDE.keys().all(func(k): return DialogueLines.GUIDE[k].all(func(l): return TranslationServer.get_translation_object("en").get_message(l["text"]) != "")), "every line of how to play has its English")
 	# the clock puzzles hand nothing over: the shadow reads backwards, the bells carry signs, not times
 	check(W.get_node("Bells").MOMENT_SIGNS.keys() == W.get_node("Bells").MOMENT_BELLS.keys(), "every bell of the moments carries a townsperson's sign")
-	check(W.HINT_AFTER >= 180.0 and W.get_node("Lock").HINT_AFTER >= 360.0, "help waits minutes, not seconds")
-
-	# the hint
-	PM.book(&"wing1_book1").puzzles = ["clock_gate"]
-	await enter()
-	clock = W.get_node("Clock")
-	W.waited[1] = W.HINT_AFTER * 0.5 + 0.2
-	await frames(20)
-	check(W.hint_level(1) == 1, "after a while only a faint stir of light by the wheel")
-	W.waited[1] = W.HINT_AFTER + 0.2
-	check(W.hint_level(1) == 2, "later a trail towards it")
-	W.waited[1] = W.HINT_AFTER * 2.0 - 0.1
-	await frames(20)
-	check(not W.hinting(1), "no answer drawn while he is elsewhere")
-	w.global_position = Vector2(2600, 598)
-	await frames(20)
-	check(W.hinting(1), "stuck in the court, the shadow's hands begin to shine")
-	check(W.hint_target(1).distance_to(W.get_node("HourWheel").global_position) < 1.0, "the help points at the hour wheel")
-	root.get_node("Settings").values["hints"] = false
-	check(W.hint_level(1) == 0 and not W.hinting(1), "with hints off, no help at all")
-	root.get_node("Settings").values["hints"] = true
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PM.save_path))
 	print("%d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)

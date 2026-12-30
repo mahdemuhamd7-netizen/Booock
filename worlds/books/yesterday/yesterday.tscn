@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://worlds/books/yesterday/yesterday.gd" id="1"]
 [ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
@@ -17,15 +17,20 @@
 [ext_resource type="Script" path="res://worlds/books/yesterday/record_room.gd" id="15"]
 [ext_resource type="Script" path="res://systems/world/hidden_hollow.gd" id="16"]
 [ext_resource type="Script" path="res://worlds/books/yesterday/yesterday_life.gd" id="17"]
+[ext_resource type="Script" path="res://worlds/books/yesterday/own_steps.gd" id="18"]
+[ext_resource type="Script" path="res://systems/world/guide_note.gd" id="19"]
+[ext_resource type="Script" path="res://worlds/books/side/way_door.gd" id="wd"]
+[ext_resource type="Script" path="res://worlds/books/side/yesterday_scales.gd" id="alt"]
+[ext_resource type="Script" path="res://worlds/books/side/dust_rails.gd" id="sec"]
 
 [node name="Yesterday" type="Node2D"]
 script = ExtResource("1")
 book_id = &"wing1_book2"
-ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 1500, 400), Rect2(880, -400, 40, 800), Rect2(1300, 840, 260, 160), Rect2(1300, 760, 40, 14), Rect2(1360, 680, 40, 14), Rect2(1560, 600, 340, 400), Rect2(1900, 350, 420, 650), Rect2(1275, 430, 70, 14), Rect2(2320, 600, 20, 400), Rect2(2340, 600, 40, 14), Rect2(2440, 600, 260, 14), Rect2(2340, 780, 360, 220), Rect2(2700, 600, 620, 400), Rect2(2390, 700, 40, 14), Rect2(3270, -400, 40, 800), Rect2(3320, 600, 520, 400), Rect2(3840, 760, 380, 240), Rect2(4220, 600, 300, 400), Rect2(4440, -400, 40, 800), Rect2(4520, 600, 1080, 400), Rect2(4520, 240, 1080, 30), Rect2(4800, 270, 30, 330), Rect2(5100, 270, 30, 330), Rect2(5400, 270, 30, 330), Rect2(4690, 510, 110, 14), Rect2(4990, 510, 110, 14), Rect2(5290, 510, 110, 14), Rect2(5600, 600, 200, 400), Rect2(5800, 900, 640, 100), Rect2(6560, 600, 80, 140), Rect2(6600, -400, 40, 1140), Rect2(6440, 900, 700, 100), Rect2(6640, 600, 240, 140), Rect2(7140, 600, 960, 400), Rect2(8040, -400, 60, 1400), Rect2(6900, 820, 60, 14), Rect2(6990, 740, 60, 14), Rect2(7080, 660, 60, 14)])
+ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 1500, 400), Rect2(880, -400, 40, 800), Rect2(1300, 840, 260, 160), Rect2(1300, 760, 40, 14), Rect2(1360, 680, 40, 14), Rect2(1560, 600, 340, 400), Rect2(1900, 350, 420, 650), Rect2(1275, 430, 70, 14), Rect2(2320, 600, 20, 400), Rect2(2340, 600, 40, 14), Rect2(2440, 600, 260, 14), Rect2(2340, 780, 360, 220), Rect2(2700, 600, 620, 400), Rect2(2390, 700, 40, 14), Rect2(3270, -400, 40, 800), Rect2(3320, 600, 520, 400), Rect2(3840, 760, 380, 240), Rect2(4220, 600, 300, 400), Rect2(4440, -400, 40, 800), Rect2(4520, 600, 2030, 400), Rect2(4520, 240, 2030, 30), Rect2(6550, 600, 200, 400), Rect2(6750, 900, 640, 100), Rect2(7510, 600, 80, 140), Rect2(7550, -400, 40, 1140), Rect2(7390, 900, 700, 100), Rect2(7590, 600, 240, 140), Rect2(8090, 600, 960, 400), Rect2(8990, -400, 60, 1400), Rect2(7850, 820, 60, 14), Rect2(7940, 740, 60, 14), Rect2(8030, 660, 60, 14), Rect2(5060, 270, 30, 330), Rect2(4840, 510, 220, 14), Rect2(4910, 420, 150, 14), Rect2(5430, 270, 30, 330), Rect2(5210, 510, 220, 14), Rect2(5280, 420, 150, 14), Rect2(5800, 270, 30, 330), Rect2(5580, 510, 220, 14), Rect2(5650, 420, 150, 14), Rect2(6520, 270, 30, 220), Rect2(9050, 600, 1280, 400), Rect2(10330, -400, 60, 1400), Rect2(10390, 600, 1280, 400), Rect2(11670, -400, 60, 1400)])
 ground_colour = Color(0.15, 0.105, 0.09, 1)
 edge_colour = Color(0.96, 0.62, 0.42, 1)
 sky_colour = Color(0.1, 0.06, 0.13, 1)
-width = 8100
+width = 9050
 
 [node name="Sky" type="Parallax2D" parent="."]
 z_index = -30
@@ -41,7 +46,7 @@ scroll_scale = Vector2(0.3, 1)
 
 [node name="Town" type="Node2D" parent="Far"]
 script = ExtResource("8")
-tint = Color(0.24, 0.13, 0.14, 1)
+tint = Color(0.62, 0.4, 0.38, 1)
 tallest = 360.0
 length = 5000.0
 seed = 4
@@ -52,9 +57,9 @@ scroll_scale = Vector2(0.6, 1)
 
 [node name="Town" type="Node2D" parent="Near"]
 script = ExtResource("8")
-tint = Color(0.15, 0.09, 0.1, 1)
+tint = Color(0.62, 0.5, 0.48, 1)
 tallest = 280.0
-length = 7000.0
+length = 8000.0
 seed = 9
 
 [node name="Set" type="Node2D" parent="."]
@@ -79,10 +84,10 @@ today_solid = Array[Rect2]([Rect2(-20, -200, 40, 200)])
 
 [node name="Cart" type="Node2D" parent="."]
 script = ExtResource("10")
-position = Vector2(990, 600)
+position = Vector2(1600, 600)
 kind = "cart"
-yday_at = Vector2(245, 0)
-yday_solid = Array[Rect2]([Rect2(200, -80, 90, 80)])
+yday_at = Vector2(-365, 0)
+ride = Rect2(-45, -80, 90, 20)
 
 [node name="Ladder" type="Node2D" parent="."]
 script = ExtResource("10")
@@ -93,10 +98,13 @@ yday_solid = Array[Rect2]([Rect2(180, 0, 280, 12)])
 
 [node name="Plank" type="Node2D" parent="."]
 script = ExtResource("10")
-position = Vector2(1610, 600)
+position = Vector2(1215, 520)
 kind = "plank"
-ramp_from = Vector2(30, 0)
-ramp_to = Vector2(290, -250)
+footing = true
+reach_up = 30.0
+yday_at = Vector2(425, 80)
+ramp_from = Vector2(425, 80)
+ramp_to = Vector2(685, -170)
 
 [node name="WindowPage" type="Area2D" parent="."]
 script = ExtResource("7")
@@ -111,44 +119,67 @@ position = Vector2(2320, 600)
 script = ExtResource("12")
 position = Vector2(3320, 600)
 
-[node name="WallGate" type="Node2D" parent="."]
-script = ExtResource("10")
-position = Vector2(5382, 510)
-kind = "wallgate"
-
 [node name="Corridor" type="Node2D" parent="."]
 script = ExtResource("13")
 position = Vector2(4520, 600)
 
+[node name="WallGate" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(5779, 510)
+scale = Vector2(0.66, 0.66)
+kind = "wallgate"
+
+[node name="OwnSteps" type="Node2D" parent="."]
+script = ExtResource("18")
+position = Vector2(5830, 600)
+
+[node name="WalkerNote" type="Node2D" parent="Corridor"]
+script = ExtResource("19")
+position = Vector2(8, 0)
+topic = "walker"
+
+[node name="StepsNote" type="Node2D" parent="Corridor"]
+script = ExtResource("19")
+position = Vector2(1330, 0)
+topic = "steps"
+
 [node name="Cracks" type="Node2D" parent="."]
 script = ExtResource("14")
-position = Vector2(5600, 600)
+position = Vector2(6550, 600)
 
-[node name="Candle" type="Node2D" parent="."]
-script = ExtResource("10")
-position = Vector2(7300, 600)
-kind = "candle"
-own_time = true
-
-[node name="Key" type="Node2D" parent="."]
-script = ExtResource("10")
-position = Vector2(7480, 600)
-kind = "key"
-own_time = true
-
-[node name="Quill" type="Node2D" parent="."]
-script = ExtResource("10")
-position = Vector2(7640, 600)
-kind = "quill"
-own_time = true
+[node name="CracksNote" type="Node2D" parent="Cracks"]
+script = ExtResource("19")
+position = Vector2(30, 0)
+topic = "cracks"
 
 [node name="Record" type="Node2D" parent="."]
 script = ExtResource("15")
-position = Vector2(7140, 600)
+position = Vector2(8090, 600)
+
+[node name="RecordNote" type="Node2D" parent="Record"]
+script = ExtResource("19")
+position = Vector2(60, 0)
+topic = "record"
+
+[node name="Candle" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(8280, 600)
+kind = "candle"
+
+[node name="Key" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(8740, 600)
+kind = "key"
+
+[node name="Ledgers" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(8205, 600)
+kind = "ledgers"
+yday_solid = Array[Rect2]([Rect2(-25, -100, 50, 100)])
 
 [node name="LastExit" type="Node2D" parent="."]
 script = ExtResource("6")
-position = Vector2(7960, 600)
+position = Vector2(8910, 600)
 
 [node name="Cellar" type="Node2D" parent="."]
 position = Vector2(2340, 600)
@@ -159,6 +190,77 @@ ground = Color(0.15, 0.105, 0.09, 1)
 position = Vector2(2640, 760)
 script = ExtResource("7")
 key = "yesterday_cellar_page"
+
+[node name="Aside" type="Node2D" parent="."]
+position = Vector2(9050, 600)
+script = ExtResource("alt")
+key = "yesterday_scales"
+title = "ميزان الأمس"
+wall = Color(0.18, 0.13, 0.12, 1)
+
+[node name="SecretRoom" type="Node2D" parent="."]
+position = Vector2(10390, 600)
+script = ExtResource("sec")
+key = "dust_rails"
+title = "سكك الغبار"
+length = 1280.0
+pages = 2
+wall = Color(0.18, 0.13, 0.12, 1)
+
+[node name="AsideDoor" type="Node2D" parent="."]
+position = Vector2(6640, 600)
+script = ExtResource("wd")
+to = Vector2(9110, 598)
+view = Vector2(9050, 10330)
+
+[node name="AsideBack" type="Node2D" parent="."]
+position = Vector2(9110, 600)
+script = ExtResource("wd")
+to = Vector2(6640, 598)
+view = Vector2(0, 9050)
+
+[node name="AsideOut" type="Node2D" parent="."]
+position = Vector2(10260, 600)
+script = ExtResource("wd")
+to = Vector2(7700, 898)
+view = Vector2(0, 9050)
+needs = "yesterday_scales"
+
+[node name="AsideIn" type="Node2D" parent="."]
+position = Vector2(7700, 900)
+script = ExtResource("wd")
+to = Vector2(10260, 598)
+view = Vector2(9050, 10330)
+needs = "yesterday_scales"
+
+[node name="SealedDoor" type="Node2D" parent="."]
+position = Vector2(450, 600)
+script = ExtResource("wd")
+to = Vector2(10450, 598)
+view = Vector2(10390, 11670)
+items = PackedStringArray("yesterday_page", "yesterday_cellar_page")
+
+[node name="SealedBack" type="Node2D" parent="."]
+position = Vector2(10450, 600)
+script = ExtResource("wd")
+to = Vector2(450, 598)
+view = Vector2(0, 9050)
+
+[node name="ShortIn" type="Node2D" parent="."]
+position = Vector2(320, 600)
+script = ExtResource("wd")
+to = Vector2(6460, 598)
+view = Vector2(0, 9050)
+needs = "traces"
+says = "الطريق المختصر"
+
+[node name="ShortOut" type="Node2D" parent="."]
+position = Vector2(6460, 600)
+script = ExtResource("wd")
+to = Vector2(320, 598)
+view = Vector2(0, 9050)
+needs = "traces"
+says = "الطريق المختصر"
 
 [node name="Wanderer" parent="." instance=ExtResource("2")]
 position = Vector2(200, 598)

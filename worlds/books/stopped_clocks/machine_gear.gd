@@ -19,14 +19,6 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	var turn := (_switch.clock if _switch else 0.0) * speed * TAU / float(teeth) + float(teeth) * 0.3
-	var pts := PackedVector2Array()
-	for k in teeth * 4:
-		var a := turn + k * TAU / (teeth * 4)
-		pts.append(Vector2(cos(a), sin(a)) * (radius if (k % 4) < 2 else radius * 0.84))
-	draw_colored_polygon(pts, colour)
-	draw_circle(Vector2.ZERO, radius * 0.55, colour.darkened(0.35))
-	for k in 4:
-		var a := turn + k * TAU / 4.0
-		draw_line(Vector2.ZERO, Vector2(cos(a), sin(a)) * radius * 0.55, colour, maxf(2.0, radius * 0.08))
-	draw_circle(Vector2.ZERO, radius * 0.16, colour.lightened(0.25))
+	draw_set_transform(Vector2.ZERO, (_switch.clock if _switch else 0.0) * speed * TAU / float(teeth) + float(teeth) * 0.3)
+	Painted.mid(self, Painted.city("gear"), Vector2.ZERO, radius * 2.0, Color(0.72, 0.72, 0.76))
+	draw_set_transform(Vector2.ZERO)

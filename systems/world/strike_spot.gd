@@ -1,5 +1,5 @@
 class_name StrikeSpot
-extends Node
+extends RefCounted
 ## Tells whether the Wanderer's slash, in any direction, meets a point this swing. Puzzles keep one and ask
 ## it each frame which of their parts were struck; a swing counts once, for the nearest part it meets.
 
@@ -25,4 +25,10 @@ func struck(w: Wanderer, points: Array, radius: float) -> int:
 				best = i
 	if best >= 0:
 		_hit = true
+		var fx := w.get_tree().get_first_node_in_group("fx") as Fx
+		if fx:                                  # every slash that meets something is felt the same way
+			var p: Vector2 = points[best]
+			fx.flash(p, 42.0, Fx.GOLD, 0.2)
+			fx.sparks(p, (p - w.global_position - Vector2(0, -26)).normalized(), 7)
+			fx.shake(2.5)
 	return best

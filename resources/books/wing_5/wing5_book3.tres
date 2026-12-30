@@ -7,4 +7,6 @@ script = ExtResource("1_avspd")
 id = &"wing5_book3"
 title = "الأبواب السبعة"
 wing_id = 5
+world_scene = "res://worlds/books/seven_doors/seven_doors.tscn"
+description = "سبعة أبواب لغرفة واحدة، ولا باب صحيح وحده."
 cover_colour = Color(0.27, 0.315, 0.42749998, 1)

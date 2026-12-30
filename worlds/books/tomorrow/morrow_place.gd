@@ -31,10 +31,10 @@ func is_solved() -> bool:
 	return world.solved(place)
 
 func solve() -> void:
-	if is_solved():
+	if is_solved() or world.wanderer.global_position.x > world.width:      # nor from a room off the way
 		return
 	world.mark(place)
-	Sound.play(&"reveal", world.wanderer.global_position + Vector2(0, -60))
+	Sound.play(&"solve", world.wanderer.global_position + Vector2(0, -60))
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.motes(world.wanderer.global_position + Vector2(0, -60), 24, DAWN, 60.0)
@@ -120,14 +120,11 @@ func _process(delta: float) -> void:
 func _tick(_delta: float) -> void:
 	pass
 
-func hint_spot() -> Vector2:
-	return global_position + Vector2(300, -40)
-
 ## A dawn window: a small frame on a wall that shows tomorrow's light, and inside it whatever the place
 ## draws of tomorrow. Returns the inner rect.
 func window(r: Rect2) -> Rect2:
 	var inner := r.grow(-5.0)
-	draw_rect(r, WOOD.darkened(0.3))
+	Painted.beam(self, r, WOOD.darkened(0.3))
 	draw_polygon(PackedVector2Array([inner.position, Vector2(inner.end.x, inner.position.y), inner.end, Vector2(inner.position.x, inner.end.y)]),
 		PackedColorArray([Color(0.98, 0.72, 0.5), Color(0.98, 0.72, 0.5), Color(1.0, 0.9, 0.7), Color(1.0, 0.9, 0.7)]))
 	SoftGlow.paint(self, r.get_center(), r.size.length() * 0.7, Color(DAWN, 0.18 + 0.05 * sin(_t * 1.6)))
@@ -138,4 +135,4 @@ func window(r: Rect2) -> Rect2:
 ## a figure standing, as small shapes, for the windows (his own silhouette or the town's people)
 func figure(feet: Vector2, h: float, col: Color) -> void:
 	draw_circle(feet + Vector2(0, -h * 0.85), h * 0.13, col)
-	draw_colored_polygon(PackedVector2Array([feet + Vector2(-h * 0.18, 0), feet + Vector2(h * 0.18, 0), feet + Vector2(h * 0.08, -h * 0.72), feet + Vector2(-h * 0.08, -h * 0.72)]), col)
+	Painted.cut(self, PackedVector2Array([feet + Vector2(-h * 0.18, 0), feet + Vector2(h * 0.18, 0), feet + Vector2(h * 0.08, -h * 0.72), feet + Vector2(-h * 0.08, -h * 0.72)]), col)

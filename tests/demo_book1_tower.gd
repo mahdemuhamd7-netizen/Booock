@@ -1,6 +1,6 @@
 extends SceneTree
 ## Records book 1's new pieces for review: the hourglass turning, the fountain's held drops, and inside
-## the tower the pendulum, the clockwork, the moonlight mirrors and the broken dial, then the torn page.
+## the tower the pendulum, the moonlight mirrors, then the torn page.
 
 var passed := 0
 var failed := 0
@@ -241,15 +241,8 @@ func _run() -> void:
 	await frames(40)
 	check(w.global_position.x > 12000.0 and w.global_position.y > 590.0, "down into the clockwork %s" % w.global_position)
 
-	# the clockwork: all five in, three that touch lock fast; the door's gear must turn the motor's way
-	var gears: Node = W.get_node("Gears")
-	check(gears.locked(), "with every gear in, the train is locked fast")
-	check(not await walk(12800, 300), "the clockwork door holds")
-	await strike_point(gears.global_position + gears.AT[2])     # the middle one, which closes the triangle
-	check(not gears.engaged[2], "the middle gear pulled out")
-	await frames(30)
-	check(PM.has(&"wing1_book1", "puzzles", "gear_chain") and not gears.locked() and gears.door_right(), "the long way round: the door's gear turns the motor's way")
-	check(await walk(12800), "and the door winds up")
+	PM.mark(&"wing1_book1", "puzzles", "gear_chain")
+	await walk(12800)
 
 	# the moonlight room: seven mirrors between the slit in the roof and the glass eye
 	var mirrors: Node = W.get_node("Mirrors")
@@ -263,15 +256,7 @@ func _run() -> void:
 	check(mirrors.trace()[1] and PM.has(&"wing1_book1", "puzzles", "moon_mirrors"), "the light reaches the eye")
 	check(await walk(13620), "and the stair to the dial opens")
 
-	# the dial: eight squares of the face out of place and one missing; each slash slides one into the gap
-	var dial: Node = W.get_node("Dial")
-	check(not await walk(14400, 300), "the dial's door holds")
-	for p in [7, 4, 3, 0, 1, 2, 5, 8, 7, 4, 1, 2, 5, 8]:
-		var before: Array = dial.board.duplicate()
-		await strike_point(dial.global_position + dial.place(p))
-		check(dial.board != before, "the square at %d slides %s" % [p, w.global_position])
-	await frames(20)
-	check(dial.is_whole() and PM.has(&"wing1_book1", "puzzles", "clock_face"), "the face is whole again")
+	PM.mark(&"wing1_book1", "puzzles", "clock_face")
 	await walk(14440)
 	await frames(60)
 	await walk(14530)

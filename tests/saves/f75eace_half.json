@@ -1,0 +1,380 @@
+{
+	"abilities": [],
+	"books": {
+		"": {
+			"areas": [],
+			"completed": false,
+			"entered": false,
+			"events": {
+
+			},
+			"items": [],
+			"puzzles": [],
+			"return_point": [],
+			"secs": 0.0,
+			"times": {
+
+			},
+			"unlocked": false
+		},
+		"wing1_book1": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+
+			},
+			"items": [],
+			"puzzles": [
+				"counting_walk",
+				"five_clocks",
+				"clock_gate",
+				"clock_shadow",
+				"clock_sand",
+				"clock_moments",
+				"bridge",
+				"wall_beams",
+				"fountain_drops",
+				"clock_bells",
+				"pendulum",
+				"gear_chain",
+				"moon_mirrors",
+				"clock_face"
+			],
+			"return_point": [],
+			"secs": 0.0833333333333333,
+			"times": {
+				"bridge": 0.0833333333333333,
+				"clock_bells": 0.0833333333333333,
+				"clock_face": 0.0833333333333333,
+				"clock_gate": 0.0833333333333333,
+				"clock_moments": 0.0833333333333333,
+				"clock_sand": 0.0833333333333333,
+				"clock_shadow": 0.0833333333333333,
+				"counting_walk": 0.0833333333333333,
+				"five_clocks": 0.0833333333333333,
+				"fountain_drops": 0.0833333333333333,
+				"gear_chain": 0.0833333333333333,
+				"moon_mirrors": 0.0833333333333333,
+				"pendulum": 0.0833333333333333,
+				"wall_beams": 0.0833333333333333
+			},
+			"unlocked": true
+		},
+		"wing1_book2": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"arrived": true
+			},
+			"items": [],
+			"puzzles": [
+				"yesterday_scales",
+				"dust_rails",
+				"door",
+				"dust",
+				"letter",
+				"market",
+				"traces",
+				"cracks",
+				"record"
+			],
+			"return_point": [],
+			"secs": 0.0833333333333333,
+			"times": {
+				"cracks": 0.0833333333333333,
+				"door": 0.0833333333333333,
+				"dust": 0.0833333333333333,
+				"dust_rails": 0.0833333333333333,
+				"letter": 0.0833333333333333,
+				"market": 0.0833333333333333,
+				"record": 0.0833333333333333,
+				"traces": 0.0833333333333333,
+				"yesterday_scales": 0.0833333333333333
+			},
+			"unlocked": true
+		},
+		"wing1_book3": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"arrived": true
+			},
+			"items": [],
+			"puzzles": [
+				"tilted_shelf",
+				"tomorrow_garden",
+				"gate",
+				"fork",
+				"yard",
+				"danger",
+				"square",
+				"clock",
+				"mornings",
+				"pages"
+			],
+			"return_point": [],
+			"secs": 0.0833333333333333,
+			"times": {
+				"clock": 0.0833333333333333,
+				"danger": 0.0833333333333333,
+				"fork": 0.0833333333333333,
+				"gate": 0.0833333333333333,
+				"mornings": 0.0833333333333333,
+				"pages": 0.0833333333333333,
+				"square": 0.0833333333333333,
+				"tilted_shelf": 0.0833333333333333,
+				"tomorrow_garden": 0.0833333333333333,
+				"yard": 0.0833333333333333
+			},
+			"unlocked": true
+		},
+		"wing2_book1": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"arrived": true
+			},
+			"items": [],
+			"puzzles": [
+				"shadow_chess",
+				"three_shadows",
+				"wait",
+				"bridge",
+				"doors",
+				"great",
+				"unlit",
+				"stair",
+				"taller",
+				"ownerless",
+				"ending"
+			],
+			"return_point": [],
+			"secs": 0.0833333333333333,
+			"times": {
+				"bridge": 0.0833333333333333,
+				"doors": 0.0833333333333333,
+				"ending": 0.0833333333333333,
+				"great": 0.0833333333333333,
+				"ownerless": 0.0833333333333333,
+				"shadow_chess": 0.0833333333333333,
+				"stair": 0.0833333333333333,
+				"taller": 0.0833333333333333,
+				"three_shadows": 0.0833333333333333,
+				"unlit": 0.0833333333333333,
+				"wait": 0.0833333333333333
+			},
+			"unlocked": true
+		},
+		"wing2_book2": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"arrived": true
+			},
+			"items": [],
+			"puzzles": [
+				"beam_mirrors",
+				"all_dark",
+				"first",
+				"two",
+				"wall",
+				"ice",
+				"dish",
+				"statue",
+				"ending"
+			],
+			"return_point": [],
+			"secs": 0.0833333333333333,
+			"times": {
+				"all_dark": 0.0833333333333333,
+				"beam_mirrors": 0.0833333333333333,
+				"dish": 0.0833333333333333,
+				"ending": 0.0833333333333333,
+				"first": 0.0833333333333333,
+				"ice": 0.0833333333333333,
+				"statue": 0.0833333333333333,
+				"two": 0.0833333333333333,
+				"wall": 0.0833333333333333
+			},
+			"unlocked": true
+		},
+		"wing2_book3": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"place0": true
+			},
+			"items": [],
+			"puzzles": [
+				"turned_picture",
+				"twin_way",
+				"before",
+				"face",
+				"two",
+				"road",
+				"lying",
+				"blank",
+				"ending"
+			],
+			"return_point": [],
+			"secs": 0.0833333333333333,
+			"times": {
+				"before": 0.0833333333333333,
+				"blank": 0.0833333333333333,
+				"ending": 0.0833333333333333,
+				"face": 0.0833333333333333,
+				"lying": 0.0833333333333333,
+				"road": 0.0833333333333333,
+				"turned_picture": 0.0833333333333333,
+				"twin_way": 0.0833333333333333,
+				"two": 0.0833333333333333
+			},
+			"unlocked": true
+		},
+		"wing3_book1": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"place-1": true
+			},
+			"items": [],
+			"puzzles": [
+				"small_shelf",
+				"voices",
+				"rows",
+				"two_records",
+				"empty_shelf",
+				"white",
+				"ending",
+				"nameless",
+				"calling"
+			],
+			"return_point": [],
+			"secs": 0.0833333333333333,
+			"times": {
+				"calling": 0.0833333333333333,
+				"empty_shelf": 0.0833333333333333,
+				"ending": 0.0833333333333333,
+				"nameless": 0.0833333333333333,
+				"rows": 0.0833333333333333,
+				"small_shelf": 0.0833333333333333,
+				"two_records": 0.0833333333333333,
+				"voices": 0.0833333333333333,
+				"white": 0.0833333333333333
+			},
+			"unlocked": true
+		},
+		"wing3_book2": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"place-1": true
+			},
+			"items": [],
+			"puzzles": [
+				"ordinary_day",
+				"tiptoe",
+				"candles",
+				"waking",
+				"lullaby",
+				"windows",
+				"whole_city",
+				"one_moment",
+				"under_bell"
+			],
+			"return_point": [],
+			"secs": 0.0833333333333333,
+			"times": {
+				"candles": 0.0833333333333333,
+				"lullaby": 0.0833333333333333,
+				"one_moment": 0.0833333333333333,
+				"ordinary_day": 0.0833333333333333,
+				"tiptoe": 0.0833333333333333,
+				"under_bell": 0.0833333333333333,
+				"waking": 0.0833333333333333,
+				"whole_city": 0.0833333333333333,
+				"windows": 0.0833333333333333
+			},
+			"unlocked": true
+		},
+		"wing3_book3": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"place-1": true
+			},
+			"items": [],
+			"puzzles": [
+				"one_fold",
+				"two_folds",
+				"missing_line",
+				"wet_ink",
+				"envelope",
+				"crowded_folds",
+				"whole_letter",
+				"letter_pile",
+				"pierced"
+			],
+			"return_point": [],
+			"secs": 0.0833333333333333,
+			"times": {
+				"crowded_folds": 0.0833333333333333,
+				"envelope": 0.0833333333333333,
+				"letter_pile": 0.0833333333333333,
+				"missing_line": 0.0833333333333333,
+				"one_fold": 0.0833333333333333,
+				"pierced": 0.0833333333333333,
+				"two_folds": 0.0833333333333333,
+				"wet_ink": 0.0833333333333333,
+				"whole_letter": 0.0833333333333333
+			},
+			"unlocked": true
+		},
+		"wing4_book1": {
+			"areas": [],
+			"completed": false,
+			"entered": true,
+			"events": {
+				"place-1": true
+			},
+			"items": [],
+			"puzzles": [
+				"one_light",
+				"two_lights",
+				"barrier",
+				"mixed_light"
+			],
+			"return_point": [],
+			"secs": 0.0833333333333333,
+			"times": {
+				"barrier": 0.0833333333333333,
+				"mixed_light": 0.0833333333333333,
+				"one_light": 0.0833333333333333,
+				"two_lights": 0.0833333333333333
+			},
+			"unlocked": true
+		}
+	},
+	"library": {
+		"areas": [],
+		"found": [],
+		"heard": {
+
+		},
+		"return_book": "",
+		"return_pos": [],
+		"started": true,
+		"wings": []
+	},
+	"location": "library",
+	"version": 1
+}

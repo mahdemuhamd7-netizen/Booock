@@ -6,9 +6,9 @@ extends Node2D
 ## or time is stopped. Drawn once and moved, never redrawn; the costly parts show only on better phones.
 
 const MOODS := {
-	# the stopped city at midnight: cold moonlight from high on the left, a violet haze
-	&"wing1_book1": {"fog": Color(0.52, 0.5, 0.66), "fog_a": 0.13, "mist": Color(0.64, 0.62, 0.76),
-		"shaft": Color(0.72, 0.8, 0.98), "slant": 0.45, "rim": Color(0.82, 0.88, 1.0), "from": Vector2(-0.6, -1.0),
+	# the stopped city at midnight: a low amber moon on the right, a warm haze
+	&"wing1_book1": {"fog": Color(0.72, 0.44, 0.3), "fog_a": 0.15, "mist": Color(0.86, 0.6, 0.42),
+		"shaft": Color(1.0, 0.76, 0.48), "slant": 0.45, "rim": Color(1.0, 0.76, 0.45), "from": Vector2(0.6, -1.0),
 		"open": [Vector2(0, 11000)]},
 	# yesterday's town at sunset: the sun low on the left, a rose haze, long warm beams
 	&"wing1_book2": {"fog": Color(0.86, 0.5, 0.4), "fog_a": 0.18, "mist": Color(0.96, 0.64, 0.46),
@@ -18,6 +18,38 @@ const MOODS := {
 	&"wing1_book3": {"fog": Color(0.66, 0.62, 0.86), "fog_a": 0.14, "mist": Color(0.86, 0.8, 0.96),
 		"shaft": Color(1.0, 0.84, 0.6), "slant": -1.2, "rim": Color(1.0, 0.82, 0.58), "from": Vector2(1.0, -0.35),
 		"open": [Vector2(-200, 3800), Vector2(5000, 6880)]},
+	# the town that does not trust the light: a violet night, the lamps' own gold at his edge
+	&"wing2_book1": {"fog": Color(0.42, 0.34, 0.6), "fog_a": 0.14, "mist": Color(0.5, 0.42, 0.7),
+		"shaft": Color(0.6, 0.5, 0.86), "slant": 0.8, "rim": Color(1.0, 0.8, 0.5), "from": Vector2(-0.5, -1.0),
+		"open": [Vector2(-200, 1000)]},
+	# inside the great lighthouse: sea haze, and the flames' own orange at his edge
+	&"wing2_book2": {"rim": Color(1.0, 0.7, 0.4), "from": Vector2(0.4, -1.0)},
+	# the halls of black glass: a cold light with a little of the reflections' rose
+	&"wing2_book3": {"rim": Color(0.9, 0.74, 0.82), "from": Vector2(-0.4, -1.0)},
+	# the field of names: a low rose sun, chalk in the air
+	&"wing3_book1": {"rim": Color(1.0, 0.78, 0.62), "from": Vector2(0.5, -1.0)},
+	# the city asleep at noon: a high pale sun
+	&"wing3_book2": {"rim": Color(1.0, 0.94, 0.74), "from": Vector2(0.2, -1.0)},
+	# the palace of doors: chandeliers from above, and the light at each corridor's end
+	&"wing5_book3": {"rim": Color(1.0, 0.82, 0.55), "from": Vector2(0.2, -1.0)},
+	# the deleted wing: blank paper gives back the light from everywhere, and he is the one dark thing in it
+	&"wing6_book1": {"rim": Color(0.62, 0.7, 0.9), "from": Vector2(0.4, -1.0)},
+	# the white page: as in the wing before it, a little colder
+	&"wing6_book2": {"rim": Color(0.55, 0.68, 0.95), "from": Vector2(0.4, -1.0)},
+	# the garden of ink: the moon behind him, and gold from the roots
+	&"wing6_book3": {"rim": Color(0.7, 0.82, 1.0), "from": Vector2(0.5, -1.0)},
+	# the child's room: the moon through the window, warm as a night lamp
+	&"wing5_book2": {"rim": Color(1.0, 0.86, 0.58), "from": Vector2(0.4, -0.9)},
+	# the last garden: green light through glass, from high behind him
+	&"wing5_book1": {"rim": Color(0.92, 1.0, 0.72), "from": Vector2(-0.4, -0.8)},
+	# the turned sea: the light comes from under, the water is over him
+	&"wing4_book3": {"rim": Color(1.0, 0.86, 0.72), "from": Vector2(0.2, 0.8)},
+	# the mechanical city: a low sun through the smoke
+	&"wing4_book2": {"rim": Color(1.0, 0.78, 0.46), "from": Vector2(0.6, -0.7)},
+	# the glass kingdom: pale light off the sea before morning
+	&"wing4_book1": {"rim": Color(0.72, 1.0, 0.94), "from": Vector2(-0.4, -0.8)},
+	# the post office at dusk: the low sun behind the envelopes
+	&"wing3_book3": {"rim": Color(1.0, 0.74, 0.5), "from": Vector2(0.9, -0.5)},
 	# the library: lamp and window light, amber from above
 	&"library": {"rim": Color(1.0, 0.76, 0.44), "from": Vector2(-0.3, -1.0)},
 }
@@ -177,6 +209,7 @@ static func quads(list: Array) -> ArrayMesh:
 ## bands of haze along the whole world, patchy, paler at their edges
 class Haze extends Node2D:
 	var atmos: Atmosphere
+	var _mesh: ArrayMesh      # the canvas does not keep it alive by itself
 	func _draw() -> void:
 		var c: Color = atmos.mood["fog"]
 		var a: float = atmos.mood["fog_a"]
@@ -195,11 +228,13 @@ class Haze extends Node2D:
 				q.append([PackedVector2Array([Vector2(x, mid - h), Vector2(x + w, mid - h), Vector2(x + w, mid), Vector2(x, mid)]), PackedColorArray([clear, clear, m1, m0])])
 				q.append([PackedVector2Array([Vector2(x, mid), Vector2(x + w, mid), Vector2(x + w, mid + h * 0.7), Vector2(x, mid + h * 0.7)]), PackedColorArray([m0, m1, clear, clear])])
 				x += w
-		draw_mesh(Atmosphere.quads(q), null)
+		_mesh = Atmosphere.quads(q)
+		draw_mesh(_mesh, null)
 
 ## slanting beams of the place's light, rippling and full of lit dust (light_shaft)
 class Beams extends Node2D:
 	var atmos: Atmosphere
+	var _mesh: ArrayMesh      # the canvas does not keep it alive by itself
 	func _ready() -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://shaders/light_shaft.gdshader")
@@ -220,11 +255,13 @@ class Beams extends Node2D:
 			q.append([PackedVector2Array([Vector2(x, top), Vector2(x + w, top), Vector2(x + w + run + 60.0, atmos.ground_y), Vector2(x + run, atmos.ground_y)]), PackedColorArray([ta, ta, bot, bot])])
 			x += 620.0 + (k % 4) * 170.0
 			k += 1
-		draw_mesh(Atmosphere.quads(q), null)
+		_mesh = Atmosphere.quads(q)
+		draw_mesh(_mesh, null)
 
 ## a low mist at the feet, in front of all
 class Mist extends Node2D:
 	var atmos: Atmosphere
+	var _mesh: ArrayMesh      # the canvas does not keep it alive by itself
 	func _draw() -> void:
 		var c: Color = atmos.mood["mist"]
 		var y := atmos.ground_y
@@ -236,7 +273,8 @@ class Mist extends Node2D:
 			var a1 := (0.5 + 0.5 * sin((x + w) * 0.0104720)) * 0.11
 			q.append([PackedVector2Array([Vector2(x, y - 34), Vector2(x + w, y - 34), Vector2(x + w, y + 4), Vector2(x, y + 4)]), PackedColorArray([Color(c, 0.0), Color(c, 0.0), Color(c, a1), Color(c, a0)])])
 			x += w
-		draw_mesh(Atmosphere.quads(q), null)
+		_mesh = Atmosphere.quads(q)
+		draw_mesh(_mesh, null)
 
 ## close, dark shapes at the top of the view: chains and hanging signs in the clock city, washing lines
 ## and eaves in yesterday's town. Only above the play, so they frame it and hide nothing.
@@ -268,7 +306,7 @@ class Frame extends Node2D:
 					var p := pts[3 + c * 4]
 					draw_colored_polygon(PackedVector2Array([p, p + Vector2(40, 2), p + Vector2(36, 54), p + Vector2(4, 50)]), Color(0.16, 0.08, 0.08, 0.7))
 			else:
-				# a chain hanging from above with an iron sign shaped like a clock on it
+				# a chain hanging from above with a dead watch on it
 				var ch := 60.0 + (k % 3) * 40.0
 				var links := PackedVector2Array()
 				for i in int((ch + 300.0) / 14.0):
@@ -276,7 +314,5 @@ class Frame extends Node2D:
 					var o := 4.0 if i % 2 == 0 else 1.0   # links seen face on and edge on, in turn
 					links.append_array([Vector2(x - o, y0 - 6), Vector2(x - o, y0 + 6), Vector2(x + o, y0 - 6), Vector2(x + o, y0 + 6)])
 				draw_multiline(links, ink, 2.5)
-				draw_circle(Vector2(x, top + ch + 26.0), 20.0, ink)
-				draw_arc(Vector2(x, top + ch + 26.0), 15.0, 0, TAU, 20, Color(0.2, 0.17, 0.14, 0.8), 2.0)
-				draw_line(Vector2(x, top + ch + 26.0), Vector2(x - 6, top + ch + 12.0), Color(0.2, 0.17, 0.14, 0.8), 2.0)
+				Painted.mid(self, Painted.city("watch"), Vector2(x, top + ch + 18.0), 84.0, Color(0.36, 0.27, 0.23))
 			k += 1

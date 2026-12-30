@@ -2,7 +2,7 @@ class_name Tomorrow
 extends BookWorld
 ## Book 3, "الغد": a world that offers no single future. Through a dawn arch the Wanderer walks into the
 ## tomorrow of the place he stands in, as it will be after the small choices he makes today; only today can
-## anything be changed, and tomorrow shows what came of it. Seven places, each its own kind of puzzle
+## anything be changed, and tomorrow shows what came of it. Eight places, each its own kind of puzzle
 ## (docs/BOOK3_TOMORROW.md). The narrator's lines are the story file's own sentences.
 
 signal turned(ahead: bool)
@@ -14,12 +14,9 @@ const TOMORROW_SHADE := Color(1.0, 0.96, 0.9)
 ## where each place begins, its name, and the puzzle that settles it
 const PLACES := [[0.0, "باب الغد", "gate"], [1100.0, "المفترق", "fork"], [2600.0, "ورشة البنّاء", "yard"],
 	[3800.0, "ممر الخطر", "danger"], [5000.0, "ساحة العربات", "square"], [6200.0, "ساعة الفجر", "clock"],
-	[7300.0, "الغرفة الأخيرة", "pages"]]
-const NODES := ["Gate", "Fork", "Yard", "Danger", "Square", "Clock", "Pages"]
-const HINT_AFTER := 110.0    # seconds in a place before help begins: a stir, then a trail, then the answer drawn
+	[7300.0, "ثلاث صباحات", "mornings"], [8760.0, "الغرفة الأخيرة", "pages"]]
 
 var ahead := false            ## standing in tomorrow
-var waited: Array[float] = []
 var _place := -1
 var _talking := false
 var _queue: Array = []
@@ -30,10 +27,16 @@ func _ready() -> void:
 	add_to_group("tomorrow")
 	super()
 	wanderer.get_node("Camera").zoom = Vector2.ONE
-	waited.resize(PLACES.size())
 	$UI/DialogueBox.finished.connect(_on_talk_finished)
 	_shade.color = TODAY_SHADE
 	add_child(_shade)
+
+## how this town is built
+func region() -> Strata.Kind:
+	return Strata.Kind.TIMBER
+
+func stations() -> Array:
+	return PLACES.map(func(p): return [Vector2(p[0] + 60.0, 598), p[2]])
 
 func solved(i: int) -> bool:
 	return ProgressManager.has(book_id, "puzzles", PLACES[i][2])
@@ -70,21 +73,6 @@ func cross() -> void:
 	if not event("crossed"):
 		set_event("crossed")
 
-func hinting(i: int) -> bool:
-	return hint_level(i) >= 3
-
-func hint_level(i: int) -> int:
-	return help_level(waited[i], solved(i), HINT_AFTER)
-
-func hint_place() -> int:
-	return place()
-
-func hint_target(i: int) -> Vector2:
-	var n := get_node_or_null(NODES[i])
-	if n and n.has_method("hint_spot"):
-		return n.hint_spot()
-	return Vector2(PLACES[i][0] + 300.0, 560.0)
-
 func say(lines: Array) -> void:
 	if _talking:
 		_queue.append(lines)
@@ -110,12 +98,13 @@ func _on_talk_finished() -> void:
 	wanderer.frozen = false
 	$Interactor.blocked = false
 	$UI/TouchControls.visible = true
-	if ProgressManager.book(book_id).completed and place() == PLACES.size() - 1:
+	if ProgressManager.book(book_id).completed and place() == PLACES.size() - 1 and wanderer.global_position.x < width:
 		$UI/HUD.show_title("اكتمل الكتاب")
 
 func _process(delta: float) -> void:
-	if not solved(place()):
-		waited[place()] += delta
+	if wanderer.global_position.x > width:          # in a room off the way: it names itself (SideRoom)
+		_place = -1
+		return
 	if place() != _place:
 		_place = place()
 		$UI/HUD.show_title(PLACES[_place][1])
@@ -124,13 +113,5 @@ func _process(delta: float) -> void:
 			say(DialogueLines.TOMORROW_ARRIVE)
 
 func _draw() -> void:
-	var sk := Sketch.new()
-	var lips := Sketch.new()
 	for r in ground:
-		Textures.rect(self, r, ground_colour, 0.6, sk)
-		if r.size.x < 70.0 and r.size.y > 200.0:
-			continue
-		lips.rect(Rect2(r.position, Vector2(r.size.x, 4)), edge_colour.darkened(0.3))
-		lips.line(r.position, Vector2(r.end.x, r.position.y), edge_colour, 2.0)
-	sk.flush(self, "ground")
-	lips.flush(self, "lips")
+		Strata.lay(self, r, region())

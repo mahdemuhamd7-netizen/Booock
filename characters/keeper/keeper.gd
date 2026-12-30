@@ -1,24 +1,19 @@
 class_name Keeper
 extends Interactable
-## The Index Keeper (حارس الفهرس). Drawn in the same ink-and-lamplight style as the Wanderer:
-## a tall bent figure in a deep hood, a band of carved marks down his robe like the stone index,
-## a closed book held to his chest and a few index marks drifting around him.
+## The Index Keeper (حارس الفهرس): stones of the index itself, standing up. A painted body with the carved band
+## down its front (tools/draw_art.py beings), a closed book held before it and a few index marks drifting round.
 ## Signals when the Wanderer is close enough to talk.
 
 const TALK_RANGE := 120.0
-const INK := Color(0.08, 0.07, 0.062)
-const ROBE := Color(0.16, 0.135, 0.11)
-const EDGE := Color(0.93, 0.88, 0.78)
-const RIM := Color(0.97, 0.74, 0.44)
 const GOLD := Color(0.95, 0.72, 0.42)
-const BOOK := Color(0.32, 0.14, 0.1)
-const HAND := Color(0.82, 0.76, 0.66)
+const BOOK := Color(0.42, 0.16, 0.12)
 
 signal player_near_changed(near: bool)
 
 @export var target_path: NodePath
 var player_near := false   # same as highlighted; kept for the stage 1 code that reads it
 var talking := false
+var news := false          # has something to say that has not been heard
 var facing := 1
 var _t := 0.0
 var _prompt := 0.0
@@ -55,55 +50,11 @@ func _draw() -> void:
 	var nod := sin(_t * 0.7) * 0.6 + (1.0 if talking else 0.0) * sin(_t * 5.0) * 0.5
 	# turning narrows him for a moment instead of snapping
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(lerpf(0.6, 1.0, _turn), 1.0))
-
-	# index marks drifting around him
-	for i in 4:
-		var a := _t * 0.35 + i * TAU / 4.0
-		var p := Vector2(cos(a) * 30.0, -58.0 + sin(a) * 9.0 + sin(_t + i) * 3.0)
-		var al := 0.35 + 0.35 * sin(_t * 1.3 + i * 2.0)
-		draw_line(p - Vector2(3, 0), p + Vector2(3, 0), GOLD * Color(1, 1, 1, al), 1.6, true)
-		draw_line(p + Vector2(-1, 3), p + Vector2(2, 3), GOLD * Color(1, 1, 1, al * 0.7), 1.2, true)
-
-	var sw := sin(_t * 1.1) * 1.2 + (1.0 - _turn) * 4.0 * -f   # the hem sways, and swings out when he turns
-	# robe: tall, shoulders bent toward the one he speaks to
-	var robe := PackedVector2Array([
-		Vector2(3 * f, -82 + b + nod), Vector2(10 * f, -78 + b + nod), Vector2(15 * f, -68 + b + nod),
-		Vector2(14 * f, -58 + b), Vector2(17 * f, -40 + b * 0.6), Vector2(20 * f + sw, -14), Vector2(22 * f + sw * 1.4, 0),
-		Vector2(14 * f + sw, -3), Vector2(7 * f + sw * 1.2, 0), Vector2(0 + sw, -3), Vector2(-7 * f + sw * 1.2, 0), Vector2(-14 * f + sw, -3), Vector2(-21 * f + sw * 1.4, 0),
-		Vector2(-19 * f, -18), Vector2(-16 * f, -46 + b * 0.6), Vector2(-15 * f, -64 + b), Vector2(-10 * f, -76 + b + nod),
-	])
-	draw_colored_polygon(robe, INK)
-	# deep folds falling from the shoulders, the near one catching the lamplight
-	for fold in [[Vector2(-6 * f, -60 + b), Vector2(-9 * f + sw, -4)], [Vector2(-1 * f, -56 + b), Vector2(-2 * f + sw, -5)], [Vector2(11 * f, -50 + b), Vector2(15 * f + sw, -6)]]:
-		draw_line(fold[0], fold[1], ROBE.darkened(0.25), 1.6, true)
-	draw_line(Vector2(12.5 * f, -50 + b), Vector2(17 * f + sw, -6), Color(RIM, 0.25), 1.0, true)
-	# inscription band down the front, like the stone index
-	var band_x := 6.0 * f
-	draw_line(Vector2(band_x, -52 + b), Vector2(band_x + 2 * f, -4), ROBE, 6.0)
-	for k in 9:
-		var y := -48.0 + k * 5.0 + b * (1.0 - k / 9.0)
-		var w := 2.0 + fmod(k * 1.7, 2.5)
-		draw_line(Vector2(band_x - w * 0.5 + k * 0.2 * f, y), Vector2(band_x + w * 0.5 + k * 0.2 * f, y), GOLD * Color(1, 1, 1, 0.55 if k % 3 else 0.2), 1.2)
-	draw_polyline(robe.slice(0, 7), RIM.darkened(0.15), 1.6, true)
-	var ring := robe.duplicate()
-	ring.append(robe[0])
-	draw_polyline(ring, EDGE * Color(1, 1, 1, 0.35), 1.1, true)
-
-	# deep hood and the eyes inside it
-	var face := Vector2(8 * f, -69 + b + nod)
-	draw_circle(face, 5.6, Color(0.015, 0.013, 0.012))
-	draw_circle(face + Vector2(0.8 * f, -0.5), 3.4, Color(1.0, 0.86, 0.6, 0.1 + 0.04 * sin(_t * 2.0)))
-	draw_circle(face + Vector2(2.2 * f, -0.4), 1.0, Color(1.0, 0.86, 0.6, 0.9))
-	draw_circle(face + Vector2(-0.6 * f, -0.6), 0.8, Color(1.0, 0.86, 0.6, 0.6))
-
-	# closed book held to the chest
-	var bk := Vector2(13 * f, -44 + b * 0.6)
-	draw_colored_polygon(PackedVector2Array([bk + Vector2(-5, -7), bk + Vector2(5, -7), bk + Vector2(5, 7), bk + Vector2(-5, 7)]), BOOK)
-	draw_line(bk + Vector2(-5 * f, -7), bk + Vector2(-5 * f, 7), GOLD.darkened(0.2), 1.4)
-	draw_circle(bk + Vector2(-4 * f, 3), 1.6, HAND)
-	draw_circle(bk + Vector2(4 * f, -2), 1.6, HAND)
+	figure(self, f, _t, b, nod)
 	draw_set_transform(Vector2.ZERO)
 
+	if news and _prompt < 0.99 and not talking:
+		news_mark(self, Vector2(0, -112), _t)
 	if _prompt > 0.01:
 		var a := _prompt
 		var y := -104.0 - 6.0 * (1.0 - a) + sin(_t * 3.0) * 1.5
@@ -111,3 +62,38 @@ func _draw() -> void:
 		draw_arc(Vector2(0, y), 13.0, 0, TAU, 24, Color(1, 1, 1, 0.85 * a), 1.5, true)
 		for i in 3:
 			draw_circle(Vector2(-5 + i * 5, y), 1.6, Color(1, 1, 1, a))
+
+## a small gold sign over one of the library's people who has something new to say
+static func news_mark(c: CanvasItem, at: Vector2, t: float) -> void:
+	SoftGlow.paint(c, at, 44.0, Color(GOLD, 0.6 + 0.12 * sin(t * 2.4)))
+	Ink.diamond(c, at + Vector2(0, sin(t * 2.0) * 2.0), 10.0, Painted.LINE)
+	Ink.diamond(c, at + Vector2(0, sin(t * 2.0) * 2.0), 7.5, GOLD.lightened(0.35))
+
+## him, standing at the canvas's own middle, so that a larger hall can show him larger
+static func figure(c: CanvasItem, f: float, t: float, b: float, nod: float) -> void:
+	SoftGlow.paint(c, Vector2(0, -46), 92.0, Color(GOLD, 0.15))
+
+	# index marks drifting around him
+	for i in 4:
+		var a := t * 0.35 + i * TAU / 4.0
+		var p := Vector2(cos(a) * 30.0, -58.0 + sin(a) * 9.0 + sin(t + i) * 3.0)
+		var al := 0.35 + 0.35 * sin(t * 1.3 + i * 2.0)
+		c.draw_line(p - Vector2(3, 0), p + Vector2(3, 0), GOLD * Color(1, 1, 1, al), 1.6, true)
+		c.draw_line(p + Vector2(-1, 3), p + Vector2(2, 3), GOLD * Color(1, 1, 1, al * 0.7), 1.2, true)
+
+	Painted.body(c, Painted.of("res://characters/people/art/%s.png", "keeper"), Vector2(0, 3), 105.0, f, func(u: float) -> Vector2:
+		return Vector2(0, (b + nod) * clampf((0.6 - u) / 0.3, 0.0, 1.0)))
+
+	# deep hood and the eyes inside it
+	var face := Vector2(8 * f, -69 + b + nod)
+	c.draw_circle(face, 5.6, Color(0.015, 0.013, 0.012))
+	c.draw_circle(face + Vector2(0.8 * f, -0.5), 3.4, Color(1.0, 0.86, 0.6, 0.1 + 0.04 * sin(t * 2.0)))
+	c.draw_circle(face + Vector2(2.2 * f, -0.4), 1.0, Color(1.0, 0.86, 0.6, 0.9))
+	c.draw_circle(face + Vector2(-0.6 * f, -0.6), 0.8, Color(1.0, 0.86, 0.6, 0.6))
+
+	# closed book held to the chest
+	var bk := Vector2(13 * f, -44 + b * 0.6)
+	Painted.book(c, Rect2(bk - Vector2(5, 8), Vector2(10, 16)), BOOK)
+	for q: Vector2 in [Vector2(-6 * f, 4), Vector2(6 * f, -2)]:
+		Ink.diamond(c, bk + q, 3.4, Painted.LINE)
+		Ink.diamond(c, bk + q, 2.2, GOLD.lightened(0.4))

@@ -1,36 +1,36 @@
 class_name TomorrowBackdrop
 extends YesterdayBackdrop
-## The town of tomorrow at first light: the same kind of roofs as the town of yesterday, but the sky is the
+## The town of tomorrow at first light: a town still being built. Slender towers stand in their
+## scaffolds, and above the finished storeys the ones to come are only posts and beams. The sky is the
 ## sky before sunrise, deep blue above, warming to gold at the hills, and the sun is coming up on the right,
 ## the way the book's cover shows it.
 
-const MORNING := Color(1.0, 0.8, 0.52)
+func _sky() -> Texture2D:
+	return preload("res://worlds/books/tomorrow/art/sky.webp")
 
-func _draw() -> void:
-	if not sky:
-		super()
-		return
-	var r := Rect2(-600, -500, length + 1200, 1600)
-	draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.end.x, 560), Vector2(r.position.x, 560)]),
-		PackedColorArray([Color(0.07, 0.08, 0.17), Color(0.07, 0.08, 0.17), Color(0.86, 0.6, 0.48), Color(0.86, 0.6, 0.48)]))
-	draw_rect(Rect2(r.position.x, 560, r.size.x, 600), Color(0.34, 0.26, 0.34))
-	# the last stars, fading toward the light
-	for k in 40:
-		var p := Vector2(fmod(k * 263.0, r.size.x) + r.position.x, -400.0 + fmod(k * 97.0, 500.0))
-		draw_circle(p, 1.2, Color(1, 1, 1, 0.5 * (1.0 - (p.y + 400.0) / 600.0)))
-	# the sun coming up behind the hills, and the light running ahead of it
-	var c := Vector2(2400, 590)
-	SoftGlow.paint(self, c, 700.0, Color(MORNING, 0.28))
-	draw_circle(c, 96.0, MORNING, true, -1.0, true)
-	for k in 9:
-		var a := -PI + k * PI / 8.0
-		draw_line(c + Vector2.from_angle(a) * 120.0, c + Vector2.from_angle(a) * 190.0, Color(MORNING, 0.25), 3.0)
-	var hills := PackedVector2Array([Vector2(r.position.x, 600)])
-	var x := r.position.x
-	while x < r.end.x:
-		hills.append(Vector2(x, 562 + sin(x * 0.004 + 1.3) * 22.0 + sin(x * 0.012) * 9.0))
-		x += 40.0
-	hills.append(Vector2(r.end.x, 600))
-	hills.append(Vector2(r.end.x, 1100))
-	hills.append(Vector2(r.position.x, 1100))
-	draw_colored_polygon(hills, Color(0.2, 0.17, 0.27))
+func _top() -> Color:
+	return Color(0.15, 0.13, 0.27)
+
+func _houses() -> Array:
+	return ["house_high", "house_dome", "crane", "house_glass"].map(func(n): return Painted.of("res://worlds/books/tomorrow/art/%s.png", n))
+
+## the nearest layer: posts with a rope from one to the next, and trestles, below the walking line
+func _front(rng: RandomNumberGenerator) -> void:
+	const INK := Color(0.03, 0.03, 0.06)
+	var x := 200.0
+	while x < length:
+		if rng.randf() < 0.5:
+			for k in 4:
+				var px := x + k * 84.0
+				draw_rect(Rect2(px, 684, 7, 390), INK)
+				if k < 3:
+					var rope := PackedVector2Array()
+					for i in 9:
+						rope.append(Vector2(px + 3 + i * 10.5, 692.0 + sin(i * PI / 8.0) * 22.0))
+					draw_polyline(rope, INK, 3.0)
+		else:
+			draw_rect(Rect2(x, 690, 190, 10), INK)
+			for side: float in [28.0, 162.0]:
+				draw_line(Vector2(x + side, 696), Vector2(x + side - 50, 1070), INK, 8.0)
+				draw_line(Vector2(x + side, 696), Vector2(x + side + 50, 1070), INK, 8.0)
+		x += rng.randf_range(700.0, 1200.0)

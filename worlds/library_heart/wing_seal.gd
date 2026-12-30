@@ -19,7 +19,7 @@ var _break := -1.0     # -1 whole, 0..1 breaking, >= 1 gone
 var _t := 0.0
 
 func _ready() -> void:
-	prompt = "اقرأ الختم"
+	prompt = "المس الجدار" if wing.id == 6 else "اقرأ الختم"
 	reach = 90.0
 	reach_up = 90.0
 	_body = StaticBody2D.new()
@@ -41,8 +41,10 @@ func is_gone() -> bool:
 
 ## What the seal says when read.
 func text() -> String:
+	if wing.id == 6:
+		return tr("جدار أبيض لا يحمل اسماً. ينشقّ بعد أن تكتمل الكتب الخمسة عشر.")
 	var before := BookManager.wing(wing.id - 1)
-	return tr("ختم %s. ينفتح هذا الجناح بعد ما تكمل كتب %s الثلاثة.") % [wing.display_name(), before.display_name() if before else ""]
+	return tr("ختم %s. ينفتح هذا الجناح بعد أن تكتمل كتب %s الثلاثة.") % [wing.display_name(), before.display_name() if before else ""]
 
 ## Starts the seal giving way (also used by tests and the demo).
 func crack() -> void:
@@ -104,6 +106,17 @@ func _draw() -> void:
 	var fall := 0.0 if k < 0.7 else (k - 0.7) / 0.3
 	var a := 1.0 - fall
 	var r := Rect2(Vector2(-W * 0.5, -H) + shake + Vector2(0, fall * 30.0), Vector2(W, H))
+	if wing.id == 6:             # a blank white wall with no name; when it opens, a crack runs down it
+		draw_rect(r, Color(0.93, 0.92, 0.89, a))
+		draw_rect(Rect2(r.position, Vector2(4, H)), Color(1, 1, 1, a))
+		if highlighted:
+			draw_rect(r.grow(3), Color(1, 1, 1, 0.35 * a), false, 3.0)
+		if k > 0.0:
+			var line := PackedVector2Array()
+			for i in 15:
+				line.append(r.position + Vector2(W * 0.5 + sin(i * 2.7) * 9.0, H * minf(1.0, k * 1.5) * i / 14.0))
+			draw_polyline(line, Color(0.08, 0.07, 0.1, a), 2.0 + 7.0 * k, true)
+		return
 	draw_rect(r, PALE.darkened(0.25) * Color(1, 1, 1, a))
 	draw_rect(r.grow(-4), PALE.darkened(0.4) * Color(1, 1, 1, a))
 	# the wing's mark: a ring with a stroke for each book, glowing faintly

@@ -15,18 +15,17 @@ const QUARTERS := [[0.0, "بوابة المدينة", "clock_gate"], [1560.0, "�
 	[12760.0, "غرفة ضوء القمر", "moon_mirrors"], [13560.0, "وجه الساعة", "clock_face"]]
 const BELLS := 7             # the bell tower's quarter
 const BRIDGE_DONE_X := 7800.0   # the far bank of the canal
-const HINT_AFTER := 180.0    # seconds in a quarter before the trail; a stir at half that, the answer drawn at twice it
 
-var waited: Array[float] = []     # seconds spent in each quarter while its puzzle stands
 var awake: Array[float] = []      # 0 still, 1 moving: eases up once a quarter's clock is right
 var _quarter := -1
 
 var _talking := false
+var _queue: Array = []
 
 func _ready() -> void:
 	super()
 	wanderer.get_node("Camera").zoom = Vector2.ONE      # a city needs more room than a test page
-	waited.resize(QUARTERS.size())
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	awake.resize(QUARTERS.size())
 	for i in QUARTERS.size():
 		awake[i] = 1.0 if solved(i) else 0.0
@@ -73,6 +72,9 @@ func _on_page_read() -> void:
 		ProgressManager.save_game()
 
 func _say(lines: Array) -> void:
+	if _talking:
+		_queue.append(lines)
+		return
 	_talking = true
 	wanderer.frozen = true
 	$Interactor.blocked = true
@@ -82,11 +84,17 @@ func _say(lines: Array) -> void:
 func _on_talk_finished() -> void:
 	await get_tree().create_timer(0.25).timeout
 	_talking = false
+	if not _queue.is_empty():
+		_say(_queue.pop_front())
+		return
 	wanderer.frozen = false
 	$Interactor.blocked = false
 	$UI/TouchControls.visible = true
-	if ProgressManager.book(book_id).completed and wanderer.global_position.x > QUARTERS[BELLS][0]:
+	if ProgressManager.book(book_id).completed and wanderer.global_position.x > QUARTERS[BELLS][0] and wanderer.global_position.x < width:
 		$UI/HUD.show_title("اكتمل الكتاب")
+
+func stations() -> Array:
+	return QUARTERS.map(func(p): return [Vector2(p[0] + 60.0, 598), p[2]])
 
 func solved(i: int) -> bool:
 	return ProgressManager.has(book_id, "puzzles", QUARTERS[i][2])
@@ -96,24 +104,6 @@ func quarter() -> int:
 	while i > 0 and wanderer.global_position.x < QUARTERS[i][0]:
 		i -= 1
 	return i
-
-func hinting(i: int) -> bool:
-	return hint_level(i) >= 3
-
-func hint_level(i: int) -> int:
-	return help_level(waited[i], solved(i), HINT_AFTER)
-
-func hint_place() -> int:
-	return quarter()
-
-## what each quarter's puzzle turns on, where the help points
-const HINT_AT := [["Lever", Vector2.ZERO], ["HourWheel", Vector2.ZERO], ["SandLever", Vector2.ZERO], ["Moment2", Vector2.ZERO],
-	["Canal", Vector2(290, 160)], ["WallMachine", Vector2.ZERO], ["Fountain", Vector2.ZERO], ["Bells", Vector2.ZERO],
-	["Pendulum", Vector2(0, 500)], ["Gears", Vector2.ZERO], ["Mirrors", Vector2(400, 0)], ["Dial", Vector2.ZERO]]
-
-func hint_target(i: int) -> Vector2:
-	var n := get_node_or_null(String(HINT_AT[i][0])) as Node2D
-	return (n.global_position if n else Vector2(QUARTERS[i][0] + 300.0, 600.0)) + HINT_AT[i][1]
 
 func _process(delta: float) -> void:
 	# across the canal on the plates, the machine is set right and the plates stay up
@@ -125,24 +115,18 @@ func _process(delta: float) -> void:
 		ProgressManager.mark(book_id, "puzzles", "wall_beams")
 	for i in QUARTERS.size():
 		awake[i] = move_toward(awake[i], 1.0 if solved(i) else 0.0, delta * 0.6)
-	if not solved(quarter()):
-		waited[quarter()] += delta
+	if wanderer.global_position.x > width:          # in a room off the way: it names itself (SideRoom)
+		_quarter = -1
+		return
 	if quarter() != _quarter:
 		_quarter = quarter()
+		# in the clockwork and on the great hands what lifts him must not throw him when he jumps
+		wanderer.platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING if _quarter in [9, 11] else CharacterBody2D.PLATFORM_ON_LEAVE_ADD_VELOCITY
 		$UI/HUD.show_title(QUARTERS[_quarter][1])
 		if _quarter == 3 and not _event("arrived") and not _talking:   # the townsfolk are here: the story's opening
 			ProgressManager.set_event(book_id, "arrived", true)
 			_say(DialogueLines.STOPPED_CLOCKS_ARRIVE)
 
 func _draw() -> void:
-	# the courses of the paving are in the stone itself (Textures); here only its bright worn lip
-	var sk := Sketch.new()
-	var lips := Sketch.new()
 	for r in ground:
-		Textures.rect(self, r, ground_colour, 0.6, sk)
-		if r.size.y > 300.0 and r.size.x < 100.0:
-			continue                                     # the walls at the ends stay plain
-		lips.rect(Rect2(r.position, Vector2(r.size.x, 5)), edge_colour.darkened(0.35))
-		lips.line(r.position, Vector2(r.end.x, r.position.y), edge_colour, 2.0)
-	sk.flush(self, "ground")
-	lips.flush(self, "lips")
+		Painted.ground(self, r)

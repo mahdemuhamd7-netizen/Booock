@@ -1,45 +1,52 @@
-# الفحص الشامل للمشروع (27 كانون الأول 2026، بعد النسخة 47)
+# Audit of the whole project — 29 December 2026
 
-انفحص المشروع نفسه، مو الوثائق القديمة: 162 سكربت، 11 مشهد، 18 ملف كتاب، و8 مجموعات فحص آلي.
-الوثائق القديمة (تدقيق 24 كانون الأول) چانت توصف كتاب واحد بأربع أماكن. هسه الحالة غير، والجدول تحت هو الحالة الحقيقية.
+> ⚠️ **تاريخي.** انكتب بـ29 كانون الأول 2026، گبل الأصوات والواجهة والأداء والإصدار. الأسطر اللي تغيّرت معلّمة. الحالة الحالية: `PROJECT_STATUS.md`.
 
-## شنو مبني فعلاً
+Replaces the audit of 27 December, written when two books stood. All 18 books are built now.
+Every number here was measured on a desktop without a graphics card. **Nothing has been tried on a phone,
+and no player's time or difficulty has been measured.**
 
-| الجزء | الحالة | الدليل |
-|---|---|---|
-| قلب المكتبة، الأجنحة الستة، الأرشيف، الأرشيف العميق، المصعد | مبني ويلعب | `tests/test_library.gd` (123 فحص) |
-| الكتاب الأول «الساعات المتوقفة» | مبني للآخر: 12 مكان، 5 صفحات مخفية، قدرة إيقاف الزمن | `tests/test_book1.gd` (138 فحص) يلعبه كامل بالأزرار |
-| الكتاب الثاني «أمس» | مبني للآخر: 7 أماكن، صفحتين مخفيتين | `tests/test_book2.gd` (46 فحص) |
-| الكتب الـ16 الباقية | ملفاتها موجودة بالاسم والوصف بس، ما الها عالم | `resources/books/wing_*/` |
-| الزعماء | ماكو ولا واحد مبني. ملف القصة ما يسمّي زعيم بالكتابين الأولين، والكتاب الأول ألغاز بس مثل ما طلبت | `PROJECT_ANALYSIS.md` |
-| الحفظ والتحميل | مبني: يكتب ملف مؤقت قبل ما يبدّل، ويحتفظ بالملف الخربان | `systems/progress_manager.gd`، `test_restart_a/b` |
-| القدرات | إيقاف الزمن من الكتاب الأول. الاندفاع مقفول لحد «المدينة الميكانيكية» (`wing4_book2`) | `resources/library/library_layout.gd` |
+## What was looked at, and how
 
-## المشاكل وترتيبها
+| Part | How |
+|---|---|
+| Scripts and scenes | every file of the game's systems, interface and Wanderer read; each book's main script read in part; a search for missing files, scripts nothing reaches, unused classes and left-over notes |
+| 18 book worlds, the last boss, the library | loaded and measured at eight points each: time, nodes, draws, picture memory |
+| Puzzles | the existing tests play each book's solutions, wrong answers, saving and side rooms. They were not solved again by hand for this audit |
+| Text | 804 checks: every narrator line and guide note, in both languages, against its box: none too long |
+| Menus | title, settings, library, pause, map, journal and book panel seen at 1600x720 in both languages and at 1024x768 in Arabic |
+| Sounds | every sound named in the code exists, and every sound file is used |
 
-| # | الأهمية | المشكلة | الدليل | الأثر | الحل | الملفات | التحقق | الحالة |
-|---|---|---|---|---|---|---|---|---|
-| 1 | حرجة | اللاعب ينحبس جوّه القناة إذا وگع بيها بعد ما عبرها | الدرجة اللي بالقناة انشالت ويا اللغز الجديد | لازم يطلع من الكتاب | القناة دايماً ترجّعه للضفة، والتيجان تبقى | `canal_splash.gd` | فحص جديد بـ `test_book1` | انصلحت بالنسخة 47 |
-| 2 | عالية | التلميح مرحلة وحدة: بعد وقت يطلع الجواب كله | `hinting()` چان يرجّع نعم أو لا بس | اللاعب العالق ينتقل من لا شي للجواب مرة وحدة | ثلاث مراحل: لمعة خفيفة، أثر يدل الطريق، بعدها الجواب. وتنطفي من الإعدادات | `book_world.gd`، `hint_guide.gd`، الكتابين، `settings.gd`، `ink_panel.gd` | 4 فحوص جديدة بـ `test_book1` | انصلحت |
-| 3 | عالية | لحن «سوق الأصوات المتأخرة» بكتاب الأمس يشبه لحن «برج الأجراس» بالكتاب الأول: بالاثنين تضرب أشياء بترتيب لحن | مقارنة `late_market.gd` ويا `bell_tower.gd` | نفس نوع التفكير بكتابين | يحتاج قرارك، لأن اللغز موافق عليه | `late_market.gd` | | **ينتظر قرارك** |
-| 4 | عالية | إشارة انتهاء الحوار بالكتاب الأول تنربط مرة ثانية لما تنحل الأجراس | خطأ بسجل `test_book1` | خطأ بالسجل، ويخلي بداية الحوار هشة | الربط صار مرة وحدة بالبداية | `stopped_clocks.gd` | السجل نظيف | انصلحت |
-| 5 | متوسطة | صوت الورق ما يطلع بقراءة الرسالة والسجل بكتاب الأمس | «no sound called page2/page3» بالسجل | لحظتين مهمات بلا صوت | يستعمل صوت الورق الموجود | `letter_house.gd`، `record_room.gd` | فحصت كل أسماء الأصوات بالكود، كلها موجودة | انصلحت |
-| 6 | متوسطة | الأزرار واسم المكان ممكن يجون تحت نتوء الكاميرا بالموبايلات العريضة | ماكو أي حساب للمنطقة الآمنة | زر يصعب يندگ | تبعد الأزرار واسم المكان عن النتوء | `settings.gd`، `touch_controls.gd`، `hud.gd` | صورت شاشة عريضة و4 على 3. على موبايل بيه نتوء ما انفحص | انصلحت، تنتظر تجربة على موبايلك |
-| 7 | متوسطة | المكتبة أخذت أقل تحسين فني: ضوء الحافة وموجة الضوء بس، بلا ضباب ولا أشعة | `MOODS.library` بلا ضباب | المكتبة أول شي يشوفه اللاعب | ضباب وأشعة للأجنحة | `atmosphere.gd` | | مفتوحة، اقتراح |
-| 8 | متوسطة | بوابة المدينة (أول لغز بالكتاب الأول): العتلة جنب الحفرة مباشرة، فماكو تفكير | تدقيق 24 كانون الأول | بداية ضعيفة | يحتاج قرارك، لأنه موافق عليه | `stopped_clocks.tscn` | | **ينتظر قرارك** |
-| 9 | متوسطة | طول الكتاب (40 دقيقة) ما انقاس بلاعب حقيقي | الفحص الآلي يعرف الحلول | الوقت تقدير بس | تجربتك أنت تحدده | | | مفتوحة |
-| 10 | منخفضة | تحذير الكاميرا بكل مشهد | سجلات كل الفحوص | ضجة بالسجل | الكاميرا صارت تمشي ويا الفيزياء | 7 مشاهد | السجلات نظيفة | انصلحت |
-| 11 | منخفضة | سكربتين تسجيل فيديو يدورون على ألغاز انشالت | `demo_book1_puzzles.gd`، `demo_book2.gd` | يطيحون إذا اشتغلوا | انحذفوا، و`demo_new_puzzles.gd` يغطيهم | `tests/` | | انصلحت |
-| 12 | منخفضة | رف الكتب التجريبية بعده بالمكتبة | تدقيق 24 كانون الأول | ما يناسب نسخة النشر | ينشال قبل النشر | `library_props`، `resources/books/test` | | مفتوحة لحد النشر |
+## Found, in order of weight
 
-## قواعد ثابتة اتأكدت منها
-- الرسم المؤقت هو الأسلوب الدائم: ما تبدّل شي من الأسلوب، كله تحسين فوگه.
-- الاندفاع مقفول لحد المدينة الميكانيكية.
-- القتال ويا الزعماء بس، والكتاب الأول ألغاز بس.
-- ما انكشف الكاتب المجهول، وبذرة الحبر بعدها بنهاياتها الثلاث.
-- ما انضافت شخصية ولا حدث من برا القصة.
+| # | Weakness | Evidence | State |
+|---|---|---|---|
+| 1 | A full phone could destroy the save: a half-written file replaced the good one | read in the code; tried after the fix on a full 16 KB disk: the old save stays | **fixed** |
+| 2 | A damaged save meant starting over, and one wrong entry could stop the game | `tests/test_resume.gd` | **fixed**: the last readable save, copied at each launch, is used |
+| 3 | Leaving a long book halfway put the player back at its door | the entry code; test over all 18 books | **fixed**: he stands at the first place not yet settled |
+| 4 | Pictures of every book visited stayed in memory | all 18 in one session: 447 MB before, 185 MB after | **fixed** |
+| 5 | Three trial books stood in the player's library | seen in the library | **fixed**: only shown in the editor |
+| 6 | The APK was built with the slow debug engine, and always called itself 0.1.0 | the build file | **changed**: release engine, same signing key, numbered name; to be tried on a phone |
+| 7 | Descriptions of books 2 and 3 showed in Arabic in the English game | seen in the book panel | **fixed** |
+| 8 | Wing names ran out of their shapes on the English map | seen | **fixed** |
+| 9 | No music at all; every book sounds like its wing, and bosses have no sound of their own | `audio/music` was empty | **outdated: done on 30 December**, see `docs/AUDIO.md` |
+| 10 | The library asks for the most drawing: about 1640 draws at its busiest, books 270 to 960 | measured | lowered to about 1340 on 30 December (`docs/PERFORMANCE.md`); still needs a phone |
+| 11 | The world is read behind a still cover: 0.2 to 1.9 s on the desktop with four running together | measured | **outdated: improved on 30 December** (average reading 295 to 98 ms, the cover now moves); still needs a phone |
+| 12 | Difficulty and the 40 minutes a book are the designer's estimate | never measured with a player | open: needs a player |
+| 13 | No vibration, no gamepad | none in the project | **outdated in part**: vibration is in (`effects/fx.gd`); no gamepad yet |
+| 14 | About 50 small pictures (1 MB) may be unused | search by name only, not proven | open, harmless |
 
-## الوثائق المرتبطة
-- `EXISTING_PUZZLE_AUDIT.md`: مراجعة الألغاز الحالية.
-- `PUZZLE_VARIETY_MATRIX.md`: جدول هوية الكتب الـ18.
-- `LEVEL_DESIGN_REVIEW.md`، `TECHNICAL_QUALITY_REPORT.md`، `QA_AND_REGRESSION_REPORT.md`، `IMPLEMENTATION_CHANGELOG.md`.
+The game opens in English on purpose (commit 2ae6686), so that is not counted a fault.
+
+## Plan
+
+1. **Done now**: 1 to 8, with tests.
+2. *(done on 30 December)* **Next, sound**: music and an ambience for each book, then a voice for each boss.
+3. **With a phone**: frame rate in the library and the heaviest books, time to open a book, button sizes. Then 10 and 11 if the numbers ask for it.
+4. **With a player**: time and stuck points in each book, then tune the difficulty.
+5. **Last**: vibration, gamepad, unused pictures.
+
+## Known limits of the fixes
+
+- Coming back to a book stands him at the start of a place, not at the exact step; a puzzle half done begins again, as before.
+- The spare save is made once per launch, so falling back to it can lose what was done since the last launch.

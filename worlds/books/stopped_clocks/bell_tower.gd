@@ -15,7 +15,7 @@ const FIRST := 3
 const LAST := 4
 ## bell -> the minute past eleven its clock face shows; struck in the order of the times
 const MOMENT_BELLS := {3: 52, 0: 53, 4: 54}
-## bell -> the movement of the townsperson whose moment it is (Townsperson.kind: reach, wave, wind)
+## bell -> the movement of the townsperson whose moment it is (Townsperson.kind: letter, bell, door)
 const MOMENT_SIGNS := {3: 0, 0: 1, 4: 2}
 const BELLS := [-280.0, -140.0, 0.0, 140.0, 280.0]
 const NOTES := [&"bell_a", &"bell_b", &"bell_c", &"bell_d", &"bell_e"]
@@ -118,7 +118,7 @@ func _moment_bell(k: int) -> void:
 func _solve() -> void:
 	turn = Turn.DONE
 	ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-	Sound.play(&"reveal", null, 0.0)
+	Sound.play(&"solve", null, 0.0)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.flash(global_position + Vector2(0, -350), 300.0, Fx.GOLD, 0.9)
@@ -164,35 +164,28 @@ func _draw() -> void:
 	var awake: float = city.awake[StoppedClocks.BELLS]
 	var stone := Color(0.15, 0.115, 0.1)
 	# the tower and its clock
-	draw_rect(Rect2(-110, -520, 220, 520), stone)
+	Painted.tile(self, Painted.city("brick"), Rect2(-110, -520, 220, 520), Painted.DUSK)
 	draw_colored_polygon(PackedVector2Array([Vector2(-130, -520), Vector2(130, -520), Vector2(0, -640)]), stone.darkened(0.25))
-	for k in 12:
-		draw_line(Vector2(-110, -500 + k * 42), Vector2(110, -500 + k * 42), stone.lightened(0.05), 1.5)
 	SoftGlow.paint(self, Vector2(0, -430), 150.0, Color(1.0, 0.75, 0.42, 0.1 + 0.3 * awake))
 	var run := _t / 60.0 * awake
 	CityBackdrop.clock(self, Vector2(0, -430), 62.0, 0.993 + run / 12.0, 55.0 / 60.0 + run, StoppedClocks.BRONZE, Color(0.1, 0.075, 0.06))
 	# five lamps on a beam, over the five bells on theirs
 	for y in [-318.0, -150.0]:
-		draw_rect(Rect2(-330, y, 660, 10), Color(0.2, 0.15, 0.12))
-		draw_line(Vector2(-330, y), Vector2(330, y), StoppedClocks.BRONZE.darkened(0.45), 2.0)
+		Painted.plank(self, Rect2(-330, y - 3.0, 660, 16))
 	for x in [-330.0, 320.0]:
-		draw_rect(Rect2(x, -318, 10, 318), Color(0.2, 0.15, 0.12))
+		Painted.post(self, Vector2(x, -318), 318, 12.0)
 	for k in 5:
 		var x: float = BELLS[k]
 		var on: float = _lamp[k]
 		var lamp := Vector2(x, -282)
 		draw_line(Vector2(x, -308), lamp, Color(0.3, 0.23, 0.17), 2.0)
 		SoftGlow.paint(self, lamp, 30.0 + 70.0 * on, Color(COLOURS[k], 0.15 + 0.85 * on))
-		draw_circle(lamp, 15.0, COLOURS[k].darkened(0.62 * (1.0 - on)), true, -1.0, true)
-		draw_circle(lamp, 15.0, StoppedClocks.BRONZE.darkened(0.3), false, 2.5, true)
+		Painted.mid(self, Painted.city("lens"), lamp, 38.0)
+		draw_circle(lamp, 14.0, Color(COLOURS[k].darkened(0.5 * (1.0 - on)), 0.75), true, -1.0, true)
 		var tilt: float = sin(_t * 14.0) * 0.3 * _swing[k]
-		if turn == Turn.HIS and city.hinting(StoppedClocks.BELLS) and k == tune[at]:
-			SoftGlow.paint(self, Vector2(x, -36), 60.0, Color(1.0, 0.85, 0.5, 0.45 + 0.35 * sin(_t * 4.0)))
 		draw_set_transform(Vector2(x, -140), tilt)
 		draw_line(Vector2.ZERO, Vector2(0, 78), Color(0.3, 0.23, 0.17), 3.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(-9, 78), Vector2(9, 78), Vector2(16, 104), Vector2(26, 124), Vector2(-26, 124), Vector2(-16, 104)]), COLOURS[k].darkened(0.35).lerp(StoppedClocks.BRONZE.darkened(0.4), 0.35))
-		draw_line(Vector2(-27, 124), Vector2(27, 124), COLOURS[k], 4.0)
-		draw_circle(Vector2(0, 130), 5.0, Color(0.12, 0.09, 0.07))
+		Painted.stand(self, Painted.city("bell"), Vector2(0, 134), 64.0, COLOURS[k].lerp(Color.WHITE, 0.25) * 1.25)
 		draw_set_transform(Vector2.ZERO)
 	# three bells carry the times of the moments; they shine once the tune is done
 	for k in MOMENT_BELLS:
@@ -200,29 +193,23 @@ func _draw() -> void:
 		var now := turn == Turn.MOMENTS
 		if now:
 			SoftGlow.paint(self, c, 34.0, Color(0.72, 0.84, 0.95, 0.35))
-			if city.hinting(StoppedClocks.BELLS) and k == moment_order()[at]:
-				SoftGlow.paint(self, Vector2(BELLS[k], -36), 60.0, Color(1.0, 0.85, 0.5, 0.45 + 0.35 * sin(_t * 4.0)))
+		Painted.mid(self, Painted.city("lens"), c, 42.0, Color.WHITE if now else Color(0.7, 0.7, 0.75))
 		draw_circle(c, 15.0, Color(0.08, 0.09, 0.12))
-		var ink := StoppedClocks.BRONZE if now else StoppedClocks.BRONZE.darkened(0.3)
-		draw_circle(c, 15.0, ink, false, 2.0, true)
+		var ink := StoppedClocks.BRONZE.lightened(0.2) if now else StoppedClocks.BRONZE.darkened(0.15)
 		_movement(c, MOMENT_SIGNS[k], ink)
 	# where to stand and hear it again: a listening horn
-	draw_rect(Rect2(-423, -34, 6, 34), Color(0.2, 0.15, 0.12))
-	draw_colored_polygon(PackedVector2Array([Vector2(-428, -38), Vector2(-418, -34), Vector2(-396, -44), Vector2(-404, -66)]), StoppedClocks.BRONZE.darkened(0.2))
+	Painted.stand(self, Painted.city("horn"), Vector2(-418, 2), 84.0)
 
-## the sign of a townsperson's one movement, small, on a bell
+## the sign of the thing a townsperson never finished, small, on a bell
 func _movement(c: Vector2, kind: int, col: Color) -> void:
 	match kind:
-		0:   # a drop of the basin's water
-			draw_circle(c + Vector2(0, 3), 5.0, col)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-4.4, 1.5), c + Vector2(0, -9), c + Vector2(4.4, 1.5)]), col)
-		1:   # an open hand, raised
-			draw_circle(c + Vector2(0, 4), 4.5, col)
-			for f in 4:
-				draw_line(c + Vector2(-3.0 + f * 2.0, 2), c + Vector2(-4.5 + f * 3.0, -7.0 + absf(f - 1.5) * 1.5), col, 1.6)
-			draw_line(c + Vector2(4, 4), c + Vector2(8, 0), col, 1.6)
-		_:   # a winding key
-			draw_arc(c + Vector2(-4, -4), 4.0, 0.0, TAU, 12, col, 1.8)
-			draw_line(c + Vector2(-1, -1), c + Vector2(7, 7), col, 1.8)
-			draw_line(c + Vector2(4, 4), c + Vector2(7, 1), col, 1.6)
-			draw_line(c + Vector2(6, 6), c + Vector2(9, 3), col, 1.6)
+		0:   # a letter
+			draw_rect(Rect2(c + Vector2(-9, -6), Vector2(18, 12)), col, false, 1.8)
+			draw_polyline(PackedVector2Array([c + Vector2(-9, -6), c + Vector2(0, 1), c + Vector2(9, -6)]), col, 1.8)
+		1:   # a hand bell
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-3, -7), c + Vector2(3, -7), c + Vector2(5, 2), c + Vector2(8, 5), c + Vector2(-8, 5), c + Vector2(-5, 2)]), col)
+			draw_circle(c + Vector2(0, 7), 2.2, col)
+			draw_line(c + Vector2(0, -7), c + Vector2(0, -10), col, 2.0)
+		_:   # a door standing open
+			draw_rect(Rect2(c + Vector2(-7, -9), Vector2(14, 18)), col, false, 1.6)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(7, -9), c + Vector2(7, 9), c + Vector2(0, 6), c + Vector2(0, -6)]), col)

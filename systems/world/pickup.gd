@@ -39,7 +39,6 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var y := sin(_t * 2.5) * 3.0
 	SoftGlow.paint(self, Vector2(0, y), 44.0 + sin(_t * 3.0) * 4.0, Color(0.97, 0.74, 0.44, 0.45))
-	var a := _t * 0.8
-	var x := Vector2(cos(a), sin(a) * 0.3) * 7.0
-	var p := Vector2(0, y)
-	draw_colored_polygon(PackedVector2Array([p - x + Vector2(0, -9), p + x + Vector2(0, -9), p + x + Vector2(0, 9), p - x + Vector2(0, 9)]), Color(0.93, 0.89, 0.8))
+	draw_set_transform(Vector2(0, y), 0.0, Vector2(cos(_t * 0.8), 1.0))
+	Painted.mid(self, Painted.city("note"), Vector2.ZERO, 26.0)
+	draw_set_transform(Vector2.ZERO)

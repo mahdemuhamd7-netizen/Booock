@@ -1,0 +1,233 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/last_light/last_light.gd" id="1"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://worlds/books/last_light/light_floor.gd" id="9"]
+[ext_resource type="Script" path="res://systems/world/pickup.gd" id="pg"]
+[ext_resource type="Script" path="res://worlds/books/side/way_door.gd" id="wd"]
+[ext_resource type="Script" path="res://worlds/books/side/beam_mirrors.gd" id="alt"]
+[ext_resource type="Script" path="res://worlds/books/side/all_dark.gd" id="sec"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+
+[node name="LastLight" type="Node2D"]
+script = ExtResource("1")
+book_id = &"wing2_book2"
+ground = Array[Rect2]([Rect2(-60, -4900, 60, 5900), Rect2(2800, -4900, 60, 5900), Rect2(0, 600, 350, 400), Rect2(2450, 600, 350, 400), Rect2(0, -100, 350, 100), Rect2(2450, -100, 90, 100), Rect2(2710, -100, 90, 100), Rect2(0, -800, 90, 100), Rect2(260, -800, 90, 100), Rect2(2450, -800, 350, 100), Rect2(0, -1500, 350, 100), Rect2(2450, -1500, 90, 100), Rect2(2710, -1500, 90, 100), Rect2(326, -2100, 24, 400), Rect2(0, -2200, 90, 100), Rect2(260, -2200, 90, 100), Rect2(2450, -2200, 350, 100), Rect2(2450, -2800, 24, 400), Rect2(0, -2900, 350, 100), Rect2(2450, -2900, 90, 100), Rect2(2710, -2900, 90, 100), Rect2(326, -3500, 24, 400), Rect2(0, -3600, 90, 100), Rect2(260, -3600, 90, 100), Rect2(2450, -4230, 350, 730), Rect2(2450, -4620, 24, 190), Rect2(0, -4720, 2800, 100), Rect2(2940, -4780, 60, 1200), Rect2(4280, -4780, 120, 1200), Rect2(5880, -4780, 60, 1200), Rect2(3000, -4080, 1280, 500), Rect2(4400, -4080, 330, 500), Rect2(5640, -4080, 240, 500), Rect2(2450, 0, 24, 400), Rect2(326, -700, 24, 400), Rect2(2450, -1400, 24, 400)])
+sky_colour = Color(0.02, 0.05, 0.07, 1)
+width = 2800.0
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(200, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+script = ExtResource("6")
+position = Vector2(80, 600)
+
+[node name="LastExit" type="Node2D" parent="."]
+script = ExtResource("6")
+position = Vector2(2752, -4230)
+
+[node name="Floor0" type="Node2D" parent="."]
+script = ExtResource("9")
+position = Vector2(350, 600)
+place = 0
+mirrored = false
+doors = 1
+deep = 400.0
+topic = "flame"
+map = "..............................
+
+#######ssss####ssss####sss####
+
+2 3x0 6x0 11x0 14x0 19x0 22x0 28x0"
+
+[node name="Floor1" type="Node2D" parent="."]
+script = ExtResource("9")
+position = Vector2(350, -100)
+place = 1
+mirrored = true
+doors = 1
+deep = 100.0
+topic = ""
+map = "...####ss..#########sssssss...
+
+######sss#######..##....######
+     +
+2 12x0 14x1 19x0 2x0 17x1 4x1 11x1 9x0 28x0"
+
+[node name="Floor2" type="Node2D" parent="."]
+script = ExtResource("9")
+position = Vector2(350, -800)
+place = 2
+mirrored = false
+doors = 2
+deep = 100.0
+topic = "lying"
+map = "...##ssss########..ss#######ss
+         |    | |         |
+###sss#####..ss###..##########
+               +    |  +
+3 7x0 3x1 22x0 10x0 22x1 16x0 2x0 25x0 28x0"
+
+[node name="Floor3" type="Node2D" parent="."]
+script = ExtResource("9")
+position = Vector2(350, -1500)
+place = 3
+mirrored = true
+topic = "ice"
+map = "...########..ss###ii..........
+         I
+#######..##########sssrr######
+      +   S   I           I
+2 3x1 3x0 12x0 8x1 17x1 25x0 16x0 28x0
+rope 4"
+
+[node name="Floor4" type="Node2D" parent="."]
+script = ExtResource("9")
+position = Vector2(350, -2200)
+place = 4
+mirrored = false
+topic = "dish"
+map = "...###sssss#####sssss###ssss..
+
+######ssss#####ss##...########
+            +
+2 2x0 17x0 13x0 25x0 5x1 28x0
+dish 5x0"
+
+[node name="Floor5" type="Node2D" parent="."]
+script = ExtResource("9")
+position = Vector2(350, -2900)
+place = 5
+mirrored = true
+topic = "statue"
+map = "...##ssss########ssss##...ss##
+
+############ss####ssss########
+    +           G     +   G
+2 11x0 17x0 11x1 14x1 23x0 3x0 28x0
+statue 9"
+
+[node name="Floor6" type="Node2D" parent="."]
+script = ExtResource("9")
+position = Vector2(350, -3600)
+place = 6
+levels = 4
+doors = 2
+topic = "promise"
+map = "...#####..##sss######sss######
+
+...##########ss..sss#####...##
+     +
+...##############ssss......###
+      +  + |
+#########sss##########sss..sss
+    +        |  +
+3 14x0 20x0 17x0 4x1 9x2 21x2 16x1 25x3 28x3
+clue 3x0 10x1 3x2 20x3"
+
+[node name="WallPage" type="Area2D" parent="."]
+script = ExtResource("pg")
+position = Vector2(2415, -1050)
+key = "light_wall_page"
+
+[node name="TowerPage" type="Area2D" parent="."]
+script = ExtResource("pg")
+position = Vector2(595, -4270)
+key = "light_tower_page"
+
+[node name="Aside" type="Node2D" parent="."]
+position = Vector2(3000, -4080)
+script = ExtResource("alt")
+key = "beam_mirrors"
+title = "مرايا الشعاع"
+wall = Color(0.1, 0.17, 0.2, 1)
+
+[node name="SecretRoom" type="Node2D" parent="."]
+position = Vector2(4400, -4080)
+script = ExtResource("sec")
+key = "all_dark"
+title = "أطفئ كل شيء"
+length = 1480.0
+pages = 2
+wall = Color(0.1, 0.17, 0.2, 1)
+
+[node name="AsideDoor" type="Node2D" parent="."]
+position = Vector2(2755, -2900)
+script = ExtResource("wd")
+to = Vector2(3060, -4082)
+view = Vector2(3000, 4280)
+
+[node name="AsideBack" type="Node2D" parent="."]
+position = Vector2(3060, -4080)
+script = ExtResource("wd")
+to = Vector2(2755, -2902)
+view = Vector2(0, 2800)
+
+[node name="AsideOut" type="Node2D" parent="."]
+position = Vector2(4210, -4080)
+script = ExtResource("wd")
+to = Vector2(45, -2902)
+view = Vector2(0, 2800)
+needs = "beam_mirrors"
+
+[node name="AsideIn" type="Node2D" parent="."]
+position = Vector2(45, -2900)
+script = ExtResource("wd")
+to = Vector2(4210, -4082)
+view = Vector2(3000, 4280)
+needs = "beam_mirrors"
+
+[node name="SealedDoor" type="Node2D" parent="."]
+position = Vector2(290, -2900)
+script = ExtResource("wd")
+to = Vector2(4445, -4082)
+view = Vector2(4400, 5880)
+items = PackedStringArray("light_wall_page", "light_tower_page")
+
+[node name="SealedBack" type="Node2D" parent="."]
+position = Vector2(4445, -4080)
+script = ExtResource("wd")
+to = Vector2(290, -2902)
+view = Vector2(0, 2800)
+
+[node name="ShortIn" type="Node2D" parent="."]
+position = Vector2(190, 600)
+script = ExtResource("wd")
+to = Vector2(225, -2202)
+view = Vector2(0, 2800)
+needs = "ice"
+says = "الطريق المختصر"
+
+[node name="ShortOut" type="Node2D" parent="."]
+position = Vector2(225, -2200)
+script = ExtResource("wd")
+to = Vector2(190, 598)
+view = Vector2(0, 2800)
+needs = "ice"
+says = "الطريق المختصر"
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(200, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = -4720
+limit_bottom = 1000
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")

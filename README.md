@@ -1,16 +1,12 @@
 # المكتبة المنسية — THE FORGOTTEN LIBRARY
 
-لعبة استكشاف ثنائية الأبعاد للأندرويد، بمحرك Godot 4.5.
-
-## المرحلة الأولى (هسه)
-- الرحّال يمشي ويقفز بأزرار لمس.
-- غرفة وحدة: قلب المكتبة ويا الفهرس الحجري.
-- حوار ويا حارس الفهرس من الفصل الأول من القصة.
-- رسوم مؤقتة مرسومة بالكود، تتبدل بالرسم الحقيقي بعد ما تضبط الحركة.
+لعبة استكشاف ثنائية الأبعاد للأندرويد والويندوز، بمحرك Godot 4.5. 18 كتاب، كل واحد عالم.
 
 ## التشغيل والفحص
-- الفحوصات: `godot --headless --path . -s tests/run_tests.gd`
-- فيديو تلقائي: `godot --path . --write-movie out.avi -- --demo`
-- نسخة الأندرويد تنبني تلقائياً بكل دفعة، وتنزل على إصدار `demo`.
+- كل الفحوص: `python3 tests/run_all.py` (أو كتاب واحد: `python3 tests/run_all.py book2`).
+- فحص واحد: `godot --headless --fixed-fps 60 --path . -s tests/test_journey.gd` (وباقي الفحوص بمجلد `tests/`).
+- كل دفعة تبني الـ`.apk` والـ`.exe` وتلعبهم على محاكي أندرويد وعلى ويندوز. ما تنشر شي على GitHub.
+- **شنو مبني وشنو مفحوص وشنو باقي: `PROJECT_STATUS.md`** (المرجع الوحيد للحالة).
+- شنو يمنع النشر: `docs/RELEASE_CHECKLIST.md`. وين كل شي بالمشروع: `STRUCTURE.md`.
 
-الخط: Amiri، برخصة SIL OFL (`fonts/OFL.txt`).
+الخطوط الأربعة (Amiri وEB Garamond وReem Kufi وAref Ruqaa) برخصة SIL OFL، ونصوصها بـ`resources/fonts/`. مصدر كل خط وصوت وصورة ورخصته: `ASSET_LICENSE_AUDIT.md`.

@@ -7,4 +7,6 @@ script = ExtResource("1_24t3i")
 id = &"wing6_book2"
 title = "الصفحة البيضاء"
 wing_id = 6
+world_scene = "res://worlds/books/white_page/white_page.tscn"
+description = "بياض محا العوالم. اربط آثارها بخيوط الحبر، فتعود."
 cover_colour = Color(0.396, 0.3915, 0.378, 1)

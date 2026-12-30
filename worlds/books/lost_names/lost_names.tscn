@@ -1,0 +1,266 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/way_between.gd" id="wb"]
+[ext_resource type="Script" path="res://worlds/books/lost_names/lost_names.gd" id="1"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://worlds/books/lost_names/names_hall.gd" id="9"]
+[ext_resource type="Script" path="res://worlds/books/lost_names/names_page.gd" id="10"]
+[ext_resource type="Script" path="res://systems/world/pickup.gd" id="pg"]
+[ext_resource type="Script" path="res://worlds/books/side/way_door.gd" id="wd"]
+[ext_resource type="Script" path="res://worlds/books/side/calling.gd" id="alt"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+
+[node name="LostNames" type="Node2D"]
+script = ExtResource("1")
+book_id = &"wing3_book1"
+ground = Array[Rect2]([Rect2(-60, -440, 60, 1920), Rect2(14520, -440, 60, 1920), Rect2(0, 600, 2180, 880), Rect2(2180, 840, 3720, 640), Rect2(5900, 1080, 4140, 400), Rect2(10040, 840, 2020, 640), Rect2(12060, 600, 2460, 880), Rect2(14600, -400, 60, 1880), Rect2(14660, 600, 1280, 880), Rect2(15940, -400, 140, 1880), Rect2(16080, 600, 1760, 880), Rect2(17840, -400, 60, 1880)])
+sky_colour = Color(0.24, 0.15, 0.2, 1)
+width = 14520.0
+landmark = "stone3"
+landmark_tint = Color(0.42, 0.3, 0.36, 1)
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(200, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+position = Vector2(80, 600)
+script = ExtResource("6")
+
+[node name="LastExit" type="Node2D" parent="."]
+position = Vector2(14450, 600)
+script = ExtResource("6")
+
+[node name="NamesPage" type="Node2D" parent="."]
+position = Vector2(14120, 600)
+script = ExtResource("10")
+
+[node name="Hall0" type="Node2D" parent="."]
+position = Vector2(540, 600)
+script = ExtResource("9")
+key = "small_shelf"
+title = "رف صغير"
+length = 1640.0
+topic = "names"
+map = "grid 4 1 4
+names 3 2 1 0
+things 4 5 0 1?
+record n2!t0 n3.n1 n1~n2 n2~n3"
+
+[node name="Hall1" type="Node2D" parent="."]
+position = Vector2(2560, 840)
+script = ExtResource("9")
+key = "voices"
+title = "لكل اسم صوت"
+length = 1640.0
+topic = "names_voice"
+map = "grid 5 1 5
+names 4 3 2 0 1
+things 2 6? 5 1? 3
+voices 0 1 2 4 3
+record n4~t6 n2.n1 n0~n1 n0!t5 n2!v0 n0~n2"
+
+[node name="Hall2" type="Node2D" parent="."]
+position = Vector2(4260, 840)
+script = ExtResource("9")
+key = "rows"
+title = "فوق وتحت"
+length = 1640.0
+topic = "names_rows"
+map = "grid 3 2 6
+names 1 2 3 4 5 0
+things 6 0 4? 5 2? 3
+record n2~n3 n5.n0 n5.n3 n4~t2 t6.n5 n0!t4"
+ledge = true
+
+[node name="Hall3" type="Node2D" parent="."]
+position = Vector2(6380, 1080)
+script = ExtResource("9")
+key = "two_records"
+title = "سجلان"
+length = 1640.0
+topic = "names_two"
+map = "grid 3 2 6
+names 4 3 1 2 0 5
+things 1 6 5 7 4 3?
+voices 5 2 3 4 0 1
+record n5.n1 t4.n2 n4^n3 n2^n0
+record n1!v1 n2.n1 n4>n3 n0>t3"
+
+[node name="Hall4" type="Node2D" parent="."]
+position = Vector2(8080, 1080)
+script = ExtResource("9")
+key = "empty_shelf"
+title = "الرف الفارغ"
+length = 1640.0
+topic = "names_empty"
+map = "grid 4 2 7
+names 0 1 3 5 2 . 6 4
+things 3 4 2 6 0 5 7? 1?
+voices 3 6 0 2 7 1 5 4
+record v1.n6 n4=t1 t1^n5 n1>n3 n1!t5 n2^n0"
+
+[node name="Hall5" type="Node2D" parent="."]
+position = Vector2(10100, 840)
+script = ExtResource("9")
+key = "white"
+title = "البياض"
+length = 1640.0
+topic = "names_white"
+map = "grid 4 2 8
+names 0 1 3 5 6 2 4 7
+things 4 5? 6? 7? 2 0 1 3
+voices 3 6 4 1 2 7 5 0
+record n6.v7 n2>n4 t6>n5 n0.t5 t5.t7 n4~n7 n5=t7 n1.t6 n0!v2"
+whitens = true
+
+[node name="Hall6" type="Node2D" parent="."]
+position = Vector2(12120, 600)
+script = ExtResource("9")
+key = "ending"
+title = "كل الأسماء"
+length = 1640.0
+topic = ""
+map = "grid 4 2 8
+names 7 3 6 2 5 1 0 4
+things 5? 3 1 0 6? 4 2 7
+voices 6 0 3 1 2 4 7 5
+record n2^n6 n7^n5 v3.n0 n1~n3 v6.n7 n5>n0
+record n5^t5 n0.t0 n1~n5 n7.n1 n3~n6 n6>n2"
+ledge = true
+
+[node name="SecretRoom" type="Node2D" parent="."]
+position = Vector2(16080, 600)
+script = ExtResource("9")
+key = "nameless"
+title = "بلا اسم"
+length = 1760.0
+pages = 2
+wall = Color(0.2, 0.15, 0.16, 1)
+topic = "nameless"
+map = "grid 4 2 8
+names 3 2 1 6 5 4 7 0
+things 0? 2 5? 6 3? 7 1? 4
+voices 7 2 4 5 6 0 1 3
+record n4~t1 t2.n1 n5.v3 n1.n0 n0!v5 t0.n1 n4~t3 n3>n2 n7^t5"
+himself = 7
+
+[node name="Aside" type="Node2D" parent="."]
+position = Vector2(14660, 600)
+script = ExtResource("alt")
+key = "calling"
+title = "النداء"
+wall = Color(0.2, 0.15, 0.16, 1)
+
+[node name="RowsPage" type="Area2D" parent="."]
+position = Vector2(4662, 546)
+script = ExtResource("pg")
+key = "names_rows_page"
+
+[node name="LastPage" type="Area2D" parent="."]
+position = Vector2(12646, 306)
+script = ExtResource("pg")
+key = "names_last_page"
+
+[node name="AsideDoor" type="Node2D" parent="."]
+position = Vector2(10050, 840)
+script = ExtResource("wd")
+to = Vector2(14720, 598)
+view = Vector2(14660, 15940)
+
+[node name="AsideBack" type="Node2D" parent="."]
+position = Vector2(14720, 600)
+script = ExtResource("wd")
+to = Vector2(10050, 838)
+view = Vector2(0, 14520)
+
+[node name="AsideOut" type="Node2D" parent="."]
+position = Vector2(15870, 600)
+script = ExtResource("wd")
+to = Vector2(12070, 598)
+view = Vector2(0, 14520)
+needs = "calling"
+
+[node name="AsideIn" type="Node2D" parent="."]
+position = Vector2(12070, 600)
+script = ExtResource("wd")
+to = Vector2(15870, 598)
+view = Vector2(14660, 15940)
+needs = "calling"
+
+[node name="SealedDoor" type="Node2D" parent="."]
+position = Vector2(330, 600)
+script = ExtResource("wd")
+to = Vector2(16130, 598)
+view = Vector2(16080, 17840)
+items = PackedStringArray("names_rows_page", "names_last_page")
+
+[node name="SealedBack" type="Node2D" parent="."]
+position = Vector2(16130, 600)
+script = ExtResource("wd")
+to = Vector2(330, 598)
+view = Vector2(0, 14520)
+
+[node name="Way0" type="Node2D" parent="."]
+position = Vector2(2180, 600)
+script = ExtResource("wb")
+rise = 240.0
+kind = 0
+
+[node name="Way1" type="Node2D" parent="."]
+position = Vector2(5900, 840)
+script = ExtResource("wb")
+rise = 240.0
+kind = 0
+
+[node name="Way2" type="Node2D" parent="."]
+position = Vector2(9720, 1080)
+script = ExtResource("wb")
+rise = -240.0
+kind = 0
+
+[node name="Way3" type="Node2D" parent="."]
+position = Vector2(11740, 840)
+script = ExtResource("wb")
+rise = -240.0
+kind = 0
+
+[node name="ShortIn" type="Node2D" parent="."]
+position = Vector2(430, 600)
+script = ExtResource("wd")
+to = Vector2(6260, 1078)
+view = Vector2(0, 14520)
+needs = "rows"
+says = "الطريق المختصر"
+
+[node name="ShortOut" type="Node2D" parent="."]
+position = Vector2(6260, 1080)
+script = ExtResource("wd")
+to = Vector2(430, 598)
+view = Vector2(0, 14520)
+needs = "rows"
+says = "الطريق المختصر"
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(200, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = -340
+limit_bottom = 1480
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")

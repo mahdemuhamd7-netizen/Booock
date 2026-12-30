@@ -7,14 +7,22 @@ extends Node2D
 ## - the trace of his own steps: walking out from the soft dust, his footprints keep; touched, they send his
 ##   own trace from yesterday to walk that way again and stay where he stopped.
 ## - rewind: the crate that slid off the heavy plate and fell into the pit can be sent back along its way.
-## The light plate takes a person, or his trace; the heavy one only the crate that stood on it yesterday.
+## A low shutter stands in the crate's way home, and sinks only while a third plate, before the pit, is held.
+## So his trace has two errands in one walk: stand there while the crate goes by, then go back and hold the
+## gate's plate. It stands wherever he stood, for as long as he stood; the last place he stood is where it
+## stays. Two walks will not do it: each walk sent back begins yesterday anew, and the crate falls again.
+## The gate wants yesterday's weight on both its plates: his trace on the light one, on the heavy one the crate that
+## stood there. The plate of the shutter takes a person too. (Were he enough for the gate, he could hold it himself,
+## stop time and run through while it hangs open, and his trace would have nothing to do.)
 
 signal solved
 
 const KEY := "market"
-const PLACE := 3
 const PATCH := Rect2(90, -30, 160, 40)        # the soft dust where footprints keep (local)
 const PLATE_A := Vector2(365, 0)              # the light plate, and its half width
+const PLATE_C := Vector2(455, 0)              # the light plate that sinks the shutter
+const SHUTTER_X := 950.0
+const SHUTTER := Vector2(16, 70)
 const PLATE_B := Vector2(1000, 0)             # the heavy plate
 const PLATE_W := 36.0
 const PIT_X := Vector2(520, 900)              # the pit, from its near edge to its far one
@@ -27,7 +35,7 @@ const INK_LIFE := 0.5                         # seconds a stroke holds while tim
 const INK_STROKES := 3                        # strokes the brush holds before it needs the ground
 const INK_SIZE := Vector2(90, 12)
 const STAND_STILL := 0.8                      # standing this long ends the walk his footprints keep
-const ECHO_MAX := 12.0
+const ECHO_MAX := 25.0
 const REWIND_TIME := 1.3
 const TRACE := Yesterday.TRACE
 const DUSK := Yesterday.DUSK
@@ -43,6 +51,7 @@ var strokes: Array = []          # [body, rect (local), life]
 var ink_left := INK_STROKES
 var _was_hitting := false
 # the walk his footprints keep, and his trace walking it again
+var _take_len := 0               # how much of it: up to the last place he stood
 var take: Array = []             # [pos, animation, frame, flip] per physics frame, local
 var prints: PackedVector2Array = PackedVector2Array()
 var _rec: Array = []
@@ -63,7 +72,11 @@ var _crate_path := PackedVector2Array()
 # the gate
 var lift := 0.0
 var _gate: CollisionShape2D
-var _press_b := 0.0              # how far the heavy plate gives under him (it does not go down for a person)
+var bars := 0.0                  # the shutter, 1 sunk
+var _sliding := false            # the crate, turned back, sliding into the pit again
+var _shutter: CollisionShape2D
+var _press_a := 0.0              # how far the gate's plates give under him (they do not go down for a person)
+var _press_b := 0.0
 var _t := 0.0
 
 func _ready() -> void:
@@ -112,14 +125,22 @@ func _ready() -> void:
 	_gate.shape = s
 	_gate.position = Vector2(GATE_X, -100)
 	gate_body.add_child(_gate)
+	_shutter = CollisionShape2D.new()
+	var gs := RectangleShape2D.new()
+	gs.size = SHUTTER
+	_shutter.shape = gs
+	_shutter.position = Vector2(SHUTTER_X, -SHUTTER.y * 0.5)
+	gate_body.add_child(_shutter)
 	# how to play, where each is first needed
-	for n in [["echo", Vector2(46, 0)], ["ink", Vector2(470, 0)], ["rewind", Vector2(1080, 0)]]:
+	for n in [["echo", Vector2(46, 0)], ["ink", Vector2(285, 0)], ["rewind", Vector2(1080, 0)]]:
 		var g := GuideNote.new()
 		g.topic = n[0]
 		g.position = n[1]
 		add_child(g)
 	if is_solved():
 		lift = 1.0
+		bars = 1.0
+		_shutter.disabled = true
 		crate_u = 1.0
 		_gate.disabled = true
 	_place_crate()
@@ -140,9 +161,9 @@ func crate_at() -> Vector2:
 func _place_crate() -> void:
 	_crate_body.position = crate_at()
 	# it passes through him while it goes back: yesterday it was not in his way
-	(_crate_body.get_child(0) as CollisionShape2D).set_deferred("disabled", _rewinding)
+	(_crate_body.get_child(0) as CollisionShape2D).set_deferred("disabled", _rewinding or _sliding)
 	_crate_touch.position = crate_at()
-	_crate_touch.enabled = crate_u <= 0.0 and not _rewinding
+	_crate_touch.enabled = crate_u <= 0.0 and not _rewinding and not _sliding
 
 func _rewind() -> void:
 	_rewinding = true
@@ -152,12 +173,29 @@ func _rewind() -> void:
 	if fx:
 		fx.ring(global_position + crate_at() + Vector2(0, -26), 70.0, TRACE)
 
+## it slides off toward the pit and falls in, as it did yesterday
+func _drop() -> void:
+	_rewinding = false
+	_sliding = crate_u > 0.0
+	Sound.play(&"skid", global_position + crate_at(), 0.05, -8.0)
+	_place_crate()
+
 func plate_a_pressed() -> bool:
+	return _trace_on(PLATE_A)
+
+func plate_c_pressed() -> bool:
+	return _held(PLATE_C)
+
+## a light plate, held by him or by his trace
+func _held(p: Vector2) -> bool:
 	var w := world.wanderer
 	var l := w.global_position - global_position
-	if absf(l.x - PLATE_A.x) < PLATE_W and absf(l.y) < 6.0 and w.is_on_floor():
+	if absf(l.x - p.x) < PLATE_W and absf(l.y) < 6.0 and w.is_on_floor():
 		return true
-	return echo_t >= 0.0 and absf(echo_at().x - PLATE_A.x) < PLATE_W and absf(echo_at().y) < 6.0
+	return _trace_on(p)
+
+func _trace_on(p: Vector2) -> bool:
+	return echo_t >= 0.0 and absf(echo_at().x - p.x) < PLATE_W and absf(echo_at().y) < 6.0
 
 ## only the crate is heavy enough for this one
 func plate_b_pressed() -> bool:
@@ -200,23 +238,34 @@ func _physics_process(delta: float) -> void:
 	# the crate going back up the way it fell, and along the floor onto its plate
 	if _rewinding and runs:
 		crate_u = minf(crate_u + delta / REWIND_TIME, 1.0)
-		if crate_u >= 1.0:
+		if bars < 0.6 and crate_at().x > SHUTTER_X - 36.0 and crate_at().x < SHUTTER_X:
+			_drop()        # the shutter stands in its way
+		elif crate_u >= 1.0:
 			_rewinding = false
 			Sound.play(&"gate", global_position + PLATE_B, 0.05, -4.0)
 			var fx := get_tree().get_first_node_in_group("fx") as Fx
 			if fx:
 				fx.motes(global_position + PLATE_B + Vector2(0, -20), 16, DUSK, 40.0)
 		_place_crate()
+	elif _sliding and runs:
+		crate_u = maxf(crate_u - delta / REWIND_TIME * 1.5, 0.0)
+		_sliding = crate_u > 0.0
+		_place_crate()
 	var on_b := absf(l.x - PLATE_B.x) < PLATE_W and absf(l.y) < 6.0 and w.is_on_floor()
 	_press_b = move_toward(_press_b, 1.0 if plate_b_pressed() else (0.35 if on_b else 0.0), delta * 4.0)
+	var on_a := absf(l.x - PLATE_A.x) < PLATE_W and absf(l.y) < 6.0 and w.is_on_floor()
+	_press_a = move_toward(_press_a, 1.0 if plate_a_pressed() else (0.35 if on_a else 0.0), delta * 4.0)
 	# the gate rises while both plates are down, and stays risen once he is through
 	var open := is_solved() or (plate_a_pressed() and plate_b_pressed())
 	if runs:
 		lift = move_toward(lift, 1.0 if open else 0.0, delta * 1.4)
 	_gate.disabled = lift > 0.6
-	if not is_solved() and l.x > GATE_X + 30.0:
+	if runs:
+		bars = move_toward(bars, 1.0 if is_solved() or plate_c_pressed() else 0.0, delta * 3.0)
+	_shutter.disabled = bars > 0.6
+	if not is_solved() and l.x > GATE_X + 30.0 and l.x < 1200.0:
 		ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-		Sound.play(&"reveal", global_position + Vector2(GATE_X, -80))
+		Sound.play(&"solve", global_position + Vector2(GATE_X, -80))
 		solved.emit()
 	if OnScreen.near(self, 900.0, Vector2(600, -150)):
 		queue_redraw()
@@ -266,11 +315,15 @@ func _clear_ink() -> void:
 	strokes.clear()
 	ink_left = INK_STROKES
 
-## Walking out from the soft dust, his footprints keep until he stands still a moment: that walk is what a
-## touch of the dust sends back.
+## Walking out from the soft dust, his footprints keep until he comes back to it: the walk, up to the last
+## place he stood, is what a touch of the dust sends back. Coming back to the dust calls the trace home, and
+## while it is out no new walk is kept, so waiting for it does not spoil the one that sent it.
 func _keep_steps(w: Wanderer, l: Vector2, delta: float) -> void:
 	var here := _in_patch(l)
-	if _was_in_patch and not here and w.is_on_floor() and not _recording:
+	if here and not _was_in_patch:
+		echo_t = -1.0
+		_ghost.visible = false
+	if _was_in_patch and not here and w.is_on_floor() and not _recording and echo_t < 0.0:
 		_recording = true
 		_rec = []
 		_rec_still = 0.0
@@ -283,19 +336,23 @@ func _keep_steps(w: Wanderer, l: Vector2, delta: float) -> void:
 	_rec_far = maxf(_rec_far, absf(l.x - _rec[0][0].x))
 	var still := w.is_on_floor() and absf(w.velocity.x) < 5.0
 	_rec_still = _rec_still + delta if still else 0.0
-	var fell := l.y > 50.0
-	if (_rec_still >= STAND_STILL and _rec_far > 60.0) or _rec.size() > ECHO_MAX * Engine.physics_ticks_per_second or here or fell:
+	if l.y > 50.0 or here or _rec.size() > ECHO_MAX * Engine.physics_ticks_per_second:
 		_recording = false
-		if _rec_far > 60.0 and not fell and not here:
-			take = _rec
-			prints = PackedVector2Array()
-			var last := Vector2.INF
-			for s in take:
-				var p: Vector2 = s[0]
-				if absf(p.y) < 3.0 and (last == Vector2.INF or absf(p.x - last.x) > 26.0):
-					prints.append(p)
-					last = p
-			_patch.enabled = true
+		return
+	if _rec_still < STAND_STILL or _rec_far < 60.0:
+		return
+	var fresh := not is_same(take, _rec) or _rec_still - delta < STAND_STILL
+	take = _rec
+	_take_len = _rec.size()
+	if fresh:          # he has just come to a stand: lay the prints up to here
+		prints = PackedVector2Array()
+		var last := Vector2.INF
+		for s in take:
+			var p: Vector2 = s[0]
+			if absf(p.y) < 3.0 and (last == Vector2.INF or absf(p.x - last.x) > 26.0):
+				prints.append(p)
+				last = p
+		_patch.enabled = true
 
 func _send_echo() -> void:
 	if take.is_empty():
@@ -306,21 +363,15 @@ func _send_echo() -> void:
 	_ghost.scale = frames.scale
 	_ghost.offset = frames.offset
 	_ghost.visible = true
-	echo_take = take
+	echo_take = take.slice(0, _take_len)
 	echo_t = 0.0
+	if crate_u > 0.0:
+		_drop()        # yesterday begins again
 	_ghost.modulate.a = 0.0
 	Sound.play(&"reveal", global_position + PATCH.get_center(), 0.05, -4.0)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.motes(global_position + take[0][0] + Vector2(0, -40), 16, TRACE, 30.0)
-
-## where the help points: the dust first, then the pit, then the crate
-func hint_spot() -> Vector2:
-	if not plate_a_pressed():
-		return global_position + PATCH.get_center()
-	if crate_u < 1.0 and world.wanderer.global_position.x - global_position.x < PIT_X.y:
-		return global_position + Vector2((PIT_X.x + PIT_X.y) * 0.5, -40)
-	return global_position + CRATE_REST
 
 func _draw() -> void:
 	# stalls standing back from the street, under striped awnings
@@ -333,7 +384,7 @@ func _draw() -> void:
 		dust.append(Vector2(lerpf(PATCH.position.x, PATCH.end.x, u), -2.0 - sin(u * PI) * 5.0))
 	dust.append(Vector2(PATCH.end.x, 2))
 	dust.append(Vector2(PATCH.position.x, 2))
-	draw_colored_polygon(dust, Color(0.78, 0.66, 0.5, 0.55))
+	Painted.cut(self, dust, Color(0.78, 0.66, 0.5, 0.55))
 	if _patch.enabled:
 		SoftGlow.paint(self, PATCH.get_center() + Vector2(0, -6), 70.0, Color(TRACE, 0.12 + 0.06 * sin(_t * 2.2) + (0.15 if _patch.highlighted else 0.0)))
 	# his footprints, kept in the dust of the street
@@ -345,17 +396,32 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, 5.5, Color(TRACE, lit * 0.8))
 		draw_set_transform(Vector2.ZERO)
 	# the pit: a dark drop under a worn wooden rim
-	draw_rect(Rect2(PIT_X.x, 0, PIT_X.y - PIT_X.x, PIT_DEPTH), Color(0.06, 0.045, 0.04))
+	Painted.slab(self, Rect2(PIT_X.x, 0, PIT_X.y - PIT_X.x, PIT_DEPTH), Color(0.06, 0.045, 0.04))
 	for k in 6:
-		draw_rect(Rect2(PIT_X.x, k * 10.0, PIT_X.y - PIT_X.x, 10), Color(0, 0, 0, 0.12))
+		Painted.slab(self, Rect2(PIT_X.x, k * 10.0, PIT_X.y - PIT_X.x, 10), Color(0, 0, 0, 0.12))
 	for x in [PIT_X.x, PIT_X.y]:
-		draw_rect(Rect2(x - 4, -2, 8, PIT_DEPTH + 2), WOOD.darkened(0.35))
+		Painted.beam(self, Rect2(x - 4, -2, 8, PIT_DEPTH + 2), WOOD.darkened(0.35))
 	# the two plates: the light one, and the heavy one with the trace of the crate that stood on it
-	_plate(PLATE_A, 1.0 if plate_a_pressed() else 0.0, false)
+	_plate(PLATE_A, _press_a, false)
+	for s: float in [-9.0, 9.0]:          # two feet of dust over it: it waits for a trace
+		draw_set_transform(PLATE_A + Vector2(s, -13.0 - s * 0.15 - 2.0 * sin(_t * 1.8)), 0.0, Vector2(1.0, 0.45))
+		draw_circle(Vector2.ZERO, 6.5, Color(TRACE, 0.75))
+	draw_set_transform(Vector2.ZERO)
+	_plate(PLATE_C, 1.0 if plate_c_pressed() else 0.0, false)
+	# the shutter in the crate's way, sunk while its plate is held, and the chain between the two
+	var up := SHUTTER.y * (1.0 - bars)
+	if up > 1.0:
+		Painted.slab(self, Rect2(SHUTTER_X - SHUTTER.x * 0.5, -up, SHUTTER.x, up), Color(0.3, 0.27, 0.28))
+		Painted.slab(self, Rect2(SHUTTER_X - SHUTTER.x * 0.5 - 3, -up, SHUTTER.x + 6, 5), BRASS.darkened(0.2))
+		for y in range(14, int(up), 14):
+			draw_line(Vector2(SHUTTER_X - 7, -up + y), Vector2(SHUTTER_X + 7, -up + y), Color(0.16, 0.14, 0.15), 2.0)
+	draw_line(Vector2(SHUTTER_X, -250), Vector2(SHUTTER_X, -up), Color(BRASS.darkened(0.4), 0.5), 1.5)
+	draw_line(PLATE_C, Vector2(PLATE_C.x, -250), Color(BRASS.darkened(0.4), 0.5), 1.5)
+	draw_line(Vector2(PLATE_C.x, -250), Vector2(SHUTTER_X, -250), Color(BRASS.darkened(0.4), 0.5), 1.5)
 	_plate(PLATE_B, _press_b, true)
 	if crate_u < 1.0:
 		var ghost := Rect2(PLATE_B + Vector2(-CRATE.x * 0.5, -CRATE.y), CRATE)
-		draw_rect(ghost, Color(TRACE, 0.16))
+		Painted.slab(self, ghost, Color(TRACE, 0.16))
 		draw_rect(ghost, Color(TRACE, 0.4), false, 1.5)
 		# the scrape it left sliding off toward the pit
 		for k in 8:
@@ -381,25 +447,17 @@ func _draw() -> void:
 		for i in 9:
 			var u := 1.0 - i / 8.0
 			pts.append(Vector2(lerpf(r.position.x, r.end.x, u), r.end.y + 2.0 - sin(u * PI) * 3.0 * u))
-		draw_colored_polygon(pts, Color(INK, 0.35 + 0.6 * wet))
+		Painted.cut(self, pts, Color(INK, 0.35 + 0.6 * wet))
 		draw_polyline(pts.slice(0, 9), Color(Ink.GOLD, 0.3 + 0.6 * wet), 2.2, true)
 		SoftGlow.paint(self, r.get_center(), 50.0, Color(Ink.GOLD, 0.12 * wet))
 		# split bristles at the tail of the stroke
 		for k in 3:
 			var y := r.position.y + 3.0 + k * 3.0
 			draw_line(Vector2(r.position.x - 10.0 - k * 3.0, y), Vector2(r.position.x + 6.0, y), Color(INK, 0.3 + 0.4 * wet), 1.4)
-	# help, once he has been here long: the way the trace walks, where ink can hold, and the crate
-	if world.hinting(PLACE):
-		for k in 8:
-			draw_circle(Vector2(lerpf(PATCH.end.x, PLATE_A.x, k / 7.0), -10.0), 2.4, Color(DUSK, 0.75))
-		for k in 3:
-			var x := PIT_X.x + 120.0 + k * 120.0
-			draw_line(Vector2(x - 30, -6), Vector2(x + 30, -6), Color(DUSK, 0.6), 2.0)
-		draw_arc(CRATE_REST + Vector2(0, -26), 40.0, 0.0, TAU, 20, Color(DUSK, 0.7), 2.0, true)
 	# the gate, which rises while both plates are down
 	var h := 200.0 * (1.0 - lift)
 	if h > 1.0:
-		draw_rect(Rect2(GATE_X - 20, -200, 40, h), Color(0.26, 0.2, 0.15))
+		Painted.slab(self, Rect2(GATE_X - 20, -200, 40, h), Color(0.26, 0.2, 0.15))
 		for k in 4:
 			draw_line(Vector2(GATE_X - 14 + k * 9, -200), Vector2(GATE_X - 14 + k * 9, -200 + h), Color(0.18, 0.13, 0.1), 2.0)
 	# the chains from each plate up to the gate's beam, so the two read as one lock
@@ -409,8 +467,8 @@ func _draw() -> void:
 
 func _plate(at: Vector2, down: float, heavy: bool) -> void:
 	var y := -5.0 + down * 4.0
-	draw_rect(Rect2(at.x - PLATE_W - 4, -2, PLATE_W * 2 + 8, 4), STONE.darkened(0.4))
-	draw_rect(Rect2(at.x - PLATE_W, y, PLATE_W * 2, 4.0 - down * 2.0 + 3.0), STONE.lightened(0.1 if heavy else 0.2))
+	Painted.slab(self, Rect2(at.x - PLATE_W - 4, -2, PLATE_W * 2 + 8, 4), STONE.darkened(0.4))
+	Painted.slab(self, Rect2(at.x - PLATE_W, y, PLATE_W * 2, 4.0 - down * 2.0 + 3.0), STONE.lightened(0.1 if heavy else 0.2))
 	draw_line(Vector2(at.x - PLATE_W, y), Vector2(at.x + PLATE_W, y), BRASS, 2.5)
 	SoftGlow.paint(self, at + Vector2(0, -6), 46.0, Color(DUSK, 0.1 + 0.3 * float(down >= 1.0)))
 	if heavy:
@@ -420,7 +478,7 @@ func _plate(at: Vector2, down: float, heavy: bool) -> void:
 
 func _crate(at: Vector2) -> void:
 	var r := Rect2(at + Vector2(-CRATE.x * 0.5, -CRATE.y), CRATE)
-	draw_rect(r, WOOD)
+	Painted.beam(self, r, WOOD)
 	for k in 3:
 		draw_line(Vector2(r.position.x, r.position.y + 14 + k * 14), Vector2(r.end.x, r.position.y + 14 + k * 14), WOOD.darkened(0.3), 1.5)
 	draw_line(r.position, r.end, WOOD.darkened(0.25), 3.0)
@@ -429,14 +487,14 @@ func _crate(at: Vector2) -> void:
 		draw_circle(c, 2.0, Color(0.6, 0.55, 0.5))
 
 func _stall(x: float) -> void:
-	draw_rect(Rect2(x - 70, -70, 52, 70), Color(0.2, 0.14, 0.1))
-	draw_rect(Rect2(x - 74, -74, 60, 6), Color(0.3, 0.21, 0.15))
+	Painted.slab(self, Rect2(x - 70, -70, 52, 70), Color(0.2, 0.14, 0.1))
+	Painted.slab(self, Rect2(x - 74, -74, 60, 6), Color(0.3, 0.21, 0.15))
 	for f in 3:
 		draw_circle(Vector2(x - 58 + f * 9, -80), 4.5, [Color(0.75, 0.45, 0.2), Color(0.55, 0.6, 0.3), Color(0.7, 0.3, 0.25)][f])
 	for px in [x - 72.0, x + 68.0]:
-		draw_rect(Rect2(px, -230, 4, 160), Color(0.18, 0.13, 0.1))
+		Painted.slab(self, Rect2(px, -230, 4, 160), Color(0.18, 0.13, 0.1))
 	for k in 7:
 		var sx := x - 80.0 + k * 23.0
 		var col := Color(0.62, 0.3, 0.24) if k % 2 == 0 else Color(0.85, 0.75, 0.6)
 		var fl := sin(_t * 2.4 + k * 0.8 + x) * 2.0
-		draw_colored_polygon(PackedVector2Array([Vector2(sx, -236), Vector2(sx + 23, -236), Vector2(sx + 23, -206 + fl), Vector2(sx + 11.5, -198 + fl * 1.4), Vector2(sx, -206 + fl)]), col.darkened(0.25))
+		Painted.cut(self, PackedVector2Array([Vector2(sx, -236), Vector2(sx + 23, -236), Vector2(sx + 23, -206 + fl), Vector2(sx + 11.5, -198 + fl * 1.4), Vector2(sx, -206 + fl)]), col.darkened(0.25))

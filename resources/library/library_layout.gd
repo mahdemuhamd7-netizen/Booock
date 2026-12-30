@@ -91,7 +91,7 @@ const HIDDEN := {
 ## wings open one after another; the Deleted wing waits for Dreams (approved Dec 24)
 const UNLOCK_AFTER := {1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5}
 ## the dash is earned late in the Matter wing; which book gives it can be changed here
-const DASH_FROM_BOOK := &"wing4_book2"
+const DASH_FROM_BOOK := &"wing4_book3"
 
 ## camera: how far it shows in each place
 const ZOOM := {"hall": 1.2, "index": 0.95, "wing": 1.35, "archive": 1.3}

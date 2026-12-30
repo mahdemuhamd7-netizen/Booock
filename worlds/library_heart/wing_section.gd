@@ -8,8 +8,8 @@ extends Node2D
 
 const LENGTH := 2600.0
 const DOOR_H := 320.0
-const WOOD := Color(0.13, 0.095, 0.07)
-const STONE := Color(0.19, 0.165, 0.14)
+const WOOD := Color(0.24, 0.16, 0.115)
+const STONE := Color(0.29, 0.225, 0.185)
 const GOLD := Color(0.95, 0.72, 0.42)
 ## Platforms along the wing, in distance from the door and height above the floor (negative is up).
 ## Steps rise 70 px and leave 20 px gaps, like the hall's stairs.
@@ -172,32 +172,34 @@ func _draw() -> void:
 			var r: Rect2 = sp[0]
 			var a := x_of(r.position.x)
 			var b := x_of(r.position.x + r.size.x)
-			Textures.rect(self, Rect2(minf(a, b), r.position.y, r.size.x, r.size.y), sp[1])
+			Painted.book(self, Rect2(minf(a, b), r.position.y, r.size.x, r.size.y), sp[1])
 		var rows := int((-top - 20.0) / 56.0)
 		for row in rows + 1:
 			Textures.rect(self, span(lx0, lx0 + 200.0, top + 18.0 + row * 56.0, 5.0), WOOD)
-		Textures.rect(self, span(lx0 - 6.0, lx0 + 206.0, top - 10.0, 14.0), WOOD)
+		Painted.beam(self, span(lx0 - 6.0, lx0 + 206.0, top - 10.0, 16.0), LibraryHeart.LIT)
+		# each wing tops its cases with its own sign
+		draw_texture_rect_region(Painted.of(LibraryHeart.ART, "crowns"), span(lx0 - 6.0, lx0 + 206.0, top - 62.0, 54.0), Rect2(2, 2 + (wing.id - 1) * 168, 660, 168), col.lerp(Color(0.62, 0.5, 0.4), 0.5))
 	_draw_window(col)
 	_draw_door(col)
 	# the stair of short bookcases and the gallery
 	for s in STEPS:
 		Textures.rect(self, span(s[0] + 4.0, s[1] - 4.0, s[2] + 12.0, -s[2] - 12.0), WOOD.darkened(0.4))
-		Textures.rect(self, span(s[0] - 2.0, s[1] + 2.0, s[2], 12.0), WOOD)
+		Painted.beam(self, span(s[0] - 2.0, s[1] + 2.0, s[2], 16.0), LibraryHeart.LIT)
 		_draw_shelf_books(s[0] + 10.0, s[1] - 10.0, s[2] + 12.0, 0.0, col)
 		LibraryHeart.walk_edge(self, span(s[0] - 2.0, s[1] + 2.0, s[2], 0.0))
 	var g := GALLERY
 	Textures.rect(self, span(g[0], g[1], g[2] + 14.0, -g[2] - 14.0), WOOD.darkened(0.35))
-	Textures.rect(self, span(g[0] - 6.0, g[1] + 6.0, g[2], 14.0), WOOD)
+	Painted.beam(self, span(g[0] - 6.0, g[1] + 6.0, g[2], 16.0), LibraryHeart.LIT)
 	_draw_shelf_books(g[0] + 12.0, g[1] - 12.0, g[2] + 14.0, 0.0, col)
 	for k in 4:   # its uprights
 		Textures.rect(self, span(g[0] + k * 137.0, g[0] + k * 137.0 + 9.0, g[2] + 14.0, -g[2] - 14.0), WOOD)
 	LibraryHeart.walk_edge(self, span(g[0] - 6.0, g[1] + 6.0, g[2], 0.0))
 	var lc := LOW_CASE
 	Textures.rect(self, span(lc[0], lc[1], lc[2], -lc[2]), WOOD.darkened(0.3))
-	Textures.rect(self, span(lc[0] - 4.0, lc[1] + 4.0, lc[2], 10.0), WOOD)
+	Painted.beam(self, span(lc[0] - 4.0, lc[1] + 4.0, lc[2], 14.0), LibraryHeart.LIT)
 	LibraryHeart.walk_edge(self, span(lc[0] - 4.0, lc[1] + 4.0, lc[2], 0.0))
 	for k in 8:
-		Textures.rect(self, span(lc[0] + 8.0 + k * 13.0, lc[0] + 18.0 + k * 13.0, lc[2] + 16.0, 40.0), col.darkened(0.6 + 0.04 * (k % 3)))
+		Painted.book(self, span(lc[0] + 8.0 + k * 13.0, lc[0] + 20.0 + k * 13.0, lc[2] + 16.0, 40.0), col.darkened(0.6 + 0.04 * (k % 3)))
 	var d := DAIS
 	Textures.rect(self, span(d[0], d[1], d[2], -d[2]), STONE)
 	LibraryHeart.walk_edge(self, span(d[0], d[1], d[2], 0.0))
@@ -265,33 +267,30 @@ func _draw_shelf_books(lx0: float, lx1: float, top: float, bottom: float, col: C
 			var c := col.darkened(rng.randf_range(0.66, 0.82))
 			if rng.randf() < (0.3 if wing.id == 6 else 0.04):
 				c = Color(0.5, 0.49, 0.46)
-			Textures.rect(self, span(x, x + w, base - h, h), c)
+			Painted.book(self, span(x, x + w, base - h, h), c)
 			x += w + rng.randf_range(0.5, 2.0)
 
 ## The wing's round window above its last book.
 func _draw_window(col: Color) -> void:
 	var c := Vector2(x_of(STATIONS[2][0]), -height * 0.6)
-	var r := minf(130.0, height * 0.22)
-	draw_circle(c, r + 18.0, STONE.darkened(0.2))
-	draw_circle(c, r, col.darkened(0.55))
-	draw_circle(c, r * 0.8, col.darkened(0.35) * Color(1, 1, 1, 0.9))
-	for k in 8:
-		var a := k * TAU / 8.0
-		draw_line(c, c + Vector2(cos(a), sin(a)) * r, STONE.darkened(0.2), 5.0)
-	draw_arc(c, r * 0.45, 0, TAU, 32, STONE.darkened(0.2), 5.0)
+	SoftGlow.paint(self, c, 230.0, Color(col, 0.4))
+	draw_texture_rect_region(Painted.of(LibraryHeart.ART, "roses"), Rect2(c - Vector2(142, 142), Vector2(284, 284)), Rect2(2 + (wing.id - 1) % 3 * 900, 2 + (wing.id - 1) / 3 * 900, 900, 900))
 
 ## The door frame on the hall side, with the wing's name over it.
 func _draw_door(col: Color) -> void:
 	var cx := x_of(-4.0)
 	var top := -DOOR_H
-	var arch := PackedVector2Array()
-	arch.append(Vector2(cx - 70.0, 0))
+	# through the arch, from the hall already, the place the wing is
+	var way := PackedVector2Array([Vector2(cx - 62.0, 0), Vector2(cx - 62.0, top + 72.0)])
 	for k in 17:
-		var a := PI + PI * k / 16.0
-		arch.append(Vector2(cx + cos(a) * 70.0, top + 70.0 + sin(a) * 70.0))
-	arch.append(Vector2(cx + 70.0, 0))
-	draw_polyline(arch, col.darkened(0.35), 8.0)
-	draw_polyline(arch, col * Color(1, 1, 1, 0.5), 2.0)
+		way.append(Vector2(cx, top + 72.0) + Vector2.from_angle(PI + PI * k / 16.0) * 62.0)
+	way.append(Vector2(cx + 62.0, 0))
+	var place := Painted.of(LibraryHeart.ART, "wing%d" % wing.id)
+	var uvs := PackedVector2Array()
+	for p in way:
+		uvs.append(Vector2((p.x - cx) * dir + 330.0, 520.0 + p.y) * LibraryHeart.FINE / place.get_size())
+	draw_colored_polygon(way, Color(0.8, 0.8, 0.8) if LibraryManager.wing_open(wing.id) else Color(0.34, 0.33, 0.36), uvs, place)
+	draw_texture_rect(Painted.of(LibraryHeart.ART, "door"), Rect2(cx - 90.0, top - 22.0, 180.0, 24.0 - top), false, col.lerp(Color(0.55, 0.42, 0.32), 0.45))
 	var name := wing.display_name()
 	# off the archive the name hangs close to the door, clear of the winding stair's ledges
 	var tx := x_of(-110.0 if storey == "lower" else -200.0)

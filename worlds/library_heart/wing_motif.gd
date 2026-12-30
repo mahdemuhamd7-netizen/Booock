@@ -89,10 +89,10 @@ func _shadows(col: Color) -> void:
 		var sway := sin(_t * 0.7 + i * 1.3) * 18.0
 		var h := 150.0 + (i % 3) * 30.0
 		var shade := PackedVector2Array([p + Vector2(-16, h * 0.5), p + Vector2(-10 + sway * 0.5, -h * 0.2), p + Vector2(sway, -h * 0.5), p + Vector2(10 + sway * 0.5, -h * 0.2), p + Vector2(16, h * 0.5)])
-		draw_colored_polygon(shade, Color(0.02, 0.015, 0.03, 0.7))
+		Painted.cut(self, shade, Color(0.02, 0.015, 0.03, 0.7))
 		var flame := p + Vector2(46, h * 0.5 - 20.0)
 		var f := 1.0 + 0.2 * sin(_t * 11.0 + i * 3.0)
-		draw_rect(Rect2(flame + Vector2(-3, 0), Vector2(6, 18)), Color(0.75, 0.72, 0.68))
+		Painted.slab(self, Rect2(flame + Vector2(-3, 0), Vector2(6, 18)), Color(0.75, 0.72, 0.68))
 		draw_circle(flame + Vector2(0, -5), 4.0 * f, col.lightened(0.3))
 		SoftGlow.paint(self, flame + Vector2(0, -5), 34.0 * f, Color(col, 0.4))
 		i += 1
@@ -106,7 +106,7 @@ func _letters(col: Color) -> void:
 		# a loose page drifting up and turning, where letters used to float (the player asked for no letters)
 		var r := Vector2.from_angle(sin(_t * 0.7 + i) * 0.6) * (9.0 + (i % 3) * 3.0)
 		var n := r.orthogonal() * 1.3
-		draw_colored_polygon(PackedVector2Array([q - r - n, q + r - n, q + r + n, q - r + n]), col * Color(1, 1, 1, a))
+		Painted.cut(self, PackedVector2Array([q - r - n, q + r - n, q + r + n, q - r + n]), col * Color(1, 1, 1, a))
 		i += 1
 
 func _gears(col: Color) -> void:
@@ -120,13 +120,13 @@ func _gears(col: Color) -> void:
 			var a := turn + k * PI / teeth
 			var rr := r if k % 2 == 0 else r * 0.8
 			poly.append(p + Vector2(cos(a), sin(a)) * rr)
-		draw_colored_polygon(poly, col.darkened(0.6))
+		Painted.cut(self, poly, col.darkened(0.6))
 		draw_polyline(poly + PackedVector2Array([poly[0]]), col.darkened(0.2), 2.0)
 		draw_circle(p, r * 0.3, Color(0.06, 0.08, 0.08))
 		# a glass shard catching the light
 		var g := p + Vector2(r + 40.0, 20.0)
 		var glint := 0.3 + 0.7 * maxf(0.0, sin(_t * 1.3 + i * 2.1))
-		draw_colored_polygon(PackedVector2Array([g + Vector2(0, -26), g + Vector2(10, 4), g + Vector2(-8, 12)]), col * Color(1, 1, 1, 0.25 + 0.35 * glint))
+		Painted.cut(self, PackedVector2Array([g + Vector2(0, -26), g + Vector2(10, 4), g + Vector2(-8, 12)]), col * Color(1, 1, 1, 0.25 + 0.35 * glint))
 		i += 1
 
 func _dreams(col: Color) -> void:
@@ -135,8 +135,13 @@ func _dreams(col: Color) -> void:
 		var bob := sin(_t * 0.9 + i) * 10.0
 		var m := p + Vector2(0, bob)
 		draw_line(Vector2(m.x, -wing_section.height + 26.0), m - Vector2(0, 34), col.darkened(0.5), 1.5)
-		draw_circle(m, 30.0, col.darkened(0.15))
-		draw_circle(m + Vector2(12, -6), 26.0, col.darkened(0.9).lerp(Color(0.04, 0.035, 0.03), 0.5))
+		var moon := PackedVector2Array()
+		for k in 17:
+			moon.append(m + Vector2.from_angle(0.68 + (TAU - 1.36) * k / 16.0) * 30.0)
+		for k in range(1, 12):
+			moon.append(m + Vector2(12, 0) + Vector2.from_angle(TAU - 1.03 - (TAU - 2.06) * k / 12.0) * 22.0)
+		draw_colored_polygon(moon, col.lightened(0.25))
+		draw_polyline(moon + PackedVector2Array([moon[0]]), col.darkened(0.6), 1.5, true)
 		for k in 4:
 			var s := p + Vector2(-120.0 + k * 70.0, 60.0 + sin(k * 2.3 + i) * 40.0)
 			var tw := 0.4 + 0.6 * absf(sin(_t * 1.5 + k + i))
@@ -148,9 +153,14 @@ func _blots(col: Color) -> void:
 	var i := 0
 	for p: Vector2 in _spots(240.0, 180.0):
 		var s := 1.0 + 0.12 * sin(_t * 0.6 + i)
-		for k in 7:
-			var off := Vector2(cos(k * 1.7 + i) * 26.0, sin(k * 2.3 + i) * 18.0) * s
-			draw_circle(p + off, (30.0 - k * 3.0) * s, col * Color(1, 1, 1, 0.16))
+		# where the paper shows through the wall: one torn patch, breathing
+		var torn := PackedVector2Array()
+		for k in 28:
+			var a := k * TAU / 28.0
+			torn.append(p + Vector2(cos(a) * 46.0, sin(a) * 27.0) * s * (1.0 + 0.16 * sin(a * 3.0 + i) + 0.07 * sin(a * 8.0 + i * 2.0)))
+		draw_colored_polygon(torn, Color(0.86, 0.84, 0.79, 0.5))
+		torn.append(torn[0])
+		draw_polyline(torn, Color(0.1, 0.09, 0.09, 0.7), 2.0, true)
 		# a line of writing half eaten away
 		draw_line(p + Vector2(-70, 50), p + Vector2(-10, 50), Color(0.3, 0.28, 0.26), 2.0)
 		draw_line(p + Vector2(-70, 60), p + Vector2(-40, 60), Color(0.3, 0.28, 0.26), 2.0)
@@ -168,7 +178,7 @@ func _lamps(col: Color) -> void:
 		draw_line(Vector2(p.x, top), p - Vector2(0, 14), Color(0.08, 0.07, 0.06), 2.0)
 		var f := 1.0 + 0.08 * sin(_t * 9.0 + i * 2.7) + 0.05 * sin(_t * 23.0 + i)
 		SoftGlow.paint(self, p, 165.0 * f, Color(warm, 0.3))
-		draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -14), p + Vector2(9, -14), p + Vector2(12, 12), p + Vector2(-12, 12)]), Color(0.1, 0.08, 0.06))
+		Painted.cut(self, PackedVector2Array([p + Vector2(-9, -14), p + Vector2(9, -14), p + Vector2(12, 12), p + Vector2(-12, 12)]), Color(0.1, 0.08, 0.06))
 		draw_circle(p, 6.0 * f, warm.lightened(0.35))
 		i += 1
 
@@ -211,7 +221,7 @@ func _reflections(col: Color) -> void:
 		var p := c + Vector2(clampf(dx * 0.08, -26.0, 26.0), 70.0)
 		var a := 0.55 * (1.0 - absf(dx) / 700.0)
 		var tone := col.darkened(0.55) * Color(1, 1, 1, a)
-		draw_colored_polygon(PackedVector2Array([p + Vector2(-12, 0), p + Vector2(12, 0), p + Vector2(8, -40), p + Vector2(0, -52), p + Vector2(-8, -40)]), tone)
+		Painted.cut(self, PackedVector2Array([p + Vector2(-12, 0), p + Vector2(12, 0), p + Vector2(8, -40), p + Vector2(0, -52), p + Vector2(-8, -40)]), tone)
 		draw_circle(p + Vector2(4, -40), 2.0, Color(0.8, 0.7, 1.0, a))
 	var door := _p(2165.0, 0.0)
 	var near := clampf(1.0 - absf(me.x - door.x) / 260.0, 0.0, 1.0) * (1.0 if absf(me.y) < 80.0 else 0.0)
@@ -235,7 +245,7 @@ func _memory_life(col: Color) -> void:
 	for slot in [WingArchitecture.SLOT_A, WingArchitecture.SLOT_C]:
 		var c := _p(slot + 100.0, -250.0)
 		var fade := 0.5 + 0.5 * sin(_t * 0.4 + slot)
-		draw_rect(Rect2(c - Vector2(78, 110), Vector2(156, 220)), Color(0.75, 0.8, 0.88, 0.12 * fade))
+		Painted.slab(self, Rect2(c - Vector2(78, 110), Vector2(156, 220)), Color(0.75, 0.8, 0.88, 0.12 * fade))
 const PALE_STEAM := Color(0.9, 0.92, 0.95)
 
 ## Matter: liquid running through the glass pipes, the machine's pistons pumping.
@@ -252,28 +262,28 @@ func _machine(col: Color) -> void:
 	for k in 2:
 		var off := sin(_t * 3.0 + k * PI) * 18.0
 		var x := -36.0 + k * 72.0
-		draw_rect(Rect2(m + Vector2(x - 6, -150 + off), Vector2(12, 70)), WingArchitecture.COPPER.lightened(0.1))
-		draw_rect(Rect2(m + Vector2(x - 12, -86 + off), Vector2(24, 8)), WingArchitecture.COPPER.darkened(0.2))
+		Painted.slab(self, Rect2(m + Vector2(x - 6, -150 + off), Vector2(12, 70)), WingArchitecture.COPPER.lightened(0.1))
+		Painted.slab(self, Rect2(m + Vector2(x - 12, -86 + off), Vector2(24, 8)), WingArchitecture.COPPER.darkened(0.2))
 
 ## Dreams: a door hanging in the air, small islands drifting, plants and leaves glowing softly.
 func _dream_life(col: Color) -> void:
 	var d := _p(2020.0, -400.0 + sin(_t * 0.8) * 12.0)
-	draw_rect(Rect2(d + Vector2(-26, -50), Vector2(52, 100)), Color(0.3, 0.2, 0.36))
-	draw_rect(Rect2(d + Vector2(-20, -44), Vector2(40, 88)), col.darkened(0.35))
+	Painted.slab(self, Rect2(d + Vector2(-26, -50), Vector2(52, 100)), Color(0.3, 0.2, 0.36))
+	Painted.slab(self, Rect2(d + Vector2(-20, -44), Vector2(40, 88)), col.darkened(0.35))
 	draw_circle(d + Vector2(12, 4), 3.0, Color(1.0, 0.85, 0.6))
 	for i in 3:
 		var lx: float = [1100.0, 1480.0, 2350.0][i]
 		var c := _p(lx, -420.0 + sin(_t * 0.7 + i * 2.0) * 10.0)
-		draw_colored_polygon(PackedVector2Array([c + Vector2(-40, 0), c + Vector2(40, 0), c + Vector2(14, 26), c + Vector2(-10, 30)]), Color(0.22, 0.16, 0.26))
-		draw_rect(Rect2(c + Vector2(-40, -4), Vector2(80, 5)), Color(0.35, 0.55, 0.45))
+		Painted.cut(self, PackedVector2Array([c + Vector2(-40, 0), c + Vector2(40, 0), c + Vector2(14, 26), c + Vector2(-10, 30)]), Color(0.22, 0.16, 0.26))
+		Painted.slab(self, Rect2(c + Vector2(-40, -4), Vector2(80, 5)), Color(0.35, 0.55, 0.45))
 	for lx in [620.0, 1780.0, 2180.0]:
 		var g := 0.5 + 0.5 * sin(_t * 1.4 + lx)
 		var b := _p(lx, -28.0)
-		draw_circle(b, 16.0 + 4.0 * g, col * Color(1, 1, 1, 0.12 + 0.1 * g))
+		SoftGlow.paint(self, b, 44.0, Color(col, 0.35 + 0.3 * g))
 		draw_circle(b, 4.0, col.lightened(0.4))
 	var crown := _p(WingArchitecture.SLOT_A + 100.0, -260.0)
 	var gc := 0.5 + 0.5 * sin(_t * 0.9)
-	draw_circle(crown, 120.0, col * Color(1, 1, 1, 0.05 + 0.04 * gc))
+	SoftGlow.paint(self, crown, 230.0, Color(col, 0.2 + 0.2 * gc))
 
 ## Deleted: pages torn loose, drifting up toward the white.
 func _loose_pages(col: Color) -> void:
@@ -285,4 +295,4 @@ func _loose_pages(col: Color) -> void:
 		var tilt := sin(_t * 1.3 + k) * 0.8
 		var dd := Vector2(cos(tilt), sin(tilt)) * 9.0
 		var e := Vector2(-dd.y, dd.x) * 0.7
-		draw_colored_polygon(PackedVector2Array([p - dd - e, p + dd - e, p + dd + e, p - dd + e]), Color(0.92, 0.91, 0.88, sin(life * PI) * 0.8))
+		Painted.cut(self, PackedVector2Array([p - dd - e, p + dd - e, p + dd + e, p - dd + e]), Color(0.92, 0.91, 0.88, sin(life * PI) * 0.8))

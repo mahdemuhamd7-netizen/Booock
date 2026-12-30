@@ -6,7 +6,6 @@ extends Node2D
 ## Once he stands on the terrace the water keeps that stair for good.
 
 const KEY := "fountain_drops"
-const QUARTER := 6
 const NOZZLE := Vector2(0, -100)
 const SPURT := 2.2            # seconds between spurts
 const GOOD := 0.75            # the age of a spurt at which its drops make the stair
@@ -16,6 +15,7 @@ const TERRACE := Rect2(320, -340, 80, 4)     # its top, from here
 const WATER := Color(0.62, 0.78, 0.9)
 const STONE := Color(0.17, 0.13, 0.11)
 
+var _water: AudioStreamPlayer2D
 var clock := 0.0
 var _vel: Array[Vector2] = []
 var _bodies: Array[StaticBody2D] = []
@@ -38,6 +38,7 @@ func _ready() -> void:
 		_bodies.append(b)
 	if solved():
 		clock = GOOD
+	_water = Sound.attach_loop(&"water", self, -60.0)
 
 func solved() -> bool:
 	return ProgressManager.has(WorldManager.current_id(), "puzzles", KEY)
@@ -61,11 +62,12 @@ func _physics_process(delta: float) -> void:
 		_bodies[k].position = p
 		(_bodies[k].get_child(0) as CollisionShape2D).set_deferred("disabled", not (on and live))
 	_held = move_toward(_held, 1.0 if on else 0.0, delta * 6.0)
+	_water.volume_db = -6.0 + linear_to_db(maxf(1.0 - _held, 0.001))      # held in the air it makes no sound
 	var w := city.wanderer
 	var local := w.global_position - global_position
 	if not solved() and w.is_on_floor() and local.y < TERRACE.position.y + 2.0 and local.x > TERRACE.position.x and local.x < TERRACE.end.x:
 		ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-		Sound.play(&"reveal", global_position + NOZZLE)
+		Sound.play(&"solve", global_position + NOZZLE)
 	if OnScreen.near(self, 800.0):
 		queue_redraw()
 
@@ -83,15 +85,9 @@ func _drop(p: Vector2, v: Vector2, held: float, step: bool) -> void:
 func _draw() -> void:
 	# a wide stone bowl with still water in it, a column, and a small upper basin the jet rises from
 	SoftGlow.paint(self, Vector2(0, -60), 200.0, Color(WATER, 0.07))
-	draw_colored_polygon(PackedVector2Array([Vector2(-130, -46), Vector2(130, -46), Vector2(104, -8), Vector2(96, 0), Vector2(-96, 0), Vector2(-104, -8)]), STONE)
-	draw_rect(Rect2(-122, -52, 244, 8), Color(WATER, 0.45))
-	draw_line(Vector2(-124, -52), Vector2(124, -52), Color(1, 1, 1, 0.18), 1.5)
-	draw_line(Vector2(-134, -46), Vector2(134, -46), StoppedClocks.BRONZE.darkened(0.4), 5.0)
-	for x in [-90.0, -30.0, 30.0, 90.0]:      # carved panels on the bowl
-		draw_rect(Rect2(x - 20, -38, 40, 26), STONE.lightened(0.06), false, 1.5)
-	draw_rect(Rect2(-11, -96, 22, 50), STONE.lightened(0.05))
-	draw_colored_polygon(PackedVector2Array([Vector2(-34, -104), Vector2(34, -104), Vector2(22, -92), Vector2(-22, -92)]), STONE.lightened(0.08))
-	draw_line(Vector2(-36, -104), Vector2(36, -104), StoppedClocks.BRONZE.darkened(0.3), 3.0)
+	var t := Painted.city("fountain")
+	draw_texture_rect_region(t, Rect2(-134, -62, 268, 66), Rect2(2, 78, 275, 124))
+	draw_texture_rect_region(t, Rect2(-20, -108, 40, 66), Rect2(102, 2, 74, 124))
 	# the water spilling from the upper basin into the bowl, on both sides
 	var a0 := age()
 	for k in 14:
@@ -104,9 +100,6 @@ func _draw() -> void:
 			draw_line(p, p + Vector2(0, -7), Color(WATER, 0.45), 2.5, true)
 			draw_circle(p, 2.4, Color(WATER, 0.85))
 	var a := age()
-	if city.hinting(QUARTER):   # the stair, faint, where the water would hold it
-		for s in STEPS:
-			draw_arc(s, 16.0, 0, TAU, 16, Color(WATER, 0.22), 1.5, true)
 	# the stair-making drops, and the spray around them that never holds a step
 	for k in STEPS.size():
 		var p := drop_at(k, a)

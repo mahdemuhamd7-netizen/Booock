@@ -25,7 +25,7 @@ const PAGE := Vector2(292, 214)     # one page
 const LEATHER := Color(0.36, 0.11, 0.08)
 const PARCHMENT := Color(0.88, 0.79, 0.62)    # old paper, warmer and darker than the menus' white
 const SAG := 16.0                             # how far a page bows up from the spine
-const NAME_FONT := preload("res://resources/fonts/MjYalda.ttf")
+const NAME_FONT := preload("res://resources/fonts/title.tres")
 const ACT := "الفصل الأول"
 
 func _init() -> void:
@@ -57,7 +57,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and has_node("First/Words"):
 		_fit()
 
-## the name's font: the player's own (Mj Yalda) for Arabic; it has no Latin letters, so English keeps the menus'
+## the name's font: a square Kufic for Arabic; English keeps the menus'
 func _name_font() -> Font:
 	return NAME_FONT if Lang.arabic() else Ink.bold()
 
@@ -212,7 +212,7 @@ func _spine_view(u: float) -> void:
 	if w > room:
 		fs = int(fs * room / w)
 		w = f.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	fs = mini(fs, int(sw * 0.62))
+	fs = clampi(int(sw * 0.62), 1, fs)
 	w = f.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	# written along the spine so that it is read from the top down: the start of the line (the right end in
 	# Arabic, the left in English) at the top
@@ -223,7 +223,8 @@ func _spine_view(u: float) -> void:
 	draw_string(f, base, name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, gold)
 	draw_set_transform(Vector2.ZERO)
 	SoftGlow.paint(self, c, 70.0, Color(Ink.GOLD, 0.12 * u * (0.8 + 0.2 * sin(_t * 1.3))))
-	Ink.diamond(self, Vector2(r.get_center().x, top_y + tall - 34.0), 5.0 * u, gold)
+	if u > 0.1:
+		Ink.diamond(self, Vector2(r.get_center().x, top_y + tall - 34.0), 5.0 * u, gold)
 
 ## a board of the binding, `side` -1 left of the spine, 1 right (squeezed toward the spine as it turns)
 func _board(side: float, _k: float, a: Color, face := false) -> void:

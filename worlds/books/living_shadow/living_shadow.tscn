@@ -1,0 +1,230 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://worlds/books/living_shadow/living_shadow.gd" id="1"]
+[ext_resource type="Script" path="res://effects/fx.gd" id="3"]
+[ext_resource type="Script" path="res://systems/interaction/interactor.gd" id="5"]
+[ext_resource type="Script" path="res://systems/world/book_exit.gd" id="6"]
+[ext_resource type="Script" path="res://worlds/books/living_shadow/shadow_backdrop.gd" id="8"]
+[ext_resource type="Script" path="res://worlds/books/living_shadow/waiting_street.gd" id="9"]
+[ext_resource type="Script" path="res://worlds/books/living_shadow/shadow_bridge.gd" id="10"]
+[ext_resource type="Script" path="res://worlds/books/living_shadow/two_doors.gd" id="11"]
+[ext_resource type="Script" path="res://worlds/books/living_shadow/great_shadow.gd" id="12"]
+[ext_resource type="Script" path="res://worlds/books/living_shadow/without_light.gd" id="13"]
+[ext_resource type="Script" path="res://worlds/books/living_shadow/breath_stair.gd" id="14"]
+[ext_resource type="Script" path="res://worlds/books/living_shadow/taller_shadows.gd" id="15"]
+[ext_resource type="Script" path="res://worlds/books/living_shadow/without_owner.gd" id="16"]
+[ext_resource type="Script" path="res://worlds/books/living_shadow/lost_thing.gd" id="17"]
+[ext_resource type="Script" path="res://systems/world/pickup.gd" id="pg"]
+[ext_resource type="Script" path="res://worlds/books/side/way_door.gd" id="wd"]
+[ext_resource type="Script" path="res://worlds/books/side/shadow_chess.gd" id="alt"]
+[ext_resource type="Script" path="res://worlds/books/side/three_shadows.gd" id="sec"]
+[ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/game_ui.tscn" id="4"]
+
+[node name="LivingShadow" type="Node2D"]
+script = ExtResource("1")
+book_id = &"wing2_book1"
+ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 3300, 400), Rect2(1040, -400, 64, 830), Rect2(3460, 600, 880, 400), Rect2(4900, 600, 360, 400), Rect2(3052, -400, 64, 800), Rect2(4292, -400, 64, 800), Rect2(5260, 780, 1615, 220), Rect2(5540, 600, 1335, 40), Rect2(5938, -400, 44, 830), Rect2(6418, -400, 44, 830), Rect2(6875, 600, 3525, 500), Rect2(7500, -400, 64, 830), Rect2(9040, -400, 64, 830), Rect2(9790, 410, 210, 20), Rect2(9790, 430, 20, 20), Rect2(9990, 430, 10, 170), Rect2(9966, -400, 32, 650), Rect2(10680, 600, 270, 40), Rect2(11070, 600, 180, 40), Rect2(11370, 600, 540, 40), Rect2(10400, 800, 550, 300), Rect2(11070, 800, 420, 300), Rect2(11610, 800, 300, 300), Rect2(11910, 600, 3590, 500), Rect2(11892, -400, 64, 830), Rect2(12900, -400, 64, 830), Rect2(14190, -400, 64, 830), Rect2(15280, -400, 64, 830), Rect2(15500, 800, 1340, 300), Rect2(15780, 600, 1060, 40), Rect2(16760, -400, 64, 830), Rect2(16840, 600, 3220, 500), Rect2(18230, -400, 64, 830), Rect2(19110, -400, 64, 830), Rect2(20060, -400, 60, 1500), Rect2(20120, 600, 1280, 500), Rect2(21400, -400, 60, 1500), Rect2(21460, 600, 1480, 500), Rect2(22940, -400, 60, 1500)])
+ground_colour = Color(0.115, 0.095, 0.155, 1)
+edge_colour = Color(0.56, 0.46, 0.76, 1)
+sky_colour = Color(0.05, 0.035, 0.1, 1)
+width = 20060
+
+[node name="Sky" type="Parallax2D" parent="."]
+z_index = -30
+scroll_scale = Vector2(0.05, 1)
+
+[node name="Town" type="Node2D" parent="Sky"]
+script = ExtResource("8")
+sky = true
+
+[node name="Far" type="Parallax2D" parent="."]
+z_index = -29
+scroll_scale = Vector2(0.3, 1)
+
+[node name="Town" type="Node2D" parent="Far"]
+script = ExtResource("8")
+tint = Color(0.66, 0.6, 0.78, 1)
+tallest = 330.0
+length = 8000.0
+
+[node name="Near" type="Parallax2D" parent="."]
+z_index = -28
+scroll_scale = Vector2(0.6, 1)
+
+[node name="Town" type="Node2D" parent="Near"]
+script = ExtResource("8")
+tint = Color(0.7, 0.66, 0.74, 1)
+shade = 0.28
+tallest = 260.0
+length = 13500.0
+seed = 47
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(200, 598)
+
+[node name="Exit" type="Node2D" parent="."]
+script = ExtResource("6")
+position = Vector2(80, 600)
+
+[node name="ShadowPage" type="Area2D" parent="."]
+script = ExtResource("pg")
+position = Vector2(8300, 480)
+key = "shadow_wall_page"
+
+[node name="DarkPage" type="Area2D" parent="."]
+script = ExtResource("pg")
+position = Vector2(9560, 455)
+key = "shadow_dark_page"
+
+[node name="Waiting" type="Node2D" parent="."]
+script = ExtResource("9")
+position = Vector2(0, 600)
+place = 0
+
+[node name="Bridge" type="Node2D" parent="."]
+script = ExtResource("10")
+position = Vector2(2640, 600)
+place = 1
+
+[node name="Doors" type="Node2D" parent="."]
+script = ExtResource("11")
+position = Vector2(5060, 600)
+place = 2
+
+[node name="Great" type="Node2D" parent="."]
+script = ExtResource("12")
+position = Vector2(7000, 600)
+place = 3
+
+[node name="Unlit" type="Node2D" parent="."]
+script = ExtResource("13")
+position = Vector2(9200, 600)
+place = 4
+
+[node name="Stair" type="Node2D" parent="."]
+script = ExtResource("14")
+position = Vector2(10200, 600)
+place = 5
+
+[node name="Taller" type="Node2D" parent="."]
+position = Vector2(12000, 600)
+script = ExtResource("15")
+place = 6
+
+[node name="Ownerless" type="Node2D" parent="."]
+position = Vector2(14300, 600)
+script = ExtResource("16")
+place = 7
+
+[node name="Lost" type="Node2D" parent="."]
+position = Vector2(16950, 600)
+script = ExtResource("17")
+place = 8
+
+[node name="LastExit" type="Node2D" parent="."]
+position = Vector2(19940, 600)
+script = ExtResource("6")
+
+[node name="Aside" type="Node2D" parent="."]
+position = Vector2(20120, 600)
+script = ExtResource("alt")
+key = "shadow_chess"
+title = "شطرنج الظلال"
+wall = Color(0.13, 0.1, 0.19, 1)
+
+[node name="SecretRoom" type="Node2D" parent="."]
+position = Vector2(21460, 600)
+script = ExtResource("sec")
+key = "three_shadows"
+title = "ثلاث ظلال"
+length = 1480.0
+pages = 2
+wall = Color(0.13, 0.1, 0.19, 1)
+
+[node name="AsideDoor" type="Node2D" parent="."]
+position = Vector2(10140, 600)
+script = ExtResource("wd")
+to = Vector2(20180, 598)
+view = Vector2(20120, 21400)
+
+[node name="AsideBack" type="Node2D" parent="."]
+position = Vector2(20180, 600)
+script = ExtResource("wd")
+to = Vector2(10140, 598)
+view = Vector2(0, 20060)
+
+[node name="AsideOut" type="Node2D" parent="."]
+position = Vector2(21330, 600)
+script = ExtResource("wd")
+to = Vector2(11965, 598)
+view = Vector2(0, 20060)
+needs = "shadow_chess"
+
+[node name="AsideIn" type="Node2D" parent="."]
+position = Vector2(11965, 600)
+script = ExtResource("wd")
+to = Vector2(21330, 598)
+view = Vector2(20120, 21400)
+needs = "shadow_chess"
+
+[node name="SealedDoor" type="Node2D" parent="."]
+position = Vector2(205, 600)
+script = ExtResource("wd")
+to = Vector2(21520, 598)
+view = Vector2(21460, 22940)
+items = PackedStringArray("shadow_wall_page", "shadow_dark_page")
+
+[node name="SealedBack" type="Node2D" parent="."]
+position = Vector2(21520, 600)
+script = ExtResource("wd")
+to = Vector2(205, 598)
+view = Vector2(0, 20060)
+
+[node name="ShortIn" type="Node2D" parent="."]
+position = Vector2(400, 600)
+script = ExtResource("wd")
+to = Vector2(9160, 598)
+view = Vector2(0, 20060)
+needs = "great"
+says = "الطريق المختصر"
+
+[node name="ShortOut" type="Node2D" parent="."]
+position = Vector2(9160, 600)
+script = ExtResource("wd")
+to = Vector2(400, 598)
+view = Vector2(0, 20060)
+needs = "great"
+says = "الطريق المختصر"
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector2(200, 598)
+
+[node name="Camera" type="Camera2D" parent="Wanderer"]
+process_callback = 0
+position = Vector2(0, -60)
+limit_left = 0
+limit_top = 0
+limit_bottom = 1000
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="Front" type="Parallax2D" parent="."]
+z_index = 5
+scroll_scale = Vector2(1.25, 1)
+
+[node name="Town" type="Node2D" parent="Front"]
+script = ExtResource("8")
+front = true
+length = 24000.0
+seed = 53
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="UI" parent="." instance=ExtResource("4")]
+
+[node name="Interactor" type="Node" parent="."]
+script = ExtResource("5")
+wanderer_path = NodePath("../Wanderer")
+touch_path = NodePath("../UI/TouchControls")

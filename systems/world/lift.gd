@@ -96,7 +96,6 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	var wood := Color(0.16, 0.12, 0.09)
 	var brass := Color(0.75, 0.58, 0.32)
 	# the shaft's guide rails and chains
 	var top := stops[0] - 340.0
@@ -107,13 +106,12 @@ func _draw() -> void:
 	draw_line(Vector2(-30, top), Vector2(-30, py - 110), brass.darkened(0.4), 2.0)
 	draw_line(Vector2(30, top), Vector2(30, py - 110), brass.darkened(0.4), 2.0)
 	# the cage: a floor, a frame and a little roof
-	draw_rect(Rect2(Vector2(-width * 0.5, py), Vector2(width, 14)), wood)
-	draw_line(Vector2(-width * 0.5, py), Vector2(width * 0.5, py), brass, 2.0)
-	for x in [-width * 0.5, width * 0.5 - 4.0]:
-		draw_rect(Rect2(Vector2(x, py - 110), Vector2(4, 110)), brass.darkened(0.3))
-	draw_rect(Rect2(Vector2(-width * 0.5 - 4, py - 116), Vector2(width + 8, 8)), wood)
+	for x in [-width * 0.5, width * 0.5 - 8.0]:
+		Painted.post(self, Vector2(x, py - 110), 110.0, 8.0)
+	Painted.plank(self, Rect2(-width * 0.5, py, width, 16))
+	Painted.plank(self, Rect2(-width * 0.5 - 4, py - 118, width + 8, 12))
 	# call panels at each stop
 	for i in stops.size():
 		var p := Vector2(-width * 0.5 - 50.0, stops[i])
-		draw_rect(Rect2(p + Vector2(-8, -64), Vector2(16, 26)), Color(0.2, 0.17, 0.14))
-		draw_circle(p + Vector2(0, -51), 4.0, brass if i == at else brass.darkened(0.6))
+		Painted.post(self, p + Vector2(-4, -50), 50.0, 8.0)
+		Painted.mid(self, Painted.city("wheel"), p + Vector2(0, -51), 30.0, Color(1.3, 1.2, 1.0) if i == at else Color(0.6, 0.6, 0.68))

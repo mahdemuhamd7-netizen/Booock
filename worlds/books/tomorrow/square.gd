@@ -74,17 +74,10 @@ func _tick(delta: float) -> void:
 func _solved() -> void:
 	_turned(ahead())
 
-func hint_spot() -> Vector2:
-	if not market:
-		return global_position + Vector2(100, -80)
-	if not ahead():
-		return global_position + Vector2(200, -60)
-	return global_position + Vector2(LANE.x, -40)
-
 func _cart(at_x: float, y: float, s: float, o: Vector2) -> void:
 	var r := Rect2(o + Vector2(at_x - CART.x * 0.5, y - CART.y) * s, CART * s)
-	draw_rect(Rect2(r.position + Vector2(0, r.size.y * 0.25), Vector2(r.size.x, r.size.y * 0.5)), WOOD)
-	draw_rect(Rect2(r.position + Vector2(6, 0) * s, Vector2(r.size.x - 12 * s, r.size.y * 0.3)), Color(0.7, 0.5, 0.3))
+	Painted.beam(self, Rect2(r.position + Vector2(0, r.size.y * 0.25), Vector2(r.size.x, r.size.y * 0.5)), WOOD)
+	Painted.slab(self, Rect2(r.position + Vector2(6, 0) * s, Vector2(r.size.x - 12 * s, r.size.y * 0.3)), Color(0.7, 0.5, 0.3))
 	for k in 3:
 		draw_circle(r.position + Vector2(16 + k * 24, 6) * s, 7.0 * s, [Color(0.8, 0.4, 0.26), Color(0.6, 0.66, 0.3), Color(0.9, 0.7, 0.3)][k])
 	for wx in [r.position.x + 18 * s, r.end.x - 18 * s]:
@@ -96,19 +89,19 @@ func _draw() -> void:
 	# stalls round the square: awnings up and goods out on a market day, bare boards otherwise
 	for k in 4:
 		var x := 300.0 + k * 220.0
-		draw_rect(Rect2(x - 4, -260, 6, 160), WOOD.darkened(0.3))
-		draw_rect(Rect2(x + 120, -260, 6, 160), WOOD.darkened(0.3))
+		Painted.beam(self, Rect2(x - 4, -260, 6, 160), WOOD.darkened(0.3))
+		Painted.beam(self, Rect2(x + 120, -260, 6, 160), WOOD.darkened(0.3))
 		if day:
 			for c in 6:
-				draw_colored_polygon(PackedVector2Array([Vector2(x + c * 21, -264), Vector2(x + c * 21 + 21, -264), Vector2(x + c * 21 + 21, -244), Vector2(x + c * 21 + 10, -236), Vector2(x + c * 21, -244)]), [Color(0.78, 0.3, 0.26), Color(0.92, 0.84, 0.66)][c % 2])
+				Painted.cut(self, PackedVector2Array([Vector2(x + c * 21, -264), Vector2(x + c * 21 + 21, -264), Vector2(x + c * 21 + 21, -244), Vector2(x + c * 21 + 10, -236), Vector2(x + c * 21, -244)]), [Color(0.78, 0.3, 0.26), Color(0.92, 0.84, 0.66)][c % 2])
 		else:
-			draw_rect(Rect2(x - 4, -262, 130, 6), WOOD.darkened(0.2))
+			Painted.beam(self, Rect2(x - 4, -262, 130, 6), WOOD.darkened(0.2))
 	# the market bell on its post
-	draw_rect(Rect2(96, -200, 8, 200), WOOD.darkened(0.3))
-	draw_rect(Rect2(80, -206, 40, 8), WOOD.darkened(0.2))
+	Painted.beam(self, Rect2(96, -200, 8, 200), WOOD.darkened(0.3))
+	Painted.beam(self, Rect2(80, -206, 40, 8), WOOD.darkened(0.2))
 	var sw := sin(_t * 14.0) * 0.4 * _ring
 	draw_set_transform(Vector2(100, -198), sw, Vector2.ONE)
-	draw_colored_polygon(PackedVector2Array([Vector2(-10, 0), Vector2(10, 0), Vector2(16, 30), Vector2(-16, 30)]), Color(0.72, 0.56, 0.3))
+	Painted.cut(self, PackedVector2Array([Vector2(-10, 0), Vector2(10, 0), Vector2(16, 30), Vector2(-16, 30)]), Color(0.72, 0.56, 0.3))
 	draw_set_transform(Vector2.ZERO)
 	if _ring > 0.0:
 		SoftGlow.paint(self, Vector2(100, -180), 60.0, Color(DAWN, 0.4 * _ring))
@@ -122,10 +115,10 @@ func _draw() -> void:
 			_cart(560.0 + k * 140.0, -40.0, 0.7, Vector2(300.0, 0.0))
 	# the gate: lowered for the carters on a market day
 	if is_solved() or (ahead() and market):
-		draw_rect(Rect2(GATE_X, -12, 40, 12), WOOD)
+		Painted.beam(self, Rect2(GATE_X, -12, 40, 12), WOOD)
 		SoftGlow.paint(self, Vector2(GATE_X + 20, -100), 80.0, Color(DAWN, 0.2))
 	else:
-		draw_rect(Rect2(GATE_X, -200, 40, 200), WOOD.darkened(0.1))
+		Painted.beam(self, Rect2(GATE_X, -200, 40, 200), WOOD.darkened(0.1))
 		for k in 5:
 			draw_line(Vector2(GATE_X + 4 + k * 8, -200), Vector2(GATE_X + 4 + k * 8, 0), WOOD.darkened(0.4), 2.0)
 	# the dawn window: tomorrow's square
@@ -133,8 +126,6 @@ func _draw() -> void:
 	if market:
 		for k in 3:
 			_cart(30.0 + k * 40.0, 0.0, 0.18, Vector2(w.position.x + 8, w.end.y - 4))
-		draw_rect(Rect2(w.end.x - 10, w.end.y - 4, 8, 4), WOOD)
+		Painted.beam(self, Rect2(w.end.x - 10, w.end.y - 4, 8, 4), WOOD)
 	else:
-		draw_rect(Rect2(w.end.x - 10, w.position.y + 10, 8, w.size.y - 14), WOOD.darkened(0.2))
-	if world.hinting(place):
-		draw_arc(hint_spot() - global_position, 26.0, 0.0, TAU, 18, Color(DAWN, 0.7), 2.0, true)
+		Painted.beam(self, Rect2(w.end.x - 10, w.position.y + 10, 8, w.size.y - 14), WOOD.darkened(0.2))

@@ -3,3 +3,12 @@ build/
 *.apk
 /android/
 .godot/export_credentials.cfg
+docs/art_brief/brief.html
+# keys and passwords never belong here (tools/check_release.py secrets looks for them in every build)
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+.env*
+*.aab

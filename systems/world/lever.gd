@@ -36,7 +36,8 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	draw_rect(Rect2(-10, -10, 20, 10), Color(0.2, 0.17, 0.14))
-	var tip := Vector2(sin(_angle), -cos(_angle)) * 30.0 + Vector2(0, -6)
-	draw_line(Vector2(0, -6), tip, Color(0.75, 0.7, 0.62), 3.0, true)
-	draw_circle(tip, 4.0, Color(0.97, 0.74, 0.44) if highlighted or is_on() else Color(0.6, 0.45, 0.3))
+	var lit := Color(1.25, 1.2, 1.1) if highlighted or is_on() else Color(0.85, 0.85, 0.85)
+	draw_set_transform(Vector2(0, -12), _angle)
+	Painted.stand(self, Painted.city("handle"), Vector2.ZERO, 36.0, lit)
+	draw_set_transform(Vector2.ZERO)
+	Painted.stand(self, Painted.city("lever"), Vector2(0, 1), 26.0, lit)

@@ -16,6 +16,13 @@ func get_book(id: StringName) -> BookData:
 func wings() -> Array[WingData]:
 	return catalogue.wings
 
+## the eighteen, from the first book of the first wing to the last of the sixth
+func catalogue_order() -> Array:
+	var out := []
+	for w in catalogue.wings:
+		out.append_array(w.books)
+	return out
+
 func wing(id: int) -> WingData:
 	for w in catalogue.wings:
 		if w.id == id:

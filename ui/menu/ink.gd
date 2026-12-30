@@ -37,15 +37,15 @@ static func stroke(on: CanvasItem, r: Rect2, t: float, colour: Color, edge: Colo
 static func diamond(on: CanvasItem, at: Vector2, size: float, colour: Color) -> void:
 	on.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -size), at + Vector2(size * 0.75, 0), at + Vector2(0, size), at + Vector2(-size * 0.75, 0)]), colour)
 
-## The frame every panel shares: a shadow under it, night ink with a faint paper grain, a fine line of old
+## The frame every panel shares: a shadow under it, dark painted boards, a fine line of old
 ## gold and a fainter one inside it, a curl of the pen at each corner and a small mark at the top's middle.
 static func frame(on: CanvasItem, r: Rect2, alpha := 1.0, t := 0.0) -> void:
 	on.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	on.draw_rect(r.grow(6.0), Color(0, 0, 0, 0.28 * alpha))
 	on.draw_rect(r.grow(2.0), Color(0, 0, 0, 0.35 * alpha))
 	on.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
-		PackedColorArray([Color(0.06, 0.05, 0.055, 0.95 * alpha), Color(0.06, 0.05, 0.055, 0.95 * alpha), Color(0.02, 0.018, 0.02, 0.95 * alpha), Color(0.02, 0.018, 0.02, 0.95 * alpha)]))
-	Textures.paint(on, r, Textures.paper(), 0.05 * alpha)
+		PackedColorArray([Color(0.2, 0.125, 0.09, 0.97 * alpha), Color(0.2, 0.125, 0.09, 0.97 * alpha), Color(0.085, 0.052, 0.045, 0.97 * alpha), Color(0.085, 0.052, 0.045, 0.97 * alpha)]))
+	Textures.paint(on, r, Textures.wood(), 0.42 * alpha)
 	var gold := Color(GOLD, 0.8 * alpha)
 	var faint := Color(GOLD, 0.25 * alpha)
 	on.draw_rect(r.grow(-7.0), gold, false, 1.4)

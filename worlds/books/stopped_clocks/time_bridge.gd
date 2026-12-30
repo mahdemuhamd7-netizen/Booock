@@ -40,10 +40,11 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var w := size.x / STONES
+	var deck := Painted.city("deck")
+	var cut := deck.get_width() / float(STONES)
 	for k in STONES:
 		var t := ease(clampf(_done * 1.6 - k * 0.06, 0.0, 1.0), -2.0)
 		var off := Vector2(sin(k * 2.7) * 16.0, 34.0 + 62.0 * absf(sin(k * 1.9))) * (1.0 - t)
 		draw_set_transform(Vector2((k + 0.5) * w, size.y * 0.5) + off, sin(k * 3.1) * 0.9 * (1.0 - t))
-		draw_rect(Rect2(-w * 0.5, -size.y * 0.5, w - 1.5, size.y), Color(0.27, 0.2, 0.16))
-		draw_line(Vector2(-w * 0.5, -size.y * 0.5), Vector2(w * 0.5 - 1.5, -size.y * 0.5), StoppedClocks.BRONZE.darkened(0.1 if t >= 1.0 else 0.45), 2.0)
+		draw_texture_rect_region(deck, Rect2(-w * 0.5, -size.y * 0.5 - 3.0, w, size.y + 10.0), Rect2(k * cut, 0, cut, deck.get_height()))
 	draw_set_transform(Vector2.ZERO)

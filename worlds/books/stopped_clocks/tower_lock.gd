@@ -9,7 +9,6 @@ const KEY := "clock_lock"
 const CODE := {"moon": 4, "sun": 8, "star": 11}
 const ORDER := ["star", "moon", "sun"]      # the dials from left to right
 const GAP := 90.0
-const HINT_AFTER := 360.0    # six minutes by the lock before the right hours show, faintly
 const FROST := Color(0.72, 0.84, 0.95)
 
 class LockDial extends Interactable:
@@ -24,7 +23,6 @@ class LockDial extends Interactable:
 		used.emit(by)
 
 var dials: Array[LockDial] = []
-var waited := 0.0
 var _t := 0.0
 @onready var city: StoppedClocks = get_parent()
 
@@ -51,7 +49,7 @@ func _check() -> void:
 		if d.hour != CODE[d.sign]:
 			return
 	ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-	Sound.play(&"reveal", global_position)
+	Sound.play(&"solve", global_position)
 	for d in dials:
 		d.enabled = false
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
@@ -60,8 +58,6 @@ func _check() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if not is_open() and absf(city.wanderer.global_position.x - (global_position.x + GAP)) < 260.0:
-		waited += delta
 	if OnScreen.near(self, 700.0):
 		queue_redraw()
 
@@ -74,18 +70,8 @@ func _draw() -> void:
 		var lit := is_open() or d.highlighted
 		if lit:
 			SoftGlow.paint(self, c, 50.0, Color(1.0, 0.75, 0.42, 0.25))
-		sign_at(self, d.sign, c + Vector2(0, -46), 11.0, StoppedClocks.BRONZE)
-		draw_circle(c, 24.0, StoppedClocks.BRONZE.darkened(0.45))
-		draw_circle(c, 21.0, Color(0.08, 0.07, 0.06))
-		for k in 12:
-			var a := k * TAU / 12.0
-			draw_line(c + Vector2(cos(a), sin(a)) * 18.0, c + Vector2(cos(a), sin(a)) * 15.0, StoppedClocks.BRONZE, 1.5)
-		if waited > HINT_AFTER and not is_open():   # stuck: the right hour shows faintly
-			var ga := float(CODE[d.sign]) / 12.0 * TAU - PI * 0.5
-			draw_line(c, c + Vector2(cos(ga), sin(ga)) * 15.0, Color(FROST, 0.3 + 0.2 * sin(_t * 3.0)), 3.0)
-		var ha := float(d.hour) / 12.0 * TAU - PI * 0.5
-		draw_line(c, c + Vector2(cos(ha), sin(ha)) * 15.0, StoppedClocks.BRONZE.lightened(0.2), 3.0)
-		draw_circle(c, 3.0, StoppedClocks.BRONZE)
+		sign_at(self, d.sign, c + Vector2(0, -42), 11.0, StoppedClocks.BRONZE)
+		CityBackdrop.clock(self, c, 25.0, float(d.hour) / 12.0, -1.0, StoppedClocks.BRONZE, Painted.INK)
 
 ## The three signs, drawn so they differ by shape alone.
 static func sign_at(on: CanvasItem, sign: String, c: Vector2, r: float, col: Color) -> void:

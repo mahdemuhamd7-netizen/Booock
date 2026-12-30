@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/stopped_clocks.gd" id="1"]
 [ext_resource type="PackedScene" path="res://characters/wanderer/wanderer.tscn" id="2"]
@@ -30,9 +30,9 @@
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/pocket_watch.gd" id="28"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/fountain_drops.gd" id="29"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/tower_pendulum.gd" id="30"]
-[ext_resource type="Script" path="res://worlds/books/stopped_clocks/gear_chain.gd" id="31"]
+[ext_resource type="Script" path="res://worlds/books/stopped_clocks/pin_wheel.gd" id="31"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/moon_mirrors.gd" id="32"]
-[ext_resource type="Script" path="res://worlds/books/stopped_clocks/broken_dial.gd" id="33"]
+[ext_resource type="Script" path="res://worlds/books/stopped_clocks/great_hands.gd" id="33"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/tower_inside.gd" id="34"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/city_front.gd" id="35"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/city_air.gd" id="36"]
@@ -40,11 +40,14 @@
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/canal_splash.gd" id="38"]
 [ext_resource type="Script" path="res://worlds/books/stopped_clocks/knock_door.gd" id="39"]
 [ext_resource type="Script" path="res://systems/world/guide_note.gd" id="40"]
+[ext_resource type="Script" path="res://worlds/books/side/way_door.gd" id="wd"]
+[ext_resource type="Script" path="res://worlds/books/side/counting_walk.gd" id="alt"]
+[ext_resource type="Script" path="res://worlds/books/side/five_clocks.gd" id="sec"]
 
 [node name="StoppedClocks" type="Node2D"]
 script = ExtResource("1")
 book_id = &"wing1_book1"
-ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 1100, 400), Rect2(900, 740, 300, 260), Rect2(900, 670, 50, 70), Rect2(1200, 600, 6030, 400), Rect2(7230, 800, 560, 200), Rect2(7790, 600, 1150, 400), Rect2(8940, 600, 20, 14), Rect2(9020, 600, 280, 14), Rect2(8940, 780, 360, 220), Rect2(9300, 600, 5360, 400), Rect2(8970, 700, 40, 14), Rect2(1880, 510, 100, 14), Rect2(1760, 420, 100, 14), Rect2(1880, 330, 140, 14), Rect2(2988, -400, 24, 740), Rect2(3470, -400, 30, 580), Rect2(3470, 260, 30, 230), Rect2(3330, 260, 140, 14), Rect2(3320, 90, 14, 184), Rect2(3320, 90, 150, 14), Rect2(3950, 240, 200, 360), Rect2(4600, -400, 30, 890), Rect2(4750, -400, 30, 890), Rect2(5130, 240, 150, 360), Rect2(5630, 260, 500, 340), Rect2(6078, -400, 24, 510), Rect2(9660, 510, 90, 14), Rect2(9780, 420, 90, 14), Rect2(9630, 335, 100, 14), Rect2(10738, -400, 24, 740), Rect2(14600, -400, 60, 1400), Rect2(8060, 410, 24, 190), Rect2(7880, 396, 204, 14), Rect2(7830, 500, 44, 14), Rect2(6760, 300, 120, 14), Rect2(8460, 140, 40, 460), Rect2(8500, 500, 44, 14), Rect2(8500, 405, 44, 14), Rect2(8500, 310, 44, 14), Rect2(8500, 215, 44, 14), Rect2(9420, 260, 80, 340), Rect2(9500, 510, 44, 14), Rect2(9500, 420, 44, 14), Rect2(9500, 330, 44, 14), Rect2(11730, 510, 80, 14), Rect2(11840, 350, 120, 14), Rect2(11910, 364, 40, 236), Rect2(11950, 510, 44, 14), Rect2(11950, 420, 44, 14)])
+ground = Array[Rect2]([Rect2(-60, -400, 60, 1400), Rect2(-200, 600, 1100, 400), Rect2(900, 740, 300, 260), Rect2(900, 670, 50, 70), Rect2(1200, 600, 6030, 400), Rect2(7230, 800, 560, 200), Rect2(7790, 600, 1150, 400), Rect2(8940, 600, 20, 14), Rect2(9020, 600, 280, 14), Rect2(8940, 780, 360, 220), Rect2(9300, 600, 5360, 400), Rect2(8970, 700, 40, 14), Rect2(1880, 510, 100, 14), Rect2(1760, 420, 100, 14), Rect2(1880, 330, 140, 14), Rect2(2988, -400, 24, 740), Rect2(3470, -400, 30, 580), Rect2(3470, 260, 30, 230), Rect2(3330, 260, 140, 14), Rect2(3320, 90, 14, 184), Rect2(3320, 90, 150, 14), Rect2(3950, 240, 200, 360), Rect2(4600, -400, 30, 890), Rect2(4750, -400, 30, 890), Rect2(5130, 240, 150, 360), Rect2(5630, 260, 500, 340), Rect2(6078, -400, 24, 510), Rect2(9660, 510, 90, 14), Rect2(9780, 420, 90, 14), Rect2(9630, 335, 100, 14), Rect2(10738, -400, 24, 740), Rect2(14600, -400, 60, 1400), Rect2(8060, 410, 24, 190), Rect2(7880, 396, 204, 14), Rect2(7830, 500, 44, 14), Rect2(6760, 300, 120, 14), Rect2(8460, 140, 40, 460), Rect2(8500, 500, 44, 14), Rect2(8500, 405, 44, 14), Rect2(8500, 310, 44, 14), Rect2(8500, 215, 44, 14), Rect2(9420, 260, 80, 340), Rect2(9500, 510, 44, 14), Rect2(9500, 420, 44, 14), Rect2(9500, 330, 44, 14), Rect2(11730, 510, 80, 14), Rect2(11840, 350, 120, 14), Rect2(11910, 364, 40, 236), Rect2(11950, 510, 44, 14), Rect2(11950, 420, 44, 14), Rect2(12748, -400, 24, 740), Rect2(12142, -400, 10, 890), Rect2(14660, 600, 1280, 400), Rect2(15940, -400, 60, 1400), Rect2(16000, 600, 1280, 400), Rect2(17280, -400, 60, 1400)])
 ground_colour = Color(0.13, 0.1, 0.085, 1)
 edge_colour = Color(0.92, 0.68, 0.36, 1)
 width = 14660
@@ -57,31 +60,21 @@ scroll_scale = Vector2(0.05, 1)
 script = ExtResource("9")
 sky = true
 
-[node name="Far" type="Parallax2D" parent="."]
-z_index = -29
-scroll_scale = Vector2(0.3, 1)
-
-[node name="City" type="Node2D" parent="Far"]
-script = ExtResource("9")
-tint = Color(0.19, 0.13, 0.13, 1)
-tallest = 430.0
-length = 9000.0
-seed = 3
-
 [node name="Near" type="Parallax2D" parent="."]
 z_index = -28
-scroll_scale = Vector2(0.6, 1)
+scroll_scale = Vector2(1, 1)
 
 [node name="City" type="Node2D" parent="Near"]
 script = ExtResource("9")
-tint = Color(0.12, 0.085, 0.085, 1)
-tallest = 300.0
-length = 9500.0
+tint = Color(0.6, 0.5, 0.48, 1)
+base = 602.0
+tallest = 350.0
+length = 12100.0
 seed = 8
 
 [node name="Front" type="Parallax2D" parent="."]
 z_index = 5
-scroll_scale = Vector2(1.25, 1)
+scroll_scale = Vector2(1, 1)
 
 [node name="City" type="Node2D" parent="Front"]
 script = ExtResource("35")
@@ -341,8 +334,18 @@ script = ExtResource("29")
 position = Vector2(11600, 34)
 script = ExtResource("30")
 
+[node name="GuideWheel" type="Node2D" parent="."]
+position = Vector2(12000, 600)
+script = ExtResource("40")
+topic = "wheel"
+
+[node name="GuideHands" type="Node2D" parent="."]
+position = Vector2(13715, 600)
+script = ExtResource("40")
+topic = "hands"
+
 [node name="Gears" type="Node2D" parent="."]
-position = Vector2(12330, 590)
+position = Vector2(11960, 600)
 script = ExtResource("31")
 
 [node name="GearGate" type="StaticBody2D" parent="."]
@@ -406,6 +409,77 @@ style = "cistern"
 position = Vector2(9240, 740)
 script = ExtResource("16")
 key = "clocks_cistern_page"
+
+[node name="Aside" type="Node2D" parent="."]
+position = Vector2(14660, 600)
+script = ExtResource("alt")
+key = "counting_walk"
+title = "الدرب الذي يعدّ"
+wall = Color(0.15, 0.125, 0.115, 1)
+
+[node name="SecretRoom" type="Node2D" parent="."]
+position = Vector2(16000, 600)
+script = ExtResource("sec")
+key = "five_clocks"
+title = "خمس ساعات على عمود"
+length = 1280.0
+pages = 5
+wall = Color(0.15, 0.125, 0.115, 1)
+
+[node name="AsideDoor" type="Node2D" parent="."]
+position = Vector2(12825, 600)
+script = ExtResource("wd")
+to = Vector2(14720, 598)
+view = Vector2(14660, 15940)
+
+[node name="AsideBack" type="Node2D" parent="."]
+position = Vector2(14720, 600)
+script = ExtResource("wd")
+to = Vector2(12825, 598)
+view = Vector2(0, 14660)
+
+[node name="AsideOut" type="Node2D" parent="."]
+position = Vector2(15870, 600)
+script = ExtResource("wd")
+to = Vector2(13650, 598)
+view = Vector2(0, 14660)
+needs = "counting_walk"
+
+[node name="AsideIn" type="Node2D" parent="."]
+position = Vector2(13650, 600)
+script = ExtResource("wd")
+to = Vector2(15870, 598)
+view = Vector2(14660, 15940)
+needs = "counting_walk"
+
+[node name="SealedDoor" type="Node2D" parent="."]
+position = Vector2(340, 600)
+script = ExtResource("wd")
+to = Vector2(16060, 598)
+view = Vector2(16000, 17280)
+items = PackedStringArray("clocks_page", "clocks_bird_page", "clocks_cistern_page", "clocks_door_page", "clocks_late_page")
+
+[node name="SealedBack" type="Node2D" parent="."]
+position = Vector2(16060, 600)
+script = ExtResource("wd")
+to = Vector2(340, 598)
+view = Vector2(0, 14660)
+
+[node name="ShortIn" type="Node2D" parent="."]
+position = Vector2(250, 600)
+script = ExtResource("wd")
+to = Vector2(9700, 598)
+view = Vector2(0, 14660)
+needs = "fountain_drops"
+says = "الطريق المختصر"
+
+[node name="ShortOut" type="Node2D" parent="."]
+position = Vector2(9700, 600)
+script = ExtResource("wd")
+to = Vector2(250, 598)
+view = Vector2(0, 14660)
+needs = "fountain_drops"
+says = "الطريق المختصر"
 
 [node name="Wanderer" parent="." instance=ExtResource("2")]
 position = Vector2(200, 598)

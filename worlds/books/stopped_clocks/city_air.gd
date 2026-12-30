@@ -35,13 +35,19 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, w * 0.32, col)
 		draw_set_transform(Vector2.ZERO)
 	# dust motes, each on its own slow loop; held still with the town
+	var motes := PackedVector2Array()
+	var sizes := PackedFloat32Array()
+	var cols := PackedColorArray()
 	for k in 46:
 		var seed := float(k) * 12.9898
 		var bx := Fx.around(fposmod(sin(seed) * 43758.5, 1.0) * 1800.0, cx, 900.0)
 		var by := 140.0 + fposmod(sin(seed * 1.7) * 23421.6, 1.0) * 440.0
 		var p := Vector2(bx + sin(_t * 0.4 + k) * 22.0, by + sin(_t * 0.27 + k * 0.7) * 14.0 - fposmod(_t * 4.0 + k * 9.0, 30.0))
 		var a := (0.25 + 0.25 * sin(_t * 1.1 + k)) * _edge(bx - cx, 900.0)
-		draw_circle(p, 1.1 + (k % 3) * 0.5, Color(MOON if inside else Color(1.0, 0.86, 0.62), a * 0.6))
+		motes.append(p)
+		sizes.append(1.1 + (k % 3) * 0.5)
+		cols.append(Color(MOON if inside else Color(1.0, 0.86, 0.62), a * 0.6))
+	Painted.dots(self, motes, sizes, cols)
 	# moonlight falling through the tower's windows, slanting down to the floor
 	if inside:
 		for room in [0.0, 840.0, 1640.0, 2440.0]:     # the windows of TowerInside's rooms

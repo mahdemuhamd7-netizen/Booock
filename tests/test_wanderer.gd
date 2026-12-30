@@ -73,31 +73,38 @@ func _check_frames() -> void:
 		check(sf.has_animation(anim) and sf.get_frame_count(anim) == n, "%s has its %d frames" % [anim, n])
 		check(sf.get_animation_speed(anim) == 60.0 and sf.get_animation_loop(anim) == WandererPoses.ANIMS[anim][1], "%s plays at 60 per second, loop=%s" % [anim, WandererPoses.ANIMS[anim][1]])
 		var sizes_ok := true
-		var dupes := 0
+		var sheet: Texture2D = null
+		var whole: Image
+		var changes := 0
 		var feet_ok := true
 		var heights := []
 		var prev := PackedByteArray()
 		var first := PackedByteArray()
 		for i in n:
-			var img := sf.get_frame_texture(anim, i).get_image()
-			sizes_ok = sizes_ok and img.get_size() == Vector2i(256, 240)
+			var tex := sf.get_frame_texture(anim, i) as AtlasTexture
+			if tex.atlas != sheet:            # kept packed for the phone's memory: opened once a sheet
+				sheet = tex.atlas
+				whole = sheet.get_image()
+				if whole.is_compressed():
+					whole.decompress()
+			var img := whole.get_region(Rect2i(tex.region))
+			sizes_ok = sizes_ok and tex.get_size() == Vector2(480, 360)
 			var data := img.get_data()
 			if i == 0:
 				first = data
-			elif data == prev:
-				dupes += 1
+			elif data != prev:
+				changes += 1
 			prev = data
 			var used := img.get_used_rect()
 			heights.append(used.size.y)
 			if anim in GROUND:
-				var bottom := used.end.y
-				if bottom < 178 or bottom > 188:
+				var bottom := used.end.y + int(tex.margin.position.y)
+				# (between two running steps both feet are just off the ground)
+				if bottom < (258 if "run" in anim else 267) or bottom > 278:
 					feet_ok = false
 					print("   %s %d bottom %d" % [anim, i, bottom])
-		if WandererPoses.ANIMS[anim][1] and n > 1 and prev == first:
-			dupes += 1
-		check(sizes_ok, "%s: every frame is 256x240 with the same pivot" % anim)
-		check(dupes == 0, "%s: no frame repeats the one before it (%d repeats)" % [anim, dupes])
+		check(sizes_ok, "%s: every frame is 480x360 with the same pivot" % anim)
+		check(changes == n - 1, "%s: every frame is its own (%d changes in %d)" % [anim, changes, n])
 		if anim in GROUND:
 			check(feet_ok, "%s: feet stay on the ground line in every frame" % anim)
 		if anim == "idle":

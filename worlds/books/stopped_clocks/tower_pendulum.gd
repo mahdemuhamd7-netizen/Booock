@@ -5,7 +5,6 @@ extends Node2D
 ## a step up to the gallery. Once he stands on the gallery the pendulum stays at that point.
 
 const KEY := "pendulum"
-const QUARTER := 8
 const LENGTH := 440.0
 const SWING := 0.75          # radians either side
 const PERIOD := 1.6
@@ -53,7 +52,7 @@ func _physics_process(delta: float) -> void:
 	var local := w.global_position - global_position
 	if not solved() and w.is_on_floor() and local.y < GALLERY.position.y + 2.0 and local.x > GALLERY.position.x and local.x < GALLERY.end.x:
 		ProgressManager.mark(WorldManager.current_id(), "puzzles", KEY)
-		Sound.play(&"reveal", global_position + bob_at(angle))
+		Sound.play(&"solve", global_position + bob_at(angle))
 	if OnScreen.near(self, 900.0, Vector2(0, 300)):
 		queue_redraw()
 
@@ -65,16 +64,11 @@ func _draw() -> void:
 	for k in 8:
 		draw_line(Vector2(0, -16), Vector2(0, -16) + Vector2.from_angle(esc + k * TAU / 8.0) * 18.0, BRASS.darkened(0.2), 2.0)
 	draw_circle(Vector2(0, -16), 5.0, BRASS)
-	if city.hinting(QUARTER):
-		draw_arc(bob_at(REST), 30.0, 0, TAU, 24, Color(BRASS, 0.3), 2.0, true)
 	var b := bob_at(angle)
 	# rod: two iron bars, and the bob, a brass disc with a ring cut in it
 	draw_line(Vector2.ZERO, b, IRON.lightened(0.15), 5.0, true)
 	draw_line(Vector2.ZERO, b, BRASS.darkened(0.5), 1.5, true)
 	SoftGlow.paint(self, b, 60.0 + _bob._ring * 30.0, Color(1.0, 0.75, 0.42, 0.18 + 0.35 * _bob._ring))
-	draw_circle(b, 26.0, BRASS.darkened(0.35))
-	draw_circle(b, 26.0, BRASS, false, 3.0, true)
-	draw_arc(b, 15.0, 0, TAU, 20, BRASS.lightened(0.2), 1.5, true)
-	draw_circle(b + Vector2(-8, -8), 4.0, Color(1, 0.95, 0.8, 0.5))
+	Painted.mid(self, Painted.of(Painted.UI, "knob"), b, 58.0)
 	if not AbilityManager.time_runs() and not solved():
 		draw_arc(b, 32.0, 0, TAU, 24, Color(0.72, 0.84, 0.95, 0.6), 1.5, true)

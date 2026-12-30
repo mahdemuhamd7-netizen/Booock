@@ -13,6 +13,9 @@ var _t := 0.0
 var _from := Vector2.ZERO
 var _colour := Color.BROWN
 var _canvas: Control
+var _name := ""
+var _under := ""
+var _id := &""      # the book in hand: its own mark is on the cover
 var _rng := RandomNumberGenerator.new()
 var _font: Font = preload("res://resources/fonts/text_bold.tres")
 
@@ -25,6 +28,23 @@ func _ready() -> void:
 	_canvas.draw.connect(_draw_canvas)
 	add_child(_canvas)
 	_rng.seed = 3
+
+## What the dark between two worlds says while the next one is read: where he is going.
+func card(name: String, under := "", id := &"") -> void:
+	_name = name
+	_id = id
+	_under = under
+
+func _card(a: float) -> void:
+	if a <= 0.0 or _name == "":
+		return
+	var mid := _canvas.size * 0.5
+	SoftGlow.paint(_canvas, mid, 320.0, Color(GOLD, 0.13 * a))
+	for l in [[Ink.bold(), _name, -14.0, 48, GOLD], [Ink.regular(), _under, 58.0, 26, Color(PAGE, 0.8)]]:
+		_canvas.draw_string(l[0], Vector2(0, mid.y + l[2]), tr(l[1]), HORIZONTAL_ALIGNMENT_CENTER, _canvas.size.x, l[3], Color(l[4], l[4].a * a), TextServer.JUSTIFICATION_NONE, Lang.direction())
+	for side in [-1.0, 1.0]:
+		_canvas.draw_line(mid + Vector2(16 * side, 12), mid + Vector2(150 * side, 12), Color(GOLD, 0.6 * a), 1.5, true)
+	Ink.diamond(_canvas, mid + Vector2(0, 12), 6.0, Color(GOLD, a))
 
 func active() -> bool:
 	return _mode != ""
@@ -41,22 +61,22 @@ func open_book(screen_pos: Vector2, colour: Color) -> void:
 	_from = screen_pos
 	_colour = colour
 	Sound.play(&"book_open", null, 0.0)
-	await _run("rise", 0.7)
-	await _run("open", 0.9)
-	await _run("fill", 0.6)
+	await _run("rise", 0.5)
+	await _run("open", 0.7)
+	await _run("fill", 0.45)
 	_mode = "black"
 
 func reveal() -> void:
 	Sound.play(&"reveal", null, 0.0)
-	await _run("reveal", 0.8)
+	await _run("reveal", 0.6)
 	_mode = ""
 	_canvas.queue_redraw()
 
 func close_book(colour: Color) -> void:
 	_colour = colour
 	Sound.play(&"book_shut", null, 0.0)
-	await _run("close_ink", 0.6)
-	await _run("shut", 0.7)
+	await _run("close_ink", 0.45)
+	await _run("shut", 0.55)
 	_mode = "black"
 
 func _process(_delta: float) -> void:
@@ -111,10 +131,10 @@ func _draw_book(open: float, flip: float, glow: float) -> void:
 			var c := inner.get_center()
 			var sx := absf(cw) / w
 			cv.draw_set_transform_matrix(_xf * Transform2D(0, Vector2(sx, 1), 0, c))
-			cv.draw_arc(Vector2.ZERO, 26, 0, TAU, 32, GOLD, 2.5)
-			for i in 3:
-				var a := -PI * 0.5 + i * TAU / 3.0
-				cv.draw_line(Vector2(cos(a), sin(a)) * 10.0, Vector2(cos(a), sin(a)) * 38.0, GOLD, 2.0)
+			if BookCover.STYLE.has(_id):
+				BookCover._mark(cv, BookCover.STYLE[_id][1], Vector2.ZERO, 34.0, _colour, BookCover.State.AVAILABLE, _t)
+			else:
+				cv.draw_arc(Vector2.ZERO, 26, 0, TAU, 32, GOLD, 2.5)
 			cv.draw_set_transform_matrix(_xf)
 	# spine
 	cv.draw_rect(Rect2(Vector2(-3, top - 5), Vector2(6, h + 10)), _colour.darkened(0.35))
@@ -203,8 +223,10 @@ func _draw_canvas() -> void:
 			_end_book()
 			_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(1.0, 0.93, 0.78, clampf(e * 1.4 - 0.2, 0.0, 0.85)))
 			_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(INK, clampf((_t - 0.65) / 0.35, 0.0, 1.0)))
+			_card(clampf((_t - 0.8) / 0.2, 0.0, 1.0))
 		"black":
 			_canvas.draw_rect(Rect2(Vector2.ZERO, vp), INK)
+			_card(1.0)
 		"reveal":
 			# the world shows through a widening, ragged ring of ink
 			var e := ease(_t, -1.8)
@@ -215,6 +237,7 @@ func _draw_canvas() -> void:
 				var wob := 1.0 + 0.08 * sin(a * 5.0 + _t * 4.0)
 				poly.append(vp * 0.5 + Vector2(cos(a), sin(a)) * rad * wob)
 			_ring_outside(poly, vp)
+			_card(1.0 - _t * 2.5)
 		"close_ink":
 			var e := ease(_t, 1.8)
 			var rad := vp.length() * 0.6 * (1.0 - e)
@@ -231,6 +254,7 @@ func _draw_canvas() -> void:
 			_draw_book(1.0 - e, 0.0, 1.0 - e)
 			_end_book()
 			_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(INK, clampf((_t - 0.7) / 0.3, 0.0, 1.0)))
+			_card(clampf((_t - 0.8) / 0.2, 0.0, 1.0))
 
 ## darkens the screen, more at the edges than in the middle, so the book stands in a pool of light
 func _vignette(vp: Vector2, amount: float) -> void:

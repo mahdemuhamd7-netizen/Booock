@@ -7,13 +7,12 @@ extends Node2D
 ## on the near bank to try again. Once he is across they stay for good.
 
 const KEY := "bridge"
-const QUARTER := 4
 const WIDTH := 560.0
 const WATER := 160.0          # the water's face, from the bank's top
 const CROWN := 72.0           # a frozen splash's top, from the bank's top
 const CROWN_W := 80.0
 const MOST := 3
-const GOOD := [130.0, 290.0, 450.0]   # crowns that make the way, for a later visit and the hint
+const GOOD := [130.0, 290.0, 450.0]   # crowns that make the way, for a later visit
 const FROST := Color(0.72, 0.84, 0.95)
 const WATER_COL := Color(0.1, 0.17, 0.22)
 
@@ -117,9 +116,6 @@ func _draw() -> void:
 		var x := 50.0 + k * 110.0
 		draw_line(Vector2(x, WATER + 8 + k % 2 * 6), Vector2(x + 40, WATER + 8 + k % 2 * 6), Color(FROST, 0.18), 1.5)
 	SoftGlow.paint(self, Vector2(WIDTH * 0.5, WATER), 160.0, Color(FROST, 0.06))
-	if city.hinting(QUARTER) and not solved():
-		for x in GOOD:
-			draw_arc(Vector2(x, WATER), 18.0, PI, TAU, 10, Color(FROST, 0.3 + 0.15 * sin(_t * 3.0)), 1.5, true)
 	# the frozen splashes: a column of water rising to a crown of spikes, its top flat enough to stand on
 	for i in crowns.size():
 		var x: float = crowns[i]

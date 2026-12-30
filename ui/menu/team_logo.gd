@@ -4,6 +4,7 @@ extends Control
 ## `t` runs 0 to 1 over the whole of it, fading at the end.
 
 const NAME := "Team Grefy"
+const RIGHTS := "© 2026 Team Grefy. All rights reserved."
 var t := 0.0
 
 func _init() -> void:
