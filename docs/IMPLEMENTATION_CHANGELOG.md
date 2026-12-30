@@ -2,6 +2,16 @@
 
 الأقسام القديمة تگول شنو صار بوقتها. الحالة الحالية بـ`PROJECT_STATUS.md`. والتلميحات المذكورة بالنسخة 48 انلغت بـ28 كانون الأول.
 
+## A release that can be trusted, all but its key
+
+A tag `v1.2.3` now makes a real release: after every test has passed, a job of its own puts the maker's key on the very files that were tested,
+asks of each what a player's file must be, and leaves a draft (`tools/make_release.sh`, `sign_release.sh`, `check_release.py`).
+Every build rehearses it with a key made on the spot, and tries that a debug key, a wrong password, another key and no key are refused.
+The signing key used to be handed to the step that builds the game; now nothing that builds ever meets it. Jobs may only read, but the two that publish.
+What the build downloads is named by its fingerprint. Every build looks for keys and passwords in the whole history.
+New: an update laid over an older build on the emulated phones and on Windows (`tools/try_update.sh`), and `tests/test_old_saves.gd` with
+saves written by three earlier builds. The exported game is compared with the project file by file, not only by the values in its scenes.
+
 ## The crash in the sound thread, found and kept away
 
 The rare crash in tests is a fault of the engine: it frees a voice's settings while its sound thread may be reading them. It can now be brought on at will

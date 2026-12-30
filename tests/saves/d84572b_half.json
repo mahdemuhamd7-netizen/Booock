@@ -1,0 +1,234 @@
+{
+	"abilities": [],
+	"books": {
+		"": {
+			"areas": [],
+			"completed": false,
+			"entered": false,
+			"events": {},
+			"items": [],
+			"puzzles": [],
+			"return_point": [],
+			"unlocked": false
+		},
+		"wing1_book1": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {},
+			"items": [],
+			"puzzles": [
+				"counting_walk",
+				"five_clocks"
+			],
+			"return_point": [],
+			"unlocked": true
+		},
+		"wing1_book2": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"arrived": true
+			},
+			"items": [],
+			"puzzles": [
+				"yesterday_scales",
+				"dust_rails",
+				"door",
+				"dust",
+				"letter",
+				"market",
+				"traces",
+				"cracks",
+				"record"
+			],
+			"return_point": [],
+			"unlocked": true
+		},
+		"wing1_book3": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"arrived": true
+			},
+			"items": [],
+			"puzzles": [
+				"tilted_shelf",
+				"tomorrow_garden",
+				"gate",
+				"fork",
+				"yard",
+				"danger",
+				"square",
+				"clock",
+				"mornings",
+				"pages"
+			],
+			"return_point": [],
+			"unlocked": true
+		},
+		"wing2_book1": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"arrived": true
+			},
+			"items": [],
+			"puzzles": [
+				"shadow_chess",
+				"three_shadows",
+				"wait",
+				"bridge",
+				"doors",
+				"great",
+				"unlit",
+				"stair",
+				"taller",
+				"ownerless",
+				"ending"
+			],
+			"return_point": [],
+			"unlocked": true
+		},
+		"wing2_book2": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"arrived": true
+			},
+			"items": [],
+			"puzzles": [
+				"beam_mirrors",
+				"all_dark",
+				"dish",
+				"wall",
+				"two",
+				"ending",
+				"statue",
+				"first",
+				"ice"
+			],
+			"return_point": [],
+			"unlocked": true
+		},
+		"wing2_book3": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"place0": true
+			},
+			"items": [],
+			"puzzles": [
+				"turned_picture",
+				"twin_way",
+				"ending",
+				"blank",
+				"lying",
+				"face",
+				"two",
+				"before",
+				"road"
+			],
+			"return_point": [],
+			"unlocked": true
+		},
+		"wing3_book1": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"place-1": true
+			},
+			"items": [],
+			"puzzles": [
+				"small_shelf",
+				"voices",
+				"rows",
+				"two_records",
+				"empty_shelf",
+				"white",
+				"ending",
+				"nameless",
+				"calling"
+			],
+			"return_point": [],
+			"unlocked": true
+		},
+		"wing3_book2": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"place-1": true
+			},
+			"items": [],
+			"puzzles": [
+				"ordinary_day",
+				"tiptoe",
+				"candles",
+				"waking",
+				"lullaby",
+				"windows",
+				"whole_city",
+				"one_moment",
+				"under_bell"
+			],
+			"return_point": [],
+			"unlocked": true
+		},
+		"wing3_book3": {
+			"areas": [],
+			"completed": true,
+			"entered": true,
+			"events": {
+				"place-1": true
+			},
+			"items": [],
+			"puzzles": [
+				"one_fold",
+				"two_folds",
+				"missing_line",
+				"wet_ink",
+				"envelope",
+				"crowded_folds",
+				"whole_letter",
+				"letter_pile",
+				"pierced"
+			],
+			"return_point": [],
+			"unlocked": true
+		},
+		"wing4_book1": {
+			"areas": [],
+			"completed": false,
+			"entered": true,
+			"events": {
+				"place-1": true
+			},
+			"items": [],
+			"puzzles": [
+				"one_light",
+				"two_lights",
+				"barrier",
+				"mixed_light"
+			],
+			"return_point": [],
+			"unlocked": true
+		}
+	},
+	"library": {
+		"areas": [],
+		"found": [],
+		"return_book": "",
+		"return_pos": [],
+		"started": true,
+		"wings": []
+	},
+	"location": "library",
+	"version": 1
+}

@@ -1,5 +1,5 @@
 extends SceneTree
-## Writes down every value the scenes and resources hold, one to a line, for comparing the exported game with the project:
+## Writes down every value the scenes and resources hold, and that every other file opens, one to a line, for comparing the exported game with the project:
 ## godot --headless -s tests/dump_scenes.gd > a ; the exported game --headless -s tests/dump_scenes.gd > b ; diff a b
 
 func _initialize() -> void:
@@ -23,6 +23,9 @@ func _walk(dir: String) -> void:
 			for p in r.get_property_list():
 				if p.usage & PROPERTY_USAGE_STORAGE and not p.name in ["resource_path", "script"]:
 					print("VALUE %s %s = %s" % [path, p.name, _said(r.get(p.name))])
+		elif not f.ends_with(".csv"):      # its two translations are listed by themselves
+			var r := load(path)
+			print("VALUE %s is %s" % [path, r.get_class() if r else "BROKEN"])
 
 func _said(v: Variant) -> String:
 	if v is Object:
