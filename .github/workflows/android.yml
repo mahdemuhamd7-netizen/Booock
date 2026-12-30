@@ -211,8 +211,8 @@ jobs:
           }
           part "$game" test_old_saves
           gh release download demo --repo "$GITHUB_REPOSITORY" --pattern "*.exe" --dir last
-          mkdir installed; cp last/*.exe installed/game.exe; part installed/game.exe test_restart_a
-          cp -f "$game" installed/game.exe; part installed/game.exe test_restart_b
+          mkdir installed; cp last/*.exe installed/game.exe; STEP=old part installed/game.exe update_keeps
+          cp -f "$game" installed/game.exe; STEP=new part installed/game.exe update_keeps
       - name: Play it
         shell: bash
         run: |
