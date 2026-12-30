@@ -5,7 +5,8 @@ extends SceneTree
 
 const CELL := 8.0
 const JUMP := 250.0            ## how far over the road he may get by jumping
-const CLIMB := 620.0           ## and in the first four books, whose places have ledges over the road
+const CLIMB := 620.0           ## and where the way itself climbs, out of these places
+const CLIMBS := ["clock_sand", "wall_beams", "fountain_drops", "clock_bells", "pendulum", "dust", "traces", "gate", "clock", "taller"]
 var passed := 0
 var failed := 0
 var PM: Node
@@ -14,7 +15,6 @@ var SM: Node
 var W: Node
 var w: CharacterBody2D
 var id := &""
-var over := JUMP
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -41,7 +41,6 @@ func _run() -> void:
 	for n in all.size():
 		if only == "" or int(only) == n + 1:
 			id = all[n].id
-			over = CLIMB if n < 4 else JUMP
 			await _puzzles(all[n])
 			await _falls(all[n])
 			await _doors(all[n], all)
@@ -89,7 +88,10 @@ func solids(boards: bool) -> Array[Rect2]:
 	return all
 
 ## the squares he could come to between two places without going higher over them than he can
-func reach(a: Vector2, b: Vector2, walls: Array[Rect2]) -> Dictionary:
+func reach(k: int, walls: Array[Rect2]) -> Dictionary:
+	var a: Vector2 = road()[k]
+	var b: Vector2 = road()[k + 1]
+	var over := CLIMB if W.stations()[k][1] in CLIMBS else JUMP
 	var box := Rect2(minf(a.x, b.x) - 100.0, minf(a.y, b.y) - over, absf(a.x - b.x) + 200.0, 0)
 	for r in walls:
 		box.end.y = maxf(box.end.y, r.end.y + CELL)
@@ -123,9 +125,8 @@ func reach(a: Vector2, b: Vector2, walls: Array[Rect2]) -> Dictionary:
 	return {"there": seen.has(Vector2i((b + Vector2(0, -30) - box.position) / CELL)), "holes": holes, "deep": box.end.y}
 
 func shut() -> int:
-	var st := road()
 	var walls := solids(false)
-	return range(st.size() - 1).filter(func(k): return not reach(st[k], st[k + 1], walls).there).size()
+	return range(W.stations().size()).filter(func(k): return not reach(k, walls).there).size()
 
 func _puzzles(data: Resource) -> void:
 	await open(data, [])
@@ -146,9 +147,8 @@ func _puzzles(data: Resource) -> void:
 			mixed.append([k, on])
 	check(mixed.is_empty(), "each one solved is kept, and solves no other %s" % [mixed])
 	await open(data, keys)
-	var st := road()
 	var walls := solids(false)
-	var closed := range(keys.size()).filter(func(k): return not reach(st[k], st[k + 1], walls).there).map(func(k): return keys[k])
+	var closed := range(keys.size()).filter(func(k): return not reach(k, walls).there).map(func(k): return keys[k])
 	check(closed.is_empty(), "all solved and the game opened again, every way on is open %s" % [closed])
 	check(not PM.book(id).completed, "and still it is not done before its end")
 
@@ -163,7 +163,7 @@ func _falls(data: Resource) -> void:
 		var lost := []
 		var falls := 0
 		for k in st.size() - 1:
-			var r := reach(st[k], st[k + 1], walls)
+			var r := reach(k, walls)
 			var last := -INF
 			r.holes.sort()
 			for at: Vector2 in r.holes:
