@@ -1,5 +1,5 @@
 class_name StrikeSpot
-extends Node
+extends RefCounted
 ## Tells whether the Wanderer's slash, in any direction, meets a point this swing. Puzzles keep one and ask
 ## it each frame which of their parts were struck; a swing counts once, for the nearest part it meets.
 

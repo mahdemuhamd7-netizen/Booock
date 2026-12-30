@@ -38,7 +38,7 @@ func enter_book(id: StringName, library_pos: Vector2, screen_pos: Vector2) -> bo
 	return true
 
 func can_return() -> bool:
-	return current_book != null and not busy and not GameManager.has_flag("exit_blocked")
+	return current_book != null and not busy and not SceneManager.moving and not GameManager.has_flag("exit_blocked")
 
 func return_to_library() -> bool:
 	if not can_return():
@@ -51,7 +51,6 @@ func return_to_library() -> bool:
 	TransitionManager.card("قلب المكتبة", "", from)
 	await TransitionManager.close_book(current_book.cover_colour)
 	current_book = null
-	AbilityManager.refresh()
 	await SceneManager.goto(LibraryManager.LIBRARY_SCENE, false)
 	await TransitionManager.reveal()
 	busy = false

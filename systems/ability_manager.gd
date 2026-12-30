@@ -69,7 +69,7 @@ func grant(id: StringName) -> void:
 		if w:
 			apply(w, ui)
 
-## Grants whatever the finished books have earned (called on coming back to the library).
+## Grants whatever the finished books have earned (called by the library, whichever way he came to it).
 func refresh() -> void:
 	var src := sources()
 	for id in src:

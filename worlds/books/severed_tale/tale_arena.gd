@@ -41,7 +41,7 @@ func _calmed() -> void:
 	ProgressManager.save_game()
 	_done = true
 	Sound.ambience("wing5", "seven_doors")
-	await get_tree().create_timer(2.4).timeout      # it is let come to rest before anyone speaks
+	await get_tree().create_timer(2.4, false).timeout      # it is let come to rest before anyone speaks
 	_say(DialogueLines.DOORS_END)
 
 func _say(lines: Array) -> void:

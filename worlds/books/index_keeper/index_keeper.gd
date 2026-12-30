@@ -44,7 +44,7 @@ func calmed() -> void:
 	health.visible = false
 	Sound.ambience("hall")
 	Sound.play(&"mended")
-	await get_tree().create_timer(2.0).timeout      # he lowers his hands before the truth is told
+	await get_tree().create_timer(2.0, false).timeout      # he lowers his hands before the truth is told
 	say(DialogueLines.HEART_TRUTH)
 
 func plant(which: int) -> void:

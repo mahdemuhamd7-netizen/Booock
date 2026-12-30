@@ -103,13 +103,13 @@ func _on_record_read() -> void:
 
 ## Through the doorway the door was whole; the sound of its breaking reaches him only now.
 func _door_heard() -> void:
-	await get_tree().create_timer(1.6).timeout
+	await get_tree().create_timer(1.6, false).timeout
 	Sound.play(&"floor_break", wanderer.global_position + Vector2(-120, -60), 0.02, 2.0)
 	var fx := get_tree().get_first_node_in_group("fx") as Fx
 	if fx:
 		fx.shake(5.0)
 		fx.shards(Rect2(Vector2(880, 400), Vector2(40, 200)), 14, Color(0.3, 0.22, 0.16))
-	await get_tree().create_timer(0.7).timeout
+	await get_tree().create_timer(0.7, false).timeout
 	say(DialogueLines.YESTERDAY_DOOR)
 
 func _process(delta: float) -> void:

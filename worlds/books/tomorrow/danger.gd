@@ -17,7 +17,6 @@ var _strike := StrikeSpot.new()
 var _valve: Interactable
 
 func _build() -> void:
-	add_child(_strike)
 	_fallen = solids([Rect2(BEAM_X - 36, -130, 72, 130)])
 	_door = solids([Rect2(DOOR_X, -200, 40, 200)])
 	_valve = choice(Vector2(VALVE_X, 0), "اقفل الصمام", func(): _turn_valve(), 44.0)

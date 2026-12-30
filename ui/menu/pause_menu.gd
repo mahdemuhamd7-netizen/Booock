@@ -41,10 +41,13 @@ func _draw_mark() -> void:
 	for x in [-6.5, 6.5]:
 		_mark.draw_line(c + Vector2(x, -10), c + Vector2(x, 10), TouchControls.INK_PALE, 4.5, true)
 
-## Only when he is free to move: not in a talk, a panel, or between worlds.
+## Only when he is free to move: not in a talk, a panel, between worlds, or in an ending, where he is not seen.
 func can_open() -> bool:
 	var world := SceneManager.current_world()
-	return active and not _root.visible and world != null and not WorldManager.busy and not world.get_node("Wanderer").frozen
+	if not active or _root.visible or world == null or WorldManager.busy or SceneManager.moving:
+		return false
+	var w := world.get_node_or_null("Wanderer") as Wanderer
+	return w != null and not w.frozen
 
 func open() -> void:
 	if not can_open():

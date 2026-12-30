@@ -13,7 +13,7 @@ func set_return(book_id: StringName, pos: Vector2) -> void:
 ## Where the Wanderer should appear in the library, or null for the normal start.
 func return_position() -> Variant:
 	var p: Array = ProgressManager.library.return_pos
-	return Vector2(p[0], p[1]) if p.size() == 2 else null
+	return Vector2(p[0], p[1]) if p.size() == 2 and p.all(func(v): return v is float or v is int) else null
 
 func visit_area(area: String) -> void:
 	if not area in ProgressManager.library.areas:

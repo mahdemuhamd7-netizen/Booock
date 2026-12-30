@@ -25,6 +25,7 @@ func _ready() -> void:
 	Fx.finery($Pages, 2)
 	add_child(Grade.new())
 	Atmosphere.lay(self, wanderer, &"library")
+	AbilityManager.refresh()
 	AbilityManager.apply(wanderer, touch)
 	AbilityManager.granted.connect(_on_ability)
 	keeper.used.connect(func(_by): start_talk())
@@ -159,6 +160,8 @@ func _on_seal_broke(id: int) -> void:
 	_area = ""
 	_title_hold = 3.5
 	if id == 6:
+		while wanderer.frozen:            # someone is speaking, or a book is open: it waits its turn
+			await get_tree().process_frame
 		tell(DialogueLines.DELETED_WING)
 
 ## Reading a wing's seal: one line saying what opens it.

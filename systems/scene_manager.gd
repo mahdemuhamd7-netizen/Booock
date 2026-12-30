@@ -5,6 +5,7 @@ signal world_changed(path: String)
 
 const FADE := 0.6
 const HIM := preload("res://characters/wanderer/wanderer_frames.tres")      # every world has him: read once, not at every door
+var moving := false          # one world is giving way to another: no second door opens meanwhile
 var _cover: ColorRect
 var _host: Node
 
@@ -34,6 +35,9 @@ func current_world() -> Node:
 	return _host.get_child(0) if _host and _host.get_child_count() > 0 else null
 
 func goto(path: String, fade := true) -> void:
+	if moving:
+		return
+	moving = true
 	if fade:
 		await create_tween().tween_property(_cover, "modulate:a", 1.0, FADE).finished
 	for c in _host.get_children():
@@ -43,6 +47,7 @@ func goto(path: String, fade := true) -> void:
 	Painted.forget()
 	var world: Node = (await _read(path)).instantiate()
 	_host.add_child(world)
+	moving = false
 	GameManager.current_world = path
 	world_changed.emit(path)
 	_cover.modulate.a = 1.0 if fade else 0.0

@@ -38,6 +38,7 @@ func _ready() -> void:
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
+	SceneManager.world_changed.connect(func(_path): if stage != "leaving": hold(true))      # however quick the hand that skips the opening
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shade.draw.connect(_draw_shade)
@@ -203,16 +204,17 @@ func _ask_exit() -> void:
 
 func _ask_anew() -> void:
 	_open(InkPanel.ask("تبدأ من جديد؟ كل تقدّمك السابق ينمسح.", "إي، ابدأ من جديد", func():
+		if SceneManager.moving:
+			return
 		_close()
 		ProgressManager.reset()
 		_cam.get_parent().remove_child(_cam)
 		await SceneManager.goto(GameManager.FIRST_WORLD, false)
-		hold(true)
 		leave(), _close))
 
 ## The eye travels from the title's place to the Wanderer's own camera, and the game begins.
 func leave() -> void:
-	if stage == "leaving":
+	if stage == "leaving" or SceneManager.moving:
 		return
 	stage = "leaving"
 	Sound.music("", 5.0)

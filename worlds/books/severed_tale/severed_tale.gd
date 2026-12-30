@@ -70,7 +70,6 @@ func _init(who: Wanderer, h: Health) -> void:
 	rng.randomize()
 
 func _ready() -> void:
-	add_child(_strike)
 	_front.z_index = 3
 	_front.draw.connect(_draw_front)
 	add_child(_front)

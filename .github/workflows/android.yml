@@ -41,6 +41,7 @@ jobs:
           seq 0 3 | xargs -P 4 -I{} sh -c 'ONLY={} godot --headless --fixed-fps 60 -s tests/test_layout.gd'
           godot --headless --fixed-fps 60 -s tests/test_boss.gd
           godot --headless -s tests/test_menus.gd
+          godot --headless --fixed-fps 60 -s tests/test_flow.gd
           godot --headless --fixed-fps 60 -s tests/test_ui.gd
           godot --headless -s tests/test_restart_a.gd
           godot --headless -s tests/test_restart_b.gd

@@ -1,5 +1,19 @@
 # سجل التغييرات
 
+## A debugging pass over the whole game
+
+Written up in `docs/DEBUGGING.md`. In short, found, reproduced and fixed:
+
+- a door between two worlds pressed twice opened two worlds, and the pause or the way out worked while it opened;
+- the endings raised an engine error every frame, because the pause mark looked for a Wanderer who is not there;
+- finishing the book that gives the dash and leaving by the title left him without it;
+- "begin anew" could be pressed twice, or gone past, while the library was being read;
+- a talk could cut off another (the last seal, the first book), or begin behind the pause;
+- a small piece of three books stayed in memory after each visit; a broken place in a save stopped the library;
+- sound levels were set every frame though nothing changed, which feeds a rare crash in the engine's sound thread.
+
+`tests/test_flow.gd` goes these ways through the real game and counts every engine error as a failure.
+
 ## Performance
 
 Written up, with the numbers and their limits, in `docs/PERFORMANCE.md`. In short:

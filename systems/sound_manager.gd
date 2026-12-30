@@ -176,7 +176,9 @@ func _process(delta: float) -> void:
 			continue
 		p.set_meta(&"level", level)
 		# a quarter of a circle, so that one going out and one coming in are together as loud as either
-		p.volume_db = linear_to_db(maxf(sin(level * PI * 0.5), 0.0001)) + (0.0 if key.begins_with("music") else HUSHED * _back)
+		var db := linear_to_db(maxf(sin(level * PI * 0.5), 0.0001)) + (0.0 if key.begins_with("music") else HUSHED * _back)
+		if not is_equal_approx(db, p.volume_db):      # each setting hands the engine's sound thread new memory: only when there is something to change
+			p.volume_db = db
 
 func _pick(id: String) -> AudioStream:
 	var all: Array = _files.get(id, [])

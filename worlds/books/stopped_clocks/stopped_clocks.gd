@@ -20,6 +20,7 @@ var awake: Array[float] = []      # 0 still, 1 moving: eases up once a quarter's
 var _quarter := -1
 
 var _talking := false
+var _queue: Array = []
 
 func _ready() -> void:
 	super()
@@ -71,6 +72,9 @@ func _on_page_read() -> void:
 		ProgressManager.save_game()
 
 func _say(lines: Array) -> void:
+	if _talking:
+		_queue.append(lines)
+		return
 	_talking = true
 	wanderer.frozen = true
 	$Interactor.blocked = true
@@ -80,6 +84,9 @@ func _say(lines: Array) -> void:
 func _on_talk_finished() -> void:
 	await get_tree().create_timer(0.25).timeout
 	_talking = false
+	if not _queue.is_empty():
+		_say(_queue.pop_front())
+		return
 	wanderer.frozen = false
 	$Interactor.blocked = false
 	$UI/TouchControls.visible = true
