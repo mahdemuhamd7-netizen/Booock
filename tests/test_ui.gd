@@ -125,6 +125,10 @@ func settings(name: String) -> void:
 	await sound_layout(name + " controls")
 	await tap("شغّال")
 	check(not ST.values.shake, name + ": the shaking goes off")
+	await tap("الحقوق")
+	await sound_layout(name + " credits")
+	var rights: String = root.find_children("*", "RichTextLabel", true, false)[0].text
+	check(rights.contains("Juan Linietsky") and rights.contains("SIL OPEN FONT LICENSE") and rights.contains(ProjectSettings.get_setting("application/config/version")), name + ": the credits carry the licences and the version")
 	await tap("المفاتيح")
 	await sound_layout(name + " keys")
 	await tap("إرجاع الأصلي")

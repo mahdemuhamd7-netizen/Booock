@@ -1,4 +1,4 @@
-name: Android build
+name: Build
 
 on:
   push:
@@ -8,7 +8,7 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  tests:
     runs-on: ubuntu-22.04
     container:
       image: barichello/godot-ci:4.5.1
@@ -24,7 +24,11 @@ jobs:
           done
           ls ~/.config/godot ~/.local/share/godot/export_templates
       - name: Import
-        run: godot --headless --import || godot --headless --import
+        run: |
+          godot --headless --import > /dev/null 2>&1 || true
+          # the first pass meets the game's own font before it is imported; the second must say nothing
+          godot --headless --import 2>&1 | tee import.log
+          ! grep -E "ERROR|WARNING" import.log
       - name: Tests
         run: |
           godot --headless -s tests/run_tests.gd
@@ -48,7 +52,29 @@ jobs:
           godot --headless -s tests/test_restart_b.gd
           godot --headless --fixed-fps 60 -s tests/test_resume.gd
           godot --headless --fixed-fps 60 -s tests/test_feel.gd
-      - name: Export APK
+
+  build:
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the image's Godot settings and templates
+        run: |
+          mkdir -p ~/.config ~/.local/share/godot/export_templates
+          cp -r /root/.config/godot ~/.config/ || true
+          cp -r /root/.local/share/godot/export_templates/* ~/.local/share/godot/export_templates/
+          for f in ~/.config/godot/editor_settings-4*.tres; do
+            grep -q android_sdk_path "$f" || echo 'export/android/android_sdk_path = "/usr/lib/android-sdk"' >> "$f"
+          done
+          ls ~/.config/godot ~/.local/share/godot/export_templates
+      - name: Import
+        run: |
+          godot --headless --import > /dev/null 2>&1 || true
+          # the first pass meets the game's own font before it is imported; the second must say nothing
+          godot --headless --import 2>&1 | tee import.log
+          ! grep -E "ERROR|WARNING" import.log
+      - name: Export for phones
         shell: bash
         env:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: /root/debug.keystore
@@ -59,20 +85,126 @@ jobs:
           # the quicker engine, signed with the same key as every build before, so it installs over them
           # every build is newer than the one before, so a phone always takes it as an update
           sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
-          sed -i "s/^version\/name=.*/version\/name=\"0.1.${GITHUB_RUN_NUMBER}\"/" export_presets.cfg
+          sed -i "s/^version\/name=.*/version\/name=\"0.9.${GITHUB_RUN_NUMBER}\"/" export_presets.cfg
+          sed -i "s/^config\/version=.*/config\/version=\"0.9.${GITHUB_RUN_NUMBER}\"/" project.godot
           grep "^version/" export_presets.cfg
           ls -la /root/debug.keystore
           godot --headless --verbose --export-release "Android" build/forgotten-library.apk
           ls -la build
           test -s build/forgotten-library.apk
           cp build/forgotten-library.apk "build/forgotten-library-${GITHUB_SHA::7}.apk"
+      - name: Export for computers
+        shell: bash
+        run: |
+          godot --headless --export-release "Windows" "build/forgotten-library-${GITHUB_SHA::7}.exe"
+          godot --headless --export-release "Linux" "build/forgotten-library-${GITHUB_SHA::7}.x86_64"
+          ls -la build
+          # the exported game itself walks the whole road, book after book, to the last ending
+          "build/forgotten-library-${GITHUB_SHA::7}.x86_64" --headless --fixed-fps 60 -s "$PWD/tests/test_journey.gd"
       - uses: actions/upload-artifact@v4
         with:
-          name: apk
-          path: build/forgotten-library-*.apk
+          name: games
+          path: build/forgotten-library-*
+      - name: The store's bundle, and copies for the emulator
+        shell: bash
+        env:
+          KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEY_USER: ${{ secrets.RELEASE_KEYSTORE_USER }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p store phone android/build
+          T=~/.local/share/godot/export_templates/4.5.1.stable
+          unzip -q $T/android_source.zip -d android/build && touch android/build/.gdignore && printf 4.5.1.stable > android/.build_version
+          # the store asks for Android 16; Godot 4.5 still listens for the back button in the older way
+          sed -i "s/compileSdk         : 35/compileSdk         : 36/" android/build/config.gradle
+          sed -i 's/android:requestLegacyExternalStorage/android:enableOnBackInvokedCallback="false"\n        &/' android/build/AndroidManifest.xml
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/root/debug.keystore GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+          name=NOT-FOR-THE-STORE-test-key
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > /root/release.keystore
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/root/release.keystore GODOT_ANDROID_KEYSTORE_RELEASE_USER="$KEY_USER" GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$KEY_PASSWORD"
+            name=store
+          fi
+          godot --headless --verbose --export-release "Android store" "store/forgotten-library-$name.aab" > store.log 2>&1 || { tail -60 store.log; exit 1; }
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/root/debug.keystore GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+          sed -i 's/arm64-v8a=true/arm64-v8a=false/; s/armeabi-v7a=true/armeabi-v7a=false/; s/x86_64=false/x86_64=true/; s/export_format=1/export_format=0/' export_presets.cfg
+          godot --headless --export-release "Android" phone/plain.apk
+          godot --headless --export-release "Android store" phone/store.apk
+          ls -la store phone
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store
+          path: store/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phone
+          path: phone/
+
+  # the .exe on a real Windows
+  windows:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: games
+          path: games
+      - name: Play it
+        shell: bash
+        run: |
+          mkdir -p shots; here=$(cygpath -m "$PWD"); game=$(ls games/*.exe)
+          "$game" --headless --fixed-fps 60 -s "$here/tests/test_journey.gd" > shots/journey.txt 2>&1; j=$?
+          tail -3 shots/journey.txt
+          SHOTS="$here/shots" timeout 300 "$game" -s "$here/tests/look_build.gd" > shots/look.txt 2>&1; l=$?
+          grep -vE "^ +at:|leaked" shots/look.txt | tail -30
+          echo "journey $j, look $l"; [ $j = 0 ] && [ $l = 0 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-windows
+          path: shots/
+
+  # the phone's game on an emulated phone with Android 16
+  phone:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone
+          path: phone
+      - uses: actions/download-artifact@v4
+        with:
+          name: games
+          path: games
+      - name: Play it
+        run: |
+          sudo chmod 666 /dev/kvm; mkdir -p shots
+          S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-36;google_apis;x86_64"
+          yes | $S/sdkmanager "emulator" "platform-tools" "$I" > sdk.log 2>&1 || { tail sdk.log; exit 1; }
+          echo no | $S/avdmanager create avd -n t -k "$I" -d pixel_6 > /dev/null
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 4096 -skin 1080x1920 > emu.log 2>&1 &
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail emu.log; exit 1; }
+          adb shell getprop ro.build.version.release; adb shell getprop ro.product.cpu.abilist
+          bad=0
+          bash tools/try_on_phone.sh plain phone/plain.apk shots || bad=1
+          bash tools/try_on_phone.sh store phone/store.apk shots || bad=1
+          # the very file the player gets holds only phones' own code; the emulator can read it on some images
+          if adb shell getprop ro.product.cpu.abilist | grep -q arm64; then bash tools/try_on_phone.sh shipped games/*.apk shots || bad=1; else echo "NOT RUN: the shipped file (arm) on this emulator"; fi
+          exit $bad
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-phone
+          path: shots/
 
   release:
-    needs: build
+    needs: [tests, build, windows, phone]
     # two builds replacing the release at once break each other
     concurrency:
       group: demo-release
@@ -80,13 +212,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: apk
-      - name: Put the APK on the "demo" release
+          name: games
+      - name: Put the games on the "demo" release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           # the tag goes on the tip of the branch: GitHub refuses one on an older commit whose workflow has since changed
           gh release delete demo --cleanup-tag -y || true
-          gh release create demo forgotten-library-*.apk --prerelease --target "$GITHUB_REF_NAME" \
+          gh release create demo forgotten-library-*.apk forgotten-library-*.exe --prerelease --target "$GITHUB_REF_NAME" \
             --title "نسخة تجربة" --notes "آخر نسخة من فرع ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"

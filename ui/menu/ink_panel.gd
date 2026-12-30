@@ -58,10 +58,10 @@ static func ask(question: String, yes: String, on_yes: Callable, on_no: Callable
 
 var first: Control = null    # what takes the focus when it opens
 
-const TABS := ["الصوت", "الرسوم", "التحكم", "المفاتيح"]
+const TABS := ["الصوت", "الرسوم", "التحكم", "الحقوق", "المفاتيح"]
 const ROW := 62.0           # tall enough for a thumb
 ## what each key does, for those who play with a keyboard
-const KEYS := {"المشي": "A  D   ←  →", "النظر والتصويب": "W  S   ↑  ↓", "القفز": "Space", "الضربة": "J   X", "التفاعل": "E   Enter", "الاندفاع": "Shift   K", "إيقاف الزمن": "L", "الخريطة": "M   (Esc)"}
+const KEYS := {"المشي": "A  D   ←  →", "النظر والتصويب": "W  S   ↑  ↓", "القفز": "Space", "الضربة": "J   X", "التفاعل": "E   Enter", "الاندفاع": "Shift   K", "إيقاف الزمن": "L", "الخريطة": "M   (Esc)", "ملء الشاشة": "F11"}
 
 ## `reopen` shows the panel afresh on a given tab.
 static func settings(on_back: Callable, reopen: Callable, tab := 0) -> InkPanel:
@@ -70,7 +70,7 @@ static func settings(on_back: Callable, reopen: Callable, tab := 0) -> InkPanel:
 	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
 	for i in TABS.size() - int(OS.has_feature("mobile")):      # a phone has no keys to speak of
 		var b := InkButton.make(TABS[i], reopen.bind(i), 29)
-		b.custom_minimum_size.x = 172
+		b.custom_minimum_size.x = 150
 		b.chosen = i == tab
 		tabs.add_child(b)
 	p.rows.add_child(tabs)
@@ -85,12 +85,16 @@ static func settings(on_back: Callable, reopen: Callable, tab := 0) -> InkPanel:
 			p._choose("الإطارات بالثانية", "fps", {0: "أقصى شي", 120: "120", 90: "90", 60: "60", 30: "30"})
 			p._choose("السلاسة التلقائية", "auto", {true: "شغّال", false: "مطفي"})
 			p._choose("إظهار عدد الإطارات", "show_fps", {false: "مطفي", true: "شغّال"})
+			if not OS.has_feature("mobile"):
+				p._choose("ملء الشاشة", "fullscreen", {true: "شغّال", false: "مطفي"})
 		2:
 			p._choose("اللغة", "language", Lang.LANGUAGES)
 			p._slide("حجم الأزرار", "button_size", 0.7, 1.3)
 			p._slide("وضوح الأزرار", "button_strength", 0.2, 1.0)
 			p._choose("اهتزاز الشاشة", "shake", {true: "شغّال", false: "مطفي"})
 		3:
+			p.rows.add_child(_rights())
+		4:
 			var grid := GridContainer.new()
 			grid.columns = 4
 			grid.add_theme_constant_override("h_separation", 18)
@@ -119,6 +123,30 @@ static func settings(on_back: Callable, reopen: Callable, tab := 0) -> InkPanel:
 	p.rows.add_child(line)
 	p.set_meta("back", back)
 	return p
+
+## Who made the game and what it is made with. The licences of the engine and the fonts ask to go with every copy.
+static func _rights() -> Control:
+	var t := RichTextLabel.new()
+	t.threaded = true          # some thousand lines
+	t.custom_minimum_size = Vector2(760, ROW * 4 + 18)
+	t.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	t.text_direction = Control.TEXT_DIRECTION_LTR
+	t.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	t.add_theme_font_override("normal_font", Ink.regular())
+	t.add_theme_font_size_override("normal_font_size", 20)
+	t.add_theme_color_override("default_color", Color(Ink.PAPER, 0.92))
+	var all := PackedStringArray(["%s\n%s\nTeam Grefy\n\nGodot Engine %s — godotengine.org\n\n%s" % [TranslationServer.translate("المكتبة المنسية"),
+		ProjectSettings.get_setting("application/config/version"), Engine.get_version_info().string, Engine.get_license_text()]])
+	for font in ["OFL", "OFL-EBGaramond"]:
+		all.append(FileAccess.get_file_as_string("res://resources/fonts/%s.txt" % font))
+	for part in Engine.get_copyright_info():
+		for x in part.parts:
+			all.append("%s: © %s — %s" % [part.name, ", ".join(x.copyright), x.license])
+	var texts := Engine.get_license_info()
+	for l in texts:
+		all.append("%s\n%s" % [l, texts[l]])
+	t.text = "\n\n".join(all)
+	return t
 
 func _slide(label: String, key: String, low: float, high: float) -> void:
 	add_row(label, InkSlider.make(low, high, Settings.values[key], func(x): Settings.change(key, x)))

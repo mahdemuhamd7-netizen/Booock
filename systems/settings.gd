@@ -3,7 +3,7 @@ extends Node
 
 const FILE := "user://settings.cfg"
 const DEFAULTS := {"master": 1.0, "effects": 1.0, "ambience": 1.0, "shake": true, "button_size": 1.0, "button_strength": 1.0,
-	"quality": 2, "resolution": 1.0, "fps": 0, "auto": true, "show_fps": false, "language": "en"}   # fps 0: as many as the screen shows
+	"quality": 2, "resolution": 1.0, "fps": 0, "auto": true, "show_fps": false, "language": "en", "fullscreen": true}   # fps 0: as many as the screen shows
 const BUSES := {"master": &"Master", "effects": &"SFX", "ambience": &"Ambience"}
 
 var values := DEFAULTS.duplicate()
@@ -59,6 +59,11 @@ func _process(delta: float) -> void:
 	if pace.feed(delta, rate, GameManager.current_world):
 		apply()
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11 and OS.has_feature("pc"):
+		change("fullscreen", not values.fullscreen)
+		store()
+
 func change(key: String, value: Variant) -> void:
 	values[key] = value
 	if key in ["auto", "quality", "resolution", "fps"]:      # a choice of the player's is tried afresh
@@ -102,6 +107,11 @@ func apply() -> void:
 	var most: int = 0 if values.fps <= 0 else maxi(values.fps, 30)
 	Engine.max_fps = most if _rung()[2] == 0 else _rung()[2]
 	_fps.visible = values.show_fps
+	if OS.has_feature("template") and OS.has_feature("pc") and DisplayServer.get_name() != "headless":      # a try from the editor keeps its window
+		var full := DisplayServer.WINDOW_MODE_FULLSCREEN
+		var now := DisplayServer.window_get_mode()
+		if values.fullscreen != (now == full):
+			DisplayServer.window_set_mode(full if values.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 	_resolve()
 	TouchControls.size_by = clampf(values.button_size, 0.7, 1.3)
 	TouchControls.strength = clampf(values.button_strength, 0.2, 1.0)
