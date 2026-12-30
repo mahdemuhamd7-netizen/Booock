@@ -35,6 +35,15 @@ func _initialize() -> void:
 	var title: Node = root.find_children("*", "TitleScreen", true, false)[0]
 	title.leave()
 	await create_timer(6.0).timeout
+	if OS.has_feature("pc"):
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = DisplayServer.window_get_size() / 2
+		click.global_position = click.position
+		click.pressed = true
+		Input.parse_input_event(click)
+		await create_timer(0.3).timeout
+		check(root.find_children("*", "TouchControls", true, false)[0].by_keys, "a mouse does not bring the painted touch buttons")
 	await shot("library")
 	check(PM.save_game() and PM.load_game() and PM.has_journey(), "a save is written and read back")
 	var data: Resource = BM.catalogue.all_books()[0]

@@ -99,8 +99,18 @@ jobs:
           godot --headless --export-release "Windows" "build/forgotten-library-${GITHUB_SHA::7}.exe"
           godot --headless --export-release "Linux" "build/forgotten-library-${GITHUB_SHA::7}.x86_64"
           ls -la build
-          # the exported game itself walks the whole road, book after book, to the last ending
-          "build/forgotten-library-${GITHUB_SHA::7}.x86_64" --headless --fixed-fps 60 -s "$PWD/tests/test_journey.gd"
+          game="$PWD/build/forgotten-library-${GITHUB_SHA::7}.x86_64"; t="$PWD/tests"
+          # an export once lost every list of words in the scenes, and no test of the project could see it
+          godot --headless -s "$t/dump_scenes.gd" 2>/dev/null | grep "^VALUE" | sort > project.txt
+          "$game" --headless -s "$t/dump_scenes.gd" 2>/dev/null | grep "^VALUE" | sort > pc.txt
+          mkdir phone_pack && unzip -q build/forgotten-library.apk "assets/*" -d phone_pack && (cd phone_pack/assets && zip -q0r ../../phone_pack.zip .)
+          (cd /tmp && godot --headless --main-pack "$OLDPWD/phone_pack.zip" -s "$t/dump_scenes.gd" 2>/dev/null) | grep "^VALUE" | sort > phone.txt
+          wc -l project.txt pc.txt phone.txt; [ "$(wc -l < project.txt)" -gt 3000 ]
+          diff project.txt pc.txt; diff project.txt phone.txt
+          # the exported game itself walks the whole road, book after book, and fights the last fight
+          "$game" --headless --fixed-fps 60 -s "$t/test_journey.gd"
+          for k in 0 1 2 3; do ONLY=$k "$game" --headless --fixed-fps 60 -s "$t/test_layout.gd"; done
+          for k in keeper side fight3; do ONLY=$k "$game" --headless --fixed-fps 60 -s "$t/test_book18.gd"; done
       - uses: actions/upload-artifact@v4
         with:
           name: games
@@ -183,7 +193,7 @@ jobs:
           path: games
       - name: Play it
         run: |
-          sudo chmod 666 /dev/kvm; mkdir -p shots
+          sudo chmod 666 /dev/kvm; mkdir -p shots "$HOME/.android/avd"; export ANDROID_AVD_HOME=$HOME/.android/avd
           S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-36;google_apis;x86_64"
           yes | $S/sdkmanager "emulator" "platform-tools" "$I" > sdk.log 2>&1 || { tail sdk.log; exit 1; }
           echo no | $S/avdmanager create avd -n t -k "$I" -d pixel_6 > /dev/null

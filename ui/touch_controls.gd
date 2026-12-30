@@ -24,8 +24,10 @@ var _talk_shown := false
 var _talk_label := "تكلّم"
 var _talk_alpha := 0.0
 var _font: Font
+## the game itself on a computer: a mouse is no finger, so its clicks do not call the painted controls (from the editor they do, to try them)
+static var mouse := OS.has_feature("template") and OS.has_feature("pc")
 ## he is playing with the keys: the painted controls stand aside until a finger touches the glass
-static var by_keys := false
+static var by_keys := mouse
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -124,6 +126,8 @@ func _hit(pos: Vector2) -> String:
 	return best
 
 func _input(event: InputEvent) -> void:
+	if mouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	if event is InputEventScreenTouch:
 		by_keys = false
 	elif event is InputEventKey and event.pressed and ACTIONS.values().any(func(a): return event.is_action(a)):
