@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 # what others make (actions, the engine, the build image) is named by its fingerprint, so it cannot change unseen.
-# No job but the last two may write to the repository, and only "production" ever meets the signing key.
+# No job may write to the repository, and only "production" ever meets the signing key.
 permissions:
   contents: read
 
@@ -313,13 +313,10 @@ jobs:
           ! RELEASE_KEYSTORE_BASE64="" bash tools/make_release.sh made/games made/store no || exit 1
 
   # a tag v1.2.3, and only when every job before it has passed: the files that were tested, with the maker's key put on them.
-  # It ends in a draft that nobody sees until the maker publishes it.
   production:
     needs: [prepare, tests, report, build, windows, phone, rehearsal]
     if: startsWith(github.ref, 'refs/tags/v')
     environment: production
-    permissions:
-      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -338,31 +335,9 @@ jobs:
           NAME: ${{ needs.build.outputs.name }}
           CODE: ${{ github.run_number }}
         run: bash tools/make_release.sh made/games made/store out
-      - name: Draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" out/* --draft --verify-tag --title "The Forgotten Library ${GITHUB_REF_NAME#v}" --notes "Read docs/RELEASE_CHECKLIST.md before publishing."
-
-  release:
-    needs: [prepare, tests, report, build, windows, phone, rehearsal]
-    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-    permissions:
-      contents: write
-    # two builds replacing the release at once break each other
-    concurrency:
-      group: demo-release
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      # given to the maker, who puts it on their own site: nothing is published here
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: games
-      - name: Put the games on the "demo" release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          # the tag goes on the tip of the branch: GitHub refuses one on an older commit whose workflow has since changed
-          gh release delete demo --cleanup-tag -y || true
-          gh release create demo forgotten-library-*.apk forgotten-library-*.exe --prerelease --target "$GITHUB_REF_NAME" \
-            --title "نسخة تجربة" --notes "آخر نسخة من فرع ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"
+          name: signed
+          path: out/
+          retention-days: 7
