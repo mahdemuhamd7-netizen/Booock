@@ -176,9 +176,13 @@ jobs:
           name: shots-windows
           path: shots/
 
-  # the phone's game on an emulated phone with Android 16
+  # the phone's game on emulated phones with Android 16, 14 and 9
   phone:
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [36, 34, 28]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -194,12 +198,14 @@ jobs:
       - name: Play it
         run: |
           sudo chmod 666 /dev/kvm; mkdir -p shots "$HOME/.android/avd"; export ANDROID_AVD_HOME=$HOME/.android/avd
-          S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-36;google_apis;x86_64"
-          yes | $S/sdkmanager "emulator" "platform-tools" "$I" > sdk.log 2>&1 || { tail sdk.log; exit 1; }
+          S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          yes 2>/dev/null | $S/sdkmanager "emulator" "platform-tools" "$I" > sdk.log 2>&1 || { tail sdk.log; exit 1; }
           echo no | $S/avdmanager create avd -n t -k "$I" -d pixel_6 > /dev/null
           export PATH=$ANDROID_HOME/platform-tools:$PATH
-          $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 4096 -skin 1080x1920 > emu.log 2>&1 &
+          # swangle draws; the emulator's other software card has too few uniforms for the engine and shows black
+          $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-snapshot -no-boot-anim -gpu swangle_indirect -memory 4096 -skin 1080x1920 > emu.log 2>&1 &
           timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail emu.log; exit 1; }
+          sleep 75      # a phone just started still changes its settings, and each change shuts what is open
           adb shell getprop ro.build.version.release; adb shell getprop ro.product.cpu.abilist
           bad=0
           bash tools/try_on_phone.sh plain phone/plain.apk shots || bad=1
@@ -210,7 +216,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shots-phone
+          name: shots-phone-${{ matrix.api }}
           path: shots/
 
   release:

@@ -1,5 +1,17 @@
 # سجل التغييرات
 
+## 0.9.0: prepared for release
+
+The state of it, with evidence and what still blocks a store: `docs/RELEASE_CHECKLIST.md`.
+
+- **Every phone build so far had lost 77 lists of words from its scenes** when they were turned to binary at export: sealed doors stood open,
+  second puzzles and the Keeper's last fight were broken. Scenes are now exported as they are, and every build compares the exported
+  computer and phone games with the project, value by value (`tests/dump_scenes.gd`).
+- a computer game (`.exe`), full screen by default (F11), without the painted touch buttons
+- a rights page in the settings: the engine, the fonts, the version
+- the builds are played, not only made: the `.exe` on Windows, the phone game on emulated phones (`tools/try_on_phone.sh`)
+- a store bundle (Android 16), signed with the owner's own key once it is in the repository's secrets
+
 ## The game met as if for the first time
 
 Findings in `docs/PLAYTEST_FINDINGS.md` (a review and measurements: nobody has played it for this), and how to try it with real people
