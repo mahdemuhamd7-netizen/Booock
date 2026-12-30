@@ -103,8 +103,8 @@ jobs:
           # an export once lost every list of words in the scenes, and no test of the project could see it
           godot --headless -s "$t/dump_scenes.gd" 2>/dev/null | grep "^VALUE" | sort > project.txt
           "$game" --headless -s "$t/dump_scenes.gd" 2>/dev/null | grep "^VALUE" | sort > pc.txt
-          mkdir phone_pack && unzip -q build/forgotten-library.apk "assets/*" -d phone_pack && (cd phone_pack/assets && zip -q0r ../../phone_pack.zip .)
-          (cd /tmp && godot --headless --main-pack "$OLDPWD/phone_pack.zip" -s "$t/dump_scenes.gd" 2>/dev/null) | grep "^VALUE" | sort > phone.txt
+          mkdir /tmp/pack && unzip -q build/forgotten-library.apk "assets/*" -d /tmp/pack && (cd /tmp/pack/assets && zip -q0r /tmp/pack.zip .)
+          (cd /tmp && godot --headless --main-pack /tmp/pack.zip -s "$t/dump_scenes.gd" 2>/dev/null) | grep "^VALUE" | sort > phone.txt
           wc -l project.txt pc.txt phone.txt; [ "$(wc -l < project.txt)" -gt 3000 ]
           diff project.txt pc.txt; diff project.txt phone.txt
           # the exported game itself walks the whole road, book after book, and fights the last fight
