@@ -2,6 +2,14 @@
 
 الأقسام القديمة تگول شنو صار بوقتها. الحالة الحالية بـ`PROJECT_STATUS.md`. والتلميحات المذكورة بالنسخة 48 انلغت بـ28 كانون الأول.
 
+## Every test found, run by itself, and believed only when it ran
+
+`tests/run_all.py` finds the tests, runs each part apart, and fails one that errs, hangs, checks nothing or checks less than before.
+Until now a test broken in the middle hung for hours, a script error gone over passed, and one failure hid all the tests after it.
+Each of the 18 books is a job of its own; a last job puts every result in one table, and a test with none fails the build.
+New: `tests/test_saves.gd` (save, progression, endings) and `tests/test_worlds.gd` (each book: puzzles kept, ways open, falls caught, doors).
+Fixed on the way: on Windows, a game shut between the old save's going and the new one's naming lost the whole journey.
+
 ## Documents and project say the same
 
 `PROJECT_STATUS.md` is the one place for what is built, tested and open. Old reports stay, marked where they no longer hold.

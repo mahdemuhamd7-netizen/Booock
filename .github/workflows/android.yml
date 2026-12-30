@@ -8,56 +8,76 @@ permissions:
   contents: write
 
 jobs:
-  tests:
+  # the project read in once, and the list of its tests as they are found: 18 books, and the rest of the game
+  prepare:
     runs-on: ubuntu-22.04
-    container:
-      image: barichello/godot-ci:4.5.1
+    timeout-minutes: 20
+    outputs:
+      groups: ${{ steps.find.outputs.groups }}
     steps:
       - uses: actions/checkout@v4
-      - name: Use the image's Godot settings and templates
-        run: |
-          mkdir -p ~/.config ~/.local/share/godot/export_templates
-          cp -r /root/.config/godot ~/.config/ || true
-          cp -r /root/.local/share/godot/export_templates/* ~/.local/share/godot/export_templates/
-          for f in ~/.config/godot/editor_settings-4*.tres; do
-            grep -q android_sdk_path "$f" || echo 'export/android/android_sdk_path = "/usr/lib/android-sdk"' >> "$f"
-          done
-          ls ~/.config/godot ~/.local/share/godot/export_templates
       - name: Import
         run: |
-          godot --headless --import > /dev/null 2>&1 || true
+          curl -fsSL --retry 5 -o godot.zip https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip
+          unzip -q godot.zip && rm godot.zip && mv Godot_v4.5.1-stable_linux.x86_64 godot
+          ./godot --headless --import > /dev/null 2>&1 || true
           # the first pass meets the game's own font before it is imported; the second must say nothing
-          godot --headless --import 2>&1 | tee import.log
-          ! grep -E "ERROR|WARNING" import.log | grep -v fontconfig      # this machine has no fonts of its own; the game brings its own
-      - name: Tests
+          ./godot --headless --import > import.log 2>&1; cat import.log
+          if grep -E "ERROR|WARNING" import.log | grep -v fontconfig; then exit 1; fi
+      - name: Broken tests made on purpose must be called failed
+        run: GODOT=$PWD/godot python3 tests/run_all.py --self-test
+      - id: find
         run: |
-          godot --headless -s tests/run_tests.gd
-          godot --headless -s tests/test_docs.gd
-          godot --headless --fixed-fps 60 -s tests/test_look.gd
-          godot --headless --fixed-fps 60 -s tests/test_rig.gd
-          godot --headless -s tests/test_wanderer.gd
-          godot --headless -s tests/test_books.gd
-          godot --headless -s tests/test_book1.gd
-          godot --headless -s tests/test_library.gd
-          godot --headless -s tests/test_story.gd
-          godot --headless -s tests/test_sound.gd
-          godot --headless --fixed-fps 60 -s tests/test_side_rooms.gd
-          for b in 2 3 4; do godot --headless --fixed-fps 60 -s tests/test_book$b.gd; done
-          # the long ones hall by hall, four at a time; one that fails fails the build
-          { for b in 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do for k in rules side ending 0 1 2 3 4 5 6 7; do echo "$b $k"; done; done; for k in keeper blows heart planted fight0 fight1 fight2 fight3; do echo "18 $k"; done; } | xargs -P 4 -L 1 sh -c 'ONLY=$1 godot --headless --fixed-fps 60 -s tests/test_book$0.gd'
-          seq 0 3 | xargs -P 4 -I{} sh -c 'ONLY={} godot --headless --fixed-fps 60 -s tests/test_layout.gd'
-          godot --headless --fixed-fps 60 -s tests/test_boss.gd
-          godot --headless -s tests/test_menus.gd
-          godot --headless --fixed-fps 60 -s tests/test_flow.gd
-          godot --headless --fixed-fps 60 -s tests/test_journey.gd
-          godot --headless --fixed-fps 60 -s tests/test_ui.gd
-          godot --headless -s tests/test_restart_a.gd
-          godot --headless -s tests/test_restart_b.gd
-          godot --headless --fixed-fps 60 -s tests/test_resume.gd
-          godot --headless --fixed-fps 60 -s tests/test_feel.gd
+          groups=$(python3 tests/run_all.py --list); echo "$groups"; echo "groups=$groups" >> "$GITHUB_OUTPUT"
+          tar -I "zstd -T0" -cf ready.tar.zst .godot godot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ready
+          path: ready.tar.zst
+          compression-level: 0
+          retention-days: 1
+
+  # each book by itself: one that fails neither stops nor hides another
+  tests:
+    needs: prepare
+    name: test ${{ matrix.group }}
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.prepare.outputs.groups) }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ready
+      - run: |
+          tar -xf ready.tar.zst && rm ready.tar.zst
+          GODOT=$PWD/godot python3 tests/run_all.py ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.group }}
+          path: build/tests/
+
+  # every result in one table; a test that was found and has none counts as failed
+  report:
+    needs: [prepare, tests]
+    if: always()
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          path: results
+      - run: python3 tests/run_all.py --report results
 
   build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 60
     container:
       image: barichello/godot-ci:4.5.1
     steps:
@@ -111,9 +131,13 @@ jobs:
           wc -l project.txt pc.txt phone.txt; [ "$(wc -l < project.txt)" -gt 3000 ]
           diff project.txt pc.txt; diff project.txt phone.txt
           # the exported game itself walks the whole road, book after book, and fights the last fight
-          "$game" --headless --fixed-fps 60 -s "$t/test_journey.gd"
-          for k in 0 1 2 3; do ONLY=$k "$game" --headless --fixed-fps 60 -s "$t/test_layout.gd"; done
-          for k in keeper side fight3; do ONLY=$k "$game" --headless --fixed-fps 60 -s "$t/test_book18.gd"; done
+          # (it must end by itself, have checked something, and met no script error)
+          play() {
+            timeout 600 "$game" --headless --fixed-fps 60 -s "$t/$1.gd" > play.log 2>&1 && grep -E "[1-9][0-9]* passed, 0 failed" play.log && ! grep "SCRIPT ERROR" play.log || { echo "FAILED: $1 $ONLY"; grep -E "^FAIL|SCRIPT ERROR" play.log || tail -30 play.log; exit 1; }
+          }
+          play test_journey
+          for k in 0 1 2 3; do export ONLY=$k; play test_layout; done
+          for k in keeper side fight3; do export ONLY=$k; play test_book18; done
       - uses: actions/upload-artifact@v4
         with:
           name: games
@@ -170,6 +194,7 @@ jobs:
           mkdir -p shots; here=$(cygpath -m "$PWD"); game=$(ls games/*.exe)
           "$game" --headless --fixed-fps 60 -s "$here/tests/test_journey.gd" > shots/journey.txt 2>&1; j=$?
           tail -3 shots/journey.txt
+          grep -qE "[1-9][0-9]* passed, 0 failed" shots/journey.txt && ! grep "SCRIPT ERROR" shots/journey.txt || j=1
           SHOTS="$here/shots" timeout 300 "$game" -s "$here/tests/look_build.gd" > shots/look.txt 2>&1; l=$?
           grep -vE "^ +at:|leaked" shots/look.txt | tail -30
           echo "journey $j, look $l"; [ $j = 0 ] && [ $l = 0 ]
@@ -223,7 +248,7 @@ jobs:
           path: shots/
 
   release:
-    needs: [tests, build, windows, phone]
+    needs: [prepare, tests, report, build, windows, phone]
     # two builds replacing the release at once break each other
     concurrency:
       group: demo-release

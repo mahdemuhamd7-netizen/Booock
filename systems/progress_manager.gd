@@ -91,6 +91,12 @@ func save_game() -> bool:
 func load_game() -> bool:
 	reset()
 	if not FileAccess.file_exists(save_path):
+		# Windows takes the old save away before the new one gets its name: the game may have been shut between the two
+		for end in [".tmp", ".bak"]:
+			if not _read(save_path + end).is_empty():
+				_copy(save_path + end, save_path)
+				break
+	if not FileAccess.file_exists(save_path):
 		return false
 	var parsed := _read(save_path)
 	if parsed.is_empty():

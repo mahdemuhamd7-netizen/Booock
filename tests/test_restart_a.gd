@@ -23,5 +23,8 @@ func _run() -> void:
 			await physics_frame
 	await WM.return_to_library()
 	PM.mark(&"test_book_1", "puzzles", "test1_lever")
-	print("part 1 saved: ", FileAccess.file_exists(PM.save_path))
-	quit()
+	# what it leaves is looked at in part 2; here, that there is something to leave
+	var ok: bool = PM.book(&"test_book_2").items.size() == 2 and FileAccess.file_exists(PM.save_path)
+	print("PASS " if ok else "FAIL ", "two pages taken, and the save is written")
+	print("%d passed, %d failed" % [int(ok), int(not ok)])
+	quit(0 if ok else 1)

@@ -71,8 +71,7 @@ func _run() -> void:
 	for f: String in files:
 		if f == "run_tests.gd" or f.begins_with("test_") and f.ends_with(".gd"):
 			var t := f.get_basename()
-			var runs := f in ci or t.begins_with("test_book") and t != "test_books"
-			var line := "| `%s` | %s |" % [t, "نعم" if runs else "لا"]
+			var line := "| `%s` | %s |" % [t, "نعم" if "run_all.py --list" in ci else "لا"]      # it finds them by itself
 			check(line in status, line)
 	var named := RegEx.create_from_string("`([^`\\n]+)`")
 	var path := RegEx.create_from_string("[\\w./-]+\\.(gd|tscn|tres|py|cpp|md|csv|sh|yml|cfg)\\b")
