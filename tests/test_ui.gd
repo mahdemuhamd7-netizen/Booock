@@ -292,7 +292,7 @@ func _run() -> void:
 	check(hud._done < 1.0 and hud.title.modulate.a == 0.0, "a finished book is told in the middle")
 	hud._done = 90.0
 	hud.show_title("x")
-	await frames(60)
+	await create_timer(1.2).timeout
 	check(hud.title.modulate.a > 0.9, "and the next place in its corner again")
 	ST.values = kept
 	ST.apply()
