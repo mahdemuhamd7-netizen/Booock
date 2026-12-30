@@ -122,6 +122,37 @@ func _run() -> void:
 	check(ends_ok, "every vein ends under its wing's last book")
 	life.wing_opened(2)
 	check(life.is_open(2), "a vein lights when its wing opens")
+	# the lit pages lead from the index to the next book, whichever it is, by a way that can be walked
+	var Way: GDScript = load("res://worlds/library_heart/next_way.gd")
+	var books: Array = BM.catalogue_order()
+	for k in 18:
+		PM.reset()
+		for b in books.slice(0, k):
+			PM.book(b.id).completed = true
+		var lead: Node2D = Way.new()
+		lib.add_child(lead)
+		var stand: Array = life.get_script().get_script_constant_map().L.STANDS[k % 3]
+		var plan: Array = L.WINGS[k / 3 + 1]
+		var last: Vector2 = lead.way.get_point_position(lead.way.point_count - 1)
+		check(lead.book == books[k] and last.distance_to(Vector2(plan[2] + plan[1] * stand[0], L.storey_y(plan[0]) + stand[1])) < 80.0, "with %d books finished the pages lead to book %d" % [k, k + 1])
+		if plan[0] == "upper":
+			var on := range(1, 7).all(func(i: int) -> bool: return room.ledges.any(func(r: Rect2) -> bool: return i == 1 or r.grow_individual(10, 110, 10, 0).has_point(lead.way.get_point_position(i))))
+			check(on, "book %d: they rise over the ledges themselves" % (k + 1))
+		lead.free()
+	for b in books:
+		PM.book(b.id).completed = true
+	check(Way.next_book() == null, "and lead nowhere once all are finished")
+	PM.reset()
+	var note: Node2D = lib.get_children().filter(func(n: Node) -> bool: return "topic" in n)[0]
+	check(note.global_position.distance_to(L.START) < 100.0, "how to walk and jump is pinned up where he starts")
+	note.use(w)
+	await frames(2)
+	check(lib.get_node("UI/DialogueBox").is_open() and note.is_read(), "and can be read there")
+	while lib.get_node("UI/DialogueBox").is_open():
+		lib.get_node("UI/DialogueBox").advance()
+		await frames(2)
+	await create_timer(0.4).timeout
+	check(not w.frozen, "and lets him go")
 	# layout, from the plan's data
 	check(room.wings.size() == 6, "six wings around the hall")
 	var slots_ok := true

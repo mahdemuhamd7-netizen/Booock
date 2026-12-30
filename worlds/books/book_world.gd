@@ -46,6 +46,9 @@ func _ready() -> void:
 		_ways.append(get_node("Way%d" % _ways.size()))
 	if landmark != "":
 		_lay_landmark()
+	if has_node("SealedDoor"):
+		ProgressManager.marked.connect(_on_page)
+		tree_exiting.connect(func(): ProgressManager.marked.disconnect(_on_page))
 	if not _ways.is_empty():
 		add_child(Follow.new())
 	var cam := wanderer.get_node_or_null("Camera") as Camera2D
@@ -96,6 +99,13 @@ func _lay_landmark() -> void:
 	add_child.call_deferred(p)            # after the book's own sky
 	ProgressManager.marked.connect(_on_far_changed)
 	tree_exiting.connect(func(): ProgressManager.marked.disconnect(_on_far_changed))
+
+## a hidden page taken: how many of the book's are found now
+func _on_page(_id: StringName, list: String, value: String) -> void:
+	var all: PackedStringArray = $SealedDoor.items
+	if list == "items" and value in all:
+		var got := Array(all).filter(func(k): return ProgressManager.has(book_id, "items", k)).size()
+		$UI/HUD.tell(tr("صفحة مخفية: %d من %d") % [got, all.size()])
 
 func _on_far_changed(_id: StringName, list: String, _value: String) -> void:
 	if list == "puzzles":

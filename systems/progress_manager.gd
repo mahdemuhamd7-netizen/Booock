@@ -15,8 +15,14 @@ var abilities: Array = []   # lasting abilities earned, by id (see AbilityManage
 func _ready() -> void:
 	load_game()
 
+## the clock of the book he is in: it stops in the pause and once the book is finished
+func _process(delta: float) -> void:
+	if WorldManager.current_book and not WorldManager.busy and not book(WorldManager.current_id()).completed:
+		book(WorldManager.current_id()).secs += delta
+
 func _new_book() -> Dictionary:
-	return {"unlocked": false, "entered": false, "completed": false, "areas": [], "puzzles": [], "items": [], "events": {}, "return_point": []}
+	return {"unlocked": false, "entered": false, "completed": false, "areas": [], "puzzles": [], "items": [], "events": {}, "return_point": [],
+		"secs": 0.0, "times": {}}      # how long he has been in it, and how long when each puzzle was solved; it stays in this file
 
 func book(id: StringName) -> Dictionary:
 	var key := String(id)
@@ -35,6 +41,8 @@ func mark(id: StringName, list: String, value: String) -> void:
 	var l: Array = book(id)[list]
 	if not value in l:
 		l.append(value)
+		if list == "puzzles":
+			book(id).times[value] = book(id).secs
 		save_game()
 		marked.emit(id, list, value)
 

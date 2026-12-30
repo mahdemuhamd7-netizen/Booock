@@ -15,9 +15,8 @@ const GOLD := Color(0.97, 0.74, 0.44)
 var _t := 0.0
 
 func _ready() -> void:
-	prompt = says
 	reach = 34.0
-	enabled = is_open()
+	prompt = says if is_open() else "اقرأ"
 
 func _has(list: String, key: String) -> bool:
 	return ProgressManager.has(WorldManager.current_id(), list, key)
@@ -25,9 +24,19 @@ func _has(list: String, key: String) -> bool:
 func is_open() -> bool:
 	return (needs == "" or _has("puzzles", needs)) and Array(items).all(func(k): return _has("items", k))
 
+## what a shut one says of itself, as the seals of the wings do
+func why() -> String:
+	if not items.is_empty():
+		return tr("ينفتح بعد أن تجد الصفحات المخفية في هذا الكتاب. وجدت %d من %d.") % [Array(items).filter(func(k): return _has("items", k)).size(), items.size()]
+	return "طريق مختصر بين أول الكتاب ووسطه. ينفتح وحده حين تبلغ وسط الكتاب." if name in [&"ShortIn", &"ShortOut"] else "مغلق حتى يُحلّ ما هنا."
+
 func use(by: Node) -> void:
 	var w := by as Wanderer
-	if w == null or not is_open():
+	if w == null:
+		return
+	if not is_open():
+		var book := get_parent()
+		book.call("say" if book.has_method("say") else "_say", [{"who": "", "text": why()}])
 		return
 	w.global_position = to
 	w.velocity = Vector2.ZERO
@@ -42,7 +51,7 @@ func use(by: Node) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	enabled = is_open()
+	prompt = says if is_open() else "اقرأ"
 	if OnScreen.near(self, 500.0):
 		queue_redraw()
 

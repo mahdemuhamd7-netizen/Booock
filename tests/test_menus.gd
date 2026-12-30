@@ -177,6 +177,7 @@ func _run() -> void:
 	await press("الخريطة")
 	check(map_open.call().size() == 1, "the map opens")
 	check(map_open.call()[0].caption() == "أنت هنا: قلب المكتبة", "and says where he is: " + map_open.call()[0].caption())
+	check(map_open.call()[0].minutes([600.0, 180.0, 1320.0]) == "3، 7، 12", "the minutes of each place, in the order they were solved")
 	for size in [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(1280, 960)]:
 		root.size = size
 		await wait(0.1)

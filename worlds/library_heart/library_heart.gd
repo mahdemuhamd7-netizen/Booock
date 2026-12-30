@@ -22,6 +22,14 @@ func _ready() -> void:
 	$Room.get_node("AstralIndex").light = $IndexLight
 	add_child(_life)
 	move_child(_life, $Props.get_index() + 1)
+	var next := NextWay.new()
+	add_child(next)
+	move_child(next, _life.get_index() + 1)
+	var note := GuideNote.new()               # how to walk and jump, before the first stair asks for it
+	note.topic = "library"
+	note.position = Vector2(3420, LibraryHeart.FLOOR_Y)
+	add_child(note)
+	move_child(note, next.get_index() + 1)
 	Fx.finery($Pages, 2)
 	add_child(Grade.new())
 	Atmosphere.lay(self, wanderer, &"library")
@@ -167,6 +175,9 @@ func _on_seal_broke(id: int) -> void:
 ## Reading a wing's seal: one line saying what opens it.
 func _read_seal(seal: WingSeal) -> void:
 	tell([{"who": "", "text": seal.text()}])
+
+func say(lines: Array) -> void:
+	tell(lines)
 
 ## Words with no one to face: the seals, the way in, the crack in the wall.
 func tell(lines: Array) -> void:

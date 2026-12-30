@@ -160,7 +160,7 @@ keys,en,ar
 طريقة اللعب,How to play,طريقة اللعب
 اقرأ,Read,اقرأ
 حرّك العصا على اليسار لتمشي. زر السهمين للقفز، وكلما أطلت الضغط قفزت أعلى.,"Move the stick on the left to walk. The arrows button jumps, and the longer you hold it the higher you go.",حرّك العصا على اليسار لتمشي. زر السهمين للقفز، وكلما أطلت الضغط قفزت أعلى.
-حين تقترب من شيء يُستعمل، كعتلة أو صفحة، يظهر زر يحمل اسمه. اضغطه.,"When you come near something you can use, like a lever or a page, a button with its name appears. Press it.",حين تقترب من شيء يُستعمل، كعتلة أو صفحة، يظهر زر يحمل اسمه. اضغطه.
+حين تقترب من شيء يُستعمل، كعتلة أو صفحة، يظهر زر جديد عليه علامة. اضغطه.,"When you come near something you can use, like a lever or a page, a new button with a sign on it appears. Press it.",حين تقترب من شيء يُستعمل، كعتلة أو صفحة، يظهر زر جديد عليه علامة. اضغطه.
 لا قتال في هذا الكتاب، بل ألغاز فقط. وكل ساعة تُصلحها تُحفظ وحدها.,"There is no fighting in this book, only puzzles. Every clock you set right is saved on its own.",لا قتال في هذا الكتاب، بل ألغاز فقط. وكل ساعة تُصلحها تُحفظ وحدها.
 في كل ساحة ساعة متوقفة ولغز يوقظها. لا أحد سيخبرك بالحل: انظر حولك، فالدليل دائماً في المكان نفسه.,"Every square has a stopped clock and a puzzle that wakes it. Nobody will tell you the answer: look around, the clue is always in the place itself.",في كل ساحة ساعة متوقفة ولغز يوقظها. لا أحد سيخبرك بالحل: انظر حولك، فالدليل دائماً في المكان نفسه.
 جرّب ما شئت، فالخطأ لا يكلّفك شيئاً.,Try whatever you like. A mistake costs you nothing.,جرّب ما شئت، فالخطأ لا يكلّفك شيئاً.
@@ -968,3 +968,11 @@ keys,en,ar
 التفاعل,Use,التفاعل
 %d من %d,%d of %d,%d من %d
 السلاسة التلقائية,Automatic smoothness,السلاسة التلقائية
+الأوراق المضيئة التي تطير في القاعة ذاهبة إلى الكتاب التالي، فاتبعها. وفي علامة التوقف أعلى الشاشة خريطة المكتبة.,"The lit pages flying through the hall are going to the next book, so follow them. The pause mark at the top of the screen has a map of the library.",الأوراق المضيئة التي تطير في القاعة ذاهبة إلى الكتاب التالي، فاتبعها. وفي علامة التوقف أعلى الشاشة خريطة المكتبة.
+على لوحة المفاتيح: الأسهم أو A وD للمشي، والمسافة للقفز، وE لاستعمال الأشياء، وJ للضرب. وحين تذكر الأوراق العصا والأزرار فهذه مكانها.,"On a keyboard: the arrows, or A and D, to walk, Space to jump, E to use things and J to slash. Where these pages speak of the stick and the buttons, these keys take their place.",على لوحة المفاتيح: الأسهم أو A وD للمشي، والمسافة للقفز، وE لاستعمال الأشياء، وJ للضرب. وحين تذكر الأوراق العصا والأزرار فهذه مكانها.
+ينفتح بعد أن تجد الصفحات المخفية في هذا الكتاب. وجدت %d من %d.,It opens once you have found the hidden pages of this book. Found: %d of %d.,ينفتح بعد أن تجد الصفحات المخفية في هذا الكتاب. وجدت %d من %d.
+طريق مختصر بين أول الكتاب ووسطه. ينفتح وحده حين تبلغ وسط الكتاب.,A short way between the start of the book and its middle. It opens by itself once you reach the middle.,طريق مختصر بين أول الكتاب ووسطه. ينفتح وحده حين تبلغ وسط الكتاب.
+مغلق حتى يُحلّ ما هنا.,Shut until what is here is solved.,مغلق حتى يُحلّ ما هنا.
+صفحة مخفية: %d من %d,Hidden page: %d of %d,صفحة مخفية: %d من %d
+%d د,%d min,%d د
+أنت داخل كتاب «%s»    الدقائق في كل مكان: %s,You are inside “%s”    Minutes in each place: %s,أنت داخل كتاب «%s»    الدقائق في كل مكان: %s

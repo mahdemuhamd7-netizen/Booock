@@ -1,5 +1,17 @@
 # سجل التغييرات
 
+## The game met as if for the first time
+
+Findings in `docs/PLAYTEST_FINDINGS.md` (a review and measurements: nobody has played it for this), and how to try it with real people
+in `docs/PLAYTEST_PROTOCOL.md`. What changed:
+
+- lit pages fly from the index to the next book, over the stairs one climbs (`worlds/library_heart/next_way.gd`): at the start the only
+  open wing is a storey up, and both doors in sight are sealed;
+- how to walk and jump is pinned up where he starts, not only in the first book; one who plays with the keys is told the keys;
+- that page spoke of a button "with its name", but the buttons carry signs;
+- a shut stone door says what it waits for, in every book, and a hidden page found is counted ("1 of 2");
+- the game keeps the minutes of each book (journal) and of each puzzle (map, inside a book), in the save alone.
+
 ## The eighteen books tested from end to end
 
 A report for each book in `docs/e2e/`. One critical fault found, reproduced and fixed: leaving book 6, or shutting the game, within

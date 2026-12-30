@@ -38,7 +38,8 @@ func _draw() -> void:
 			var foot := HEAD + ROW * k + 74.0
 			BookCover.draw(self, b, Vector2(x + COLUMN * 0.5, foot), 62.0, state, 0.0, 0.0)
 			_words(b.title if open else "؟", Vector2(x, foot + 25), 21, Color(Ink.PAPER, 0.95 if open else 0.5))
-			_words(BookCover.STATE_NAME[state], Vector2(x, foot + 45), 17, BookCover.STATE_COLOUR[state])
+			var mins := int(ProgressManager.book(b.id).secs / 60.0)
+			_words(BookCover.STATE_NAME[state] if mins == 0 else tr(BookCover.STATE_NAME[state]) + "  ·  " + tr("%d د") % mins, Vector2(x, foot + 45), 17, BookCover.STATE_COLOUR[state])
 
 			# the journey as one line: a stroke for each book, lit once it is finished
 			var w := size.x * 0.7 / 18.0

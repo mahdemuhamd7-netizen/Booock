@@ -4,11 +4,26 @@ extends Control
 
 const HOLD := 5.0
 var _t := 0.0
+var _held := 0.0           # while something is told that a place's name may not cover
+var _place := ""           # the name before it, and the one asked for meanwhile
+var _next := ""
 var _done := 99.0          # since a book was finished
 @onready var title: Label = $Title
 
+## Told in the same ribbon, and kept there though the book names its place again every frame.
+func tell(t: String) -> void:
+	if _held <= 0.0:
+		_place = title.text
+		_next = _place
+	title.text = t
+	_t = 0.0
+	_held = HOLD + 1.4
+
 func show_title(t: String) -> void:
-	if title.text != t:
+	if _held > 0.0 and t != "اكتمل الكتاب":
+		_next = t
+	elif title.text != t:
+		_held = 0.0
 		title.text = t
 		_t = 0.0
 		if t == "اكتمل الكتاب":
@@ -16,6 +31,11 @@ func show_title(t: String) -> void:
 			Sound.finished()
 
 func _process(delta: float) -> void:
+	if _held > 0.0:
+		_held -= delta
+		if _held <= 0.0:           # a place he came to meanwhile is named now; the one he never left is not named again
+			title.text = _next
+			_t = 0.0 if _next != _place else 99.0
 	if _t > HOLD + 1.5 and _done > HOLD + 1.5:
 		return
 	_t += delta

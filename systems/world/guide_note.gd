@@ -21,8 +21,12 @@ func use(by: Node) -> void:
 	var teller := get_parent()                  # the place it is pinned in, or else the book, says it
 	while not teller.has_method("_say") and not teller.has_method("say"):
 		teller = teller.get_parent()
-	teller.call("_say" if teller.has_method("_say") else "say", DialogueLines.GUIDE[topic])
+	teller.call("_say" if teller.has_method("_say") else "say", _lines())
 	used.emit(by)
+
+## One who plays with the keys is first told which key is which.
+func _lines() -> Array:
+	return (DialogueLines.GUIDE_KEYS if TouchControls.by_keys and topic in ["library", "gate"] else []) + DialogueLines.GUIDE[topic]
 
 func _process(delta: float) -> void:
 	_t += delta

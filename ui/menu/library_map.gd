@@ -32,8 +32,18 @@ func here() -> String:
 
 func caption() -> String:
 	if WorldManager.current_book:
-		return tr("أنت داخل كتاب «%s»") % tr(WorldManager.current_book.title)
+		var name := tr(WorldManager.current_book.title)
+		var each := minutes(ProgressManager.book(WorldManager.current_book.id).times.values())
+		return tr("أنت داخل كتاب «%s»") % name if each == "" else tr("أنت داخل كتاب «%s»    الدقائق في كل مكان: %s") % [name, each]
 	return tr("أنت هنا: %s") % tr(here())
+
+## how long each puzzle took, in the order they were solved: from the one before it to its own end
+static func minutes(ends: Array) -> String:
+	var out := PackedStringArray()
+	ends.sort()
+	for i in ends.size():
+		out.append(str(roundi((ends[i] - (ends[i - 1] if i else 0.0)) / 60.0)))
+	return "، ".join(out) if Lang.arabic() else ", ".join(out)
 
 func _process(delta: float) -> void:
 	_t += delta

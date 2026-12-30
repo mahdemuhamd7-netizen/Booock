@@ -129,6 +129,40 @@ func _run() -> void:
 		await frames(20)
 		await quiet()
 		check(not W.get_node("ShortIn").is_open(), "%s: at first there is no short way" % b)
+		for shut in ["ShortIn", "SealedDoor"]:       # a shut door says what it waits for, to a real press of the button
+			var d: Node2D = W.get_node(shut)
+			await put(d.global_position + Vector2(0, -2))
+			var got: Node = W.get_node("Interactor").current
+			check(got == d and d.prompt == "اقرأ", "%s: %s is offered though it is shut" % [b, shut])
+			d.use(w)
+			await frames(2)
+			check(W.get_node("UI/DialogueBox").is_open() and w.global_position.distance_to(d.global_position) < 20.0, "%s: %s says why, and does not let him in" % [b, shut])
+			await quiet()
+		var door: Node2D = W.get_node("SealedDoor")
+		PM.mark(W.book_id, "items", door.items[0])
+		await frames(90)                          # and the name of the place does not cover it
+		check(str(door.items.size()) in W.get_node("UI/HUD").title.text and "1" in W.get_node("UI/HUD").title.text, "%s: a hidden page is counted: %s" % [b, W.get_node("UI/HUD").title.text])
+		await frames(420)
+		check(not "1" in W.get_node("UI/HUD").title.text and W.get_node("UI/HUD").title.text != "", "%s: then the place has its name back: %s" % [b, W.get_node("UI/HUD").title.text])
+		var secs: float = PM.book(W.book_id).secs
+		await frames(30)
+		check(PM.book(W.book_id).secs > secs, "%s: its clock runs" % b)
+		PM.mark(W.book_id, "puzzles", "clock_try")
+		check(is_equal_approx(PM.book(W.book_id).times.clock_try, PM.book(W.book_id).secs), "%s: and tells when a puzzle was solved" % b)
+		var kept: float = PM.book(W.book_id).secs
+		PM.save_game()
+		PM.load_game()
+		check(absf(PM.book(W.book_id).secs - kept) < 0.1 and PM.book(W.book_id).times.has("clock_try"), "%s: the save keeps both" % b)
+		paused = true
+		secs = PM.book(W.book_id).secs
+		for i in 20:
+			await process_frame
+		check(PM.book(W.book_id).secs == secs, "%s: the clock stands in the pause" % b)
+		paused = false
+		PM.book(W.book_id).completed = true
+		await frames(20)
+		check(absf(PM.book(W.book_id).secs - secs) < 0.1, "%s: and once the book is finished" % b)
+		PM.reset()
 		W.queue_free()
 		await frames(3)
 		var ways := 0
