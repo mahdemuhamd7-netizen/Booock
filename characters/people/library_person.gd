@@ -5,7 +5,7 @@ extends Node2D
 ## (tools/draw_art.py beings) and bend as they stand; what they hold is drawn here, moving. Each has a habit
 ## they keep to, a greeting for whoever comes near, and small things they do now and then.
 ## Drawn facing right; they turn to the Wanderer.
-## No lines are given to them until their scenes are written.
+## They speak from the third act on (DialogueLines.TALKS); the knight has no lines yet.
 
 const INK := Color(0.075, 0.066, 0.058)
 const INK_BACK := Color(0.14, 0.12, 0.1)
@@ -45,6 +45,8 @@ var _cues: Array = []     # moments of this act still to be heard, 0 to 1
 var _scratch := 0.0
 var _name := 0.0         # how clearly the name shows
 var facing := -1
+var talk: Interactable     # what the Wanderer talks to; none for one with no lines
+var news := false
 var _act_t := 0.0
 var _wait := 2.0
 var _last := ""
@@ -56,6 +58,17 @@ var _font: Font
 func _ready() -> void:
 	_font = load("res://resources/fonts/text.tres")
 	_home = position.x
+	if DialogueLines.TALKS.has(kind):
+		talk = Interactable.new()
+		talk.prompt = "تكلّم"
+		talk.reach = 90.0
+		add_child(talk)
+		hearken()
+
+## looks whether they have anything to say, and anything new
+func hearken() -> void:
+	talk.enabled = not LibraryManager.talk(kind).is_empty()
+	news = LibraryManager.has_news(kind)
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -190,6 +203,8 @@ func _draw() -> void:
 		"knight": _draw_knight()
 	draw_set_transform(Vector2.ZERO)
 	var w := _font.get_string_size(tr(title), HORIZONTAL_ALIGNMENT_CENTER, -1, 18).x
+	if news:
+		Keeper.news_mark(self, Vector2(0, -152), _t)
 	draw_string(_font, Vector2(-w * 0.5, -122), tr(title), HORIZONTAL_ALIGNMENT_CENTER, -1, 18, Color(colour, (0.55 if reserved else 0.95) * _name))
 
 ## The painted body: it breathes by `b`, its head leans by `lean`, and the hem stirs and trails a step.

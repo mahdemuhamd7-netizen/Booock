@@ -8,7 +8,7 @@ signal marked(id: StringName, list: String, value: String)   ## a new entry, as 
 const VERSION := 1
 var save_path := "user://save.json"
 var books := {}          # id -> state, see _new_book()
-var library := {"return_book": "", "return_pos": [], "areas": [], "wings": [], "found": []}
+var library := {"return_book": "", "return_pos": [], "areas": [], "wings": [], "found": [], "heard": {}}
 var location := "library"
 var abilities: Array = []   # lasting abilities earned, by id (see AbilityManager)
 
@@ -44,7 +44,7 @@ func set_event(id: StringName, key: String, value: Variant) -> void:
 
 func reset() -> void:
 	books = {}
-	library = {"return_book": "", "return_pos": [], "areas": [], "wings": [], "found": []}
+	library = {"return_book": "", "return_pos": [], "areas": [], "wings": [], "found": [], "heard": {}}
 	location = "library"
 	abilities = []
 

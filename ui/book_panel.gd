@@ -112,13 +112,20 @@ func _draw() -> void:
 	var wing := BookManager.wing(book.wing_id)
 	_text(Vector2(tx, b.position.y + 102), wing.display_name() if wing else "رف التجربة", _font, 22, Color(1, 1, 1, 0.7), tw)
 	var below := 0.0   # a description too long for one line takes two, and the status steps down under it
-	if book.description != "":
-		var d := tr(book.description)
+	var said := book.description
+	var k := BookManager.catalogue_order().find(book)
+	if k >= 0 and ProgressManager.book(book.id).completed:      # a finished book tells what was found in it
+		said = DialogueLines.FOUND[k].text
+	if said != "":
+		var d := tr(said)
 		if _font.get_string_size(d, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x <= tw:
 			_text(Vector2(tx, b.position.y + 150), d, _font, 24, Color(1, 1, 1, 0.92), tw)
 		else:
-			draw_multiline_string(_font, Vector2(tx, b.position.y + 142), d, Lang.start(), tw, 22, 2, Color(1, 1, 1, 0.92), TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND, TextServer.JUSTIFICATION_NONE, Lang.direction())
-			below = 20.0
+			var fs := 22
+			while fs > 16 and _font.get_multiline_string_size(d, HORIZONTAL_ALIGNMENT_LEFT, tw, fs).y > 88.0:
+				fs -= 1
+			draw_multiline_string(_font, Vector2(tx, b.position.y + 142), d, Lang.start(), tw, fs, -1, Color(1, 1, 1, 0.92), TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND, TextServer.JUSTIFICATION_NONE, Lang.direction())
+			below = maxf(20.0, _font.get_multiline_string_size(d, HORIZONTAL_ALIGNMENT_LEFT, tw, fs).y - 40.0)
 	_text(Vector2(tx, b.position.y + 190 + below), _status(), _font, 20, BookCover.STATE_COLOUR[state], tw)
 	for name in ["enter", "back"]:
 		if name == "enter" and not _can_enter:

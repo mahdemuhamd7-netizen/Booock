@@ -193,6 +193,7 @@ func leave() -> void:
 	if stage == "leaving":
 		return
 	stage = "leaving"
+	var first := not ProgressManager.has_journey()
 	ProgressManager.begin_journey()
 	var lib := _world()
 	var w: Wanderer = lib.get_node("Wanderer")
@@ -210,6 +211,8 @@ func leave() -> void:
 	_cam.queue_free()
 	hold(false)
 	started.emit()
+	if first:
+		lib.tell(DialogueLines.PROLOGUE)
 	queue_free()
 
 func _input(event: InputEvent) -> void:

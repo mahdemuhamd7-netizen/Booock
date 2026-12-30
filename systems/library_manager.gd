@@ -44,6 +44,29 @@ func break_seal(id: int) -> void:
 		ProgressManager.library.wings.append("w%d" % id)
 		ProgressManager.save_game()
 
+## How many of the talks of one of the library's people the Wanderer has heard.
+func _heard(who: String) -> int:
+	var h: Variant = ProgressManager.library.get("heard")
+	return clampi(int(h.get(who, 0)), 0, DialogueLines.TALKS[who].size()) if h is Dictionary else 0
+
+## True when one of them has something to say that has not been heard.
+func has_news(who: String) -> bool:
+	var n := _heard(who)
+	var talks: Array = DialogueLines.TALKS[who]
+	return n < talks.size() and BookManager.catalogue_order().slice(0, talks[n][0]).all(func(b): return ProgressManager.book(b.id).completed)
+
+## What they say now: the next thing whose time has come, else the last one again; empty before the first.
+func talk(who: String) -> Array:
+	var n := _heard(who)
+	return DialogueLines.TALKS[who][n if has_news(who) else maxi(n - 1, 0)][1] if n > 0 or has_news(who) else []
+
+func hear(who: String) -> void:
+	if has_news(who):
+		if not ProgressManager.library.get("heard") is Dictionary:
+			ProgressManager.library["heard"] = {}
+		ProgressManager.library["heard"][who] = _heard(who) + 1
+		ProgressManager.save_game()
+
 ## Hidden places of the library, once found, stay found.
 func found(key: String) -> bool:
 	return key in ProgressManager.library.get("found", [])

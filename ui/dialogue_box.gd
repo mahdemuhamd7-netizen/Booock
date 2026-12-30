@@ -6,6 +6,7 @@ extends Control
 signal finished
 
 const CHARS_PER_SEC := 45.0
+const ROOM := 136.0        ## how tall the words may stand in the frame
 
 var _lines: Array = []
 var _i := 0
@@ -70,10 +71,24 @@ func _show_line() -> void:
 			l.add_theme_font_override("font", GUIDE_FONT)
 		else:
 			l.remove_theme_font_override("font")
+	_fit()
 	# the narrator speaks in a dimmer, quieter tone than the Keeper
 	text.modulate = Color(0.82, 0.78, 0.72) if line["who"] == "" else Color(1, 1, 1)
 	_shown = 0.0
 	text.visible_characters = 0
+
+## A long line is set closer and, if it must be, a little smaller, so that all of it stays inside the frame.
+func _fit() -> void:
+	var fs := 27
+	text.add_theme_font_size_override("font_size", fs)
+	text.add_theme_constant_override("line_spacing", 10)
+	while tall() > ROOM and fs > 20:
+		text.add_theme_constant_override("line_spacing", -14)
+		text.add_theme_font_size_override("font_size", fs)
+		fs -= 1
+
+func tall() -> float:
+	return text.get_line_count() * (text.get_line_height() + text.get_theme_constant("line_spacing"))
 
 func _input(event: InputEvent) -> void:
 	if not _open:

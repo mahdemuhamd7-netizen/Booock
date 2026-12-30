@@ -281,6 +281,9 @@ func _add_box(r: Rect2, one_way := false) -> void:
 func _make_spines(rng: RandomNumberGenerator, s: Array) -> Array:
 	var out := []
 	var rows := int((FLOOR_Y - s[2]) / 48.0)
+	# shelves that were closed bear clear titles again as the books are finished
+	var books := BookManager.catalogue_order()
+	var pale := 0.22 * (1.0 - books.filter(func(b): return ProgressManager.book(b.id).completed).size() / float(books.size()))
 	for r in rows:
 		var y_bottom: float = s[2] + 14.0 + (r + 1) * ((FLOOR_Y - s[2] - 14.0) / rows) - 4.0
 		var x: float = s[0] + 10.0
@@ -288,7 +291,7 @@ func _make_spines(rng: RandomNumberGenerator, s: Array) -> Array:
 			var w := rng.randf_range(6, 12)
 			var h := rng.randf_range(26, 38)
 			var c := Color.from_hsv(rng.randf_range(0.02, 0.1), rng.randf_range(0.3, 0.55), rng.randf_range(0.18, 0.32))
-			var faded := rng.randf() < 0.16
+			var faded := rng.randf() < pale
 			out.append([Rect2(x, y_bottom - h, w, h), c, faded])
 			x += w + rng.randf_range(0.5, 2.0)
 	return out

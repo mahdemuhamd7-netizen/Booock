@@ -13,6 +13,7 @@ extends Node2D
 
 var _area := ""
 var _life := LibraryLife.new()
+var _speaker: Node2D     # who the camera leans to while they talk
 var _title_hold := 0.0   # seconds the "wing opened" title stays before the place name returns
 
 func _ready() -> void:
@@ -37,6 +38,9 @@ func _ready() -> void:
 		elif b is WingSeal:
 			b.used.connect(func(_by): _read_seal(b))
 			b.broke.connect(_on_seal_broke)
+		elif b.get_parent() is LibraryPerson:
+			b.used.connect(func(_by): talk_with(b.get_parent(), b.get_parent().kind))
+	keeper.news = AfterEnding.chosen() == 0 and LibraryManager.has_news("keeper")
 	var back: Variant = LibraryManager.return_position()
 	if back != null and ProgressManager.location == "library" and WorldManager.current_book == null and SceneManager.current_world() == self:
 		# coming back out of a book: stand where we were when we opened it
@@ -154,23 +158,40 @@ func _on_seal_broke(id: int) -> void:
 	hud.show_title(tr("انفتح %s") % BookManager.wing(id).display_name())
 	_area = ""
 	_title_hold = 3.5
+	if id == 6:
+		tell(DialogueLines.DELETED_WING)
 
 ## Reading a wing's seal: one line saying what opens it.
 func _read_seal(seal: WingSeal) -> void:
+	tell([{"who": "", "text": seal.text()}])
+
+## Words with no one to face: the seals, the way in, the crack in the wall.
+func tell(lines: Array) -> void:
 	wanderer.frozen = true
 	interactor.blocked = true
 	touch.visible = false
-	dialogue.open([{"who": "", "text": seal.text()}])
+	dialogue.open(lines)
 
 func start_talk() -> void:
-	wanderer.start_interact()
-	wanderer.frozen = true
-	interactor.blocked = true
-	touch.visible = false
-	_frame_talk(true)
 	keeper.face(wanderer.global_position.x)
 	keeper.talking = true
-	dialogue.open(DialogueLines.EPILOGUE if AfterEnding.chosen() > 0 else DialogueLines.CHAPTER_1)
+	if AfterEnding.chosen() > 0:
+		_speaker = keeper
+		_frame_talk(true)
+		tell(DialogueLines.EPILOGUE)
+	else:
+		talk_with(keeper, "keeper")
+
+func talk_with(node: Node2D, who: String) -> void:
+	wanderer.start_interact()
+	_speaker = node
+	_frame_talk(true)
+	tell(LibraryManager.talk(who))
+	LibraryManager.hear(who)
+	if node is LibraryPerson:
+		node.hearken()
+	else:
+		keeper.news = LibraryManager.has_news(who)
 
 func _on_talk_finished() -> void:
 	# a short pause so the tap that closed the talk does not also jump or reopen it
@@ -178,13 +199,15 @@ func _on_talk_finished() -> void:
 	wanderer.frozen = false
 	interactor.blocked = false
 	keeper.talking = false
-	_frame_talk(false)
+	if _speaker:
+		_frame_talk(false)
+		_speaker = null
 	touch.visible = true
 
-## the camera leans in on the two of them while they talk
+## the camera leans in on him and the one he talks to while they talk
 func _frame_talk(on: bool) -> void:
 	var cam: Camera2D = wanderer.get_node("Camera")
-	var mid := (keeper.global_position.x - wanderer.global_position.x) * 0.5
+	var mid := (_speaker.global_position.x - wanderer.global_position.x) * 0.5
 	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.tween_property(cam, "zoom", Vector2.ONE * (1.75 if on else $Room.zoom_at(wanderer.global_position)), 0.8)
 	t.tween_property(cam, "offset", Vector2(mid, 24) if on else Vector2.ZERO, 0.8)

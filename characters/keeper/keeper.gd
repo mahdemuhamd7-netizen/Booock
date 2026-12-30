@@ -13,6 +13,7 @@ signal player_near_changed(near: bool)
 @export var target_path: NodePath
 var player_near := false   # same as highlighted; kept for the stage 1 code that reads it
 var talking := false
+var news := false          # has something to say that has not been heard
 var facing := 1
 var _t := 0.0
 var _prompt := 0.0
@@ -52,6 +53,8 @@ func _draw() -> void:
 	figure(self, f, _t, b, nod)
 	draw_set_transform(Vector2.ZERO)
 
+	if news and _prompt < 0.99 and not talking:
+		news_mark(self, Vector2(0, -112), _t)
 	if _prompt > 0.01:
 		var a := _prompt
 		var y := -104.0 - 6.0 * (1.0 - a) + sin(_t * 3.0) * 1.5
@@ -59,6 +62,12 @@ func _draw() -> void:
 		draw_arc(Vector2(0, y), 13.0, 0, TAU, 24, Color(1, 1, 1, 0.85 * a), 1.5, true)
 		for i in 3:
 			draw_circle(Vector2(-5 + i * 5, y), 1.6, Color(1, 1, 1, a))
+
+## a small gold sign over one of the library's people who has something new to say
+static func news_mark(c: CanvasItem, at: Vector2, t: float) -> void:
+	SoftGlow.paint(c, at, 44.0, Color(GOLD, 0.6 + 0.12 * sin(t * 2.4)))
+	Ink.diamond(c, at + Vector2(0, sin(t * 2.0) * 2.0), 10.0, Painted.LINE)
+	Ink.diamond(c, at + Vector2(0, sin(t * 2.0) * 2.0), 7.5, GOLD.lightened(0.35))
 
 ## him, standing at the canvas's own middle, so that a larger hall can show him larger
 static func figure(c: CanvasItem, f: float, t: float, b: float, nod: float) -> void:

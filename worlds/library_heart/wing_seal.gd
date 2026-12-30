@@ -44,7 +44,7 @@ func text() -> String:
 	if wing.id == 6:
 		return tr("جدار أبيض لا يحمل اسماً. ينشقّ بعد أن تكتمل الكتب الخمسة عشر.")
 	var before := BookManager.wing(wing.id - 1)
-	return tr("ختم %s. ينفتح هذا الجناح بعد ما تكمل كتب %s الثلاثة.") % [wing.display_name(), before.display_name() if before else ""]
+	return tr("ختم %s. ينفتح هذا الجناح بعد أن تكتمل كتب %s الثلاثة.") % [wing.display_name(), before.display_name() if before else ""]
 
 ## Starts the seal giving way (also used by tests and the demo).
 func crack() -> void:

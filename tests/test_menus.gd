@@ -45,6 +45,17 @@ func fits(what: String) -> void:
 			check(false, "%s: %s %s off a %s screen" % [what, c, c.get_global_rect(), screen.size])
 	check(root.gui_get_focus_owner() != null, what + ": something has the focus")
 
+## a new journey opens with the way in, and then he is free
+func prologue() -> void:
+	var world: Node = SM.current_world()
+	var box: Node = world.get_node("UI/DialogueBox")
+	check(box.is_open() and box._lines == DialogueLines.PROLOGUE, "a new journey opens with the way in")
+	for i in 12:
+		if box.is_open():
+			box.advance()
+	await wait(0.4)
+	check(not world.get_node("Wanderer").frozen, "and he is free when it is told")
+
 func _run() -> void:
 	PM = root.get_node("ProgressManager")
 	ST = root.get_node("Settings")
@@ -118,7 +129,8 @@ func _run() -> void:
 	# begin
 	await press("ابدأ")
 	await wait(2.6)
-	check(not boot.has_node("Title") and not w.frozen, "the game begins")
+	check(not boot.has_node("Title"), "the game begins")
+	await prologue()
 	check(SM.current_world().get_node("UI").visible and boot.pause.active, "with controls and the pause")
 	check(w.get_node("Camera").is_current(), "through his own camera")
 	check(PM.has_journey(), "a journey is under way")
@@ -180,7 +192,8 @@ func _run() -> void:
 	await press("إي، ابدأ من جديد")
 	await wait(2.8)
 	check(PM.library.get("found", []).is_empty(), "a fresh start forgets")
-	check(not boot.has_node("Title") and not SM.current_world().get_node("Wanderer").frozen, "and begins")
+	check(not boot.has_node("Title"), "and begins")
+	await prologue()
 	ST.change("language", "en")
 	check(tr("ابدأ") == "Start" and tr("الإعدادات") == "Settings", "in English the menu reads Start, Settings")
 	check(journal.summary().begins_with("Books finished: "), "and the journal speaks English: " + journal.summary())
