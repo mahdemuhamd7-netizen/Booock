@@ -2,6 +2,13 @@
 
 الأقسام القديمة تگول شنو صار بوقتها. الحالة الحالية بـ`PROJECT_STATUS.md`. والتلميحات المذكورة بالنسخة 48 انلغت بـ28 كانون الأول.
 
+## Two fonts without a licence, replaced
+
+`ASSET_LICENSE_AUDIT.md` gives every font, sound and picture its origin, licence and evidence, and what is still open.
+Mj Yalda (the Arabic title) and e-Kalem Tezyinat (the how-to-play pages) carried no licence to sell a game with them. Reem Kufi and Aref Ruqaa, both SIL OFL, took their places.
+New: `tests/test_fonts.gd`. A font without its licence beside it and in the credits fails the build, and so does a letter the title or a guide page needs and the font lacks.
+The credits now name the Kotlin and C++ libraries of the Android build too.
+
 ## Every test found, run by itself, and believed only when it ran
 
 `tests/run_all.py` finds the tests, runs each part apart, and fails one that errs, hangs, checks nothing or checks less than before.

@@ -16,7 +16,7 @@
 | `effects/` | الشرار والحبر والهوا والوهج |
 | `shaders/` | الشادرات |
 | `audio/` | `sfx/` مؤثرات، `ambience/` أجواء، `books/` صوت كل كتاب، `music/` موسيقى، `heat/` المواجهتين |
-| `resources/` | `books/` بيانات الكتب، `dialogue/` الكلام، `i18n/text.csv` الترجمة، `library/` توزيع المكتبة، `fonts/` الخطوط |
+| `resources/` | `books/` بيانات الكتب، `dialogue/` الكلام، `i18n/text.csv` الترجمة، `library/` توزيع المكتبة، `fonts/` الخطوط ورخصها |
 | `tests/` | `test_*.gd` الفحوص، `*_solver.py` حلالات الألغاز، والباقي تصوير وعرض |
 | `tools/` | `make_sounds.py` الأصوات، `draw_art.py` الصور، `find_*` باحثات الألغاز، `bench.gd` قياس الأداء |
 | `art_src/` | مصادر الرسم. ما تدخل باللعبة |

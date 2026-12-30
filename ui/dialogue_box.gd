@@ -15,9 +15,8 @@ var _open := false
 var _alpha := 0.0
 var _t := 0.0
 
-## the pages of how to play are written in a hand of their own (e-Kalem Tezyinat 2). In the copy kept
-## here one ornamental rule is emptied (glyph00006): it was drawn as long stray lines through Arabic text.
-const GUIDE_FONT := preload("res://resources/fonts/eKalem-Tezyinat2.ttf")
+## the pages of how to play are written in a hand of their own
+const GUIDE_FONT := preload("res://resources/fonts/ArefRuqaa-Regular.ttf")
 
 @onready var speaker: Label = $Speaker
 @onready var text: Label = $Text

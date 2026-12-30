@@ -9,4 +9,4 @@
 - **شنو مبني وشنو مفحوص وشنو باقي: `PROJECT_STATUS.md`** (المرجع الوحيد للحالة).
 - شنو يمنع النشر: `docs/RELEASE_CHECKLIST.md`. وين كل شي بالمشروع: `STRUCTURE.md`.
 
-الخطوط: Amiri وEB Garamond برخصة SIL OFL (`resources/fonts/`). رخصة خط الشعار وخط مربع الحوار بعدها ما مؤكدة، شوف قائمة الإصدار.
+الخطوط الأربعة (Amiri وEB Garamond وReem Kufi وAref Ruqaa) برخصة SIL OFL، ونصوصها بـ`resources/fonts/`. مصدر كل خط وصوت وصورة ورخصته: `ASSET_LICENSE_AUDIT.md`.

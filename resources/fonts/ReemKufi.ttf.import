@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://xqkvism5p1qv"
-path="res://.godot/imported/MjYalda.ttf-5905914ffb92adc06288de5cee9fe51a.fontdata"
+uid="uid://crf38jybfj7as"
+path="res://.godot/imported/ReemKufi.ttf-4031ee90c1181368e2aa9d8af40056c8.fontdata"
 
 [deps]
 
-source_file="res://resources/fonts/MjYalda.ttf"
-dest_files=["res://.godot/imported/MjYalda.ttf-5905914ffb92adc06288de5cee9fe51a.fontdata"]
+source_file="res://resources/fonts/ReemKufi.ttf"
+dest_files=["res://.godot/imported/ReemKufi.ttf-4031ee90c1181368e2aa9d8af40056c8.fontdata"]
 
 [params]
 

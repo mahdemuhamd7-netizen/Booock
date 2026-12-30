@@ -25,7 +25,7 @@ const PAGE := Vector2(292, 214)     # one page
 const LEATHER := Color(0.36, 0.11, 0.08)
 const PARCHMENT := Color(0.88, 0.79, 0.62)    # old paper, warmer and darker than the menus' white
 const SAG := 16.0                             # how far a page bows up from the spine
-const NAME_FONT := preload("res://resources/fonts/MjYalda.ttf")
+const NAME_FONT := preload("res://resources/fonts/title.tres")
 const ACT := "الفصل الأول"
 
 func _init() -> void:
@@ -57,7 +57,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and has_node("First/Words"):
 		_fit()
 
-## the name's font: the player's own (Mj Yalda) for Arabic; it has no Latin letters, so English keeps the menus'
+## the name's font: a square Kufic for Arabic; English keeps the menus'
 func _name_font() -> Font:
 	return NAME_FONT if Lang.arabic() else Ink.bold()
 
