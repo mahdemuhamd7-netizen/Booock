@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """What a file must be before a player gets it. Each question prints PASS or FAIL; one FAIL and it ends with 1.
 
-  check_release.py apk FILE [--cert SHA256] [--code N] [--name V] [--target N] [--abis a,b]
+  check_release.py apk FILE [--cert SHA256] [--code N] [--name V] [--target N] [--abis a,b] [--v2]
   check_release.py aab FILE [--cert SHA256] [--code N] [--name V] [--target N]     (BUNDLETOOL: the bundletool .jar)
+                                  --v2: Android's own build tool signs the emulator's copy that way only; no player gets it
   check_release.py exe FILE [--name V]
   check_release.py same A B        the two hold the same files, signatures aside
   check_release.py secrets         no key or password in the project or anywhere in its history
@@ -66,7 +67,8 @@ def wanted(have, a):
 
 def apk(a):
     code, t = out(tool("apksigner"), "verify", "-v", "--print-certs", a.file)
-    say(code == 0 and "v2 scheme (APK Signature Scheme v2): true" in t and "v3 scheme (APK Signature Scheme v3): true" in t, "the signature holds (v2, v3)")
+    kinds = ["v2"] if a.v2 else ["v2", "v3"]
+    say(code == 0 and all("(APK Signature Scheme %s): true" % k in t for k in kinds), "the signature holds (%s)" % ", ".join(kinds))
     signed(re.findall(r"certificate SHA-256 digest: ([0-9a-f]{64})", t), a.cert)
     say(out(tool("zipalign"), "-c", "-P", "16", "4", a.file)[0] == 0, "laid out for phones with 16 KB pages")
     b = out(tool("aapt2"), "dump", "badging", a.file)[1]
@@ -142,6 +144,7 @@ p.add_argument("file", nargs="?")
 p.add_argument("other", nargs="?")
 for o in ("cert", "code", "name", "target", "abis"):
     p.add_argument("--" + o)
+p.add_argument("--v2", action="store_true")
 args = p.parse_args()
 globals()[args.what](args)
 sys.exit(1 if bad else 0)

@@ -300,7 +300,7 @@ jobs:
         run: |
           trial=780624cf2132a767ebdb00c79437f93840764d7d531c0c140c2de58f2bfa913e
           python3 tools/check_release.py apk made/games/*.apk --cert $trial --code "$CODE" --name "$NAME" --target 35 --abis arm64-v8a,armeabi-v7a
-          python3 tools/check_release.py apk made/phone/store.apk --cert $trial --code "$CODE" --name "$NAME" --target 36
+          python3 tools/check_release.py apk made/phone/store.apk --cert $trial --code "$CODE" --name "$NAME" --target 36 --v2
           key() { keytool -genkeypair -keystore "$1" -alias library -keyalg RSA -keysize 4096 -validity 10000 -dname "$2" -storepass:env RELEASE_KEYSTORE_PASSWORD; }
           export RELEASE_KEYSTORE_USER=library RELEASE_KEYSTORE_PASSWORD=$(openssl rand -hex 16)
           key "$RUNNER_TEMP/good" "CN=Rehearsal"; key "$RUNNER_TEMP/debug" "CN=Android Debug, O=Android, C=US"
